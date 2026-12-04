@@ -1,0 +1,12 @@
+# TandaBill FAQ canonical path: /tandabill/faq
+# Mixed-case and plural variants must never 404 — 301 them to the canonical URL.
+# NOTE: no rule's lowercase form equals "/tandabill/faq" itself — that would
+# redirect-loop the canonical page on a case-insensitive matcher. Do not add
+# /TandaBill/faq or /tandabill/FAQ (singular, no trailing slash) style rules.
+/TandaBill/FAQs /tandabill/faq 301
+/TandaBill/faqs /tandabill/faq 301
+/tandabill/FAQs /tandabill/faq 301
+/tandabill/faqs /tandabill/faq 301
+/TandaBill/FAQs/ /tandabill/faq 301
+/tandabill/faq/ /tandabill/faq 301
+/tandabill/faq.html /tandabill/faq 301

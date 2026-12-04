@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TandaBill — Security &amp; Technical FAQ | FluxNimbusAi</title>
+<meta name="description" content="How TandaBill escrow works on World Chain Mainnet: non-custodial architecture, verified contracts, exact-amount approvals, 72-hour refunds, and your privacy. Proof is one click away on Worldscan.">
+<style>
+  :root { --ink:#0a0e14; --panel:rgba(255,255,255,.035); --line:rgba(0,174,239,.25); --line2:rgba(255,62,138,.35); --zumba:#00AEEF; --pink:#FF3E8A; --text:#e6edf3; --dim:#8b98a5; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { background:radial-gradient(1200px 600px at 80% -10%, rgba(0,174,239,.08), transparent 60%), radial-gradient(900px 500px at -10% 30%, rgba(255,62,138,.05), transparent 55%), var(--ink); color:var(--text); font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; -webkit-font-smoothing:antialiased; }
+  main { width:100%; max-width:720px; margin:0 auto; padding:48px 20px 64px; }
+  .top { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:32px; }
+  .mark { display:flex; align-items:center; gap:10px; text-decoration:none; }
+  .mark svg { width:30px; height:30px; }
+  .mark span { font-weight:700; letter-spacing:.02em; color:var(--text); }
+  .back { color:var(--dim); text-decoration:none; font-size:14px; }
+  .back:hover { color:var(--zumba); }
+  h1 { font-size:clamp(26px,7vw,36px); line-height:1.15; font-weight:800; margin-bottom:10px; }
+  h1 em { font-style:normal; color:var(--zumba); }
+  .lede { color:var(--dim); font-size:17px; margin-bottom:24px; }
+  .lede strong { color:var(--text); font-weight:600; }
+  nav.toc { border:1px solid var(--line); border-radius:16px; background:var(--panel); padding:16px 18px; margin-bottom:36px; }
+  nav.toc b { display:block; font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--pink); margin-bottom:8px; }
+  nav.toc ol { list-style:none; counter-reset:t; display:grid; gap:4px; }
+  nav.toc a { color:var(--text); text-decoration:none; font-size:15px; display:flex; gap:10px; padding:5px 6px; border-radius:8px; }
+  nav.toc a:hover { background:rgba(0,174,239,.08); color:var(--zumba); }
+  nav.toc i { font-style:normal; color:var(--zumba); font-weight:700; font-variant-numeric:tabular-nums; }
+  section { border:1px solid var(--line); border-radius:16px; background:linear-gradient(160deg, rgba(0,174,239,.06), rgba(10,14,20,0)); padding:22px 20px; margin-bottom:20px; scroll-margin-top:16px; }
+  section h2 { font-size:19px; line-height:1.3; margin-bottom:10px; display:flex; gap:10px; align-items:baseline; }
+  section h2 i { font-style:normal; color:var(--pink); font-weight:800; font-size:15px; }
+  section p { color:#c7d2dc; margin-bottom:10px; }
+  section p:last-child { margin-bottom:0; }
+  .plain { border-left:3px solid var(--zumba); padding-left:12px; }
+  .plain::first-letter { font-weight:600; }
+  ul.pt { list-style:none; margin:4px 0 10px; display:grid; gap:8px; }
+  ul.pt li { padding-left:22px; position:relative; color:#c7d2dc; }
+  ul.pt li::before { content:"›"; position:absolute; left:4px; color:var(--zumba); font-weight:800; }
+  ul.pt li b { color:var(--text); }
+  .contracts { display:grid; gap:10px; margin:12px 0; }
+  .c-item { border:1px solid rgba(139,152,165,.18); border-radius:12px; background:rgba(10,14,20,.5); padding:12px 14px; }
+  .c-item h3 { font-size:15px; margin-bottom:2px; }
+  .c-item .role { color:var(--dim); font-size:13.5px; margin-bottom:6px; }
+  .c-item a.addr { font:12.5px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; color:var(--zumba); text-decoration:none; word-break:break-all; }
+  .c-item a.addr:hover { text-decoration:underline; }
+  .c-item .chk { color:var(--dim); font-size:12.5px; margin-top:4px; }
+  .pill { display:inline-flex; align-items:center; min-height:44px; padding:0 22px; border-radius:999px; background:var(--zumba); color:#04121a; font-weight:700; text-decoration:none; margin-top:8px; }
+  .pill:hover { filter:brightness(1.1); }
+  .pill.ghost { background:transparent; color:var(--zumba); border:1px solid var(--line); }
+  footer { max-width:720px; margin:0 auto; padding:24px 20px 48px; color:var(--dim); font-size:14px; border-top:1px solid rgba(139,152,165,.15); display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; }
+  footer a { color:var(--zumba); text-decoration:none; }
+  footer a:hover { text-decoration:underline; }
+  @media (min-width:600px){ main{ padding-top:64px; } section{ padding:26px 28px; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <a class="mark" href="/">
+      <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+        <path d="M20 3 L34 9 V21 C34 30 28 35 20 38 C12 35 6 30 6 21 V9 Z" stroke="#00AEEF" stroke-width="2.4"/>
+        <path d="M20 8 L30 12.5 V21 C30 27.5 25.5 31.5 20 33.8 C14.5 31.5 10 27.5 10 21 V12.5 Z" stroke="#FF3E8A" stroke-width="2"/>
+        <path d="M27 6 l1.6 3.4 3.4 1.2 -2.6 2.4 -1.4 3.6 -2.2-3 -3.4-1 2-3z" fill="#00AEEF"/>
+      </svg>
+      <span>FluxNimbusAi</span>
+    </a>
+    <a class="back" href="/">← Home</a>
+  </div>
+
+  <h1>TandaBill <em>Security &amp; Technical FAQ</em></h1>
+  <p class="lede">Real money, real Mainnet, open books. Every answer below starts in plain English and ends with <strong>a contract address you can check yourself on Worldscan</strong>.</p>
+
+  <nav class="toc" aria-label="FAQ sections">
+    <b>Jump to</b>
+    <ol>
+      <li><a href="#architecture"><i>1.</i> How escrow works under the hood</a></li>
+      <li><a href="#contracts"><i>2.</i> Verified Mainnet contracts</a></li>
+      <li><a href="#permissions"><i>3.</i> What your wallet actually signs</a></li>
+      <li><a href="#offline"><i>4.</i> If someone ghosts, or we go offline</a></li>
+      <li><a href="#tokens"><i>5.</i> USDC vs $WLD, refunds &amp; fees</a></li>
+      <li><a href="#world-id"><i>6.</i> World ID &amp; your privacy</a></li>
+      <li><a href="#troubleshooting"><i>7.</i> Troubleshooting &amp; support</a></li>
+    </ol>
+  </nav>
+
+  <section id="architecture">
+    <h2><i>1.</i> How TandaBill holds money without ever holding it</h2>
+    <p class="plain">When you fund a bill, your money goes into a dedicated escrow contract created just for that bill. Not a TandaBill account. Not a shared pool. A contract that exists for your deal and nothing else.</p>
+    <p>The path on every deposit: <b>Your World App wallet → TandaRouter → your bill's own escrow contract</b>. The TandaRouter is a stateless entry point: it forwards your deposit to the bill's contract and keeps nothing for itself. Each bill is an independent copy of the TandaBillV2 escrow blueprint, deployed by the TandaBill Factory.</p>
+    <p><b>The proof:</b> inside an active bill, neither TandaBill nor FluxNimbusAi can move, seize, or redirect funds. The only code that can touch a bill's balance is the escrow contract itself, and its source is published and verified on-chain. See <a href="#contracts" style="color:var(--zumba)">the contract list below</a> and read it line by line.</p>
+  </section>
+
+  <section id="contracts">
+    <h2><i>2.</i> Every contract is verified on World Chain Mainnet</h2>
+    <p class="plain">TandaBill runs entirely on World Chain Mainnet (chain ID 480). Every address below is live, and the Solidity source is verified on the official World Chain explorer (Alchemy Blockscout), with a second view on Worldscan, so anyone can inspect it, like opening a public repo.</p>
+    <div class="contracts">
+      <div class="c-item">
+        <h3>TandaRouter</h3>
+        <p class="role">Stateless entry point for the app. Never holds funds.</p>
+        <a class="addr" href="https://worldchain-mainnet.explorer.alchemy.com/address/0x720febe8D0856AC74f2c191e4a3Ee6130fAea0b6#code" rel="noopener">0x720febe8D0856AC74f2c191e4a3Ee6130fAea0b6</a>
+        <p class="chk">Verified source on the official World Chain explorer ↗</p>
+      </div>
+      <div class="c-item">
+        <h3>TandaBillFactory</h3>
+        <p class="role">Creates one isolated escrow contract per bill.</p>
+        <a class="addr" href="https://worldchain-mainnet.explorer.alchemy.com/address/0x0eb13774aFc2583bb75126a8F7EdbD53B9EB3691#code" rel="noopener">0x0eb13774aFc2583bb75126a8F7EdbD53B9EB3691</a>
+        <p class="chk">Verified source on the official World Chain explorer ↗</p>
+      </div>
+      <div class="c-item">
+        <h3>TandaBillV2 (implementation)</h3>
+        <p class="role">The escrow blueprint. Every bill is its own copy of this.</p>
+        <a class="addr" href="https://worldchain-mainnet.explorer.alchemy.com/address/0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a#code" rel="noopener">0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a</a>
+        <p class="chk">Verified source on the official World Chain explorer ↗</p>
+      </div>
+      <div class="c-item">
+        <h3>Permit2 (canonical, Uniswap)</h3>
+        <p class="role">The industry-standard approval contract TandaBill uses for deposits.</p>
+        <a class="addr" href="https://worldscan.org/address/0x000000000022D473030F116dDEE9F6B43aC78BA3" rel="noopener">0x000000000022D473030F116dDEE9F6B43aC78BA3</a>
+        <p class="chk">Same canonical deployment used across the ecosystem ↗</p>
+      </div>
+      <div class="c-item">
+        <h3>USDC</h3>
+        <p class="role">Price-stable dollar token for splits.</p>
+        <a class="addr" href="https://worldscan.org/address/0x79A02482A880bCE3F13e09Da970dC34db4CD24d1" rel="noopener">0x79A02482A880bCE3F13e09Da970dC34db4CD24d1</a>
+        <p class="chk">Verified on Worldscan ↗</p>
+      </div>
+      <div class="c-item">
+        <h3>$WLD</h3>
+        <p class="role">World's native token, also supported for bills.</p>
+        <a class="addr" href="https://worldscan.org/address/0x2cFc85d8E48F8EAB294be644d9E25C3030863003" rel="noopener">0x2cFc85d8E48F8EAB294be644d9E25C3030863003</a>
+        <p class="chk">Verified on Worldscan ↗</p>
+      </div>
+    </div>
+    <p>Want to audit a specific payment? Take the transaction hash from your bill's receipt, open it on Worldscan, and read the exact on-chain transfer. The app never asks you to trust its numbers over the chain's.</p>
+  </section>
+
+  <section id="permissions">
+    <h2><i>3.</i> What your wallet actually signs (and what it never signs)</h2>
+    <p class="plain">Funding a bill asks your wallet for one very small, very temporary permission through Uniswap's canonical Permit2 contract. It cannot drain anything else.</p>
+    <ul class="pt">
+      <li><b>Exact amount only.</b> The approval is bound to the precise deposit: approved == pulled == credited. If any figure doesn't match to the last decimal, nothing moves.</li>
+      <li><b>5-minute expiry.</b> Every approval carries a maximum 300-second TTL. Used or not, it self-destructs minutes later.</li>
+      <li><b>Unlimited approvals are rejected at the contract level.</b> The classic drainer pattern (an "infinite" allowance, uint160.max) is refused outright. Not discouraged in the UI, rejected in code.</li>
+      <li><b>Zero custody between transactions.</b> The router holds no token balance at any moment. Funds move atomically from your wallet straight into your bill's own escrow contract.</li>
+    </ul>
+    <p><b>The proof:</b> the approval rules above live inside the verified TandaRouter and Permit2 source, both linked in <a href="#contracts" style="color:var(--zumba)">section 2</a>.</p>
+  </section>
+
+  <section id="offline">
+    <h2><i>4.</i> What if someone ghosts, or TandaBill itself goes offline?</h2>
+    <p class="plain">Every bill runs on two clocks, and your exit never depends on us being online.</p>
+    <ul class="pt">
+      <li><b>1-hour settlement confirmation window.</b> Once a settlement is proposed, confirmations close within one hour. No endless limbo states.</li>
+      <li><b>72-hour maximum hold (MAX_HOLD).</b> No bill can keep anyone's money locked longer than 72 hours. Past that, every funder gets their full share back.</li>
+      <li><b>Emergency pause is deposit-only.</b> If the team ever pauses the system, the pause can stop <i>new deposits</i> and nothing else. Confirmations, payouts, and refunds can never be paused. A pause can shut the front door; it cannot freeze your money.</li>
+      <li><b>Self-rescue, fully on-chain.</b> After the 72-hour hold, you don't need our website, our app, or the router. Open your bill's own contract on Worldscan and call <code>refundExpired()</code> directly. Any funder can do it, at any time, for their own deposit.</li>
+    </ul>
+    <p>This design follows the World Smart Contract Guidelines: zero owner withdrawal, zero seizure paths. There is no "pause refunds" function because there can't be one.</p>
+  </section>
+
+  <section id="tokens">
+    <h2><i>5.</i> USDC vs $WLD, exact refunds, and fees</h2>
+    <ul class="pt">
+      <li><b>USDC</b> is the price-stable choice: one unit tracks one dollar, so splits stay predictable while they sit in escrow.</li>
+      <li><b>$WLD</b> is World's native token. Its market price <b>can fluctuate while your deposit is locked</b>. Refunds return the exact number of $WLD you deposited; the dollar value at the end is the market's, not ours, and never quietly changed.</li>
+      <li><b>Refunds are exact to the deposit.</b> Partial claims and awkward decimal splits included, you receive back precisely the amount you funded. No rounding haircut, no recovery fee.</li>
+      <li><b>Zero hidden markup at checkout.</b> No spread, no platform surcharge hidden in the amount you approve.</li>
+      <li><b>Network fees: handled for you.</b> Inside World App, standard World Chain transactions are sponsored by World and settled natively in the app. You don't buy gas tokens or switch networks.</li>
+    </ul>
+  </section>
+
+  <section id="world-id">
+    <h2><i>6.</i> World ID: real humans, no personal data</h2>
+    <p class="plain">Each seat in a TandaBill is filled by a verified human, and TandaBill never learns who.</p>
+    <p>World ID gives you a zero-knowledge proof of personhood: a cryptographic certificate that says "this seat belongs to one unique, real human" without attaching a name, an iris scan, a biometric template, or a government ID to it. TandaBill receives only the pass/fail verification. Your identity stays yours.</p>
+  </section>
+
+  <section id="troubleshooting">
+    <h2><i>7.</i> Common situations, short answers</h2>
+    <ul class="pt">
+      <li><b>"I created a bill by mistake before funding it."</b> Nothing happened. Creating a bill moves no money; locks only begin when someone actually funds a share. An unfunded bill holds nothing from anyone.</li>
+      <li><b>"One person in my group didn't confirm."</b> The payout can't trigger, and funds stay in the bill's own contract. Once the 72-hour hold is over, each funder can take a full refund themselves, including directly on-chain via <code>refundExpired()</code>.</li>
+      <li><b>"I want to verify my receipt independently."</b> Take the transaction hash or your bill's contract address from the receipt and open it on <a href="https://worldscan.org" rel="noopener" style="color:var(--zumba)">worldscan.org</a>. On-chain values always match what the app shows, or the app is wrong and the chain is right.</li>
+      <li><b>"How do I reach a human?"</b> Email <a href="mailto:valorcorp@agentmail.to" style="color:var(--zumba)">valorcorp@agentmail.to</a>. Include the bill's contract address or transaction hash and we'll look at the exact on-chain state with you.</li>
+    </ul>
+    <p style="margin-top:14px">
+      <a class="pill" href="https://app.tandabill.world" rel="noopener">Open TandaBill →</a>
+    </p>
+  </section>
+</main>
+
+<footer>
+  <span>© FluxNimbusAi · TandaBill on World Chain Mainnet (480)</span>
+  <span>Support: <a href="mailto:valorcorp@agentmail.to">valorcorp@agentmail.to</a></span>
+</footer>
+</body>
+</html>

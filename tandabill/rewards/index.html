@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TandaBill · $TANDA Rewards Guide | FluxNimbusAi</title>
+<meta name="description" content="How $TANDA rewards work in TandaBill: weekly streaks, share rewards, and loyalty perks. Bill settlement stays strictly USDC and $WLD. $TANDA is a loyalty token, not money, and you never need it to use TandaBill.">
+<style>
+  :root { --ink:#0a0e14; --panel:rgba(255,255,255,.035); --line:rgba(0,174,239,.25); --line2:rgba(255,62,138,.35); --zumba:#00AEEF; --pink:#FF3E8A; --text:#e6edf3; --dim:#8b98a5; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { background:radial-gradient(1200px 600px at 80% -10%, rgba(0,174,239,.08), transparent 60%), radial-gradient(900px 500px at -10% 30%, rgba(255,62,138,.05), transparent 55%), var(--ink); color:var(--text); font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; -webkit-font-smoothing:antialiased; }
+  main { width:100%; max-width:720px; margin:0 auto; padding:48px 20px 64px; }
+  .top { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:32px; }
+  .mark { display:flex; align-items:center; gap:10px; text-decoration:none; }
+  .mark svg { width:30px; height:30px; }
+  .mark span { font-weight:700; letter-spacing:.02em; color:var(--text); }
+  .back { color:var(--dim); text-decoration:none; font-size:14px; }
+  .back:hover { color:var(--zumba); }
+  h1 { font-size:clamp(26px,7vw,36px); line-height:1.15; font-weight:800; margin-bottom:10px; }
+  h1 em { font-style:normal; color:var(--zumba); }
+  .lede { color:var(--dim); font-size:17px; margin-bottom:24px; }
+  .lede strong { color:var(--text); font-weight:600; }
+  .law { border:1px solid var(--line2); border-radius:16px; background:rgba(255,62,138,.06); padding:16px 18px; margin-bottom:36px; color:#c7d2dc; }
+  .law b { color:var(--text); }
+  nav.toc { border:1px solid var(--line); border-radius:16px; background:var(--panel); padding:16px 18px; margin-bottom:36px; }
+  nav.toc b { display:block; font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--pink); margin-bottom:8px; }
+  nav.toc ol { list-style:none; counter-reset:t; display:grid; gap:4px; }
+  nav.toc a { color:var(--text); text-decoration:none; font-size:15px; display:flex; gap:10px; padding:5px 6px; border-radius:8px; }
+  nav.toc a:hover { background:rgba(0,174,239,.08); color:var(--zumba); }
+  nav.toc i { font-style:normal; color:var(--zumba); font-weight:700; font-variant-numeric:tabular-nums; }
+  section { border:1px solid var(--line); border-radius:16px; background:linear-gradient(160deg, rgba(0,174,239,.06), rgba(10,14,20,0)); padding:22px 20px; margin-bottom:20px; scroll-margin-top:16px; }
+  section h2 { font-size:19px; line-height:1.3; margin-bottom:10px; display:flex; gap:10px; align-items:baseline; }
+  section h2 i { font-style:normal; color:var(--pink); font-weight:800; font-size:15px; }
+  section p { color:#c7d2dc; margin-bottom:10px; }
+  section p:last-child { margin-bottom:0; }
+  .plain { border-left:3px solid var(--zumba); padding-left:12px; }
+  ul.pt { list-style:none; margin:4px 0 10px; display:grid; gap:8px; }
+  ul.pt li { padding-left:22px; position:relative; color:#c7d2dc; }
+  ul.pt li::before { content:"›"; position:absolute; left:4px; color:var(--zumba); font-weight:800; }
+  ul.pt li b { color:var(--text); }
+  ol.howto { list-style:none; counter-reset:h; margin:4px 0 2px; display:grid; gap:10px; }
+  ol.howto li { counter-increment:h; position:relative; padding-left:34px; color:#c7d2dc; }
+  ol.howto li::before { content:counter(h); position:absolute; left:0; top:1px; width:24px; height:24px; border-radius:50%; background:rgba(0,174,239,.14); color:var(--zumba); font-weight:800; font-size:14px; display:flex; align-items:center; justify-content:center; }
+  ol.howto li b { color:var(--text); }
+  .pill { display:inline-flex; align-items:center; min-height:44px; padding:0 22px; border-radius:999px; background:var(--zumba); color:#04121a; font-weight:700; text-decoration:none; margin-top:8px; }
+  .pill:hover { filter:brightness(1.1); }
+  .attrib { color:var(--dim); font-size:14px; margin-top:16px; }
+  .attrib a { color:var(--zumba); text-decoration:none; }
+  .attrib a:hover { text-decoration:underline; }
+  @media (min-width:600px){ main{ padding-top:64px; } section{ padding:26px 28px; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <a class="mark" href="/">
+      <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+        <path d="M20 3 L34 9 V21 C34 30 28 35 20 38 C12 35 6 30 6 21 V9 Z" stroke="#00AEEF" stroke-width="2.4"/>
+        <path d="M20 8 L30 12.5 V21 C30 27.5 25.5 31.5 20 33.8 C14.5 31.5 10 27.5 10 21 V12.5 Z" stroke="#FF3E8A" stroke-width="2"/>
+        <path d="M27 6 l1.6 3.4 3.4 1.2 -2.6 2.4 -1.4 3.6 -2.2-3 -3.4-1 2-3z" fill="#00AEEF"/>
+      </svg>
+      <span>FluxNimbusAi</span>
+    </a>
+    <a class="back" href="/">← Home</a>
+  </div>
+
+  <h1><em>$TANDA</em> Rewards Guide</h1>
+  <p class="lede"><strong>$TANDA makes TandaBill better to use — it never touches your bills.</strong></p>
+
+  <p class="law"><b>The short version:</b> bill settlement stays strictly USDC &amp; $WLD. $TANDA is an engagement and loyalty token, not money. It rewards good group habits and never takes part in what you owe or what you get paid.</p>
+
+  <nav class="toc" aria-label="Rewards sections">
+    <b>Jump to</b>
+    <ol>
+      <li><a href="#rewards"><i>1.</i> What $TANDA rewards</a></li>
+      <li><a href="#experience"><i>2.</i> How it improves your TandaBill</a></li>
+      <li><a href="#earn"><i>3.</i> How to earn</a></li>
+      <li><a href="#swap"><i>4.</i> Where to see or swap $TANDA</a></li>
+      <li><a href="#settlement"><i>5.</i> Settlement law</a></li>
+      <li><a href="#faq"><i>6.</i> Questions about security?</a></li>
+    </ol>
+  </nav>
+
+  <section id="rewards">
+    <h2><i>1.</i> What $TANDA rewards</h2>
+    <p class="plain">Good habits inside your group, nothing else.</p>
+    <ul class="pt">
+      <li><b>Weekly streaks.</b> Settle your bills on time, week after week, and your streak earns $TANDA.</li>
+      <li><b>Share rewards.</b> Bring real people into your circle. Each new member is verified as one unique human with World ID, and both of you earn when a genuine group forms.</li>
+      <li><b>Loyalty perks.</b> Circles that keep using TandaBill together unlock bonus rewards for everyone inside.</li>
+    </ul>
+  </section>
+
+  <section id="experience">
+    <h2><i>2.</i> How it improves your TandaBill experience</h2>
+    <ul class="pt">
+      <li><b>Faster circles.</b> Groups fill up sooner with real, verified people, so bills reach full participation quickly and settle without waiting.</li>
+      <li><b>Healthier escrow flow.</b> On-time habits mean fewer stalled bills, and money moves in and out of escrow the way it should: promptly and completely.</li>
+      <li><b>Proof of real humans.</b> Because rewards only attach to World ID-verified people, your circle stays full of friends and family, not bots or throwaway accounts.</li>
+    </ul>
+  </section>
+
+  <section id="earn">
+    <h2><i>3.</i> How to earn</h2>
+    <ol class="howto">
+      <li><b>Settle on time.</b> Pay your share when the bill asks for it, every week.</li>
+      <li><b>Invite people you actually know.</b> Real members with World ID count; duplicates and bots earn nothing.</li>
+      <li><b>Stay active with your circle.</b> Consistent, honest use is what builds streaks and unlocks loyalty perks.</li>
+    </ol>
+    <p style="margin-top:10px">There is nothing to buy and nothing to stake. $TANDA only shows up as a thank-you for using the app well.</p>
+  </section>
+
+  <section id="swap">
+    <h2><i>4.</i> Where to see or swap $TANDA</h2>
+    <p>You always see your balance inside TandaBill, right next to your activity. If you would like to do more with it, $TANDA is listed on World Chain's Fusion Launchpad, and that step is entirely optional.</p>
+    <p><b>You never need $TANDA to use TandaBill.</b> Every feature of the app works exactly the same with a balance of zero.</p>
+  </section>
+
+  <section id="settlement">
+    <h2><i>5.</i> Settlement law</h2>
+    <p class="plain">Bill settlement stays strictly USDC &amp; $WLD. $TANDA is an engagement and loyalty token, not money.</p>
+    <ul class="pt">
+      <li><b>Two tokens move real value, and only two:</b> USDC and $WLD, on World Chain (chain 480).</li>
+      <li><b>Every settlement is public.</b> Each bill produces a receipt you can check yourself on Worldscan, anytime.</li>
+      <li><b>Rewards never touch the money.</b> $TANDA sits beside your bills, never inside them. It cannot change what you owe or what you receive.</li>
+      <li><b>72-hour refund guarantee.</b> Money is never held longer than 72 hours: if a settlement does not complete, your exact deposit comes back to you.</li>
+    </ul>
+  </section>
+
+  <section id="faq">
+    <h2><i>6.</i> Want the deeper answers?</h2>
+    <p>How escrow works, what your wallet signs, and how to verify any payment on-chain are covered in our <a href="/tandabill/faq" style="color:var(--zumba)">Security &amp; Technical FAQ</a>.</p>
+    <p><a class="pill" href="/tandabill/faq">Security &amp; Technical FAQ →</a></p>
+    <p class="attrib">A FluxNimbusAi project · <a href="https://fluxnimbusai.com">fluxnimbusai.com</a></p>
+  </section>
+</main>
+</body>
+</html>

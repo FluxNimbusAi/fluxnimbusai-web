@@ -1,0 +1,34 @@
+{
+  "redirects": [
+    {
+      "source": "/TandaBill/FAQs",
+      "destination": "/tandabill/faq",
+      "permanent": true
+    },
+    {
+      "source": "/TandaBill/faqs",
+      "destination": "/tandabill/faq",
+      "permanent": true
+    },
+    {
+      "source": "/tandabill/FAQs",
+      "destination": "/tandabill/faq",
+      "permanent": true
+    },
+    {
+      "source": "/tandabill/faqs",
+      "destination": "/tandabill/faq",
+      "permanent": true
+    },
+    {
+      "source": "/TandaBill/FAQs/",
+      "destination": "/tandabill/faq",
+      "permanent": true
+    },
+    {
+      "source": "/tandabill/faq.html",
+      "destination": "/tandabill/faq",
+      "permanent": true
+    }
+  ]
+}

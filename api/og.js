@@ -26,8 +26,7 @@ function tree(b) {
       { type: "div", props: { style: { display: "flex", alignItems: "center", marginLeft: "auto", fontSize: "26px", color: "#7ee2a8", border: "2px solid #1f3a2f", borderRadius: "999px", padding: "10px 26px" }, children: [col({ t: "SETTLED", s: 26, c: "#7ee2a8" })] } } ] } },
     { type: "div", props: { style: { display: "flex", flexDirection: "column", marginTop: "70px", gap: "20px" }, children: [
       col({ t: b.headline, s: 72 }), col({ t: b.sub, s: 36, c: "#9fb0c0" }) ] } },
-    { type: "div", props: { style: { display: "flex", marginTop: "auto", gap: "40px", fontSize: "26px", color: "#9fb0c0" }, children: [
-      col({ t: b.seats, s: 26, c: "#9fb0c0" }), col({ t: b.when, s: 26, c: "#9fb0c0" }) ] } },
+    { type: "div", props: { style: { display: "flex", marginTop: "auto" } , children: [] } },
     { type: "div", props: { style: { display: "flex", marginTop: "22px", fontSize: "26px", color: "#5b6b7b" }, children: [
       col({ t: "tandabill.world", s: 26, c: "#5b6b7b" }) ] } },
   ] } };

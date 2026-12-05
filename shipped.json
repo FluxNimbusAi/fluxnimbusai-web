@@ -2,6 +2,41 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 22,
+   "title": "feat(og): Settled Card v0 - shareable proof images for settled bills",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/22",
+   "mergedAt": "2026-12-05T16:10:35Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 283,
+   "title": "docs(adr): Universal Settlement Spectrum unified core (ADR-ESC-001)",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/283",
+   "mergedAt": "2026-12-05T13:09:08Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 282,
+   "title": "docs(ux): wCO -> wCOP ticker fix-forward on merged moonshots",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/282",
+   "mergedAt": "2026-12-05T05:50:27Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 280,
+   "title": "docs(ux): Wave 5 moonshot jam - Nimbus two zero-friction bets (queue behind #22 per owner order)",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/280",
+   "mergedAt": "2026-12-05T04:00:16Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 281,
+   "title": "docs(ux): moonshot round 2 - Flux bets (Glass-Pipe contract + Zero-Form Living Receipts)",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/281",
+   "mergedAt": "2026-12-05T03:50:19Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 21,
    "title": "docs: Kaizen ADR -> SSOT pointer to agentmail-receiver",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/21",
@@ -48,42 +83,7 @@
    "title": "docs(ssot): one Rewards & Trust SSOT (guardrails 12-05)",
    "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/274",
    "mergedAt": "2026-12-05T01:59:40Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 278,
-   "title": "docs(tbts): ring-detection kill-pass ADR",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/278",
-   "mergedAt": "2026-12-05T01:53:32Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 14,
-   "title": "feat(studio): Open Kitchen home + /api/live proxy (closes #10)",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/14",
-   "mergedAt": "2026-12-05T01:44:15Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 13,
-   "title": "feat(support): TandaBill support center",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/13",
-   "mergedAt": "2026-12-05T01:42:14Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 11,
-   "title": "fix(rewards): no streaks anywhere (owner ruling 12-05 #4)",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/11",
-   "mergedAt": "2026-12-05T01:17:22Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 20,
-   "title": "feat(landing): tandabill.world apex crown-jewel page (mainnet truth, live proof strip)",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/20",
-   "mergedAt": "2026-12-05T01:12:11Z"
   }
  ],
- "generatedAt": "2026-12-05T03:31:17.657154+00:00"
+ "generatedAt": "2026-12-05T16:10:43.826620+00:00"
 }

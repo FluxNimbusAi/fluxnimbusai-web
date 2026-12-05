@@ -2,6 +2,20 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 19,
+   "title": "docs(adr): Kaizen intake architecture v1 (5-gate, shadow-draft)",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/19",
+   "mergedAt": "2026-12-05T03:05:42Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 279,
+   "title": "docs(ux): UX Bet Ideas - charter item 4 (docs-only, freeze-compliant)",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/279",
+   "mergedAt": "2026-12-05T03:02:31Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 18,
    "title": "fix(home): live strip points to /proofs, wall footer says Live from GitHub",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/18",
@@ -69,21 +83,7 @@
    "title": "feat(tandabill): product hub page /tandabill/",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/9",
    "mergedAt": "2026-12-05T01:01:22Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 268,
-   "title": "fix(bill-page): gate dev console behind ?dev + truncate address",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/268",
-   "mergedAt": "2026-12-05T00:22:29Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 267,
-   "title": "docs: USER_VALUE_CHARTER  feedback pipeline + rewards doctrine (owner directive)",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/267",
-   "mergedAt": "2026-12-05T00:03:33Z"
   }
  ],
- "generatedAt": "2026-12-05T02:58:29.919474+00:00"
+ "generatedAt": "2026-12-05T03:05:51.025375+00:00"
 }

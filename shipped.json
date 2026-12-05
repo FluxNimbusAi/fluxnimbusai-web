@@ -2,6 +2,20 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 24,
+   "title": "build(og): exact-pin resvg + satori (drift bound)",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/24",
+   "mergedAt": "2026-12-05T16:50:03Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 274,
+   "title": "docs(bridge): amendment 3  unified truth habits",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/274",
+   "mergedAt": "2026-12-05T16:44:01Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 23,
    "title": "fix(og): amounts+dates off the card FACE (post-#22 hot-fix)",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/23",
@@ -69,21 +83,7 @@
    "title": "fix(home): live strip points to /proofs, wall footer says Live from GitHub",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/18",
    "mergedAt": "2026-12-05T02:58:19Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 16,
-   "title": "feat(hub): trust, support & kaizen hub v2 (PR_3)",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/16",
-   "mergedAt": "2026-12-05T02:50:43Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 17,
-   "title": "fix(feed): authenticated + fail-closed shipped-feed (owner 20:55 item 1)",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/17",
-   "mergedAt": "2026-12-05T02:19:27Z"
   }
  ],
- "generatedAt": "2026-12-05T16:30:03.225188+00:00"
+ "generatedAt": "2026-12-05T16:50:12.720904+00:00"
 }

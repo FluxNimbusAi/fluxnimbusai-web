@@ -2,6 +2,13 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 21,
+   "title": "docs: Kaizen ADR -> SSOT pointer to agentmail-receiver",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/21",
+   "mergedAt": "2026-12-05T03:31:10Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 19,
    "title": "docs(adr): Kaizen intake architecture v1 (5-gate, shadow-draft)",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/19",
@@ -76,14 +83,7 @@
    "title": "feat(landing): tandabill.world apex crown-jewel page (mainnet truth, live proof strip)",
    "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/20",
    "mergedAt": "2026-12-05T01:12:11Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 9,
-   "title": "feat(tandabill): product hub page /tandabill/",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/9",
-   "mergedAt": "2026-12-05T01:01:22Z"
   }
  ],
- "generatedAt": "2026-12-05T03:05:51.025375+00:00"
+ "generatedAt": "2026-12-05T03:31:17.657154+00:00"
 }

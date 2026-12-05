@@ -1,0 +1,311 @@
+(() => {
+  const FALLBACK_SNAPSHOT = {
+    schema: "tandabuild-proof-widget/v1",
+    generated_at: "2026-12-05T18:22:00Z",
+    source_ledger: "handoff/from_ag/tandabuild_ledger_r2/tandabuild_manifest.json",
+    studio: "FluxNimbusAi · TandaBill",
+    chain_id: 480,
+    chain_name: "World Chain Mainnet",
+    chain_status: "LIVE",
+    settled_proofs: "6/6",
+    proofs_url: "https://app.tandabill.world/proofs",
+    totals: {
+      verified_runs: 15,
+      verified_artifacts: 92,
+      transit_mismatches: 0,
+      html_xss_sinks: 0
+    },
+    recent_runs: [
+      {
+        task_id: "ag_task_v2_polish_r1",
+        verdict: "PASS_ALL_GATES_ZERO_DEFECTS",
+        artifact_count: 7,
+        report_sha256: "eee84432092905a65f8b97721e5010e9ab9b285950af7298b714f8568e4c5795",
+        ts: "2026-12-05T18:06:24Z"
+      },
+      {
+        task_id: "v2_polish_hardened_r4",
+        verdict: "PASS_V23_SECURITY_AND_CRAFT_HARDENED_ZERO_DEFECTS",
+        artifact_count: 7,
+        report_sha256: "e28f9afc25b44127cbeb694a003192cf636dde168e4f759ff682d5c38c9d5735",
+        ts: "2026-12-05T17:38:55Z"
+      },
+      {
+        task_id: "tandabuild_ledger_r1",
+        verdict: "PASS_UNIFIED_LEDGER_75_ARTIFACTS_ZERO_MISMATCHES",
+        artifact_count: 3,
+        report_sha256: "a2deb38cb3719fe6557fa577f69a461b41dbe630c91e807694747b8ea26ab3eb",
+        ts: "2026-12-05T17:30:49Z"
+      },
+      {
+        task_id: "ag_vis_r5_run2",
+        verdict: "AG_VIS_5_PROD_STALE_VS_F809D5C__PROD_TANDABILL_TW22_LIVE_POLISH_REMAINS",
+        artifact_count: 6,
+        report_sha256: "a2e17d7be966f9bc868777e788ca49d5d3eb65acd68c6cfbaf2b281d03ec4314",
+        ts: "2026-12-05T17:30:13Z"
+      },
+      {
+        task_id: "v2_proof_of_excellence_r3",
+        verdict: "PASS_V22_PROOF_OF_EXCELLENCE_ZERO_DEFECTS",
+        artifact_count: 8,
+        report_sha256: "cfc410cb29d38e741fbaabfac0f7526fc337f888f52d1042ffc579dae7e36474",
+        ts: "2026-12-05T17:15:33Z"
+      }
+    ]
+  };
+
+  const PIPE_MODES = {
+    split: {
+      feeLabel: "12¢ flat fee",
+      principalTitle: "Dinner Split · $16.00 share",
+      principalBadge: "100% protected",
+      principalBody: "Held safely until everyone settles; 1-tap 100% pull-back if stalled past 72h.",
+      feeTitle: "Everyday Split · 12¢ flat",
+      feeBadge: "Fixed micro-fee",
+      feeBody: "Added cleanly above your share - never skimmed from payouts or refunds.",
+      poolTitle: "Community Payback Pool",
+      poolBadge: "Never self-paid",
+      poolBody: "Routed across active verified community members; never paid back to yourself."
+    },
+    milestone: {
+      feeLabel: "$5 flat fee",
+      principalTitle: "Contractor Milestone · $15,000.00",
+      principalBadge: "100% protected",
+      principalBody: "Released only when named approvers sign; 1-tap treasury recovery after 72h.",
+      feeTitle: "Contractor Milestone · $5 flat",
+      feeBadge: "Predictable flat fee",
+      feeBody: "One flat $5 fee regardless of milestone size - zero percentage skims.",
+      poolTitle: "Community Payback Pool",
+      poolBadge: "Never self-paid",
+      poolBody: "Routed straight into shared community payback rewards; never paid back to yourself."
+    }
+  };
+
+  const state = {
+    snapshot: FALLBACK_SNAPSHOT,
+    pipeMode: "split",
+    copiedSha: null,
+    trailOpen: false
+  };
+
+  const rootEl = document.getElementById("swarmProofRoot");
+
+  function el(tag, props = {}, ...children) {
+    const node = document.createElement(tag);
+    for (const [key, val] of Object.entries(props)) {
+      if (val === undefined || val === null || val === false) continue;
+      if (key === "className") node.className = val;
+      else if (key === "id") node.id = val;
+      else if (key === "open") node.open = Boolean(val);
+      else if (key === "type") node.type = val;
+      else if (key.startsWith("on") && typeof val === "function") {
+        node.addEventListener(key.slice(2).toLowerCase(), val);
+      } else {
+        node.setAttribute(key, String(val));
+      }
+    }
+    for (const child of children.flat()) {
+      if (child === null || child === undefined || child === false) continue;
+      if (typeof child === "string" || typeof child === "number") {
+        node.appendChild(document.createTextNode(String(child)));
+      } else {
+        node.appendChild(child);
+      }
+    }
+    return node;
+  }
+
+  function makeMetricCard(value, label, isGreen = false) {
+    return el(
+      "div",
+      { className: isGreen ? "metric-card is-green" : "metric-card" },
+      el("span", { className: "metric-value" }, value),
+      el("span", { className: "metric-label" }, label)
+    );
+  }
+
+  function makePipeStep(stepNum, badge, title, body) {
+    return el(
+      "div",
+      { className: "pipe-step" },
+      el(
+        "div",
+        { className: "pipe-step-top" },
+        el("span", { className: "pipe-step-num" }, stepNum),
+        el("span", { className: "pipe-step-badge" }, badge)
+      ),
+      el("span", { className: "pipe-step-title" }, title),
+      el("span", { className: "pipe-step-body" }, body)
+    );
+  }
+
+  function render() {
+    if (!rootEl) return;
+    const snap = state.snapshot;
+    const mode = PIPE_MODES[state.pipeMode] || PIPE_MODES.split;
+    const shortSha = (hex) => (hex ? `${hex.slice(0, 12)}…${hex.slice(-8)}` : "");
+
+    const header = el(
+      "div",
+      { className: "widget-head" },
+      el("span", { className: "eyebrow" }, "BUILT BY TANDASWARM"),
+      el("h1", { className: "widget-title" }, "Cryptographic Swarm Build & Proof Ledger"),
+      el(
+        "p",
+        { className: "widget-subtitle" },
+        `Live audited receipts from ${snap.totals.verified_runs} Swarm runs, ${snap.totals.verified_artifacts} SHA-256 verified artifacts, and ${snap.settled_proofs} settled World Chain (${snap.chain_id}) proofs.`
+      )
+    );
+
+    const metrics = el(
+      "div",
+      { className: "metric-grid", role: "region", "aria-label": "Verified Swarm Metrics" },
+      makeMetricCard(String(snap.totals.verified_runs), "Verified Swarm Runs"),
+      makeMetricCard(String(snap.totals.verified_artifacts), "SHA-256 Artifacts"),
+      makeMetricCard(String(snap.totals.transit_mismatches), "Transit Mismatches", true),
+      makeMetricCard(String(snap.totals.html_xss_sinks), "DOM XSS Sinks", true)
+    );
+
+    const glassPipe = el(
+      "section",
+      { className: "pipe-panel", "aria-label": "Community Payback Glass Pipe" },
+      el(
+        "div",
+        { className: "pipe-head" },
+        el(
+          "div",
+          {},
+          el("h2", { className: "pipe-title" }, "Glass Pipe: Where Every Cent Goes"),
+          el(
+            "p",
+            { className: "pipe-desc" },
+            "No hidden spreads, no wallet login required to verify, and flat fees never paid back to yourself."
+          )
+        )
+      ),
+      el(
+        "div",
+        { className: "pipe-toggle-row", role: "tablist", "aria-label": "Fee tier examples" },
+        el(
+          "button",
+          {
+            id: "pipeSplitBtn",
+            className: `pipe-mode-btn ${state.pipeMode === "split" ? "is-active" : ""}`,
+            type: "button",
+            role: "tab",
+            "aria-selected": state.pipeMode === "split" ? "true" : "false",
+            onClick: () => {
+              state.pipeMode = "split";
+              render();
+            }
+          },
+          "Everyday Split · 12¢"
+        ),
+        el(
+          "button",
+          {
+            id: "pipeMilestoneBtn",
+            className: `pipe-mode-btn ${state.pipeMode === "milestone" ? "is-active" : ""}`,
+            type: "button",
+            role: "tab",
+            "aria-selected": state.pipeMode === "milestone" ? "true" : "false",
+            onClick: () => {
+              state.pipeMode = "milestone";
+              render();
+            }
+          },
+          "Contractor Milestone · $5"
+        )
+      ),
+      el(
+        "div",
+        { className: "pipe-steps" },
+        makePipeStep("Step 1 · Protected Principal", mode.principalBadge, mode.principalTitle, mode.principalBody),
+        makePipeStep("Step 2 · Flat Fee", mode.feeBadge, mode.feeTitle, mode.feeBody),
+        makePipeStep("Step 3 · Community Route", mode.poolBadge, mode.poolTitle, mode.poolBody)
+      )
+    );
+
+    const trailRows = snap.recent_runs.map((run, idx) => {
+      const copied = state.copiedSha === run.report_sha256;
+      return el(
+        "div",
+        { className: "trail-row" },
+        el(
+          "div",
+          { className: "trail-meta" },
+          el("span", { className: "trail-id" }, `${run.task_id} (${run.artifact_count} files)`),
+          el("span", { className: "trail-verdict" }, run.verdict),
+          el("span", { className: "trail-sha" }, `sha256: ${shortSha(run.report_sha256)}`)
+        ),
+        el(
+          "button",
+          {
+            id: `copyShaBtn_${idx}`,
+            className: copied ? "copy-sha-btn is-copied" : "copy-sha-btn",
+            type: "button",
+            onClick: () => {
+              if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(run.report_sha256).catch(() => {});
+              }
+              state.copiedSha = run.report_sha256;
+              state.trailOpen = true;
+              render();
+            }
+          },
+          copied ? "Copied ✓" : "Copy SHA"
+        )
+      );
+    });
+
+    const trailDisclosure = el(
+      "details",
+      {
+        id: "verifiedTrailDetails",
+        className: "trail-disclosure",
+        open: state.trailOpen,
+        onToggle: (e) => {
+          state.trailOpen = Boolean(e.currentTarget.open);
+        }
+      },
+      el(
+        "summary",
+        { id: "verifiedTrailSummary", className: "trail-summary" },
+        el("span", {}, `Verified Build Trail (${snap.recent_runs.length} latest SHA-256 receipts)`),
+        el("span", { className: "trail-chevron", "aria-hidden": "true" }, "▾")
+      ),
+      el("div", { className: "trail-list" }, ...trailRows)
+    );
+
+    const cta = el(
+      "a",
+      {
+        id: "openChainProofsCta",
+        className: "cta-primary",
+        href: snap.proofs_url,
+        target: "_blank",
+        rel: "noopener noreferrer"
+      },
+      `Open Live Chain ${snap.chain_id} Proofs (${snap.settled_proofs} settled) ↗`
+    );
+
+    rootEl.replaceChildren(header, metrics, glassPipe, trailDisclosure, cta);
+  }
+
+  async function init() {
+    try {
+      const resp = await fetch("./proof_snapshot.json", { cache: "no-store" });
+      if (resp.ok) {
+        const data = await resp.json();
+        if (data && data.totals && Array.isArray(data.recent_runs)) {
+          state.snapshot = data;
+        }
+      }
+    } catch (_) {
+      // Fall back cleanly to inline verified snapshot when opened via file://
+    }
+    render();
+  }
+
+  init();
+})();

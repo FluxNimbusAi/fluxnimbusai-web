@@ -1,0 +1,54 @@
+{
+  "schema": "tandabuild-proof-widget/v1",
+  "generated_at": "2026-12-05T18:22:00Z",
+  "source_ledger": "handoff/from_ag/tandabuild_ledger_r2/tandabuild_manifest.json",
+  "studio": "FluxNimbusAi · TandaBill",
+  "chain_id": 480,
+  "chain_name": "World Chain Mainnet",
+  "chain_status": "LIVE",
+  "settled_proofs": "6/6",
+  "proofs_url": "https://app.tandabill.world/proofs",
+  "totals": {
+    "verified_runs": 15,
+    "verified_artifacts": 92,
+    "transit_mismatches": 0,
+    "html_xss_sinks": 0
+  },
+  "recent_runs": [
+    {
+      "task_id": "ag_task_v2_polish_r1",
+      "verdict": "PASS_ALL_GATES_ZERO_DEFECTS",
+      "artifact_count": 7,
+      "report_sha256": "eee84432092905a65f8b97721e5010e9ab9b285950af7298b714f8568e4c5795",
+      "ts": "2026-12-05T18:06:24Z"
+    },
+    {
+      "task_id": "v2_polish_hardened_r4",
+      "verdict": "PASS_V23_SECURITY_AND_CRAFT_HARDENED_ZERO_DEFECTS",
+      "artifact_count": 7,
+      "report_sha256": "e28f9afc25b44127cbeb694a003192cf636dde168e4f759ff682d5c38c9d5735",
+      "ts": "2026-12-05T17:38:55Z"
+    },
+    {
+      "task_id": "tandabuild_ledger_r1",
+      "verdict": "PASS_UNIFIED_LEDGER_75_ARTIFACTS_ZERO_MISMATCHES",
+      "artifact_count": 3,
+      "report_sha256": "a2deb38cb3719fe6557fa577f69a461b41dbe630c91e807694747b8ea26ab3eb",
+      "ts": "2026-12-05T17:30:49Z"
+    },
+    {
+      "task_id": "ag_vis_r5_run2",
+      "verdict": "AG_VIS_5_PROD_STALE_VS_F809D5C__PROD_TANDABILL_TW22_LIVE_POLISH_REMAINS",
+      "artifact_count": 6,
+      "report_sha256": "a2e17d7be966f9bc868777e788ca49d5d3eb65acd68c6cfbaf2b281d03ec4314",
+      "ts": "2026-12-05T17:30:13Z"
+    },
+    {
+      "task_id": "v2_proof_of_excellence_r3",
+      "verdict": "PASS_V22_PROOF_OF_EXCELLENCE_ZERO_DEFECTS",
+      "artifact_count": 8,
+      "report_sha256": "cfc410cb29d38e741fbaabfac0f7526fc337f888f52d1042ffc579dae7e36474",
+      "ts": "2026-12-05T17:15:33Z"
+    }
+  ]
+}

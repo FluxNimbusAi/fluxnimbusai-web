@@ -28,8 +28,8 @@ function tree(b) {
       col({ t: b.headline, s: 72 }), col({ t: b.sub, s: 36, c: "#9fb0c0" }) ] } },
     { type: "div", props: { style: { display: "flex", marginTop: "auto", gap: "40px", fontSize: "26px", color: "#9fb0c0" }, children: [
       col({ t: b.seats, s: 26, c: "#9fb0c0" }), col({ t: b.when, s: 26, c: "#9fb0c0" }) ] } },
-    { type: "div", props: { style: { display: "flex", marginTop: "22px", fontSize: "24px", color: "#5b6b7b" }, children: [
-      col({ t: `public receipt ${b.tx}  ·  worldscan.org  ·  tandabill.world`, s: 24, c: "#5b6b7b" }) ] } },
+    { type: "div", props: { style: { display: "flex", marginTop: "22px", fontSize: "26px", color: "#5b6b7b" }, children: [
+      col({ t: "tandabill.world", s: 26, c: "#5b6b7b" }) ] } },
   ] } };
 }
 

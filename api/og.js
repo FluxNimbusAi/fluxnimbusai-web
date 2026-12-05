@@ -1,0 +1,47 @@
+// Settled Card OG generator (v0) - ADR-ESC-001 Proof of Value surface
+// GET /api/og?bill=B -> 1200x630 PNG share card for a SETTLED mainnet bill.
+// Data law (swarm): every figure copied from proofs/mainnet480_settlement_receipts.json
+// (FluxNimbusAi/tanda-sync) and RPC-verified txs - never from memory. Regenerate
+// BILL dataset via scripts when new bills settle; unknown bill -> 404, never a fake.
+import satori from "satori";
+import { Resvg } from "@resvg/resvg-js";
+
+import fs from "fs";
+const FONT = Promise.resolve(fs.readFileSync(new URL("./fonts/Inter-Regular.ttf", import.meta.url)).buffer);
+
+// ground truth, 2026-12-04, chain 480 (file: proofs/mainnet480_settlement_receipts.json)
+const BILLS = {
+  B: { headline: "Dinner, split 2 ways. 0.10 USDC each.", sub: "Nobody chased anybody. It just settled.",
+       tx: "0x42a0...adbb", block: 38531701, seats: "2 of 2 seats confirmed", when: "Dec 4, 2026" },
+  C: { headline: "The trip tab, squared. 0.20 $WLD each.", sub: "Held by the bill itself, not by a person.",
+       tx: "0xdd72...a603", block: 38531729, seats: "2 of 2 seats confirmed", when: "Dec 4, 2026" },
+};
+
+function tree(b) {
+  const col = c => ({ type: "span", props: { style: { fontSize: c.s, color: c.c || "#e6edf3", letterSpacing: c.l || 0 }, children: c.t } });
+  return { type: "div", props: { style: { width: "100%", height: "100%", display: "flex", flexDirection: "column", background: "linear-gradient(160deg,#0d1117 0%,#101823 60%,#0d1420 100%)", color: "#e6edf3", fontFamily: "Inter", padding: "64px", boxSizing: "border-box" }, children: [
+    { type: "div", props: { style: { display: "flex", alignItems: "center", gap: "18px" }, children: [
+      { type: "div", props: { style: { width: "54px", height: "54px", borderRadius: "14px", border: "3px solid #e8c86a", display: "flex", alignItems: "center", justifyContent: "center", color: "#e8c86a", fontSize: "30px" }, children: [col({ t: "T", s: 30 })] } },
+      col({ t: "TandaBill", s: 34, l: 1 }),
+      { type: "div", props: { style: { marginLeft: "auto", fontSize: "26px", color: "#7ee2a8", border: "2px solid #1f3a2f", borderRadius: "999px", padding: "10px 26px" }, children: [col({ t: "SETTLED", s: 26, c: "#7ee2a8" })] } } ] } },
+    { type: "div", props: { style: { display: "flex", flexDirection: "column", marginTop: "70px", gap: "20px" }, children: [
+      col({ t: b.headline, s: 72 }), col({ t: b.sub, s: 36, c: "#9fb0c0" }) ] } },
+    { type: "div", props: { style: { display: "flex", marginTop: "auto", gap: "40px", fontSize: "26px", color: "#9fb0c0" }, children: [
+      col({ t: b.seats, s: 26, c: "#9fb0c0" }), col({ t: b.when, s: 26, c: "#9fb0c0" }) ] } },
+    { type: "div", props: { style: { display: "flex", marginTop: "22px", fontSize: "24px", color: "#5b6b7b" }, children: [
+      col({ t: `public receipt ${b.tx}  ·  worldscan.org  ·  tandabill.world`, s: 24, c: "#5b6b7b" }) ] } },
+  ] } };
+}
+
+export default async function handler(req, res) {
+  const bill = String(req.query.bill || "").toUpperCase();
+  if (!BILLS[bill]) { res.status(404).json({ error: "no settled bill by that id" }); return; }
+  try {
+    const font = await FONT;
+    const svg = await satori(tree(BILLS[bill]), { width: 1200, height: 630, fonts: [{ name: "Inter", data: font, weight: 400, style: "normal" }] });
+    const png = Buffer.from(new Resvg(svg, { fitTo: { mode: "width", value: 1200 } }).render().asPng());
+    res.setHeader("Content-Type", "image/png");
+    res.setHeader("Cache-Control", "public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800");
+    res.status(200).send(png);
+  } catch (e) { res.status(500).json({ error: "render_failed" }); }
+}

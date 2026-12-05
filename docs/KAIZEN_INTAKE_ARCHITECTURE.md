@@ -63,13 +63,34 @@ Outbound builder accepts ONLY the allowlisted public_reply field from the dossie
 - No numeric scores, stars, or automatic $TANDA on receipt. Appreciation is post-ship, deduplicated, human-gated.
 - Hard daily LLM triage budget cap (config: KI_DAILY_TOKEN_CAP); over-cap mail queues, never burns compute; flood = queue + alert, not spend.
 
-## DNS / wiring for support@fluxnimbusai.com (owner-hands, one-time)
-Cloudflare dashboard -> fluxnimbusai.com -> Email Routing (add records automatically if prompted):
-1. MX    @  priority 1  -> route.mx.cloudflare.net
-2. TXT    @  "v=spf1 include:_spf.mx.cloudflare.net ~all"     (Email Routing adds as TXT for mail._domainkey flow)
-3. TXT    _dmarc.       -> v=DMARC1; p=quarantine; rua=mailto:postmaster@fluxnimbusai.com  (console offers to generate)
-Then in AgentMail console connect support@fluxnimbusai.com as the send/receive identity (domain-verified via the TXT record AgentMail displays), and point the existing webhook at our listener URL for inbox_id support@fluxnimbusai.com.
-Shadow-draft mode: first 48h all Tier-1/2 replies land in kaizen_outbox/ for owner eyeball; auto-send stays OFF until owner says GO.
+## DNS / wiring for support@fluxnimbusai.com (owner ruling 2026-12-05, supersedes Cloudflare lane)
+
+AgentMail NATIVE custom domain (free tier includes 1 domain + 3 inboxes). No
+Cloudflare Email Routing, no worker queues, no new open ports:
+
+1. AgentMail console -> Domains -> verify fluxnimbusai.com. AgentMail shows the
+   exact records (DKIM selector TXT/CNAME + SPF include + MX for its pod).
+   Add them in the Cloudflare DNS console as pure records (zone stays on CF;
+   only mail routes to AgentMail).
+2. Create the support@fluxnimbusai.com inbox under the verified domain
+   (uses 1 of the 3 inbox slots; frees the unused @agentmail.to one).
+3. Ingest = AgentMail WebSockets (preferred): ONE persistent OUTBOUND WSS from
+   the PC listener (kaizen/ws_listener.py in FluxNimbusAi/agentmail-receiver,
+   PR #5) subscribed to the support inbox only. Signed webhooks (Svix) remain
+   an alternative transport; WS needs no public URL at all.
+
+Recommended DMARC (if absent): TXT _dmarc -> v=DMARC1; p=quarantine; pct=100; rua=mailto:postmaster@fluxnimbusai.com
+
+Isolation law (binding): valorcorp@agentmail.to is reserved for internal
+GitHub/Vercel CI alerts and is NEVER subscribed by the kaizen listener; the
+code asserts this at startup. Untrusted user mail and internal alert mail
+never share a queue.
+
+Implementation home: FluxNimbusAi/agentmail-receiver /kaizen (owner directive
+2026-12-05 "build on existing repo"): gate0.py airlock, outbound.py Gate-4
+guard, ws_listener.py ingest, all selftested offline; this repo keeps the
+public docs copy plus the support form door. Shadow-draft mode (48h) and the
+auto-send lock-until-GO stand exactly as written above.
 
 ## Verification receipts required before live outbound
 - Svix self-loop probe: send to support@ -> verified log line with message_id (delivery proof, not enabled:true).

@@ -132,7 +132,7 @@
 
   <section aria-labelledby="h-shipped">
     <h2 id="h-shipped">Shipped this week</h2>
-    <ul class="feed">
+    <ul class="feed" id="shipped-feed">
       <li><span class="tag">merged</span><a href="https://github.com/FluxNimbusAi/tanda-miniapp/pull/261">Explorer census floor: totals, header chrome, honest copy</a><span class="src">tanda-miniapp #261</span></li>
       <li><span class="tag">merged</span><a href="https://github.com/FluxNimbusAi/tanda-miniapp/pull/268">Dev console gated behind a hidden flag on the bill page</a><span class="src">tanda-miniapp #268</span></li>
       <li><span class="tag open">open</span><a href="https://github.com/FluxNimbusAi/tandabill-website/pull/20">tandabill.world apex landing page with a live proof strip</a><span class="src">tandabill-website #20</span></li>
@@ -160,6 +160,28 @@
       document.getElementById("c-block").textContent = String(block);
     })
     .catch(function () { /* counters stay as the static "Live on World Chain" fallback */ });
+})();
+
+/* Shipped feed progressive enhancement: /api/shipped (server-side GitHub, 60-min
+   edge cache) replaces the static fallback list when it returns; any failure
+   leaves the hand-verified static entries untouched. */
+(function(){
+  var ul=document.getElementById('shipped-feed');
+  if(!ul)return;
+  fetch('/api/shipped',{headers:{accept:'application/json'}})
+    .then(function(r){if(!r.ok)throw 0;return r.json();})
+    .then(function(j){
+      if(!j||!j.items||!j.items.length)return;
+      ul.innerHTML='';
+      j.items.forEach(function(it){
+        var li=document.createElement('li');
+        var tag=document.createElement('span');tag.className='tag';tag.textContent='merged';
+        var a=document.createElement('a');a.href=it.url;a.textContent=it.title;
+        var src=document.createElement('span');src.className='src';src.textContent=it.repo+' #'+it.number;
+        li.appendChild(tag);li.appendChild(a);li.appendChild(src);ul.appendChild(li);
+      });
+    })
+    .catch(function(){});
 })();
 </script>
 </body>

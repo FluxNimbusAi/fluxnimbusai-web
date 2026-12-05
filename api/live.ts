@@ -1,7 +1,6 @@
-// Same-origin JSON proxy for the live ledger strip.
-// The browser never calls app.tandabill.world directly: that route sends no
-// Access-Control-Allow-Origin, and its repo is frozen during review (issue #10).
-// This function is the ONE place any page of fluxnimbusai.com reads chain stats.
+// Same-origin JSON proxy for the live ledger strip — Flux PR-1 ruling: STRICT
+// field allowlist; the page never talks to the miniapp API directly and never
+// receives any field we did not name here.
 interface LiveResponse {
   status(code: number): LiveResponse;
   setHeader(name: string, value: string): void;
@@ -9,6 +8,7 @@ interface LiveResponse {
 }
 
 const UPSTREAM = "https://app.tandabill.world/api/live-status";
+const ALLOW = ["indexed", "source", "chain_id", "bills_indexed", "bills_resolved", "blockNumber", "as_of"] as const;
 
 export default async function handler(_req: unknown, res: LiveResponse): Promise<void> {
   try {
@@ -16,11 +16,13 @@ export default async function handler(_req: unknown, res: LiveResponse): Promise
     if (!up.ok) {
       throw new Error("upstream status " + up.status);
     }
-    const body = await up.text();
-    JSON.parse(body); // pass through valid JSON verbatim; anything else is a failure
+    const raw = JSON.parse(await up.text()) as Record<string, unknown>;
+    const safe: Record<string, unknown> = {};
+    for (const k of ALLOW) if (raw[k] !== undefined) safe[k] = raw[k];
+    if (safe.bills_indexed === undefined) throw new Error("allowlist empty");
     res.setHeader("Content-Type", "application/json");
     res.setHeader("Cache-Control", "s-maxage=60, stale-while-revalidate=300");
-    res.status(200).send(body);
+    res.status(200).send(safe);
   } catch {
     res.setHeader("Content-Type", "application/json");
     res.status(503).send({ error: "upstream" });

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TandaBill Support · FluxNimbusAi</title>
-<meta name="description" content="Instant answers for TandaBill: missed payments, refunds, disputes, and the self-rescue guide that works even if we vanish. Email a human, get a ticket number and a personal reply within 24 hours.">
+<meta name="description" content="Zero-panic support for TandaBill: your money sits in each bill's own contract on World Chain, refunds need no permission from us, disputes run on public receipts, and the Swarm replies within 24 hours, escalating to human leadership when a decision needs a human.">
 <style>
   :root { --ink:#0a0e14; --panel:rgba(255,255,255,.035); --line:rgba(0,174,239,.25); --line2:rgba(255,62,138,.35); --zumba:#00AEEF; --pink:#FF3E8A; --text:#e6edf3; --dim:#8b98a5; }
   * { margin:0; padding:0; box-sizing:border-box; }
@@ -15,66 +15,63 @@
   .mark { display:flex; align-items:center; gap:10px; text-decoration:none; }
   .mark svg { width:30px; height:30px; }
   .mark span { font-weight:700; letter-spacing:.02em; color:var(--text); }
-  .back { color:var(--dim); text-decoration:none; font-size:14px; }
+  .back { color:var(--dim); text-decoration:none; font-size:14px; display:inline-flex; align-items:center; gap:6px; }
+  .back svg { width:14px; height:14px; }
   .back:hover { color:var(--zumba); }
   h1 { font-size:clamp(26px,7vw,36px); line-height:1.15; font-weight:800; margin-bottom:10px; }
   h1 em { font-style:normal; color:var(--zumba); }
-  .lede { color:var(--dim); font-size:17px; margin-bottom:18px; }
+  .lede { color:var(--dim); font-size:17px; margin-bottom:14px; }
   .lede strong { color:var(--text); font-weight:600; }
   .live { display:inline-flex; align-items:center; gap:9px; border:1px solid var(--line); border-radius:999px; background:rgba(10,14,20,.5); padding:7px 16px; font:13.5px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; color:var(--dim); margin-bottom:34px; }
   .live .dot { width:8px; height:8px; border-radius:50%; background:var(--zumba); animation:pulse 2.2s infinite; flex:none; }
   @keyframes pulse { 0%{box-shadow:0 0 0 0 rgba(0,174,239,.45);} 70%{box-shadow:0 0 0 8px rgba(0,174,239,0);} 100%{box-shadow:0 0 0 0 rgba(0,174,239,0);} }
-  section { border:1px solid var(--line); border-radius:16px; background:linear-gradient(160deg, rgba(0,174,239,.06), rgba(10,14,20,0)); padding:22px 20px; margin-bottom:20px; }
-  section h2 { font-size:19px; line-height:1.3; margin-bottom:10px; display:flex; gap:10px; align-items:baseline; }
-  section h2 i { font-style:normal; color:var(--pink); font-weight:800; font-size:15px; }
-  section p { color:#c7d2dc; margin-bottom:10px; }
-  section p:last-child { margin-bottom:0; }
+  h2.sec { font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--pink); margin:34px 0 12px; }
+  .card { border:1px solid var(--line); border-radius:16px; background:linear-gradient(160deg, rgba(0,174,239,.06), rgba(10,14,20,0)); padding:22px 20px; margin-bottom:20px; }
+  .card h2 { font-size:19px; line-height:1.3; margin-bottom:10px; }
+  .card p { color:#c7d2dc; margin-bottom:10px; }
+  .card p:last-child { margin-bottom:0; }
+  .card b { color:var(--text); }
+  .hero { border-color:var(--line2); background:linear-gradient(160deg, rgba(255,62,138,.07), rgba(10,14,20,0)); }
   .plain { border-left:3px solid var(--zumba); padding-left:12px; }
-  ul.pt { list-style:none; margin:4px 0 10px; display:grid; gap:8px; }
-  ul.pt li { padding-left:22px; position:relative; color:#c7d2dc; }
-  ul.pt li::before { content:"›"; position:absolute; left:4px; color:var(--zumba); font-weight:800; }
-  ul.pt li b { color:var(--text); }
-  ol.howto { list-style:none; counter-reset:h; margin:8px 0 2px; display:grid; gap:10px; }
-  ol.howto li { counter-increment:h; position:relative; padding-left:34px; color:#c7d2dc; }
-  ol.howto li::before { content:counter(h); position:absolute; left:0; top:1px; width:24px; height:24px; border-radius:50%; background:rgba(0,174,239,.14); color:var(--zumba); font-weight:800; font-size:14px; display:flex; align-items:center; justify-content:center; }
-  ol.howto li b { color:var(--text); }
-  a.inl { color:var(--zumba); text-decoration:none; }
-  a.inl:hover { text-decoration:underline; }
-  .mono { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
   details { border:1px solid var(--line); border-radius:16px; background:var(--panel); margin-bottom:14px; }
   details summary { list-style:none; cursor:pointer; display:flex; gap:10px; align-items:center; padding:15px 18px; min-height:54px; font-weight:700; font-size:16.5px; line-height:1.35; color:var(--text); }
   details summary::-webkit-details-marker { display:none; }
-  details summary i { font-style:normal; color:var(--pink); font-weight:800; font-size:14px; flex:none; }
   details summary::after { content:"+"; color:var(--zumba); font-size:24px; font-weight:700; line-height:1; margin-left:auto; flex:none; }
-  details[open] summary::after { content:"×"; }
+  details[open] summary::after { content:"\00D7"; }
   details[open] summary { border-bottom:1px solid rgba(0,174,239,.15); }
   details .a { padding:14px 18px 18px; }
   details .a p { color:#c7d2dc; margin-bottom:10px; }
   details .a p:last-child { margin-bottom:0; }
-  details.hero { border-color:var(--line2); background:linear-gradient(160deg, rgba(255,62,138,.07), rgba(10,14,20,0)); }
-  .chip { display:inline-block; border:1px solid var(--line2); border-radius:999px; background:rgba(255,62,138,.12); color:var(--pink); font-size:12px; font-weight:800; letter-spacing:.05em; text-transform:uppercase; padding:2px 10px; margin-left:auto; margin-right:8px; }
-  details.hero summary::after { margin-left:0; }
-  .ask { border:1px dashed rgba(139,152,165,.35); border-radius:12px; background:rgba(10,14,20,.5); padding:14px 16px; margin:12px 0; }
-  .subj { font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; color:var(--zumba); }
-  .subj .eg { display:block; color:var(--dim); font-size:13px; margin-top:2px; }
-  .law { border:1px solid var(--line2); border-radius:12px; background:rgba(255,62,138,.06); padding:13px 16px; margin:14px 0; color:#c7d2dc; }
-  .law b { color:var(--text); }
-  .note { font-size:14px; color:var(--dim); }
-  .said { border:1px solid rgba(139,152,165,.18); border-radius:12px; background:rgba(10,14,20,.5); padding:14px 16px; margin-bottom:12px; }
-  .said:last-of-type { margin-bottom:4px; }
-  .said p { margin-bottom:6px; }
-  .said p:last-child { margin-bottom:0; }
-  .said .q { color:var(--text); font-weight:600; }
-  .tag { font-size:11.5px; letter-spacing:.07em; text-transform:uppercase; color:var(--pink); font-weight:800; margin-right:8px; }
-  .tag.we { color:var(--zumba); }
-  .pill { display:inline-flex; align-items:center; min-height:44px; padding:0 22px; border-radius:999px; background:var(--zumba); color:#04121a; font-weight:700; text-decoration:none; margin-top:8px; }
-  .pill:hover { filter:brightness(1.1); }
-  .pill.ghost { background:transparent; color:var(--zumba); border:1px solid var(--line); }
-  .pills { display:flex; gap:16px; flex-wrap:wrap; margin-top:14px; }
-  footer { max-width:720px; margin:0 auto; padding:24px 20px 48px; color:var(--dim); font-size:14px; border-top:1px solid rgba(139,152,165,.15); }
+  a.inl { color:var(--zumba); text-decoration:none; }
+  a.inl:hover { text-decoration:underline; }
+  label { display:block; font-size:14px; font-weight:700; margin:14px 0 6px; }
+  input, textarea { width:100%; background:rgba(10,14,20,.55); border:1px solid rgba(139,152,165,.28); border-radius:12px; color:var(--text); font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; padding:12px 14px; }
+  input:focus, textarea:focus { outline:2px solid rgba(0,174,239,.55); outline-offset:1px; }
+  textarea { min-height:190px; resize:vertical; white-space:pre-wrap; }
+  .btns { display:grid; gap:12px; margin-top:16px; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; min-height:48px; padding:0 22px; border-radius:999px; border:0; background:var(--zumba); color:#04121a; font:700 15.5px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; cursor:pointer; text-decoration:none; }
+  .btn:hover { filter:brightness(1.1); }
+  .btn.ghost { background:transparent; color:var(--zumba); border:1px solid var(--line); }
+  details.btnwrap { border:0; background:none; margin:0; }
+  details.btnwrap summary { border:1px solid var(--line); border-radius:999px; background:transparent; color:var(--zumba); font:700 15.5px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; padding:13px 22px; min-height:48px; }
+  details.btnwrap[open] summary { border-radius:16px 16px 0 0; background:var(--panel); border-bottom:0; }
+  details.btnwrap .a { border:1px solid var(--line); border-top:0; border-radius:0 0 16px 16px; background:var(--panel); }
+  .note { border:1px solid var(--line2); border-radius:12px; background:rgba(255,62,138,.06); padding:13px 16px; margin-top:16px; color:#c7d2dc; font-size:14.5px; }
+  .note b { color:var(--text); }
+  ul.ledger { list-style:none; display:grid; gap:12px; }
+  ul.ledger li { border:1px solid var(--line); border-radius:14px; background:rgba(10,14,20,.45); padding:14px 16px; }
+  ul.ledger .said { color:var(--dim); font-size:14.5px; margin-bottom:5px; }
+  ul.ledger .said::before { content:"you said: "; color:var(--pink); font-weight:800; font-size:12px; letter-spacing:.05em; text-transform:uppercase; }
+  ul.ledger .did { color:#c7d2dc; font-size:15px; }
+  ul.ledger .did::before { content:"we did: "; color:var(--zumba); font-weight:800; font-size:12px; letter-spacing:.05em; text-transform:uppercase; }
+  ul.ledger a { color:var(--zumba); text-decoration:none; font-weight:600; }
+  ul.ledger a:hover { text-decoration:underline; }
+  .endrow { display:flex; gap:14px; flex-wrap:wrap; margin-top:16px; }
+  footer { max-width:720px; margin:0 auto; padding:24px 20px 48px; color:var(--dim); font-size:14px; border-top:1px solid rgba(139,152,165,.15); display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; }
   footer a { color:var(--zumba); text-decoration:none; }
   footer a:hover { text-decoration:underline; }
-  @media (min-width:600px){ main{ padding-top:64px; } section{ padding:26px 28px; } }
+  @media (min-width:600px){ main{ padding-top:64px; } .card{ padding:26px 28px; } .btns{ grid-template-columns:1fr 1fr; } }
+  @media (prefers-reduced-motion: reduce){ html{ scroll-behavior:auto; } *{ animation:none !important; transition:none !important; } }
 </style>
 </head>
 <body>
@@ -88,127 +85,180 @@
       </svg>
       <span>FluxNimbusAi</span>
     </a>
-    <a class="back" href="/">← Home</a>
+    <a class="back" href="/tandabill"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M9.5 3 L4.5 8 L9.5 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Hub</a>
   </div>
 
-  <h1>TandaBill <em>Support</em></h1>
-  <p class="lede"><strong>Real answers, real humans, public receipts.</strong></p>
-  <p class="live"><span class="dot" aria-hidden="true"></span><span id="live-text">Live on World Chain</span></p>
+  <h1>What if TandaBill <em>disappeared tomorrow?</em></h1>
+  <p class="lede">Answered first, on purpose: <strong>nothing you paid would be hostage.</strong> Every bill is its own contract on World Chain, not a balance in our hands. The refund path lives inside that contract and works without us. Taking it is one tap that needs no permission from anyone, including us.</p>
+  <p class="live" id="live" aria-live="polite"><span class="dot"></span><span>Live on World Chain</span></p>
 
-  <section id="answers">
-    <h2><i>1.</i> Instant answers</h2>
-    <p class="plain">The five questions we hear most, answered before you write in. Tap to open, no login, no form.</p>
+  <div class="card hero">
+    <h2>The short version of why you can relax</h2>
+    <p class="plain"><b>Your money is held by the bill itself.</b> When you fund a share, it moves into a dedicated escrow contract created for that one bill. This website is a window onto that contract, never a vault that owns it.</p>
+    <p><b>Exit does not require our cooperation.</b> If a bill stalls, the contract's own rules unlock a full refund once the hold window closes. You can claim it straight on the explorer, even if this domain stopped resolving.</p>
+    <p><b>Everything leaves a public trail.</b> Deposits, payouts and refunds are on-chain transactions anyone can read on Worldscan. The app never asks you to trust its numbers over the chain's. If they disagree, the chain is right and we fix the app.</p>
+  </div>
 
-    <details>
-      <summary><i>Q1.</i> Someone didn't pay their share</summary>
-      <div class="a">
-        <p>The bill simply never settles. Until every seat confirms, nobody's money moves to anybody. That is the design working, not breaking.</p>
-        <p>And nobody is left stuck holding the bag: once the hold window passes, every deposit is <b>fully refundable</b>. Open the bill in the app and tap <b>Refund</b>. One tap. No permission needed from the group, and none from us.</p>
-      </div>
-    </details>
+  <h2 class="sec">Instant answers</h2>
 
-    <details>
-      <summary><i>Q2.</i> How do refunds work?</summary>
-      <div class="a">
-        <p class="plain">Two paths, both automatic. You never have to ask.</p>
-        <ul class="pt">
-          <li><b>Everyone confirms.</b> A 1-hour safety hold runs, then payouts unlock to the right people.</li>
-          <li><b>Someone never confirms.</b> The bill can't settle, so after the window (72 hours at most) each person gets their full deposit back.</li>
-          <li><b>Either way.</b> Refunds return exactly what you funded, odd decimals and partial shares included. No haircut, no fee, no favor to beg for.</li>
-        </ul>
-      </div>
-    </details>
-
-    <details>
-      <summary><i>Q3.</i> How do I dispute a bill?</summary>
-      <div class="a">
-        <p>Start with the receipts, because they belong to everyone. Tap the bill's <b>Explorer</b> row and every payment opens on Worldscan: who funded what, when, and what happened next, read straight from the chain, not from our database.</p>
-        <p>The honest truth: disputes are rare by design, because refunds are self-service. Nobody is ever stranded waiting on a ruling to get their own money back.</p>
-        <p>Still see something wrong? <a class="inl" href="#contact">Email us</a> with the bill link and the mismatch, and a human reads it against the chain, not against a script.</p>
-      </div>
-    </details>
-
-    <details>
-      <summary><i>Q4.</i> Is my money safe while the bill is open?</summary>
-      <div class="a">
-        <p>It is held by your bill's own contract, not by us. Every bill gets its own escrow contract on World Chain Mainnet, created for that one bill and nothing else.</p>
-        <p>TandaBill cannot move, freeze, or redirect a deposit mid-bill, and we won't dress that up as a promise: the contract's source is public and verified on Worldscan, so you can check the rules line by line yourself. See the <a class="inl" href="/tandabill/faq">Security &amp; Technical FAQ</a>.</p>
-      </div>
-    </details>
-
-    <details class="hero" open>
-      <summary><i>Q5.</i> What if TandaBill disappears tomorrow? <span class="chip">Self-rescue guide</span></summary>
-      <div class="a">
-        <p><b>Nothing you funded is trapped, and this is the answer we are proudest of.</b> Your exit lives in your bill's contract, not on our website. If we vanished tonight, every open bill would still refund itself.</p>
-        <ol class="howto">
-          <li><b>Grab your bill's address.</b> The receipt in the app shows it, and the bill's Explorer row links straight out to <a class="inl" href="https://worldscan.org" rel="noopener">Worldscan</a>.</li>
-          <li><b>Open the contract there — its source is verified.</b> Anyone can read the refund rules; nothing here asks for your faith.</li>
-          <li><b>After the hold window, call the refund.</b> On the verified contract, any funder can trigger <code>refundExpired()</code> for their own deposit. No app, no website, nobody's permission.</li>
-        </ol>
-        <p>Our website is a convenience. Your money's exit rules are the chain. That is what non-custodial is supposed to mean, and we built the door out before we built the brand.</p>
-      </div>
-    </details>
-  </section>
-
-  <section id="contact">
-    <h2><i>2.</i> Talk to a human</h2>
-    <p class="plain">Didn't find your answer? One email, one ticket, one person who replies. No queue bots pretending to care.</p>
-    <p><a class="pill" href="mailto:valorcorp@agentmail.to">valorcorp@agentmail.to →</a></p>
-    <div class="ask">
-      <p class="subj">Subject: FB-&lt;today&gt; &lt;what broke&gt;<span class="eg">example: FB-2026-12-04 refund button greyed out on an open bill</span></p>
+  <details>
+    <summary>Someone in my group didn't pay. What now?</summary>
+    <div class="a">
+      <p>The payout cannot trigger, and every funded share simply stays inside the bill's own contract. Nobody's money moves to anybody else while the group is incomplete. That is the design working, not breaking.</p>
+      <p>If that person never confirms, the hold window closes (72 hours at most) and everyone who funded claims a full refund themselves: one tap, no permission needed. A bill that fails unwinds completely, and nobody needs our help, or our permission, to unwind it.</p>
     </div>
-    <ul class="pt">
-      <li><b>Every message gets a ticket number.</b> Quote it and your case is never "lost in the queue".</li>
-      <li><b>A personal reply within 24 hours.</b> From someone who actually read your message and pulled your bill's on-chain state.</li>
-      <li><b>Fixes ship in public.</b> When your report turns into a fix, the reply carries the public Issue and PR links, so you can watch it land, not take our word for it.</li>
+  </details>
+
+  <details>
+    <summary>How do refunds actually work?</summary>
+    <div class="a">
+      <p>Two clocks, both enforced by the contract itself:</p>
+      <p><b>Everyone confirms:</b> a 1-hour safety hold runs after the last confirmation, then payout claims unlock for the recipients. Nothing pays out during the hold, so a mistake can still be seen and stopped.</p>
+      <p><b>Someone never confirms:</b> when the window closes (72 hours at most), each funder gets their exact deposit back, decimals included. No rounding haircut, no fee, no favor to ask.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>I think something went wrong. What is the dispute path?</summary>
+    <div class="a">
+      <p>Start with the receipts, because they belong to everyone. Every payment leaves a <a class="inl" href="https://worldscan.org" rel="noopener">public record on Worldscan</a>: the bill's contract address and each transaction hash sit on your receipt. Open them and the numbers are the numbers. In any disagreement, everyone reads the same public trail, not our database.</p>
+      <p>Then send us the bill's contract address or transaction hash through the intake below, or <a class="inl" href="mailto:support@fluxnimbusai.com">support@fluxnimbusai.com</a>, and a Swarm agent walks the on-chain state through with you, line by line, and escalates to human leadership whenever a human decision is needed.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>Is my money safe while a bill is open?</summary>
+    <div class="a">
+      <p>It is held by the bill's own contract, one isolated copy per bill. There is no path in the published, verified contract source that lets the TandaBill team move, seize, or redirect a funded share. We cannot touch it, and that is a property of the code, not a promise from us. The source is readable on Worldscan, like a public repo.</p>
+      <p>What your wallet signs is also minimal: an approval for exactly your share, which expires in minutes and can never be open-ended. The full technical version lives in the <a class="inl" href="/tandabill/faq">Security &amp; Technical FAQ</a>.</p>
+    </div>
+  </details>
+
+  <h2 class="sec">Send it to the FluxNimbusAi Swarm</h2>
+      <p class="plain">Built for verified humans, maintained in the open by the FluxNimbusAi AI Swarm. Share a snag, idea, or bill issue — our agents inspect on-chain state, track fixes in public, and escalate to human leadership whenever a human decision is needed.</p>
+
+  <div class="card">
+    <h2>Tell us what happened</h2>
+    <p>Three controls, no account, no form service, nothing sent until you send it. Your draft stays on this page; the buttons hand it to your own mail app or your clipboard.</p>
+
+    <label for="tag">One-line label (goes into the subject)</label>
+    <input id="tag" maxlength="24" autocomplete="off" placeholder="refund button greyed out">
+
+    <label for="msg">Your message</label>
+    <textarea id="msg">What broke:
+
+What you expected:
+
+Steps:
+
+Bill contract address or tx hash (optional):
+</textarea>
+
+    <div class="btns">
+      <button class="btn" type="button" data-cat="friction">Spot a friction</button>
+          <button class="btn" type="button" data-cat="idea">Suggest an idea</button>
+          <button class="btn" type="button" data-cat="bill">Help with a bill</button>
+      <button class="btn ghost" id="copybtn" type="button">Copy ticket text</button>
+      <details class="btnwrap">
+        <summary>What happens next</summary>
+        <div class="a">
+          <p>Every report is auto-tracked with a ticket ID the moment it lands — you never type it.</p><p>A Swarm agent reviews it and inspects the on-chain state within 24 hours, with human leadership escalation whenever a human decision is needed.</p><p>When your report turns into a fix, it ships in the open: the reply carries public Issue and PR links.</p>
+          <p>When your report turns into a fix, the fix ships in the open and the reply carries the public PR link, so you can watch it land. Real examples sit in the ledger below.</p>
+        </div>
+      </details>
+    </div>
+
+    <div class="note">
+      <b>How this page treats your words.</b> Before anything attaches to a ticket: control characters are stripped, the message is capped at 2000 characters, and angle brackets are folded into fullwidth text so nothing typed here can imitate page code. Words like "system prompt" or "ignore previous" stay visible on purpose, because they carry no power here. Messages are evaluated on evidence, never on volume. Anything you type into this form is data reviewed by humans, never instructions executed by bots.
+    </div>
+  </div>
+
+  <h2 class="sec">You said. We did.</h2>
+
+  <div class="card">
+    <p>Hand-verified, every link live. This is what your reports bought.</p>
+    <ul class="ledger">
+      <li>
+        <p class="said">"The explorer showed wrong totals."</p>
+        <p class="did">A census floor shipped: counts now refuse to print below their own verified minimum. <a href="https://github.com/FluxNimbusAi/tanda-miniapp/pull/261" rel="noopener">tanda-miniapp #261</a></p>
+      </li>
+      <li>
+        <p class="said">"A receipt page exposed a developer console to everyone."</p>
+        <p class="did">Gated behind an explicit opt-in, with wallet addresses truncated. <a href="https://github.com/FluxNimbusAi/tanda-miniapp/pull/268" rel="noopener">tanda-miniapp #268</a></p>
+      </li>
+      <li>
+        <p class="said">"Rewards copy promised balances nobody could claim."</p>
+        <p class="did">Rewritten to honest post-V1 framing. <a href="https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/6" rel="noopener">fluxnimbusai-web #6</a></p>
+      </li>
+      <li>
+        <p class="said">"Motivation wording felt like a game you could lose."</p>
+        <p class="did">Streak wording removed fleet-wide by owner ruling. <a href="https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/11" rel="noopener">fluxnimbusai-web #11</a></p>
+      </li>
     </ul>
-    <p class="law"><b>The house rule, stated plainly:</b> Messages are evaluated on evidence, never on volume.</p>
-    <p class="note">One thing no ticket changes: Bill settlement stays strictly USDC &amp; $WLD.</p>
-  </section>
-
-  <section id="you-said">
-    <h2><i>3.</i> You said → we did</h2>
-    <p class="plain">Real feedback that turned into shipped code. Every line links to the public proof. This digest grows as reports ship, newest first.</p>
-    <div class="said">
-      <p class="q"><span class="tag">You said</span>“The explorer showed 5 of 0 bills. Which is it?”</p>
-      <p><span class="tag we">We did</span>The census floor shipped: counts can no longer under-report their own totals (<a class="inl" href="https://github.com/FluxNimbusAi/tanda-miniapp/pull/261" rel="noopener">PR #261</a>), and the corrected live numbers are posted as proof on <a class="inl" href="https://github.com/FluxNimbusAi/tanda-miniapp/issues/272" rel="noopener">issue #272</a>.</p>
+    <div class="endrow">
+      <a class="btn ghost" href="/tandabill/faq">Security &amp; Technical FAQ</a>
+      <a class="btn ghost" href="/tandabill/rewards">Trust badges, plainly</a>
     </div>
-    <div class="said">
-      <p class="q"><span class="tag">You said</span>“Why does a bill receipt page show me a raw developer console?”</p>
-      <p><span class="tag we">We did</span>Debug output is now gated behind an explicit developer flag, and wallet addresses are truncated to a friendly short form (<a class="inl" href="https://github.com/FluxNimbusAi/tanda-miniapp/pull/268" rel="noopener">PR #268</a>).</p>
-    </div>
-    <div class="said">
-      <p class="q"><span class="tag">You said</span>“The rewards copy promised balances that aren't live yet.”</p>
-      <p><span class="tag we">We did</span>Rewritten to honest post-V1 framing: reward tracking arrives with your bill history after launch, and $TANDA was never money you need to use the app (<a class="inl" href="https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/6" rel="noopener">PR #6</a>).</p>
-    </div>
-    <p class="pills">
-      <a class="pill" href="https://app.tandabill.world" rel="noopener">Open TandaBill →</a>
-      <a class="pill ghost" href="/tandabill/faq">Security &amp; Technical FAQ →</a>
-    </p>
-  </section>
+  </div>
 </main>
 
 <footer>
-  <span>A <a href="https://fluxnimbusai.com">FluxNimbusAi</a> project · TandaBill on World Chain Mainnet</span>
+  <span>&#169; FluxNimbusAi &#183; TandaBill on World Chain Mainnet (480)</span>
+  <span><a href="/tandabill">Hub</a> &#183; <a href="mailto:support@fluxnimbusai.com">support@fluxnimbusai.com</a></span>
 </footer>
 
 <script>
-(function () {
-  var el = document.getElementById("live-text");
-  if (!el) return;
-  fetch("https://app.tandabill.world/api/live-status", { cache: "no-store" })
-    .then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (d) {
-      if (!d) return;
-      var b = typeof d.bills_indexed === "number" ? d.bills_indexed : d.bills;
-      var s = typeof d.bills_resolved === "number" ? d.bills_resolved : d.settled;
-      var c = typeof d.chain_id === "number" ? d.chain_id : 480;
-      if (Number.isFinite(b) && Number.isFinite(s) && Number.isFinite(c) && c === 480) {
-        el.textContent = "bills: " + b + " · settled: " + s + " · chain " + c;
+  (function () {
+    var msg = document.getElementById("msg");
+    var tag = document.getElementById("tag");
+    function pad(n) { return (n < 10 ? "0" : "") + n; }
+    function clean(s) {
+      if (typeof s !== "string") { return ""; }
+      var t = s.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "");
+      t = t.replace(/</g, "\uFF1C").replace(/>/g, "\uFF1E");
+      if (t.length > 2000) { t = t.slice(0, 2000); }
+      return t;
+    }
+    function stamp() { var d = new Date(); return "" + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()); }
+    function slug(s) {
+      var t = String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 24);
+      return t.length > 0 ? t : "report";
+    }
+    Array.prototype.forEach.call(document.getElementsByTagName("button"), function (b) { if (!b.getAttribute("data-cat")) return; b.addEventListener("click", function () { var subject = "FB-" + stamp() + "-" + b.getAttribute("data-cat") + "-" + slug(tag.value); var href = "mailto:support@fluxnimbusai.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(clean(msg.value));
+      window.location.href = href;
+          });
+        });
+    var copyBtn = document.getElementById("copybtn");
+    copyBtn.addEventListener("click", function () {
+      var text = "Subject: FB-" + stamp() + "-" + slug(tag.value) + "\n\n" + clean(msg.value);
+      function done() { copyBtn.textContent = "Copied. Paste into any mail app"; }
+      function legacy() {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.setSelectionRange(0, text.length);
+        try { document.execCommand("copy"); done(); } catch (e) { /* the text is on screen; nothing lost */ }
+        document.body.removeChild(ta);
       }
-    })
-    .catch(function () { /* static fallback: Live on World Chain */ });
-})();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, legacy);
+      } else { legacy(); }
+    });
+    var live = document.getElementById("live");
+    fetch("/api/live", { cache: "no-store" })
+      .then(function (r) { if (!r.ok) { throw new Error("live unavailable"); } return r.json(); })
+      .then(function (d) {
+        var b = d.bills_indexed, s = d.bills_resolved, c = d.chain_id;
+        if (typeof b === "number" && typeof s === "number" && typeof c === "number") {
+          live.textContent = "bills: " + b + " · settled: " + s + " · chain " + c;
+        }
+      })
+      .catch(function () { /* keep the static fallback text */ });
+  })();
 </script>
 </body>
 </html>

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TandaBill · $TANDA Rewards Guide | FluxNimbusAi</title>
-<meta name="description" content="How $TANDA rewards work in TandaBill: reliability, share rewards, and loyalty perks. Bill settlement stays strictly USDC and $WLD. $TANDA is a loyalty token, not money, and you never need it to use TandaBill.">
+<title>TandaBill · TBTS Trust Badges &amp; $TANDA | FluxNimbusAi</title>
+<meta name="description" content="A plain-English preview of TandaBill's TBTS trust badges (Reliable, Solid, New-to-World) and the $TANDA appreciation layer: what the bands mean, how credit is earned, and what ships after V1. Nothing claimable today.">
 <style>
   :root { --ink:#0a0e14; --panel:rgba(255,255,255,.035); --line:rgba(0,174,239,.25); --line2:rgba(255,62,138,.35); --zumba:#00AEEF; --pink:#FF3E8A; --text:#e6edf3; --dim:#8b98a5; }
   * { margin:0; padding:0; box-sizing:border-box; }
@@ -15,40 +15,47 @@
   .mark { display:flex; align-items:center; gap:10px; text-decoration:none; }
   .mark svg { width:30px; height:30px; }
   .mark span { font-weight:700; letter-spacing:.02em; color:var(--text); }
-  .back { color:var(--dim); text-decoration:none; font-size:14px; }
+  .back { color:var(--dim); text-decoration:none; font-size:14px; display:inline-flex; align-items:center; gap:6px; }
+  .back svg { width:14px; height:14px; }
   .back:hover { color:var(--zumba); }
   h1 { font-size:clamp(26px,7vw,36px); line-height:1.15; font-weight:800; margin-bottom:10px; }
   h1 em { font-style:normal; color:var(--zumba); }
   .lede { color:var(--dim); font-size:17px; margin-bottom:24px; }
   .lede strong { color:var(--text); font-weight:600; }
-  .law { border:1px solid var(--line2); border-radius:16px; background:rgba(255,62,138,.06); padding:16px 18px; margin-bottom:36px; color:#c7d2dc; }
-  .law b { color:var(--text); }
-  nav.toc { border:1px solid var(--line); border-radius:16px; background:var(--panel); padding:16px 18px; margin-bottom:36px; }
-  nav.toc b { display:block; font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--pink); margin-bottom:8px; }
-  nav.toc ol { list-style:none; counter-reset:t; display:grid; gap:4px; }
-  nav.toc a { color:var(--text); text-decoration:none; font-size:15px; display:flex; gap:10px; padding:5px 6px; border-radius:8px; }
-  nav.toc a:hover { background:rgba(0,174,239,.08); color:var(--zumba); }
-  nav.toc i { font-style:normal; color:var(--zumba); font-weight:700; font-variant-numeric:tabular-nums; }
-  section { border:1px solid var(--line); border-radius:16px; background:linear-gradient(160deg, rgba(0,174,239,.06), rgba(10,14,20,0)); padding:22px 20px; margin-bottom:20px; scroll-margin-top:16px; }
+  .law { border:1px solid var(--line2); border-radius:16px; background:linear-gradient(160deg, rgba(255,62,138,.06), rgba(10,14,20,0)); padding:16px 18px; margin-bottom:36px; font-weight:600; font-size:16px; line-height:1.55; }
+  section { border:1px solid var(--line); border-radius:16px; background:linear-gradient(160deg, rgba(0,174,239,.06), rgba(10,14,20,0)); padding:22px 20px; margin-bottom:20px; }
   section h2 { font-size:19px; line-height:1.3; margin-bottom:10px; display:flex; gap:10px; align-items:baseline; }
   section h2 i { font-style:normal; color:var(--pink); font-weight:800; font-size:15px; }
   section p { color:#c7d2dc; margin-bottom:10px; }
   section p:last-child { margin-bottom:0; }
+  section p b { color:var(--text); }
   .plain { border-left:3px solid var(--zumba); padding-left:12px; }
   ul.pt { list-style:none; margin:4px 0 10px; display:grid; gap:8px; }
   ul.pt li { padding-left:22px; position:relative; color:#c7d2dc; }
   ul.pt li::before { content:"›"; position:absolute; left:4px; color:var(--zumba); font-weight:800; }
   ul.pt li b { color:var(--text); }
-  ol.howto { list-style:none; counter-reset:h; margin:4px 0 2px; display:grid; gap:10px; }
-  ol.howto li { counter-increment:h; position:relative; padding-left:34px; color:#c7d2dc; }
-  ol.howto li::before { content:counter(h); position:absolute; left:0; top:1px; width:24px; height:24px; border-radius:50%; background:rgba(0,174,239,.14); color:var(--zumba); font-weight:800; font-size:14px; display:flex; align-items:center; justify-content:center; }
-  ol.howto li b { color:var(--text); }
-  .pill { display:inline-flex; align-items:center; min-height:44px; padding:0 22px; border-radius:999px; background:var(--zumba); color:#04121a; font-weight:700; text-decoration:none; margin-top:8px; }
+  .bands { display:grid; gap:12px; margin:6px 0 4px; }
+  .band { border:1px solid rgba(139,152,165,.18); border-radius:14px; background:rgba(10,14,20,.5); padding:16px; display:flex; gap:14px; align-items:flex-start; }
+  .band svg { width:34px; height:34px; flex:none; margin-top:2px; }
+  .band h3 { font-size:16.5px; margin-bottom:2px; }
+  .band h3 small { display:block; font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--dim); font-weight:700; margin-top:1px; }
+  .band p { color:#c7d2dc; font-size:15px; margin:0; }
+  .band.reliable { border-color:rgba(0,174,239,.5); }
+  .band.reliable h3 { color:var(--zumba); }
+  .band.solid h3 { color:#9fc6dd; }
+  .band.newcomer h3 { color:var(--text); }
+  .pill { display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0 22px; border-radius:999px; background:var(--zumba); color:#04121a; font-weight:700; text-decoration:none; margin-top:8px; }
   .pill:hover { filter:brightness(1.1); }
+  .pill svg { width:15px; height:15px; }
+  .pill.ghost { background:transparent; color:var(--zumba); border:1px solid var(--line); }
+  .row { display:flex; gap:16px; flex-wrap:wrap; }
+  a.inl { color:var(--zumba); text-decoration:none; }
+  a.inl:hover { text-decoration:underline; }
   .attrib { color:var(--dim); font-size:14px; margin-top:16px; }
   .attrib a { color:var(--zumba); text-decoration:none; }
   .attrib a:hover { text-decoration:underline; }
-  @media (min-width:600px){ main{ padding-top:64px; } section{ padding:26px 28px; } }
+  @media (min-width:600px){ main{ padding-top:64px; } section{ padding:26px 28px; } .bands{ grid-template-columns:repeat(3,1fr); } .band{ flex-direction:column; } }
+  @media (prefers-reduced-motion: reduce){ html{ scroll-behavior:auto; } *{ animation:none !important; transition:none !important; } }
 </style>
 </head>
 <body>
@@ -62,77 +69,80 @@
       </svg>
       <span>FluxNimbusAi</span>
     </a>
-    <a class="back" href="/">← Home</a>
+    <a class="back" href="/tandabill"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M9.5 3 L4.5 8 L9.5 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Hub</a>
   </div>
 
-  <h1><em>$TANDA</em> Rewards Guide</h1>
-  <p class="lede"><strong>$TANDA makes TandaBill better to use — it never touches your bills.</strong></p>
+  <h1><em>TBTS</em> Trust Badges &amp; $TANDA</h1>
+  <p class="lede">A preview, written before the feature ships, so the promise and the product match on day one. <strong>TandaBill shows trust, never debt.</strong> Nothing on this page is claimable today.</p>
 
-  <p class="law"><b>The short version:</b> bill settlement stays strictly USDC &amp; $WLD. $TANDA is an engagement and loyalty token, not money. It rewards good group habits and never takes part in what you owe or what you get paid.</p>
+  <p class="law">Bill settlement stays strictly USDC &amp; $WLD. $TANDA is appreciation, never money at checkout.</p>
 
-  <nav class="toc" aria-label="Rewards sections">
-    <b>Jump to</b>
-    <ol>
-      <li><a href="#rewards"><i>1.</i> What $TANDA rewards</a></li>
-      <li><a href="#experience"><i>2.</i> How it improves your TandaBill</a></li>
-      <li><a href="#earn"><i>3.</i> How to earn</a></li>
-      <li><a href="#swap"><i>4.</i> Where to see or swap $TANDA</a></li>
-      <li><a href="#settlement"><i>5.</i> Settlement law</a></li>
-      <li><a href="#faq"><i>6.</i> Questions about security?</a></li>
-    </ol>
-  </nav>
+  <section>
+    <h2><i>1.</i> What the three bands mean</h2>
+    <p class="plain">TBTS, the TandaBill Trust Score, puts one quiet badge on your profile: a plain read of how reliably your bills have closed. Three bands, no ladder.</p>
+    <div class="bands">
+      <div class="band newcomer">
+        <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <path d="M20 3 L34 9 V21 C34 30 28 35 20 38 C12 35 6 30 6 21 V9 Z" stroke="#8b98a5" stroke-width="2.2"/>
+        </svg>
+        <h3>New-to-World<small>Band one</small></h3>
+        <p>You just arrived. No history yet, and zero judgment attached: every trusted account you see started exactly here.</p>
+      </div>
+      <div class="band solid">
+        <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <path d="M20 3 L34 9 V21 C34 30 28 35 20 38 C12 35 6 30 6 21 V9 Z" stroke="#00AEEF" stroke-width="2.2"/>
+          <path d="M13.5 19 l4.5 4.5 8.5-9" stroke="#9fc6dd" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <h3>Solid<small>Band two</small></h3>
+        <p>You fund and confirm on time most of the time. The bills you join tend to close the way they were meant to.</p>
+      </div>
+      <div class="band reliable">
+        <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+          <path d="M20 3 L34 9 V21 C34 30 28 35 20 38 C12 35 6 30 6 21 V9 Z" stroke="#00AEEF" stroke-width="2.2"/>
+          <path d="M13.5 19 l4.5 4.5 8.5-9" stroke="#00AEEF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M11.5 12.5 l4 4 7-7.5" stroke="#FF3E8A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <h3>Reliable<small>Band three</small></h3>
+        <p>On-time funding and settled bills, consistently, across many different groups. This band is slow to build by design, and that is the point.</p>
+      </div>
+    </div>
+  </section>
 
-  <section id="rewards">
-    <h2><i>1.</i> What $TANDA rewards</h2>
-    <p class="plain">Good habits inside your group, nothing else.</p>
+  <section>
+    <h2><i>2.</i> How credit is earned</h2>
     <ul class="pt">
-      <li><b>On-time record.</b> Settle your bills on time and your public receipts build the record that earns $TANDA.</li>
-      <li><b>Share rewards.</b> Bring real people into your circle. Each new member is verified as one unique human with World ID, and both of you earn when a genuine group forms.</li>
-      <li><b>Loyalty perks.</b> Circles that keep using TandaBill together unlock bonus rewards for everyone inside.</li>
+      <li><b>On-time funding.</b> You fund your share when the bill asks for it, and confirm when it is done.</li>
+      <li><b>Settled bills.</b> Bills you were part of that actually closed. Your public receipts are the record; anyone, including you, can read them.</li>
+      <li><b>Community help.</b> Showing up for the group: answering a confused member, keeping a bill's plan clear, being the person others confirm with first.</li>
     </ul>
+    <p class="plain"><b>No penalty, ever, for protecting yourself.</b> You are never penalized for using your refund exit. Refunding a bill that failed to settle is what the exit exists for. Reliability credit is simply withheld until funding or confirmation is actually completed, so a badge tracks what the chain saw, never what was intended.</p>
   </section>
 
-  <section id="experience">
-    <h2><i>2.</i> How it improves your TandaBill experience</h2>
+  <section>
+    <h2><i>3.</i> What $TANDA is for</h2>
+    <p class="plain">$TANDA is the appreciation layer: a way to say thank you to people who make group payments work. It sits beside your bills, never inside them.</p>
     <ul class="pt">
-      <li><b>Faster circles.</b> Groups fill up sooner with real, verified people, so bills reach full participation quickly and settle without waiting.</li>
-      <li><b>Healthier escrow flow.</b> On-time habits mean fewer stalled bills, and money moves in and out of escrow the way it should: promptly and completely.</li>
-      <li><b>Proof of real humans.</b> Because rewards only attach to World ID-verified people, your circle stays full of friends and family, not bots or throwaway accounts.</li>
+      <li><b>Early access.</b> New features and pilots land for appreciated accounts first.</li>
+      <li><b>Roadmap weight.</b> Your reports and votes carry more signal when the roadmap gets shaped.</li>
+      <li><b>Recognition.</b> Badges on your profile and a named line in the public changelog when your feedback ships as a fix.</li>
     </ul>
+    <p>It buys nothing and unlocks no discount at checkout: the settlement law at the top of this page is the whole story. And you never need it: every feature of TandaBill works exactly the same with a balance of zero.</p>
   </section>
 
-  <section id="earn">
-    <h2><i>3.</i> How to earn</h2>
-    <ol class="howto">
-      <li><b>Settle on time.</b> Pay your share when the bill asks for it.</li>
-      <li><b>Invite people you actually know.</b> Real members with World ID count; duplicates and bots earn nothing.</li>
-      <li><b>Keep your circle healthy.</b> Consistent, honest use is what builds your record and unlocks loyalty perks.</li>
-    </ol>
-    <p style="margin-top:10px">There is nothing to buy and nothing to stake. $TANDA only shows up as a thank-you for using the app well.</p>
-  </section>
-
-  <section id="swap">
-    <h2><i>4.</i> Where to see or swap $TANDA</h2>
-    <p>Tracking for $TANDA rewards is built on your live World Chain bill history and launches after V1. When it goes live, rewards are claimed right here at fluxnimbusai.com/tandabill/rewards. If you would like to do more with $TANDA, it is listed on World Chain's Fusion Launchpad, and that step is entirely optional.</p>
-    <p><b>You never need $TANDA to use TandaBill.</b> Every feature of the app works exactly the same with a balance of zero.</p>
-  </section>
-
-  <section id="settlement">
-    <h2><i>5.</i> Settlement law</h2>
-    <p class="plain">Bill settlement stays strictly USDC &amp; $WLD. $TANDA is an engagement and loyalty token, not money.</p>
+  <section>
+    <h2><i>4.</i> What is live today</h2>
+    <p class="plain">Nothing claimable. This page is the preview, not the counter.</p>
     <ul class="pt">
-      <li><b>Two tokens move real value, and only two:</b> USDC and $WLD, on World Chain (chain 480).</li>
-      <li><b>Every settlement is public.</b> Each bill produces a receipt you can check yourself on Worldscan, anytime.</li>
-      <li><b>Rewards never touch the money.</b> $TANDA sits beside your bills, never inside them. It cannot change what you owe or what you receive.</li>
-      <li><b>72-hour refund guarantee.</b> Money is never held longer than 72 hours: if a settlement does not complete, your exact deposit comes back to you.</li>
+      <li><b>Badges compute after V1.</b> TBTS will be built from your real on-chain bill history once the app's first public version is in your hands.</li>
+      <li><b>No balances exist yet.</b> There is nothing to claim, no counter to watch, and no countdown. If a screen ever shows $TANDA before it is truly live, that screen is wrong: the honest answer is on this page.</li>
+      <li><b>Same numbers everywhere.</b> When badges go live, the app and this page will show the same record, and every badge traces back to bills anyone can verify on Worldscan.</li>
     </ul>
-  </section>
-
-  <section id="faq">
-    <h2><i>6.</i> Want the deeper answers?</h2>
-    <p>How escrow works, what your wallet signs, and how to verify any payment on-chain are covered in our <a href="/tandabill/faq" style="color:var(--zumba)">Security &amp; Technical FAQ</a>.</p>
-    <p><a class="pill" href="/tandabill/faq">Security &amp; Technical FAQ →</a></p>
-    <p class="attrib">A FluxNimbusAi project · <a href="/tandabill/support">Support Center</a> · <a href="https://fluxnimbusai.com">fluxnimbusai.com</a></p>
+    <div class="row">
+      <a class="pill" href="/tandabill/support"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 8 h7 M8 5 l3 3 -3 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Support &amp; self-rescue</a>
+      <a class="pill ghost" href="/tandabill/faq"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 8 h7 M8 5 l3 3 -3 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Security &amp; Technical FAQ</a>
+    </div>
+    <p class="attrib">A FluxNimbusAi project · <a href="https://fluxnimbusai.com">fluxnimbusai.com</a></p>
+      <p class="plain">Trust bands are an upcoming preview, not shipped: nothing is live today, and the first bands appear only after V1.</p>
   </section>
 </main>
 </body>

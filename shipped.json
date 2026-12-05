@@ -2,6 +2,13 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 16,
+   "title": "feat(hub): trust, support & kaizen hub v2 (PR_3)",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/16",
+   "mergedAt": "2026-12-05T02:50:43Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 17,
    "title": "fix(feed): authenticated + fail-closed shipped-feed (owner 20:55 item 1)",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/17",
@@ -76,14 +83,7 @@
    "title": "fix(tandabill): rewards upcoming-claims copy + FAQ 4 contract-accurate hold",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/6",
    "mergedAt": "2026-12-04T21:42:35Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 261,
-   "title": "fix(explorer,home): owner chrome audit  total floor, grammar, 3-badge header, honest copy",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/261",
-   "mergedAt": "2026-12-04T21:42:03Z"
   }
  ],
- "generatedAt": "2026-12-05T02:19:37.946373+00:00"
+ "generatedAt": "2026-12-05T02:50:52.197696+00:00"
 }

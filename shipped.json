@@ -2,6 +2,20 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 26,
+   "title": "fix(og): artifacts == tip bytes + self-hashing card generator (vis5 re-pin root cause)",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/26",
+   "mergedAt": "2026-12-05T18:29:46Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 22,
+   "title": "feat(playground): interactive escrow playground (Wave 4 PR_1)",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/22",
+   "mergedAt": "2026-12-05T17:20:04Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 24,
    "title": "build(og): exact-pin resvg + satori (drift bound)",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/24",
@@ -69,21 +83,7 @@
    "title": "docs(adr): Kaizen intake architecture v1 (5-gate, shadow-draft)",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/19",
    "mergedAt": "2026-12-05T03:05:42Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 279,
-   "title": "docs(ux): UX Bet Ideas - charter item 4 (docs-only, freeze-compliant)",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/279",
-   "mergedAt": "2026-12-05T03:02:31Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 18,
-   "title": "fix(home): live strip points to /proofs, wall footer says Live from GitHub",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/18",
-   "mergedAt": "2026-12-05T02:58:19Z"
   }
  ],
- "generatedAt": "2026-12-05T16:50:12.720904+00:00"
+ "generatedAt": "2026-12-05T18:29:54.551818+00:00"
 }

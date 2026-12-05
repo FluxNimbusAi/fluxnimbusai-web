@@ -32,13 +32,20 @@ function tree(b) {
   ] } };
 }
 
+// Single source of render truth: the live endpoint AND scripts/render_cards.mjs
+// call this same function, so committed artifacts can never drift from prod bytes
+// again (root cause of the 2026-12-05 vis5 manual re-pin).
+export async function renderCardPng(bill, width = 1200) {
+  const font = await FONT;
+  const svg = await satori(tree(BILLS[bill]), { width: 1200, height: 630, fonts: [{ name: "Inter", data: font, weight: 400, style: "normal" }] });
+  return Buffer.from(new Resvg(svg, { fitTo: { mode: "width", value: width } }).render().asPng());
+}
+
 export default async function handler(req, res) {
   const bill = String(req.query.bill || "").toUpperCase();
   if (!BILLS[bill]) { res.status(404).json({ error: "no settled bill by that id" }); return; }
   try {
-    const font = await FONT;
-    const svg = await satori(tree(BILLS[bill]), { width: 1200, height: 630, fonts: [{ name: "Inter", data: font, weight: 400, style: "normal" }] });
-    const png = Buffer.from(new Resvg(svg, { fitTo: { mode: "width", value: 1200 } }).render().asPng());
+    const png = await renderCardPng(bill, 1200);
     res.setHeader("Content-Type", "image/png");
     res.setHeader("Cache-Control", "public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800");
     res.status(200).send(png);

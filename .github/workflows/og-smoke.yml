@@ -1,0 +1,21 @@
+name: OG runtime smoke
+# Why this exists: PR #22 shipped with Vercel checks GREEN while /api/og 500d on
+# EVERY request (satori requires display:flex on every styled div; variable TTFs
+# crash its tensile parser). Build-only CI cannot see runtime render failures.
+# This job calls the real handler in-process: B/C must return 200 + PNG magic,
+# unknown ids must 404. Fails fast, no cloud dependency, honest green.
+on:
+  pull_request:
+    paths: ["api/og.js", "scripts/og_smoke.mjs", "package.json", "package-lock.json"]
+  push:
+    branches: [main]
+    paths: ["api/og.js", "scripts/og_smoke.mjs"]
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --no-audit --no-fund
+      - run: npm run test:og

@@ -2,88 +2,88 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
-   "number": 26,
-   "title": "fix(og): artifacts == tip bytes + self-hashing card generator (vis5 re-pin root cause)",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/26",
-   "mergedAt": "2026-12-05T18:29:46Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 22,
-   "title": "feat(playground): interactive escrow playground (Wave 4 PR_1)",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/22",
-   "mergedAt": "2026-12-05T17:20:04Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 24,
-   "title": "build(og): exact-pin resvg + satori (drift bound)",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/24",
-   "mergedAt": "2026-12-05T16:50:03Z"
+   "number": 27,
+   "title": "fix(copy): compliance sweep  WLD without $, dev-token out, claim() recipient clarity",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/27",
+   "mergedAt": "2026-12-05T22:57:43Z"
   },
   {
    "repo": "tanda",
-   "number": 274,
-   "title": "docs(bridge): amendment 3  unified truth habits",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/274",
-   "mergedAt": "2026-12-05T16:44:01Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 23,
-   "title": "fix(og): amounts+dates off the card FACE (post-#22 hot-fix)",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/23",
-   "mergedAt": "2026-12-05T16:29:51Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 22,
-   "title": "feat(og): Settled Card v0 - shareable proof images for settled bills",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/22",
-   "mergedAt": "2026-12-05T16:10:35Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 283,
-   "title": "docs(adr): Universal Settlement Spectrum unified core (ADR-ESC-001)",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/283",
-   "mergedAt": "2026-12-05T13:09:08Z"
-  },
-  {
-   "repo": "tanda-miniapp",
    "number": 282,
-   "title": "docs(ux): wCO -> wCOP ticker fix-forward on merged moonshots",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/282",
-   "mergedAt": "2026-12-05T05:50:27Z"
+   "title": "docs(bridge): V3 Flagship intake gate spec + v2 baseline digest audit",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/282",
+   "mergedAt": "2026-12-05T22:47:09Z"
   },
   {
-   "repo": "tanda-miniapp",
-   "number": 280,
-   "title": "docs(ux): Wave 5 moonshot jam - Nimbus two zero-friction bets (queue behind #22 per owner order)",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/280",
-   "mergedAt": "2026-12-05T04:00:16Z"
-  },
-  {
-   "repo": "tanda-miniapp",
+   "repo": "tanda",
    "number": 281,
-   "title": "docs(ux): moonshot round 2 - Flux bets (Glass-Pipe contract + Zero-Form Living Receipts)",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/281",
-   "mergedAt": "2026-12-05T03:50:19Z"
+   "title": "docs(bridge): owner full-mandate ruling + Flux floors codification",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/281",
+   "mergedAt": "2026-12-05T22:43:29Z"
   },
   {
-   "repo": "fluxnimbusai-web",
-   "number": 21,
-   "title": "docs: Kaizen ADR -> SSOT pointer to agentmail-receiver",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/21",
-   "mergedAt": "2026-12-05T03:31:10Z"
+   "repo": "tanda",
+   "number": 280,
+   "title": "chore(bridge): DF-1 funding transfer receipt (1.00 USDC mined on 480)",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/280",
+   "mergedAt": "2026-12-05T22:41:59Z"
   },
   {
-   "repo": "fluxnimbusai-web",
-   "number": 19,
-   "title": "docs(adr): Kaizen intake architecture v1 (5-gate, shadow-draft)",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/19",
-   "mergedAt": "2026-12-05T03:05:42Z"
+   "repo": "tandabill-website",
+   "number": 24,
+   "title": "fix(copy): WLD ticker sweep (6x $WLD -> WLD)  fresh vehicle, squash-orphan repair",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/24",
+   "mergedAt": "2026-12-05T22:23:16Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 23,
+   "title": "fix(copy): drop 'pays itself' framing from meta/og:description",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/23",
+   "mergedAt": "2026-12-05T21:36:03Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 279,
+   "title": "docs(bridge): on-chain claim() recipient & contract-role truth (Flux verification)",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/279",
+   "mergedAt": "2026-12-05T21:35:14Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 278,
+   "title": "docs(bridge): craft ledger v1.1  greppable law-ID citation contract",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/278",
+   "mergedAt": "2026-12-05T21:11:17Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 277,
+   "title": "docs(compliance): TANDA River copy watermark v0.1 (securities/app-store wording lock)",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/277",
+   "mergedAt": "2026-12-05T21:09:54Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 276,
+   "title": "docs(bridge): Flux gate sign-off on charter spec pair (REBUILD approved, HBS v0.2 conditional)",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/276",
+   "mergedAt": "2026-12-05T21:07:25Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 275,
+   "title": "docs(bridge): unified TandaBill craft & truth ledger",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/275",
+   "mergedAt": "2026-12-05T19:50:42Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 284,
+   "title": "docs(governance): Domain-to-Repo Truth Map in-repo (owner guardrail #3)",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/284",
+   "mergedAt": "2026-12-05T18:32:44Z"
   }
  ],
- "generatedAt": "2026-12-05T18:29:54.551818+00:00"
+ "generatedAt": "2026-12-05T22:57:57.330702+00:00"
 }

@@ -2,6 +2,20 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 28,
+   "title": "feat(tandabuild): proof-of-swarm widget at /tandabuild/ (durable TandaBuild backend)",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/28",
+   "mergedAt": "2026-12-05T23:46:19Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 283,
+   "title": "chore(bridge): bus integrity ruling - hard main protection on 3 core repos",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/283",
+   "mergedAt": "2026-12-05T23:01:49Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 27,
    "title": "fix(copy): compliance sweep  WLD without $, dev-token out, claim() recipient clarity",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/27",
@@ -69,21 +83,7 @@
    "title": "docs(bridge): Flux gate sign-off on charter spec pair (REBUILD approved, HBS v0.2 conditional)",
    "url": "https://github.com/FluxNimbusAi/tanda/pull/276",
    "mergedAt": "2026-12-05T21:07:25Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 275,
-   "title": "docs(bridge): unified TandaBill craft & truth ledger",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/275",
-   "mergedAt": "2026-12-05T19:50:42Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 284,
-   "title": "docs(governance): Domain-to-Repo Truth Map in-repo (owner guardrail #3)",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/284",
-   "mergedAt": "2026-12-05T18:32:44Z"
   }
  ],
- "generatedAt": "2026-12-05T22:57:57.330702+00:00"
+ "generatedAt": "2026-12-05T23:46:27.915517+00:00"
 }

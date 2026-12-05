@@ -1,4 +1,89 @@
 {
- "items": [],
- "generatedAt": "2026-12-05T01:44:29.585060"
+ "items": [
+  {
+   "repo": "tanda-miniapp",
+   "number": 274,
+   "title": "docs(ssot): one Rewards & Trust SSOT (guardrails 12-05)",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/274",
+   "mergedAt": "2026-12-05T01:59:40Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 278,
+   "title": "docs(tbts): ring-detection kill-pass ADR",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/278",
+   "mergedAt": "2026-12-05T01:53:32Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
+   "number": 14,
+   "title": "feat(studio): Open Kitchen home + /api/live proxy (closes #10)",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/14",
+   "mergedAt": "2026-12-05T01:44:15Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
+   "number": 13,
+   "title": "feat(support): TandaBill support center",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/13",
+   "mergedAt": "2026-12-05T01:42:14Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
+   "number": 11,
+   "title": "fix(rewards): no streaks anywhere (owner ruling 12-05 #4)",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/11",
+   "mergedAt": "2026-12-05T01:17:22Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 20,
+   "title": "feat(landing): tandabill.world apex crown-jewel page (mainnet truth, live proof strip)",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/20",
+   "mergedAt": "2026-12-05T01:12:11Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
+   "number": 9,
+   "title": "feat(tandabill): product hub page /tandabill/",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/9",
+   "mergedAt": "2026-12-05T01:01:22Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 268,
+   "title": "fix(bill-page): gate dev console behind ?dev + truncate address",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/268",
+   "mergedAt": "2026-12-05T00:22:29Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 267,
+   "title": "docs: USER_VALUE_CHARTER  feedback pipeline + rewards doctrine (owner directive)",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/267",
+   "mergedAt": "2026-12-05T00:03:33Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
+   "number": 6,
+   "title": "fix(tandabill): rewards upcoming-claims copy + FAQ 4 contract-accurate hold",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/6",
+   "mergedAt": "2026-12-04T21:42:35Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 261,
+   "title": "fix(explorer,home): owner chrome audit  total floor, grammar, 3-badge header, honest copy",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/261",
+   "mergedAt": "2026-12-04T21:42:03Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 260,
+   "title": "fix(explorer): cumulative-max bill total (5-of-0 guard) + plural + pill",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/260",
+   "mergedAt": "2026-12-04T21:20:42Z"
+  }
+ ],
+ "generatedAt": "2026-12-05T02:01:07.060722+00:00"
 }

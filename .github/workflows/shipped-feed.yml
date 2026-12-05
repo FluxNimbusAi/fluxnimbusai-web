@@ -12,20 +12,26 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: build shipped.json (deploy-time, four repos, 7-day window)
+      - name: build shipped.json (authenticated, fail-closed)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           python3 - <<'PYEOF'
-          import json, urllib.request, datetime, re
+          import json, urllib.request, datetime, re, os, sys
           repos = ["tanda-miniapp", "tanda", "tandabill-website", "fluxnimbusai-web"]
-          since = (datetime.datetime.utcnow() - datetime.timedelta(days=7)).isoformat()
+          since = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=7)).isoformat()
           banned = re.compile(r"sepolia|testnet|4801|permit2|tanda router|max_hold|canonical|\blane\b|oracle|selector", re.I)
-          items = []
+          tok = os.environ.get("GH_TOKEN", "")
+          items, failures = [], []
           for repo in repos:
               u = f"https://api.github.com/repos/FluxNimbusAi/{repo}/pulls?state=closed&sort=updated&direction=desc&per_page=30"
-              req = urllib.request.Request(u, headers={"accept": "application/vnd.github+json", "user-agent": "shipped-feed"})
+              hdr = {"accept": "application/vnd.github+json", "user-agent": "shipped-feed"}
+              if tok:
+                  hdr["authorization"] = "Bearer " + tok
               try:
-                  rows = json.loads(urllib.request.urlopen(req, timeout=30).read())
-              except Exception:
+                  rows = json.loads(urllib.request.urlopen(urllib.request.Request(u, headers=hdr), timeout=30).read())
+              except Exception as e:
+                  failures.append(f"{repo}: {str(e)[:60]}")
                   continue
               for pr in rows:
                   if pr.get("merged_at") and pr["merged_at"] >= since:
@@ -34,10 +40,18 @@ jobs:
                           continue
                       items.append({"repo": repo, "number": pr["number"], "title": title,
                                     "url": pr["html_url"], "mergedAt": pr["merged_at"]})
+          if failures:
+              print("FAIL-CLOSED: upstream fetch errors, last-known shipped.json kept:", *failures, sep="\n  ")
+              sys.exit(1)
           items.sort(key=lambda x: x["mergedAt"], reverse=True)
-          out = {"items": items[:12], "generatedAt": datetime.datetime.utcnow().isoformat()}
-          json.dump(out, open("shipped.json", "w"), indent=1)
-          print("feed items:", len(out["items"]))
+          new = {"items": items[:12], "generatedAt": datetime.datetime.now(datetime.timezone.utc).isoformat()}
+          if not new["items"] and os.path.exists("shipped.json"):
+              old = json.load(open("shipped.json"))
+              if old.get("items"):
+                  print("FAIL-CLOSED: empty result would wipe a non-empty wall; kept last-known.")
+                  sys.exit(1)
+          json.dump(new, open("shipped.json", "w"), indent=1)
+          print("feed items:", len(new["items"]))
           PYEOF
       - name: commit feed
         run: |

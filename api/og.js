@@ -40,7 +40,7 @@ export default async function handler(req, res) {
     const svg = await satori(tree(BILLS[bill]), { width: 1200, height: 630, fonts: [{ name: "Inter", data: font, weight: 400, style: "normal" }] });
     const png = Buffer.from(new Resvg(svg, { fitTo: { mode: "width", value: 1200 } }).render().asPng());
     res.setHeader("Content-Type", "image/png");
-    res.setHeader("Cache-Control", "public, max-age=86400, s-maxage=86400, stale-while-revalidate=604800");
+    res.setHeader("Cache-Control", "public, max-age=600, s-maxage=3600, stale-while-revalidate=86400");
     res.status(200).send(png);
   } catch (e) { res.status(500).json({ error: "render_failed" }); }
 }

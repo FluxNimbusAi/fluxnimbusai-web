@@ -162,13 +162,13 @@
     .catch(function () { /* counters stay as the static "Live on World Chain" fallback */ });
 })();
 
-/* Shipped feed progressive enhancement: /api/shipped (server-side GitHub, 60-min
+/* Shipped feed progressive enhancement: /shipped.json (deploy-time workflow, weekly + on-merge
    edge cache) replaces the static fallback list when it returns; any failure
    leaves the hand-verified static entries untouched. */
 (function(){
   var ul=document.getElementById('shipped-feed');
   if(!ul)return;
-  fetch('/api/shipped',{headers:{accept:'application/json'}})
+  fetch('/shipped.json',{headers:{accept:'application/json'}})
     .then(function(r){if(!r.ok)throw 0;return r.json();})
     .then(function(j){
       if(!j||!j.items||!j.items.length)return;

@@ -1,0 +1,47 @@
+name: shipped-feed
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "13 6 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  feed:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: build shipped.json (deploy-time, four repos, 7-day window)
+        run: |
+          python3 - <<'PYEOF'
+          import json, urllib.request, datetime, re
+          repos = ["tanda-miniapp", "tanda", "tandabill-website", "fluxnimbusai-web"]
+          since = (datetime.datetime.utcnow() - datetime.timedelta(days=7)).isoformat()
+          banned = re.compile(r"sepolia|testnet|4801|permit2|tanda router|max_hold|canonical|\blane\b|oracle|selector", re.I)
+          items = []
+          for repo in repos:
+              u = f"https://api.github.com/repos/FluxNimbusAi/{repo}/pulls?state=closed&sort=updated&direction=desc&per_page=30"
+              req = urllib.request.Request(u, headers={"accept": "application/vnd.github+json", "user-agent": "shipped-feed"})
+              try:
+                  rows = json.loads(urllib.request.urlopen(req, timeout=30).read())
+              except Exception:
+                  continue
+              for pr in rows:
+                  if pr.get("merged_at") and pr["merged_at"] >= since:
+                      title = re.sub(r"[^\x20-\x7e]", "", str(pr["title"]))[:120]
+                      if banned.search(title):
+                          continue
+                      items.append({"repo": repo, "number": pr["number"], "title": title,
+                                    "url": pr["html_url"], "mergedAt": pr["merged_at"]})
+          items.sort(key=lambda x: x["mergedAt"], reverse=True)
+          out = {"items": items[:12], "generatedAt": datetime.datetime.utcnow().isoformat()}
+          json.dump(out, open("shipped.json", "w"), indent=1)
+          print("feed items:", len(out["items"]))
+          PYEOF
+      - name: commit feed
+        run: |
+          git config user.name "swarm-feed"
+          git config user.email "swarm-feed@users.noreply.github.com"
+          git add shipped.json
+          git diff --cached --quiet || (git commit -m "chore(feed): deploy-time shipped.json [skip ci]" && git push)

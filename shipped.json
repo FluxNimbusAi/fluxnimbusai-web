@@ -1,6 +1,13 @@
 {
  "items": [
   {
+   "repo": "fluxnimbusai-web",
+   "number": 17,
+   "title": "fix(feed): authenticated + fail-closed shipped-feed (owner 20:55 item 1)",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/17",
+   "mergedAt": "2026-12-05T02:19:27Z"
+  },
+  {
    "repo": "tanda-miniapp",
    "number": 274,
    "title": "docs(ssot): one Rewards & Trust SSOT (guardrails 12-05)",
@@ -76,14 +83,7 @@
    "title": "fix(explorer,home): owner chrome audit  total floor, grammar, 3-badge header, honest copy",
    "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/261",
    "mergedAt": "2026-12-04T21:42:03Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 260,
-   "title": "fix(explorer): cumulative-max bill total (5-of-0 guard) + plural + pill",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/260",
-   "mergedAt": "2026-12-04T21:20:42Z"
   }
  ],
- "generatedAt": "2026-12-05T02:03:53.984200+00:00"
+ "generatedAt": "2026-12-05T02:19:37.946373+00:00"
 }

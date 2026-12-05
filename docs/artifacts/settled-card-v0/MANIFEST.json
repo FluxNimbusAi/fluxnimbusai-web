@@ -1,0 +1,39 @@
+{
+ "schema": "settled-card-manifest/v1",
+ "generated_at": "2026-12-05T17:52:39.243Z",
+ "generator": "scripts/render_cards.mjs",
+ "files": [
+  {
+   "file": "card-B-usdc.png",
+   "width": 1200,
+   "height": 630,
+   "bytes": 76615,
+   "sha256": "55c52af8c9f9055db08a74da7558a87c29ec1b33dc8effd9d0e1245ad293012c",
+   "source": "handler@1200 (== GET /api/og)"
+  },
+  {
+   "file": "card-C-wld.png",
+   "width": 1200,
+   "height": 630,
+   "bytes": 74508,
+   "sha256": "b47c040ca2b30e034472b667c55d704ec4be504119f0c262fc6d5cc5687e5801",
+   "source": "handler@1200 (== GET /api/og)"
+  },
+  {
+   "file": "card-B-usdc_401x211.png",
+   "width": 401,
+   "height": 211,
+   "bytes": 22667,
+   "sha256": "950b075d882a9a2144fd1d72f0a885e8c098a11e97ce2eff23c5c29b99525e3d",
+   "source": "renderCardPng@401"
+  },
+  {
+   "file": "card-C-wld_401x211.png",
+   "width": 401,
+   "height": 211,
+   "bytes": 22220,
+   "sha256": "3bfea73335b53389362a4a28639f1883ab5010b66c26562115a3d9e234ee5c63",
+   "source": "renderCardPng@401"
+  }
+ ]
+}

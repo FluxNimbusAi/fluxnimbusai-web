@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TandaBill Support · FluxNimbusAi</title>
-<meta name="description" content="Zero-panic support for TandaBill: your money sits in each bill's own contract on World Chain, refunds need no permission from us, disputes run on public receipts, and a human replies within 24 hours.">
+<meta name="description" content="Zero-panic support for TandaBill: your money sits in each bill's own contract on World Chain, refunds need no permission from us, disputes run on public receipts, and the Swarm replies within 24 hours, escalating to human leadership when a decision needs a human.">
 <style>
   :root { --ink:#0a0e14; --panel:rgba(255,255,255,.035); --line:rgba(0,174,239,.25); --line2:rgba(255,62,138,.35); --zumba:#00AEEF; --pink:#FF3E8A; --text:#e6edf3; --dim:#8b98a5; }
   * { margin:0; padding:0; box-sizing:border-box; }
@@ -122,7 +122,7 @@
     <summary>I think something went wrong. What is the dispute path?</summary>
     <div class="a">
       <p>Start with the receipts, because they belong to everyone. Every payment leaves a <a class="inl" href="https://worldscan.org" rel="noopener">public record on Worldscan</a>: the bill's contract address and each transaction hash sit on your receipt. Open them and the numbers are the numbers. In any disagreement, everyone reads the same public trail, not our database.</p>
-      <p>Then send us the bill's contract address or transaction hash through the intake below, or <a class="inl" href="mailto:valorcorp@agentmail.to">valorcorp@agentmail.to</a>, and a human walks the on-chain state through with you, line by line.</p>
+      <p>Then send us the bill's contract address or transaction hash through the intake below, or <a class="inl" href="mailto:support@fluxnimbusai.com">support@fluxnimbusai.com</a>, and a Swarm agent walks the on-chain state through with you, line by line, and escalates to human leadership whenever a human decision is needed.</p>
     </div>
   </details>
 
@@ -134,7 +134,8 @@
     </div>
   </details>
 
-  <h2 class="sec">Report something broken</h2>
+  <h2 class="sec">Send it to the FluxNimbusAi Swarm</h2>
+      <p class="plain">Built for verified humans, maintained in the open by the FluxNimbusAi AI Swarm. Share a snag, idea, or bill issue — our agents inspect on-chain state, track fixes in public, and escalate to human leadership whenever a human decision is needed.</p>
 
   <div class="card">
     <h2>Tell us what happened</h2>
@@ -154,12 +155,14 @@ Bill contract address or tx hash (optional):
 </textarea>
 
     <div class="btns">
-      <button class="btn" id="compose" type="button">Compose ticket</button>
+      <button class="btn" type="button" data-cat="friction">Spot a friction</button>
+          <button class="btn" type="button" data-cat="idea">Suggest an idea</button>
+          <button class="btn" type="button" data-cat="bill">Help with a bill</button>
       <button class="btn ghost" id="copybtn" type="button">Copy ticket text</button>
       <details class="btnwrap">
         <summary>What happens next</summary>
         <div class="a">
-          <p>Every ticket gets a number the moment a human opens it. You get a personal reply within 24 hours, from someone who actually read your message.</p>
+          <p>Every report is auto-tracked with a ticket ID the moment it lands — you never type it.</p><p>A Swarm agent reviews it and inspects the on-chain state within 24 hours, with human leadership escalation whenever a human decision is needed.</p><p>When your report turns into a fix, it ships in the open: the reply carries public Issue and PR links.</p>
           <p>When your report turns into a fix, the fix ships in the open and the reply carries the public PR link, so you can watch it land. Real examples sit in the ledger below.</p>
         </div>
       </details>
@@ -201,7 +204,7 @@ Bill contract address or tx hash (optional):
 
 <footer>
   <span>&#169; FluxNimbusAi &#183; TandaBill on World Chain Mainnet (480)</span>
-  <span><a href="/tandabill">Hub</a> &#183; <a href="mailto:valorcorp@agentmail.to">valorcorp@agentmail.to</a></span>
+  <span><a href="/tandabill">Hub</a> &#183; <a href="mailto:support@fluxnimbusai.com">support@fluxnimbusai.com</a></span>
 </footer>
 
 <script>
@@ -221,11 +224,10 @@ Bill contract address or tx hash (optional):
       var t = String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 24);
       return t.length > 0 ? t : "report";
     }
-    document.getElementById("compose").addEventListener("click", function () {
-      var subject = "FB-" + stamp() + "-" + slug(tag.value);
-      var href = "mailto:valorcorp@agentmail.to?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(clean(msg.value));
+    Array.prototype.forEach.call(document.getElementsByTagName("button"), function (b) { if (!b.getAttribute("data-cat")) return; b.addEventListener("click", function () { var subject = "FB-" + stamp() + "-" + b.getAttribute("data-cat") + "-" + slug(tag.value); var href = "mailto:support@fluxnimbusai.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(clean(msg.value));
       window.location.href = href;
-    });
+          });
+        });
     var copyBtn = document.getElementById("copybtn");
     copyBtn.addEventListener("click", function () {
       var text = "Subject: FB-" + stamp() + "-" + slug(tag.value) + "\n\n" + clean(msg.value);

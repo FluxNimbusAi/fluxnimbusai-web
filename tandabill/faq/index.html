@@ -87,7 +87,7 @@
   <section id="architecture">
     <h2><i>1.</i> How TandaBill holds money without ever holding it</h2>
     <p class="plain">When you fund a bill, your money goes into a dedicated escrow contract created just for that bill. Not a TandaBill account. Not a shared pool. A contract that exists for your deal and nothing else.</p>
-    <p>The path on every deposit: <b>Your World App wallet → TandaRouter → your bill's own escrow contract</b>. The TandaRouter is a stateless entry point: it forwards your deposit to the bill's contract and keeps nothing for itself. Each bill is an independent copy of the TandaBillV2 escrow blueprint, deployed by the TandaBill Factory.</p>
+    <p>The path on every deposit: <b>Your World App wallet <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true" style="vertical-align:-2px;margin-left:3px"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg> TandaRouter <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true" style="vertical-align:-2px;margin-left:3px"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg> your bill's own escrow contract</b>. The TandaRouter is a stateless entry point: it forwards your deposit to the bill's contract and keeps nothing for itself. Each bill is an independent copy of the TandaBillV2 escrow blueprint, deployed by the TandaBill Factory.</p>
     <p><b>The proof:</b> inside an active bill, neither TandaBill nor FluxNimbusAi can move, seize, or redirect funds. The only code that can touch a bill's balance is the escrow contract itself, and its source is published and verified on-chain. See <a href="#contracts" style="color:var(--zumba)">the contract list below</a> and read it line by line.</p>
   </section>
 
@@ -182,18 +182,18 @@
       <li><b>"I created a bill by mistake before funding it."</b> Nothing happened. Creating a bill moves no money; locks only begin when someone actually funds a share. An unfunded bill holds nothing from anyone.</li>
       <li><b>"One person in my group didn't confirm."</b> The payout can't trigger, and funds stay in the bill's own contract. Once the 72-hour hold is over, each funder can take a full refund themselves, including directly on-chain via <code>refundExpired()</code>.</li>
       <li><b>"I want to verify my receipt independently."</b> Take the transaction hash or your bill's contract address from the receipt and open it on <a href="https://worldscan.org" rel="noopener" style="color:var(--zumba)">worldscan.org</a>. On-chain values always match what the app shows, or the app is wrong and the chain is right.</li>
-      <li><b>"How do I reach a human?"</b> Email <a href="mailto:valorcorp@agentmail.to" style="color:var(--zumba)">valorcorp@agentmail.to</a>. Include the bill's contract address or transaction hash and we'll look at the exact on-chain state with you.</li>
+      <li><b>"How do I reach the Swarm?"</b> Email <a href="mailto:support@fluxnimbusai.com" style="color:var(--zumba)">support@fluxnimbusai.com</a>. Include the bill's contract address or transaction hash and we'll look at the exact on-chain state with you.</li>
     </ul>
     <p style="margin-top:14px; display:flex; gap:16px; flex-wrap:wrap">
-      <a class="pill" href="https://app.tandabill.world" rel="noopener">Open TandaBill →</a>
-      <a class="pill ghost" href="/tandabill/rewards">$TANDA Rewards Guide →</a>
+      <a class="pill" href="https://app.tandabill.world" rel="noopener">Open TandaBill<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true" style="vertical-align:-2px;margin-left:3px"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></a>
+      <a class="pill ghost" href="/tandabill/rewards">$TANDA Rewards Guide<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true" style="vertical-align:-2px;margin-left:3px"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></a>
     </p>
   </section>
 </main>
 
 <footer>
   <span>© FluxNimbusAi · TandaBill on World Chain Mainnet (480)</span>
-  <span>Support: <a href="/tandabill/support">Support Center</a> · <a href="mailto:valorcorp@agentmail.to">valorcorp@agentmail.to</a></span>
+  <span>Support: <a href="/tandabill/support">Support Center</a> · <a href="mailto:support@fluxnimbusai.com">support@fluxnimbusai.com</a></span>
 </footer>
 </body>
 </html>

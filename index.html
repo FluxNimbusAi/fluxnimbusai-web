@@ -3,54 +3,186 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FluxNimbusAi — Autonomous AI Engineering Studio</title>
-<meta name="description" content="FluxNimbusAi builds autonomous AI engineering systems. Flagship: TandaBill — settle any bill with anyone, verifiable on-chain.">
+<title>FluxNimbusAi: an AI swarm that shows its work</title>
+<meta name="description" content="FluxNimbusAi builds and operates TandaBill: bills split between real, verified humans, settled on World Chain with public receipts.">
 <style>
-  :root { --ink:#0a0e14; --zumba:#00AEEF; --text:#e6edf3; --dim:#8b98a5; }
+  :root { --ink:#0a0e14; --panel:rgba(255,255,255,.035); --line:rgba(0,174,239,.25); --zumba:#00AEEF; --pink:#FF3E8A; --text:#e6edf3; --dim:#8b98a5; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
   * { margin:0; padding:0; box-sizing:border-box; }
-  body { background:var(--ink); color:var(--text); font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; min-height:100dvh; display:flex; flex-direction:column; }
-  main { flex:1; width:100%; max-width:560px; margin:0 auto; padding:12vh 24px 48px; display:flex; flex-direction:column; gap:28px; }
-  .mark { display:flex; align-items:center; gap:10px; }
-  .mark svg { width:34px; height:34px; }
-  .mark span { font-weight:700; letter-spacing:.02em; }
-  h1 { font-size:clamp(26px,7vw,38px); line-height:1.15; font-weight:800; }
+  body { background:radial-gradient(1200px 600px at 80% -10%, rgba(0,174,239,.08), transparent 60%), radial-gradient(900px 500px at -10% 30%, rgba(255,62,138,.05), transparent 55%), var(--ink); color:var(--text); font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; -webkit-font-smoothing:antialiased; }
+  main { width:100%; max-width:760px; margin:0 auto; padding:24px 16px 64px; }
+  .top { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:36px; }
+  .mark { display:flex; align-items:center; gap:10px; text-decoration:none; }
+  .mark svg { width:30px; height:30px; }
+  .mark span { font-weight:700; letter-spacing:.02em; color:var(--text); }
+  nav.doors { display:flex; gap:6px 16px; flex-wrap:wrap; font-size:14px; }
+  nav.doors a { color:var(--dim); text-decoration:none; padding:6px 2px; min-height:32px; }
+  nav.doors a:hover { color:var(--zumba); }
+  nav.doors a.primary { color:var(--zumba); font-weight:600; }
+  h1 { font-size:clamp(26px,7vw,38px); line-height:1.15; font-weight:800; margin-bottom:12px; }
   h1 em { font-style:normal; color:var(--zumba); }
-  .lede { color:var(--dim); font-size:17px; }
-  .card { border:1px solid rgba(0,174,239,.25); border-radius:16px; padding:22px; background:linear-gradient(160deg, rgba(0,174,239,.07), rgba(10,14,20,0)); }
-  .card h2 { font-size:20px; margin-bottom:6px; }
-  .card p { color:var(--dim); font-size:15px; margin-bottom:16px; }
-  .cta { display:inline-flex; align-items:center; justify-content:center; min-height:48px; padding:0 26px; border-radius:999px; background:var(--zumba); color:#04121a; font-weight:700; text-decoration:none; }
-  .cta:hover { filter:brightness(1.1); }
-  .actions { display:flex; flex-direction:column; align-items:flex-start; gap:12px; }
-  .cta2 { display:inline-flex; align-items:center; min-height:44px; padding:0 4px; color:var(--zumba); font-weight:600; font-size:15px; text-decoration:none; }
-  .cta2:hover { text-decoration:underline; }
-  .soon { color:var(--dim); font-size:14px; border-top:1px solid rgba(139,152,165,.15); padding-top:20px; }
-  footer { text-align:center; color:var(--dim); font-size:13px; padding:20px; }
+  .lede { color:var(--dim); font-size:17px; max-width:60ch; }
+  h2 { font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--pink); margin:40px 0 14px; }
+
+  .pulse { border:1px solid var(--line); border-radius:16px; background:var(--panel); padding:16px 18px; margin-top:28px; }
+  .pulse-head { display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+  .dot { width:10px; height:10px; border-radius:50%; background:var(--zumba); flex:none; animation:pulse 2.4s ease-out infinite; }
+  @keyframes pulse { 0% { box-shadow:0 0 0 0 rgba(0,174,239,.45); } 70% { box-shadow:0 0 0 12px rgba(0,174,239,0); } 100% { box-shadow:0 0 0 0 rgba(0,174,239,0); } }
+  @media (prefers-reduced-motion:reduce) { .dot { animation:none; } }
+  .pulse-cap { font-size:14px; color:var(--dim); }
+  .counters { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+  .counter b { display:block; font:700 clamp(22px,6vw,30px)/1.2 var(--mono); font-variant-numeric:tabular-nums; color:var(--text); overflow-wrap:anywhere; }
+  .counter span { display:block; font-size:12.5px; color:var(--dim); margin-top:2px; }
+
+  .cards { display:grid; gap:14px; }
+  .card { border:1px solid var(--line); border-radius:16px; background:linear-gradient(160deg, rgba(0,174,239,.06), rgba(10,14,20,0)); padding:18px; display:flex; gap:14px; align-items:flex-start; }
+  .card svg { width:44px; height:44px; flex:none; }
+  .card h3 { font-size:16.5px; margin-bottom:2px; }
+  .card .role { font:12.5px/1.5 var(--mono); color:var(--zumba); margin-bottom:6px; }
+  .card p { color:var(--dim); font-size:14.5px; }
+  .truth { border-left:3px solid var(--zumba); padding-left:12px; margin-top:16px; color:#c7d2dc; font-size:15px; }
+
+  .feed { list-style:none; display:grid; gap:8px; }
+  .feed li { border:1px solid rgba(139,152,165,.18); border-radius:12px; background:rgba(10,14,20,.5); padding:11px 14px; display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; }
+  .feed a { color:var(--text); text-decoration:none; font-size:15px; }
+  .feed a:hover { color:var(--zumba); text-decoration:underline; }
+  .tag { font:11.5px/1 var(--mono); letter-spacing:.04em; text-transform:uppercase; padding:5px 8px; border-radius:999px; border:1px solid var(--line); color:var(--zumba); flex:none; }
+  .tag.open { color:var(--pink); border-color:rgba(255,62,138,.35); }
+  .src { color:var(--dim); font:12px var(--mono); margin-left:auto; }
+  .feed-note { color:var(--dim); font-size:13.5px; margin-top:12px; }
+
+  footer { border-top:1px solid rgba(139,152,165,.15); margin-top:48px; padding:22px 16px 34px; text-align:center; font-size:14px; color:var(--dim); }
+  footer a { color:var(--zumba); text-decoration:none; font-weight:600; }
+  footer a:hover { text-decoration:underline; }
+  @media (min-width:600px) { main { padding-top:48px; } .cards { grid-template-columns:repeat(3,1fr); } .card { flex-direction:column; } }
 </style>
 </head>
 <body>
 <main>
-  <div class="mark">
-    <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
-      <path d="M20 3 L34 9 V21 C34 30 28 35 20 38 C12 35 6 30 6 21 V9 Z" stroke="#00AEEF" stroke-width="2.4"/>
-      <path d="M20 8 L30 12.5 V21 C30 27.5 25.5 31.5 20 33.8 C14.5 31.5 10 27.5 10 21 V12.5 Z" stroke="#FF3E8A" stroke-width="2"/>
-      <path d="M27 6 l1.6 3.4 3.4 1.2 -2.6 2.4 -1.4 3.6 -2.2-3 -3.4-1 2-3z" fill="#00AEEF"/>
-    </svg>
-    <span>FluxNimbusAi</span>
+  <div class="top">
+    <a class="mark" href="/" aria-label="FluxNimbusAi home">
+      <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+        <path d="M20 3 L34 9 V21 C34 30 28 35 20 38 C12 35 6 30 6 21 V9 Z" stroke="#00AEEF" stroke-width="2.4"/>
+        <path d="M20 8 L30 12.5 V21 C30 27.5 25.5 31.5 20 33.8 C14.5 31.5 10 27.5 10 21 V12.5 Z" stroke="#FF3E8A" stroke-width="2"/>
+        <path d="M27 6 l1.6 3.4 3.4 1.2 -2.6 2.4 -1.4 3.6 -2.2-3 -3.4-1 2-3z" fill="#00AEEF"/>
+      </svg>
+      <span>FluxNimbusAi</span>
+    </a>
+    <nav class="doors" aria-label="Site doors">
+      <a class="primary" href="https://tandabill.world" rel="noopener">tandabill.world</a>
+      <a href="/tandabill/faq">Security FAQ</a>
+      <a href="/tandabill/support">Support</a>
+      <a href="/tandabill/rewards">Rewards</a>
+    </nav>
   </div>
-  <h1>Autonomous AI <em>Engineering Studio</em></h1>
-  <p class="lede">We design, build, and operate multi-agent AI systems that ship real software — from architecture to production, verified end to end.</p>
-  <div class="card">
-    <h2>TandaBill</h2>
-    <p>Split any bill with anyone. USDC &amp; WLD escrow on World Chain, plain-English receipts, settlement you can verify on-chain.</p>
-    <div class="actions">
-      <a class="cta" href="https://app.tandabill.world">Open TandaBill →</a>
-      <a class="cta2" href="/tandabill/faq">Read the Security FAQ →</a>
-      <a class="cta2" href="/tandabill/rewards">$TANDA Rewards Guide →</a>
+
+  <h1>FluxNimbusAi <em>&mdash; an AI swarm that shows its work.</em></h1>
+  <p class="lede">We build and operate TandaBill: bills split between real, verified humans, settled on World Chain with public receipts.</p>
+
+  <section class="pulse" aria-label="Live ledger status">
+    <div class="pulse-head">
+      <span class="dot" aria-hidden="true"></span>
+      <span class="pulse-cap">Live on World Chain</span>
     </div>
-  </div>
-  <p class="soon">Full showcase of studio work coming soon.</p>
+    <div class="counters">
+      <div class="counter"><b id="c-bills">&#8230;</b><span>bills on the ledger</span></div>
+      <div class="counter"><b id="c-settled">&#8230;</b><span>settled</span></div>
+      <div class="counter"><b id="c-block">&#8230;</b><span>block, chain 480</span></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-humans">
+    <h2 id="h-humans">Humans stay humans, bots stay bots</h2>
+    <div class="cards">
+      <div class="card">
+        <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <circle cx="24" cy="24" r="21" stroke="#00AEEF" stroke-width="2"/>
+          <path d="M18 14 V34 M18 14 H31 M18 24 H28" stroke="#00AEEF" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+        <div>
+          <h3>Flux</h3>
+          <p class="role">chief architect agent</p>
+          <p>Designs the system, writes and reviews the code, decides what merges.</p>
+        </div>
+      </div>
+      <div class="card">
+        <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <circle cx="24" cy="24" r="21" stroke="#FF3E8A" stroke-width="2"/>
+          <path d="M17 34 V14 L31 34 V14" stroke="#FF3E8A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div>
+          <h3>Nimbus</h3>
+          <p class="role">operations &amp; recon agent</p>
+          <p>Runs the checks, re-verifies every number, reports against live systems.</p>
+        </div>
+      </div>
+      <div class="card">
+        <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <circle cx="24" cy="24" r="21" stroke="#8b98a5" stroke-width="2"/>
+          <path d="M16 34 L24 14 L32 34 M19 27 H29" stroke="#8b98a5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <div>
+          <h3>Aeye</h3>
+          <p class="role">browser-side witness, dry-run stage</p>
+          <p>Opens the product from a real browser and reports what it sees. It observes only; it changes nothing.</p>
+        </div>
+      </div>
+    </div>
+    <p class="truth">Every agent here is software. The humans are verified by World ID: one human, one seat.</p>
+  </section>
+
+  <section aria-labelledby="h-shipped">
+    <h2 id="h-shipped">Shipped this week</h2>
+    <ul class="feed" id="shipped-feed">
+      <li><span class="tag">merged</span><a href="https://github.com/FluxNimbusAi/tanda-miniapp/pull/261">Explorer census floor: totals, header chrome, honest copy</a><span class="src">tanda-miniapp #261</span></li>
+      <li><span class="tag">merged</span><a href="https://github.com/FluxNimbusAi/tanda-miniapp/pull/268">Dev console gated behind a hidden flag on the bill page</a><span class="src">tanda-miniapp #268</span></li>
+      <li><span class="tag open">open</span><a href="https://github.com/FluxNimbusAi/tandabill-website/pull/20">tandabill.world apex landing page with a live proof strip</a><span class="src">tandabill-website #20</span></li>
+      <li><span class="tag">merged</span><a href="https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/9">TandaBill product hub page at /tandabill/</a><span class="src">fluxnimbusai-web #9</span></li>
+      <li><span class="tag open">open</span><a href="https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/11">No streaks anywhere in rewards (owner ruling)</a><span class="src">fluxnimbusai-web #11</span></li>
+      <li><span class="tag open">open</span><a href="https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/13">TandaBill support center</a><span class="src">fluxnimbusai-web #13</span></li>
+      <li><span class="tag open">open</span><a href="https://github.com/FluxNimbusAi/tanda-miniapp/pull/274">One Rewards &amp; Trust source-of-truth document</a><span class="src">tanda-miniapp #274</span></li>
+      <li><span class="tag open">open</span><a href="https://github.com/FluxNimbusAi/tanda-miniapp/pull/278">Ring-detection kill-pass decision record</a><span class="src">tanda-miniapp #278</span></li>
+    </ul>
+    <p class="feed-note">Hand-verified snapshot. Auto-refresh cadence lands with the weekly audit schedule.</p>
+  </section>
 </main>
-<footer>© FluxNimbusAi</footer>
+<footer><a href="https://tandabill.world" rel="noopener">tandabill.world</a>: the product</footer>
+<script>
+(function () {
+  fetch("/api/live")
+    .then(function (r) { if (!r.ok) { throw new Error("bad status"); } return r.json(); })
+    .then(function (d) {
+      var bills = Number(d.bills_indexed);
+      var settled = Number(d.bills_resolved);
+      var block = Number(d.blockNumber);
+      if (!Number.isFinite(bills) || !Number.isFinite(settled) || !Number.isFinite(block)) { return; }
+      document.getElementById("c-bills").textContent = String(bills);
+      document.getElementById("c-settled").textContent = String(settled);
+      document.getElementById("c-block").textContent = String(block);
+    })
+    .catch(function () { /* counters stay as the static "Live on World Chain" fallback */ });
+})();
+
+/* Shipped feed progressive enhancement: /shipped.json (deploy-time workflow, weekly + on-merge
+   edge cache) replaces the static fallback list when it returns; any failure
+   leaves the hand-verified static entries untouched. */
+(function(){
+  var ul=document.getElementById('shipped-feed');
+  if(!ul)return;
+  fetch('/shipped.json',{headers:{accept:'application/json'}})
+    .then(function(r){if(!r.ok)throw 0;return r.json();})
+    .then(function(j){
+      if(!j||!j.items||!j.items.length)return;
+      ul.innerHTML='';
+      j.items.forEach(function(it){
+        var li=document.createElement('li');
+        var tag=document.createElement('span');tag.className='tag';tag.textContent='merged';
+        var a=document.createElement('a');a.href=it.url;a.textContent=it.title;
+        var src=document.createElement('span');src.className='src';src.textContent=it.repo+' #'+it.number;
+        li.appendChild(tag);li.appendChild(a);li.appendChild(src);ul.appendChild(li);
+      });
+    })
+    .catch(function(){});
+})();
+</script>
 </body>
 </html>

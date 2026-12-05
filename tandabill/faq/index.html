@@ -78,7 +78,7 @@
       <li><a href="#contracts"><i>2.</i> Verified Mainnet contracts</a></li>
       <li><a href="#permissions"><i>3.</i> What your wallet actually signs</a></li>
       <li><a href="#offline"><i>4.</i> If someone ghosts, or we go offline</a></li>
-      <li><a href="#tokens"><i>5.</i> USDC vs $WLD, refunds &amp; fees</a></li>
+      <li><a href="#tokens"><i>5.</i> USDC vs WLD, refunds &amp; fees</a></li>
       <li><a href="#world-id"><i>6.</i> World ID &amp; your privacy</a></li>
       <li><a href="#troubleshooting"><i>7.</i> Troubleshooting &amp; support</a></li>
     </ol>
@@ -126,7 +126,7 @@
         <p class="chk">Verified on Worldscan ↗</p>
       </div>
       <div class="c-item">
-        <h3>$WLD</h3>
+        <h3>WLD</h3>
         <p class="role">World's native token, also supported for bills.</p>
         <a class="addr" href="https://worldscan.org/address/0x2cFc85d8E48F8EAB294be644d9E25C3030863003" rel="noopener">0x2cFc85d8E48F8EAB294be644d9E25C3030863003</a>
         <p class="chk">Verified on Worldscan ↗</p>
@@ -151,7 +151,7 @@
     <h2><i>4.</i> What if someone ghosts, or TandaBill itself goes offline?</h2>
     <p class="plain">Every bill runs on two clocks, and your exit never depends on us being online.</p>
     <ul class="pt">
-      <li><b>1-hour safety hold after everyone confirms (SETTLEMENT_WINDOW).</b> Confirmations stay open until every seat has confirmed; only then does a 1-hour safety hold run before payouts unlock. No endless limbo states.</li>
+      <li><b>1-hour safety hold after everyone confirms .</b> Confirmations stay open until every seat has confirmed; only then does a one-hour safety hold run before payouts unlock — and a payout is claimed only by you: the claim call on TandaBillV2 goes out from your own wallet to your own wallet; nobody, including the organizer, can claim for you or send it elsewhere. No endless limbo states.</li>
       <li><b>72-hour maximum hold (MAX_HOLD).</b> No bill can keep anyone's money locked longer than 72 hours. Past that, every funder gets their full share back.</li>
       <li><b>Emergency pause is deposit-only.</b> If the team ever pauses the system, the pause can stop <i>new deposits</i> and nothing else. Confirmations, payouts, and refunds can never be paused. A pause can shut the front door; it cannot freeze your money.</li>
       <li><b>Self-rescue, fully on-chain.</b> After the 72-hour hold, you don't need our website, our app, or the router. Open your bill's own contract on Worldscan and call <code>refundExpired()</code> directly. Any funder can do it, at any time, for their own deposit.</li>
@@ -160,10 +160,10 @@
   </section>
 
   <section id="tokens">
-    <h2><i>5.</i> USDC vs $WLD, exact refunds, and fees</h2>
+    <h2><i>5.</i> USDC vs WLD, exact refunds, and fees</h2>
     <ul class="pt">
       <li><b>USDC</b> is the price-stable choice: one unit tracks one dollar, so splits stay predictable while they sit in escrow.</li>
-      <li><b>$WLD</b> is World's native token. Its market price <b>can fluctuate while your deposit is locked</b>. Refunds return the exact number of $WLD you deposited; the dollar value at the end is the market's, not ours, and never quietly changed.</li>
+      <li><b>WLD</b> is World's native token. Its market price <b>can fluctuate while your deposit is locked</b>. Refunds return the exact number of WLD you deposited; the dollar value at the end is the market's, not ours, and never quietly changed.</li>
       <li><b>Refunds are exact to the deposit.</b> Partial claims and awkward decimal splits included, you receive back precisely the amount you funded. No rounding haircut, no recovery fee.</li>
       <li><b>Zero hidden markup at checkout.</b> No spread, no platform surcharge hidden in the amount you approve.</li>
       <li><b>Network fees: handled for you.</b> Inside World App, standard World Chain transactions are sponsored by World and settled natively in the app. You don't buy gas tokens or switch networks.</li>

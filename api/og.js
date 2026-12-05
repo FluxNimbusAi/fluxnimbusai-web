@@ -23,7 +23,7 @@ function tree(b) {
     { type: "div", props: { style: { display: "flex", alignItems: "center", gap: "18px" }, children: [
       { type: "div", props: { style: { width: "54px", height: "54px", borderRadius: "14px", border: "3px solid #e8c86a", display: "flex", alignItems: "center", justifyContent: "center", color: "#e8c86a", fontSize: "30px" }, children: [col({ t: "T", s: 30 })] } },
       col({ t: "TandaBill", s: 34, l: 1 }),
-      { type: "div", props: { style: { marginLeft: "auto", fontSize: "26px", color: "#7ee2a8", border: "2px solid #1f3a2f", borderRadius: "999px", padding: "10px 26px" }, children: [col({ t: "SETTLED", s: 26, c: "#7ee2a8" })] } } ] } },
+      { type: "div", props: { style: { display: "flex", alignItems: "center", marginLeft: "auto", fontSize: "26px", color: "#7ee2a8", border: "2px solid #1f3a2f", borderRadius: "999px", padding: "10px 26px" }, children: [col({ t: "SETTLED", s: 26, c: "#7ee2a8" })] } } ] } },
     { type: "div", props: { style: { display: "flex", flexDirection: "column", marginTop: "70px", gap: "20px" }, children: [
       col({ t: b.headline, s: 72 }), col({ t: b.sub, s: 36, c: "#9fb0c0" }) ] } },
     { type: "div", props: { style: { display: "flex", marginTop: "auto", gap: "40px", fontSize: "26px", color: "#9fb0c0" }, children: [
@@ -45,3 +45,4 @@ export default async function handler(req, res) {
     res.status(200).send(png);
   } catch (e) { res.status(500).json({ error: "render_failed" }); }
 }
+

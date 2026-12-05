@@ -2,6 +2,13 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 23,
+   "title": "fix(og): amounts+dates off the card FACE (post-#22 hot-fix)",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/23",
+   "mergedAt": "2026-12-05T16:29:51Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 22,
    "title": "feat(og): Settled Card v0 - shareable proof images for settled bills",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/22",
@@ -76,14 +83,7 @@
    "title": "fix(feed): authenticated + fail-closed shipped-feed (owner 20:55 item 1)",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/17",
    "mergedAt": "2026-12-05T02:19:27Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 274,
-   "title": "docs(ssot): one Rewards & Trust SSOT (guardrails 12-05)",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/274",
-   "mergedAt": "2026-12-05T01:59:40Z"
   }
  ],
- "generatedAt": "2026-12-05T16:10:43.826620+00:00"
+ "generatedAt": "2026-12-05T16:30:03.225188+00:00"
 }

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TandaBill Support · FluxNimbusAi</title>
+<meta name="description" content="Instant answers for TandaBill: missed payments, refunds, disputes, and the self-rescue guide that works even if we vanish. Email a human, get a ticket number and a personal reply within 24 hours.">
+<style>
+  :root { --ink:#0a0e14; --panel:rgba(255,255,255,.035); --line:rgba(0,174,239,.25); --line2:rgba(255,62,138,.35); --zumba:#00AEEF; --pink:#FF3E8A; --text:#e6edf3; --dim:#8b98a5; }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { background:radial-gradient(1200px 600px at 80% -10%, rgba(0,174,239,.08), transparent 60%), radial-gradient(900px 500px at -10% 30%, rgba(255,62,138,.05), transparent 55%), var(--ink); color:var(--text); font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; -webkit-font-smoothing:antialiased; }
+  main { width:100%; max-width:720px; margin:0 auto; padding:48px 20px 64px; }
+  .top { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:32px; }
+  .mark { display:flex; align-items:center; gap:10px; text-decoration:none; }
+  .mark svg { width:30px; height:30px; }
+  .mark span { font-weight:700; letter-spacing:.02em; color:var(--text); }
+  .back { color:var(--dim); text-decoration:none; font-size:14px; }
+  .back:hover { color:var(--zumba); }
+  h1 { font-size:clamp(26px,7vw,36px); line-height:1.15; font-weight:800; margin-bottom:10px; }
+  h1 em { font-style:normal; color:var(--zumba); }
+  .lede { color:var(--dim); font-size:17px; margin-bottom:18px; }
+  .lede strong { color:var(--text); font-weight:600; }
+  .live { display:inline-flex; align-items:center; gap:9px; border:1px solid var(--line); border-radius:999px; background:rgba(10,14,20,.5); padding:7px 16px; font:13.5px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; color:var(--dim); margin-bottom:34px; }
+  .live .dot { width:8px; height:8px; border-radius:50%; background:var(--zumba); animation:pulse 2.2s infinite; flex:none; }
+  @keyframes pulse { 0%{box-shadow:0 0 0 0 rgba(0,174,239,.45);} 70%{box-shadow:0 0 0 8px rgba(0,174,239,0);} 100%{box-shadow:0 0 0 0 rgba(0,174,239,0);} }
+  section { border:1px solid var(--line); border-radius:16px; background:linear-gradient(160deg, rgba(0,174,239,.06), rgba(10,14,20,0)); padding:22px 20px; margin-bottom:20px; }
+  section h2 { font-size:19px; line-height:1.3; margin-bottom:10px; display:flex; gap:10px; align-items:baseline; }
+  section h2 i { font-style:normal; color:var(--pink); font-weight:800; font-size:15px; }
+  section p { color:#c7d2dc; margin-bottom:10px; }
+  section p:last-child { margin-bottom:0; }
+  .plain { border-left:3px solid var(--zumba); padding-left:12px; }
+  ul.pt { list-style:none; margin:4px 0 10px; display:grid; gap:8px; }
+  ul.pt li { padding-left:22px; position:relative; color:#c7d2dc; }
+  ul.pt li::before { content:"›"; position:absolute; left:4px; color:var(--zumba); font-weight:800; }
+  ul.pt li b { color:var(--text); }
+  ol.howto { list-style:none; counter-reset:h; margin:8px 0 2px; display:grid; gap:10px; }
+  ol.howto li { counter-increment:h; position:relative; padding-left:34px; color:#c7d2dc; }
+  ol.howto li::before { content:counter(h); position:absolute; left:0; top:1px; width:24px; height:24px; border-radius:50%; background:rgba(0,174,239,.14); color:var(--zumba); font-weight:800; font-size:14px; display:flex; align-items:center; justify-content:center; }
+  ol.howto li b { color:var(--text); }
+  a.inl { color:var(--zumba); text-decoration:none; }
+  a.inl:hover { text-decoration:underline; }
+  .mono { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+  details { border:1px solid var(--line); border-radius:16px; background:var(--panel); margin-bottom:14px; }
+  details summary { list-style:none; cursor:pointer; display:flex; gap:10px; align-items:center; padding:15px 18px; min-height:54px; font-weight:700; font-size:16.5px; line-height:1.35; color:var(--text); }
+  details summary::-webkit-details-marker { display:none; }
+  details summary i { font-style:normal; color:var(--pink); font-weight:800; font-size:14px; flex:none; }
+  details summary::after { content:"+"; color:var(--zumba); font-size:24px; font-weight:700; line-height:1; margin-left:auto; flex:none; }
+  details[open] summary::after { content:"×"; }
+  details[open] summary { border-bottom:1px solid rgba(0,174,239,.15); }
+  details .a { padding:14px 18px 18px; }
+  details .a p { color:#c7d2dc; margin-bottom:10px; }
+  details .a p:last-child { margin-bottom:0; }
+  details.hero { border-color:var(--line2); background:linear-gradient(160deg, rgba(255,62,138,.07), rgba(10,14,20,0)); }
+  .chip { display:inline-block; border:1px solid var(--line2); border-radius:999px; background:rgba(255,62,138,.12); color:var(--pink); font-size:12px; font-weight:800; letter-spacing:.05em; text-transform:uppercase; padding:2px 10px; margin-left:auto; margin-right:8px; }
+  details.hero summary::after { margin-left:0; }
+  .ask { border:1px dashed rgba(139,152,165,.35); border-radius:12px; background:rgba(10,14,20,.5); padding:14px 16px; margin:12px 0; }
+  .subj { font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; color:var(--zumba); }
+  .subj .eg { display:block; color:var(--dim); font-size:13px; margin-top:2px; }
+  .law { border:1px solid var(--line2); border-radius:12px; background:rgba(255,62,138,.06); padding:13px 16px; margin:14px 0; color:#c7d2dc; }
+  .law b { color:var(--text); }
+  .note { font-size:14px; color:var(--dim); }
+  .said { border:1px solid rgba(139,152,165,.18); border-radius:12px; background:rgba(10,14,20,.5); padding:14px 16px; margin-bottom:12px; }
+  .said:last-of-type { margin-bottom:4px; }
+  .said p { margin-bottom:6px; }
+  .said p:last-child { margin-bottom:0; }
+  .said .q { color:var(--text); font-weight:600; }
+  .tag { font-size:11.5px; letter-spacing:.07em; text-transform:uppercase; color:var(--pink); font-weight:800; margin-right:8px; }
+  .tag.we { color:var(--zumba); }
+  .pill { display:inline-flex; align-items:center; min-height:44px; padding:0 22px; border-radius:999px; background:var(--zumba); color:#04121a; font-weight:700; text-decoration:none; margin-top:8px; }
+  .pill:hover { filter:brightness(1.1); }
+  .pill.ghost { background:transparent; color:var(--zumba); border:1px solid var(--line); }
+  .pills { display:flex; gap:16px; flex-wrap:wrap; margin-top:14px; }
+  footer { max-width:720px; margin:0 auto; padding:24px 20px 48px; color:var(--dim); font-size:14px; border-top:1px solid rgba(139,152,165,.15); }
+  footer a { color:var(--zumba); text-decoration:none; }
+  footer a:hover { text-decoration:underline; }
+  @media (min-width:600px){ main{ padding-top:64px; } section{ padding:26px 28px; } }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <a class="mark" href="/">
+      <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+        <path d="M20 3 L34 9 V21 C34 30 28 35 20 38 C12 35 6 30 6 21 V9 Z" stroke="#00AEEF" stroke-width="2.4"/>
+        <path d="M20 8 L30 12.5 V21 C30 27.5 25.5 31.5 20 33.8 C14.5 31.5 10 27.5 10 21 V12.5 Z" stroke="#FF3E8A" stroke-width="2"/>
+        <path d="M27 6 l1.6 3.4 3.4 1.2 -2.6 2.4 -1.4 3.6 -2.2-3 -3.4-1 2-3z" fill="#00AEEF"/>
+      </svg>
+      <span>FluxNimbusAi</span>
+    </a>
+    <a class="back" href="/">← Home</a>
+  </div>
+
+  <h1>TandaBill <em>Support</em></h1>
+  <p class="lede"><strong>Real answers, real humans, public receipts.</strong></p>
+  <p class="live"><span class="dot" aria-hidden="true"></span><span id="live-text">Live on World Chain</span></p>
+
+  <section id="answers">
+    <h2><i>1.</i> Instant answers</h2>
+    <p class="plain">The five questions we hear most, answered before you write in. Tap to open, no login, no form.</p>
+
+    <details>
+      <summary><i>Q1.</i> Someone didn't pay their share</summary>
+      <div class="a">
+        <p>The bill simply never settles. Until every seat confirms, nobody's money moves to anybody. That is the design working, not breaking.</p>
+        <p>And nobody is left stuck holding the bag: once the hold window passes, every deposit is <b>fully refundable</b>. Open the bill in the app and tap <b>Refund</b>. One tap. No permission needed from the group, and none from us.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary><i>Q2.</i> How do refunds work?</summary>
+      <div class="a">
+        <p class="plain">Two paths, both automatic. You never have to ask.</p>
+        <ul class="pt">
+          <li><b>Everyone confirms.</b> A 1-hour safety hold runs, then payouts unlock to the right people.</li>
+          <li><b>Someone never confirms.</b> The bill can't settle, so after the window (72 hours at most) each person gets their full deposit back.</li>
+          <li><b>Either way.</b> Refunds return exactly what you funded, odd decimals and partial shares included. No haircut, no fee, no favor to beg for.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details>
+      <summary><i>Q3.</i> How do I dispute a bill?</summary>
+      <div class="a">
+        <p>Start with the receipts, because they belong to everyone. Tap the bill's <b>Explorer</b> row and every payment opens on Worldscan: who funded what, when, and what happened next, read straight from the chain, not from our database.</p>
+        <p>The honest truth: disputes are rare by design, because refunds are self-service. Nobody is ever stranded waiting on a ruling to get their own money back.</p>
+        <p>Still see something wrong? <a class="inl" href="#contact">Email us</a> with the bill link and the mismatch, and a human reads it against the chain, not against a script.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary><i>Q4.</i> Is my money safe while the bill is open?</summary>
+      <div class="a">
+        <p>It is held by your bill's own contract, not by us. Every bill gets its own escrow contract on World Chain Mainnet, created for that one bill and nothing else.</p>
+        <p>TandaBill cannot move, freeze, or redirect a deposit mid-bill, and we won't dress that up as a promise: the contract's source is public and verified on Worldscan, so you can check the rules line by line yourself. See the <a class="inl" href="/tandabill/faq">Security &amp; Technical FAQ</a>.</p>
+      </div>
+    </details>
+
+    <details class="hero" open>
+      <summary><i>Q5.</i> What if TandaBill disappears tomorrow? <span class="chip">Self-rescue guide</span></summary>
+      <div class="a">
+        <p><b>Nothing you funded is trapped, and this is the answer we are proudest of.</b> Your exit lives in your bill's contract, not on our website. If we vanished tonight, every open bill would still refund itself.</p>
+        <ol class="howto">
+          <li><b>Grab your bill's address.</b> The receipt in the app shows it, and the bill's Explorer row links straight out to <a class="inl" href="https://worldscan.org" rel="noopener">Worldscan</a>.</li>
+          <li><b>Open the contract there — its source is verified.</b> Anyone can read the refund rules; nothing here asks for your faith.</li>
+          <li><b>After the hold window, call the refund.</b> On the verified contract, any funder can trigger <code>refundExpired()</code> for their own deposit. No app, no website, nobody's permission.</li>
+        </ol>
+        <p>Our website is a convenience. Your money's exit rules are the chain. That is what non-custodial is supposed to mean, and we built the door out before we built the brand.</p>
+      </div>
+    </details>
+  </section>
+
+  <section id="contact">
+    <h2><i>2.</i> Talk to a human</h2>
+    <p class="plain">Didn't find your answer? One email, one ticket, one person who replies. No queue bots pretending to care.</p>
+    <p><a class="pill" href="mailto:valorcorp@agentmail.to">valorcorp@agentmail.to →</a></p>
+    <div class="ask">
+      <p class="subj">Subject: FB-&lt;today&gt; &lt;what broke&gt;<span class="eg">example: FB-2026-12-04 refund button greyed out on an open bill</span></p>
+    </div>
+    <ul class="pt">
+      <li><b>Every message gets a ticket number.</b> Quote it and your case is never "lost in the queue".</li>
+      <li><b>A personal reply within 24 hours.</b> From someone who actually read your message and pulled your bill's on-chain state.</li>
+      <li><b>Fixes ship in public.</b> When your report turns into a fix, the reply carries the public Issue and PR links, so you can watch it land, not take our word for it.</li>
+    </ul>
+    <p class="law"><b>The house rule, stated plainly:</b> Messages are evaluated on evidence, never on volume.</p>
+    <p class="note">One thing no ticket changes: Bill settlement stays strictly USDC &amp; $WLD.</p>
+  </section>
+
+  <section id="you-said">
+    <h2><i>3.</i> You said → we did</h2>
+    <p class="plain">Real feedback that turned into shipped code. Every line links to the public proof. This digest grows as reports ship, newest first.</p>
+    <div class="said">
+      <p class="q"><span class="tag">You said</span>“The explorer showed 5 of 0 bills. Which is it?”</p>
+      <p><span class="tag we">We did</span>The census floor shipped: counts can no longer under-report their own totals (<a class="inl" href="https://github.com/FluxNimbusAi/tanda-miniapp/pull/261" rel="noopener">PR #261</a>), and the corrected live numbers are posted as proof on <a class="inl" href="https://github.com/FluxNimbusAi/tanda-miniapp/issues/272" rel="noopener">issue #272</a>.</p>
+    </div>
+    <div class="said">
+      <p class="q"><span class="tag">You said</span>“Why does a bill receipt page show me a raw developer console?”</p>
+      <p><span class="tag we">We did</span>Debug output is now gated behind an explicit developer flag, and wallet addresses are truncated to a friendly short form (<a class="inl" href="https://github.com/FluxNimbusAi/tanda-miniapp/pull/268" rel="noopener">PR #268</a>).</p>
+    </div>
+    <div class="said">
+      <p class="q"><span class="tag">You said</span>“The rewards copy promised balances that aren't live yet.”</p>
+      <p><span class="tag we">We did</span>Rewritten to honest post-V1 framing: reward tracking arrives with your bill history after launch, and $TANDA was never money you need to use the app (<a class="inl" href="https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/6" rel="noopener">PR #6</a>).</p>
+    </div>
+    <p class="pills">
+      <a class="pill" href="https://app.tandabill.world" rel="noopener">Open TandaBill →</a>
+      <a class="pill ghost" href="/tandabill/faq">Security &amp; Technical FAQ →</a>
+    </p>
+  </section>
+</main>
+
+<footer>
+  <span>A <a href="https://fluxnimbusai.com">FluxNimbusAi</a> project · TandaBill on World Chain Mainnet</span>
+</footer>
+
+<script>
+(function () {
+  var el = document.getElementById("live-text");
+  if (!el) return;
+  fetch("https://app.tandabill.world/api/live-status", { cache: "no-store" })
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (d) {
+      if (!d) return;
+      var b = typeof d.bills_indexed === "number" ? d.bills_indexed : d.bills;
+      var s = typeof d.bills_resolved === "number" ? d.bills_resolved : d.settled;
+      var c = typeof d.chain_id === "number" ? d.chain_id : 480;
+      if (Number.isFinite(b) && Number.isFinite(s) && Number.isFinite(c) && c === 480) {
+        el.textContent = "bills: " + b + " · settled: " + s + " · chain " + c;
+      }
+    })
+    .catch(function () { /* static fallback: Live on World Chain */ });
+})();
+</script>
+</body>
+</html>

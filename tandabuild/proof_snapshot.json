@@ -1,12 +1,17 @@
 {
   "schema": "tandabuild-proof-widget/v1",
-  "generated_at": "2026-12-05T18:22:00Z",
+  "generated_at": "2026-12-06T00:20:36Z",
   "source_ledger": "handoff/from_ag/tandabuild_ledger_r2/tandabuild_manifest.json",
-  "studio": "FluxNimbusAi · TandaBill",
+  "studio": "FluxNimbusAi \u00b7 TandaBill",
   "chain_id": 480,
-  "chain_name": "World Chain Mainnet",
-  "chain_status": "LIVE",
-  "settled_proofs": "6/6",
+  "chain_name": "World Chain",
+  "chain_status": {
+    "live": true,
+    "block_height": 38590398,
+    "bills_indexed": 5,
+    "bills_resolved": 2
+  },
+  "settled_proofs": 1,
   "proofs_url": "https://app.tandabill.world/proofs",
   "totals": {
     "verified_runs": 15,

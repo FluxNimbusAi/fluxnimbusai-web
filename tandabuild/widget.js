@@ -68,12 +68,12 @@
       poolBody: "Routed across active verified community members; never paid back to yourself."
     },
     milestone: {
-      feeLabel: "$5 flat fee",
+      feeLabel: "Zero protocol fees",
       principalTitle: "Contractor Milestone · $15,000.00",
       principalBadge: "100% protected",
       principalBody: "Released only when named approvers sign; 1-tap treasury recovery after 72h.",
-      feeTitle: "Contractor Milestone · $5 flat",
-      feeBadge: "Predictable flat fee",
+      feeTitle: "Contractor Milestone · 0-fee MVP",
+      feeBadge: "Fee-free at contract level",
       feeBody: "Zero protocol fees at MVP: the contract splits exactly what you enter.",
       poolTitle: "Community Payback Pool",
       poolBadge: "Never self-paid",
@@ -179,7 +179,7 @@
           el(
             "p",
             { className: "pipe-desc" },
-            "No hidden spreads, no wallet login required to verify, and flat fees never paid back to yourself."
+            "No hidden spreads, no wallet login required to verify, zero protocol fees at MVP."
           )
         )
       ),
@@ -214,14 +214,14 @@
               render();
             }
           },
-          "Contractor Milestone · $5"
+          "Contractor Milestone · 0-fee MVP"
         )
       ),
       el(
         "div",
         { className: "pipe-steps" },
         makePipeStep("Step 1 · Protected Principal", mode.principalBadge, mode.principalTitle, mode.principalBody),
-        makePipeStep("Step 2 · Flat Fee", mode.feeBadge, mode.feeTitle, mode.feeBody),
+        makePipeStep("Step 2 · Fees", mode.feeBadge, mode.feeTitle, mode.feeBody),
         makePipeStep("Step 3 · Community Route", mode.poolBadge, mode.poolTitle, mode.poolBody)
       )
     );

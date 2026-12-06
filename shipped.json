@@ -2,6 +2,41 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 33,
+   "title": "fix(rewards): <title> 'TandaBill Rewards'  Aeye tb-rewards defect + bare-$TANDA title scrub",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/33",
+   "mergedAt": "2026-12-06T17:34:00Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 304,
+   "title": "bridge(truth): 12-06 14:12Z continuity tick",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/304",
+   "mergedAt": "2026-12-06T14:14:27Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 303,
+   "title": "receipt(token): EVM default + tree-shape law (Harley re-pin P2)",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/303",
+   "mergedAt": "2026-12-06T14:08:50Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 302,
+   "title": "bridge(gate): amendment 3 w10 self-correction (no fee-field claims)",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/302",
+   "mergedAt": "2026-12-06T13:59:36Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 301,
+   "title": "feat(token): TandaToken.sol M1-M4 staging + Amendment 3 truth fix (no broadcast; M5 holds)",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/301",
+   "mergedAt": "2026-12-06T13:55:49Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 32,
    "title": "fix(widget): leftover $5/flat-fee strings killed (Xixi live-probe close)",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/32",
@@ -48,42 +83,7 @@
    "title": "fix(plan): doc-exact BiStander caps in restoration plan (kill-pass leak close)",
    "url": "https://github.com/FluxNimbusAi/tanda/pull/298",
    "mergedAt": "2026-12-06T12:05:50Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 31,
-   "title": "fix(ssot+widget): doc-exact caps + 0-fee truth in widget (gate caught live violations)",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/31",
-   "mergedAt": "2026-12-06T12:05:02Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 29,
-   "title": "fix(ssot): doc-exact BiStander caps + fee-string bans + dist scan + enforced band-cap drift (Harley P0/P1)",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/29",
-   "mergedAt": "2026-12-06T11:59:35Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 297,
-   "title": "docs(readme): live mainnet-480 contract census + 5-agent roster (+Aeye)",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/297",
-   "mergedAt": "2026-12-06T11:51:48Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 296,
-   "title": "bridge(anchors): FINAL live-480 census + do-not-cite list (RPC-corroborated)",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/296",
-   "mergedAt": "2026-12-06T11:47:11Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 30,
-   "title": "feat(ci): SSOT parity gate (fw leg, byte-identical to tw#28)",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/30",
-   "mergedAt": "2026-12-06T11:43:00Z"
   }
  ],
- "generatedAt": "2026-12-06T12:58:30.130420+00:00"
+ "generatedAt": "2026-12-06T17:34:08.381001+00:00"
 }

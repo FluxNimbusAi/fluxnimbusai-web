@@ -1,6 +1,27 @@
 {
  "items": [
   {
+   "repo": "tandabill-website",
+   "number": 39,
+   "title": "feat(c1): degraded-upstream trust gate + caps + hero/how copy completion [t_a480f6c1]",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/39",
+   "mergedAt": "2026-12-06T21:18:56Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
+   "number": 38,
+   "title": "feat(c2): finite-counter grab() gate + rewards/support/faq trust-copy completion [t_a480f6c1]",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/38",
+   "mergedAt": "2026-12-06T21:18:52Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 312,
+   "title": "bridge(v3): deliver V3 flagship intake drop + branch protection NO-OP BY FACT record",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/312",
+   "mergedAt": "2026-12-06T19:35:44Z"
+  },
+  {
    "repo": "fluxnimbusai-web",
    "number": 37,
    "title": "perf(api): /api/live parallel 1800ms race (cold-miss 503 class killed)",
@@ -62,28 +83,7 @@
    "title": "bridge(receipt): flux tick 12-06  pin ccf0a9c52 verified, #285 held, no actionable nimbus card",
    "url": "https://github.com/FluxNimbusAi/tanda/pull/294",
    "mergedAt": "2026-12-06T17:41:23Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 33,
-   "title": "fix(rewards): <title> 'TandaBill Rewards'  Aeye tb-rewards defect + bare-$TANDA title scrub",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/33",
-   "mergedAt": "2026-12-06T17:34:00Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 304,
-   "title": "bridge(truth): 12-06 14:12Z continuity tick",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/304",
-   "mergedAt": "2026-12-06T14:14:27Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 303,
-   "title": "receipt(token): EVM default + tree-shape law (Harley re-pin P2)",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/303",
-   "mergedAt": "2026-12-06T14:08:50Z"
   }
  ],
- "generatedAt": "2026-12-06T19:31:13.811015+00:00"
+ "generatedAt": "2026-12-06T21:19:00.097246+00:00"
 }

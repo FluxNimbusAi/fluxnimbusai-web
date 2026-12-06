@@ -5,6 +5,7 @@
 // BILL dataset via scripts when new bills settle; unknown bill -> 404, never a fake.
 import satori from "satori";
 import { Resvg } from "@resvg/resvg-js";
+import { qrSvg } from "../lib/qrSvg.js"; // wave-9: zero-dep pure-JS ISO-18004 SVG QR
 
 import fs from "fs";
 const FONT = Promise.resolve(fs.readFileSync(new URL("./fonts/Inter-Regular.ttf", import.meta.url)).buffer);
@@ -18,6 +19,8 @@ const BILLS = {
   DF1: { headline: "Lunch split 2 ways. $0.25\u00A0each — settled in USDC.", sub: "Claimed per seat via claimSettlement(). Nobody chased anybody.",
        tx: "0x614b...54f8", block: 38589365, seats: "2 of 2 seats confirmed", when: "settled in full" },
 };
+
+const ADDR = { B: "0xabe5154c7dab3ef075abf656f4becabbd554208e", C: "0xb9004d09003b1be5ee6d0d6d5a9f2781a956283f", DF1: "0xc0901cfd785c31dcb7c4f93620f46ead11910222" };
 
 const ALIASES = {
   "DF-1": "DF1",
@@ -41,9 +44,13 @@ function tree(b) {
       { type: "div", props: { style: { display: "flex", alignItems: "center", marginLeft: "auto", fontSize: "26px", color: "#7ee2a8", border: "2px solid #1f3a2f", borderRadius: "999px", padding: "10px 26px" }, children: [col({ t: "SETTLED", s: 26, c: "#7ee2a8" })] } } ] } },
     { type: "div", props: { style: { display: "flex", flexDirection: "column", marginTop: "70px", gap: "20px" }, children: [
       col({ t: b.headline, s: 72 }), col({ t: b.sub, s: 36, c: "#9fb0c0" }) ] } },
-    { type: "div", props: { style: { display: "flex", marginTop: "auto" } , children: [] } },
-    { type: "div", props: { style: { display: "flex", marginTop: "22px", fontSize: "26px", color: "#5b6b7b" }, children: [
-      col({ t: "tandabill.world", s: 26, c: "#9fb0c0" }) ] } },
+    { type: "div", props: { style: { display: "flex", marginTop: "26px", fontSize: "24px", color: "#7d8fa1" }, children: [
+      col({ t: b.seats + " \u00b7 block " + String(b.block) + " \u00b7 tx " + b.tx, s: 24, c: "#7d8fa1" }) ] } },
+    { type: "div", props: { style: { display: "flex", flexDirection: "column", gap: "6px", marginTop: "14px" }, children: [
+      col({ t: "Fee paid to TandaBill: $0.00 (0 bps)", s: 24, c: "#9fb0c0" }),
+      col({ t: "Per-seat claimSettlement() \u00b7 72h refundExpired() self-rescue", s: 22, c: "#5b6b7b" }) ] } },
+    { type: "div", props: { style: { display: "flex", marginTop: "18px", fontSize: "24px", color: "#5b6b7b" }, children: [
+      col({ t: "tandabill.world \u00b7 scan the code, verify the chain", s: 24, c: "#9fb0c0" }) ] } },
   ] } };
 }
 
@@ -55,7 +62,12 @@ export async function renderCardPng(bill, width = 1200) {
   if (!key) throw new Error("unknown bill");
   const font = await FONT;
   const svg = await satori(tree(BILLS[key]), { width: 1200, height: 630, fonts: [{ name: "Inter", data: font, weight: 400, style: "normal" }] });
-  return Buffer.from(new Resvg(svg, { fitTo: { mode: "width", value: width } }).render().asPng());
+  // Wave-9 QR panel: the card links straight to the on-chain proof page for THIS bill.
+  // qrSvg = pure ISO-18004 (byte mode, ECC-L, mask 0), zero deps, jsQR-decode verified.
+  const q = qrSvg("https://worldscan.org/address/" + (ADDR[key] || String(key)), { modulePx: 4 });
+  const qrX = 1200 - 64 - q.size, qrY = 630 - 40 - q.size;
+  const withQr = svg.replace("</svg>", `<g transform="translate(${qrX},${qrY})"><rect x="-10" y="-10" width="${q.size + 20}" height="${q.size + 20}" rx="14" fill="#ffffff"/>${q.svg}</g></svg>`);
+  return Buffer.from(new Resvg(withQr, { fitTo: { mode: "width", value: width } }).render().asPng());
 }
 
 export default async function handler(req, res) {

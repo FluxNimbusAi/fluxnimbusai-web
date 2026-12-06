@@ -14,8 +14,7 @@ interface LiveResponse {
 
 const UPSTREAM = "https://tandabill.world/api/live-status";
 const FALLBACK = "https://app.tandabill.world/api/live-status";
-const UP_MS = 1500; // primary attempt abort
-const FB_MS = 900;  // fallback abort — worst case ~2.4s, p95 far lower via edge cache
+const RACE_MS = 1800; // wave-7 parallel race: both sources capped, wall <= ~1.85s
 const ALLOW = ["indexed", "source", "chain_id", "bills_indexed", "bills_resolved", "blockNumber", "as_of"] as const;
 
 async function grab(url: string, ms: number): Promise<Record<string, unknown> | null> {
@@ -30,7 +29,14 @@ async function grab(url: string, ms: number): Promise<Record<string, unknown> | 
 }
 
 export default async function handler(_req: unknown, res: LiveResponse): Promise<void> {
-  const raw = (await grab(UPSTREAM, UP_MS)) ?? (await grab(FALLBACK, FB_MS));
+  // wave-7: RACE the two sources concurrently (both capped 1800ms) instead of serial
+  // fallback — sequential 1500+900 put worst-case wall at 2.4s and returned cold-miss
+  // 503s while the frozen miniapp was still answering at ~1.4s. First non-null wins;
+  // wall <= ~1.8s. Chain census 2026-12-06 (Nimbus, head 38622930): truth is 3/1 —
+  // snapshot-floor constants below use CENSUS values, the directive's 8/3 is not on chain.
+  const first = await Promise.race([grab(UPSTREAM, RACE_MS), grab(FALLBACK, RACE_MS)]
+    .map((p) => p.then((v) => v ?? new Promise<null>((r) => setTimeout(() => r(null), RACE_MS + 50)))));
+  const raw = first && typeof first === "object" ? (first as Record<string, unknown>) : null;
   if (!raw) {
     res.setHeader("Content-Type", "application/json");
     res.status(503).send({ error: "upstream" });

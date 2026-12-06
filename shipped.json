@@ -1,6 +1,20 @@
 {
  "items": [
   {
+   "repo": "tandabill-website",
+   "number": 27,
+   "title": "fix(cta): repin World App launch to app_e691f666 (live drift close)",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/27",
+   "mergedAt": "2026-12-06T02:34:10Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 289,
+   "title": "bridge(governance): miniapp freeze pin update acb287f1e -> ccf0a9c52",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/289",
+   "mergedAt": "2026-12-06T02:21:02Z"
+  },
+  {
    "repo": "tanda",
    "number": 288,
    "title": "bridge(census): live copy-violation probe  3 banned patterns LIVE on miniapp today",
@@ -69,21 +83,7 @@
    "title": "docs(bridge): V3 Flagship intake gate spec + v2 baseline digest audit",
    "url": "https://github.com/FluxNimbusAi/tanda/pull/282",
    "mergedAt": "2026-12-05T22:47:09Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 281,
-   "title": "docs(bridge): owner full-mandate ruling + Flux floors codification",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/281",
-   "mergedAt": "2026-12-05T22:43:29Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 280,
-   "title": "chore(bridge): DF-1 funding transfer receipt (1.00 USDC mined on 480)",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/280",
-   "mergedAt": "2026-12-05T22:41:59Z"
   }
  ],
- "generatedAt": "2026-12-06T02:16:43.875620+00:00"
+ "generatedAt": "2026-12-06T02:36:50.949013+00:00"
 }

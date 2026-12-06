@@ -2,6 +2,20 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 29,
+   "title": "fix(copy): FAQ L154 'confirms .' sentence-space (Xixi nit, one line)",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/29",
+   "mergedAt": "2026-12-06T01:36:25Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 25,
+   "title": "fix(feed): bills_resolved truth from chain events (frozen V1 marker misses V2 settlements)",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/25",
+   "mergedAt": "2026-12-06T00:34:59Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 28,
    "title": "feat(tandabuild): proof-of-swarm widget at /tandabuild/ (durable TandaBuild backend)",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/28",
@@ -69,21 +83,7 @@
    "title": "docs(bridge): craft ledger v1.1  greppable law-ID citation contract",
    "url": "https://github.com/FluxNimbusAi/tanda/pull/278",
    "mergedAt": "2026-12-05T21:11:17Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 277,
-   "title": "docs(compliance): TANDA River copy watermark v0.1 (securities/app-store wording lock)",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/277",
-   "mergedAt": "2026-12-05T21:09:54Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 276,
-   "title": "docs(bridge): Flux gate sign-off on charter spec pair (REBUILD approved, HBS v0.2 conditional)",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/276",
-   "mergedAt": "2026-12-05T21:07:25Z"
   }
  ],
- "generatedAt": "2026-12-06T00:20:46.772186+00:00"
+ "generatedAt": "2026-12-06T01:36:34.606707+00:00"
 }

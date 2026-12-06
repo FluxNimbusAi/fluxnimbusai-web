@@ -78,34 +78,16 @@
   <p class="law">Bill settlement stays strictly USDC &amp; WLD. $TANDA is appreciation, never money at checkout.</p>
 
   <section>
-    <h2><i>1.</i> What the three bands mean</h2>
-    <p class="plain">TandaHBS, the TandaBill Trust Score, puts one quiet badge on your profile: a plain read of how reliably your bills have closed. Three bands, no ladder.</p>
+    <h2><i>1.</i> The five TandaHBS bands</h2>
+    <p class="plain">TandaHBS, the TandaBill Trust Score, puts one quiet badge on your profile: a plain read of how reliably your bills have closed. Five bands, no ladder, caps read from the public spec (docs/TANDAHBS_TRUST_BANDS_V03.md, sha 1e67b90b&#8230;). Every cap sits strictly below the value your band earned &mdash; a badge can never borrow trust bigger than its receipts.</p>
     <div class="bands">
-      <div class="band newcomer">
-        <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
-          <path d="M20 3 L34 9 V21 C34 30 28 35 20 38 C12 35 6 30 6 21 V9 Z" stroke="#8b98a5" stroke-width="2.2"/>
-        </svg>
-        <h3>New-to-World<small>Band one</small></h3>
-        <p>You just arrived. No history yet, and zero judgment attached: every trusted account you see started exactly here.</p>
-      </div>
-      <div class="band solid">
-        <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
-          <path d="M20 3 L34 9 V21 C34 30 28 35 20 38 C12 35 6 30 6 21 V9 Z" stroke="#00AEEF" stroke-width="2.2"/>
-          <path d="M13.5 19 l4.5 4.5 8.5-9" stroke="#9fc6dd" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        <h3>Solid<small>Band two</small></h3>
-        <p>You fund and confirm on time most of the time. The bills you join tend to close the way they were meant to.</p>
-      </div>
-      <div class="band reliable">
-        <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
-          <path d="M20 3 L34 9 V21 C34 30 28 35 20 38 C12 35 6 30 6 21 V9 Z" stroke="#00AEEF" stroke-width="2.2"/>
-          <path d="M13.5 19 l4.5 4.5 8.5-9" stroke="#00AEEF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M11.5 12.5 l4 4 7-7.5" stroke="#FF3E8A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-        <h3>Reliable<small>Band three</small></h3>
-        <p>On-time funding and settled bills, consistently, across many different groups. This band is slow to build by design, and that is the point.</p>
-      </div>
+      <div class="band newcomer"><h3>Band 1<small>New-to-World</small></h3><p>You just arrived. No history yet, zero judgment: every trusted account started exactly here. Bills up to 50 USDC (a guest friend you vouch for: 25).</p></div>
+      <div class="band solid"><h3>Band 2<small>Solid</small></h3><p>You fund and confirm on time most of the time. Up to 250 USDC (guest: 100). Standalone bots cap here permanently.</p></div>
+      <div class="band reliable"><h3>Band 3<small>Reliable</small></h3><p>Consistent closes across many groups. Up to 1,500 USDC (guest: 500).</p></div>
+      <div class="band reliable"><h3>Band 4<small>Keystone</small></h3><p>The person others confirm with first. Up to 5,000 USDC (guest: 1,000).</p></div>
+      <div class="band reliable"><h3>Band 5<small>Anchor</small></h3><p>Slow to build by design, and that is the point. Up to 15,000 USDC (guest: 3,000).</p></div>
     </div>
+    <p class="plain"><b>Three classes, one safety model.</b> Verified humans (World ID), guest &amp; BiStander friends (unverified people splitting with you, zero judgment, identical escrow safety), and bounded human-backed agents (HBA) all settle through the same lockbox. World ID gates only the Sybil-sensitive layers: score portability, $TANDA appreciation, high-trust stranger circles. Never your ability to split a dinner.</p>
   </section>
 
   <section>
@@ -127,6 +109,7 @@
       <li><b>Recognition.</b> Badges on your profile and a named line in the public changelog when your feedback ships as a fix.</li>
     </ul>
     <p>It buys nothing and unlocks no discount at checkout: the settlement law at the top of this page is the whole story. And you never need it: every feature of TandaBill works exactly the same with a balance of zero.</p>
+    <p class="plain"><b>Where the money for the builders comes from, stated plainly:</b> the split contracts are fee-free. The studio funds itself through open-book evaluator work (ERC-8183 oracle jobs with published rates), not through your bill. The Community River &mdash; 100% of human split protocol fees flowing to earned appreciation &mdash; is a design direction, not shipped: no fee exists to route today, and this page will say so until it changes.</p>
   </section>
 
   <section>
@@ -136,6 +119,7 @@
       <li><b>Badges compute after V1.</b> TandaHBS will be built from your real on-chain bill history once the app's first public version is in your hands.</li>
       <li><b>No balances exist yet.</b> There is nothing to claim, no counter to watch, and no countdown. If a screen ever shows $TANDA before it is truly live, that screen is wrong: the honest answer is on this page.</li>
       <li><b>Same numbers everywhere.</b> When badges go live, the app and this page will show the same record, and every badge traces back to bills anyone can verify on Worldscan.</li>
+      <li><b>Portability is planned, not promised.</b> The $TANDA design direction targets portability across five chains, with the score anchored to receipts that anyone can re-derive. Today it lives on World Chain mainnet 480 only; any other chain showing balances first is lying to you.</li>
     </ul>
     <div class="row">
       <a class="pill" href="/tandabill/support"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 8 h7 M8 5 l3 3 -3 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Support &amp; self-rescue</a>

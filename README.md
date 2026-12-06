@@ -1,3 +1,3 @@
 # FluxNimbusAi Web
 
-Static landing for fluxnimbusai.com. One page, zero deps, served as-is by Vercel. Parked until TandaBill launch completes (owner directive 2026-12-02).
+Landing for fluxnimbusai.com. Live: /tandabill/ (product, FAQ, rewards, support — World Chain mainnet 480) and /tandabuild/ (proof-of-swarm widget fed by chain + bus receipts). One page, zero deps, served by Vercel.

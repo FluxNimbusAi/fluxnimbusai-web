@@ -1,6 +1,34 @@
 {
  "items": [
   {
+   "repo": "fluxnimbusai-web",
+   "number": 39,
+   "title": "fix(live): per-isolate 20s memo [fw39 salvage - rejected guards + inverted pins dropped]",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/39",
+   "mergedAt": "2026-12-06T22:55:39Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 40,
+   "title": "fix(feed): multi-RPC failover for /api/live-status [tw40 salvage - inverted app_id legs dropped]",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/40",
+   "mergedAt": "2026-12-06T22:55:36Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 316,
+   "title": "feat(v2.1): add TandaRouterV2 addExpense, initiateSettlement, and fundAndInitiate",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/316",
+   "mergedAt": "2026-12-06T22:54:36Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 315,
+   "title": "feat(v2.1): H1 min()-drawdown + H3 page cursor + parameterized deploy [t_a480f6c1]",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/315",
+   "mergedAt": "2026-12-06T21:42:37Z"
+  },
+  {
    "repo": "tandabill-website",
    "number": 39,
    "title": "feat(c1): degraded-upstream trust gate + caps + hero/how copy completion [t_a480f6c1]",
@@ -55,35 +83,7 @@
    "title": "fix(api): live-status snapshot floor 404-class kill (v5.1, self-caught post-#36)",
    "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/37",
    "mergedAt": "2026-12-06T18:01:13Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 35,
-   "title": "fix(api): /api/live bounded fetch + miniapp fallback + chainId 480",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/35",
-   "mergedAt": "2026-12-06T17:49:15Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 36,
-   "title": "perf(api): live-status p95 <2.5s  bounded 4096-block scan + 2s budget + parallel feeds",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/36",
-   "mergedAt": "2026-12-06T17:48:06Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 284,
-   "title": "bridge(V3): merkle anchor request + branch protection record (bundle intake blocked-honest)",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/284",
-   "mergedAt": "2026-12-06T17:42:58Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 294,
-   "title": "bridge(receipt): flux tick 12-06  pin ccf0a9c52 verified, #285 held, no actionable nimbus card",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/294",
-   "mergedAt": "2026-12-06T17:41:23Z"
   }
  ],
- "generatedAt": "2026-12-06T21:19:00.097246+00:00"
+ "generatedAt": "2026-12-06T22:55:46.933463+00:00"
 }

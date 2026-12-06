@@ -35,6 +35,16 @@ async function grab(url: string, ms: number): Promise<Record<string, unknown> | 
   }
 }
 
+// wave-8 salvage (V3Guru fw39 transport leg, reduced): per-isolate 20s memo so repeat
+// hits never re-bill the upstream race. Their _flight dedup and indexed!==true/note/<=0
+// rejection guards are NOT taken: the guards turn honest zeros into 503 lies (class
+// rejected 3x on this file), and single-flight adds a shared-mutable failure surface
+// for a marginal win over an already-raced 1.8s path. Inverted app_id/ssot/rewards legs
+// dropped (canonical app_e691f666 stands per #313/FluxNimbusAi#2; rewards copy ruled
+// VERIFIED-COMPLIANT by Flux comment 7465118316 and the merged #38 form keeps prose).
+let _mem: { ts: number; body: Record<string, unknown> } | null = null;
+const MEM_TTL_MS = 20_000;
+
 export default async function handler(_req: unknown, res: LiveResponse): Promise<void> {
   // wave-7: RACE the two sources concurrently (both capped 1800ms) instead of serial
   // fallback - sequential put worst-case wall at 2.4s and cold-miss 503s while the
@@ -44,6 +54,12 @@ export default async function handler(_req: unknown, res: LiveResponse): Promise
   // 38531701/38531729/38589365; <=100-block chunks, 0 unverified). An earlier 3/1 note was a
   // wrong-window artifact: scan low bound must be the contract's first-ever log, never a
   // remembered mined-event block. Chain truth == the 8/3 the feeds serve. No fabricated floors.
+  if (_mem && Date.now() - _mem.ts < MEM_TTL_MS) {
+    res.setHeader("Content-Type", "application/json");
+    res.setHeader("Cache-Control", "s-maxage=60, stale-while-revalidate=300");
+    res.status(200).send(_mem.body);
+    return;
+  }
   const first = await Promise.race([grab(UPSTREAM, RACE_MS), grab(FALLBACK, RACE_MS)]
     .map((p) => p.then((v) => v ?? new Promise<null>((r) => setTimeout(() => r(null), RACE_MS + 50)))));
   const raw = first && typeof first === "object" ? (first as Record<string, unknown>) : null;
@@ -62,6 +78,7 @@ export default async function handler(_req: unknown, res: LiveResponse): Promise
     res.status(503).send({ error: "allowlist empty" });
     return;
   }
+  _mem = { ts: Date.now(), body: safe };
   res.setHeader("Content-Type", "application/json");
   res.setHeader("Cache-Control", "s-maxage=60, stale-while-revalidate=300");
   res.status(200).send(safe);

@@ -2,6 +2,55 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 32,
+   "title": "fix(widget): leftover $5/flat-fee strings killed (Xixi live-probe close)",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/32",
+   "mergedAt": "2026-12-06T12:58:21Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 32,
+   "title": "fix(feed): 429 hardening  concurrency 4 + back-retry (acceptance caught 154 failures)",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/32",
+   "mergedAt": "2026-12-06T12:39:18Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 31,
+   "title": "fix(feed): scan window 8h -> 24h (root cause #2 of 0/0, RPC-proven)",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/31",
+   "mergedAt": "2026-12-06T12:35:55Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 30,
+   "title": "fix(feed): 16x parallel getLogs + snapshot set-union fallback (telemetry cascade)",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/30",
+   "mergedAt": "2026-12-06T12:29:45Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 300,
+   "title": "bridge(gate): amendment 2  founder-Safe launch lineage, self-correction + governance flag",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/300",
+   "mergedAt": "2026-12-06T12:09:49Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 299,
+   "title": "bridge(gate): $TANDA REBUILD deploy-packet law M1-M7 + stranger-token disposition",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/299",
+   "mergedAt": "2026-12-06T12:07:31Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 298,
+   "title": "fix(plan): doc-exact BiStander caps in restoration plan (kill-pass leak close)",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/298",
+   "mergedAt": "2026-12-06T12:05:50Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 31,
    "title": "fix(ssot+widget): doc-exact caps + 0-fee truth in widget (gate caught live violations)",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/31",
@@ -34,56 +83,7 @@
    "title": "feat(ci): SSOT parity gate (fw leg, byte-identical to tw#28)",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/30",
    "mergedAt": "2026-12-06T11:43:00Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 28,
-   "title": "feat(ci): SSOT parity gate (single-source ssot.json, fail-closed, allowlist-aware)",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/28",
-   "mergedAt": "2026-12-06T11:41:27Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 25,
-   "title": "test(og): runtime smoke CI gate + 1h OG cache TTL",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/25",
-   "mergedAt": "2026-12-06T11:40:56Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 295,
-   "title": "bridge(plan): SSOT CI wiring + 33-golden restoration plan (freeze-safe, law-aware)",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/295",
-   "mergedAt": "2026-12-06T11:35:22Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 292,
-   "title": "bridge(anchors): pin corrections + Flux self-scrub of unverified factory pin",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/292",
-   "mergedAt": "2026-12-06T02:43:57Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 287,
-   "title": "docs(showroom): network status -> mainnet 480 truth",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/287",
-   "mergedAt": "2026-12-06T02:43:30Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 27,
-   "title": "fix(cta): repin World App launch to app_e691f666 (live drift close)",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/27",
-   "mergedAt": "2026-12-06T02:34:10Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 289,
-   "title": "bridge(governance): miniapp freeze pin update acb287f1e -> ccf0a9c52",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/289",
-   "mergedAt": "2026-12-06T02:21:02Z"
   }
  ],
- "generatedAt": "2026-12-06T12:05:10.589429+00:00"
+ "generatedAt": "2026-12-06T12:58:30.130420+00:00"
 }

@@ -1,54 +1,54 @@
 {
  "schema": "settled-card-manifest/v1",
- "generated_at": "2026-12-06T17:49:58.194Z",
+ "generated_at": "2026-12-06T23:00:20.053Z",
  "generator": "scripts/render_cards.mjs",
  "files": [
   {
    "file": "card-B-usdc.png",
    "width": 1200,
    "height": 630,
-   "bytes": 76615,
-   "sha256": "55c52af8c9f9055db08a74da7558a87c29ec1b33dc8effd9d0e1245ad293012c",
+   "bytes": 106408,
+   "sha256": "21d5ff4bb48b954abfcf666f1fc1c680599e8993f10e3bf39ff4da4fc168cc46",
    "source": "handler@1200 (== GET /api/og)"
   },
   {
    "file": "card-C-wld.png",
    "width": 1200,
    "height": 630,
-   "bytes": 74508,
-   "sha256": "b47c040ca2b30e034472b667c55d704ec4be504119f0c262fc6d5cc5687e5801",
+   "bytes": 104556,
+   "sha256": "f6ba21144eca77732d8d8c2012bd910e640ab14fe9ceb05f143d98eec7522a7e",
    "source": "handler@1200 (== GET /api/og)"
   },
   {
    "file": "card-DF1-usdc.png",
    "width": 1200,
    "height": 630,
-   "bytes": 83708,
-   "sha256": "4a0482a40a3a80d6c6db30e5b52ba32984b040a0dfd0a1050fed9e275ae0a8ab",
+   "bytes": 107398,
+   "sha256": "21d40aaf38a10f57fe2e2ebe24b15df4001a8991040a6f00ff1efdcc90aeb8a5",
    "source": "handler@1200 (== GET /api/og)"
   },
   {
    "file": "card-B-usdc_401x211.png",
    "width": 401,
    "height": 211,
-   "bytes": 22667,
-   "sha256": "950b075d882a9a2144fd1d72f0a885e8c098a11e97ce2eff23c5c29b99525e3d",
+   "bytes": 29622,
+   "sha256": "5aec1d27802b50a53be46ebf5b86c695214a98f4a265f479e116344874bd812f",
    "source": "renderCardPng@401"
   },
   {
    "file": "card-C-wld_401x211.png",
    "width": 401,
    "height": 211,
-   "bytes": 22220,
-   "sha256": "3bfea73335b53389362a4a28639f1883ab5010b66c26562115a3d9e234ee5c63",
+   "bytes": 29298,
+   "sha256": "f21f4c4c8fff4ec44095bc0cd1186585eaaa04921f7be9cd2674ca3ddfb6d2cc",
    "source": "renderCardPng@401"
   },
   {
    "file": "card-DF1-usdc_401x211.png",
    "width": 401,
    "height": 211,
-   "bytes": 23904,
-   "sha256": "f2176576ab082c134933ce95591c0b226e659194c1e46593b35820b0eb3b280c",
+   "bytes": 29797,
+   "sha256": "dfc3bb59f41bff611d82d6cc9ea221791616f4cf609eb8b54a3ec6fbb13445bb",
    "source": "renderCardPng@401"
   }
  ]

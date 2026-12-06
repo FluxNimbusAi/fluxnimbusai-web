@@ -1,6 +1,13 @@
 {
  "items": [
   {
+   "repo": "fluxnimbusai-web",
+   "number": 25,
+   "title": "test(og): runtime smoke CI gate + 1h OG cache TTL",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/25",
+   "mergedAt": "2026-12-06T11:40:56Z"
+  },
+  {
    "repo": "tanda",
    "number": 295,
    "title": "bridge(plan): SSOT CI wiring + 33-golden restoration plan (freeze-safe, law-aware)",
@@ -76,14 +83,7 @@
    "title": "fix(feed): bills_resolved truth from chain events (frozen V1 marker misses V2 settlements)",
    "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/25",
    "mergedAt": "2026-12-06T00:34:59Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 28,
-   "title": "feat(tandabuild): proof-of-swarm widget at /tandabuild/ (durable TandaBuild backend)",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/28",
-   "mergedAt": "2026-12-05T23:46:19Z"
   }
  ],
- "generatedAt": "2026-12-06T11:35:56.608717+00:00"
+ "generatedAt": "2026-12-06T11:41:04.036911+00:00"
 }

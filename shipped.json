@@ -2,6 +2,41 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 37,
+   "title": "perf(api): /api/live parallel 1800ms race (cold-miss 503 class killed)",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/37",
+   "mergedAt": "2026-12-06T19:31:05Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
+   "number": 36,
+   "title": "feat(og+live): dynamic settled OG cards (B/C/DF1 + address lookup) & bounded /api/live fallback",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/36",
+   "mergedAt": "2026-12-06T19:31:01Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 35,
+   "title": "feat(v6+feed): zero-fee & TandaHBS 5-band proofs + concurrent /api/live-status timeout fix",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/35",
+   "mergedAt": "2026-12-06T19:25:02Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 313,
+   "title": "feat(ssot+v6): enforce cross-repo SSOT parity, V6 zero-fee bundle MANIFEST sync & D1 impl fix",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/313",
+   "mergedAt": "2026-12-06T18:24:08Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 37,
+   "title": "fix(api): live-status snapshot floor 404-class kill (v5.1, self-caught post-#36)",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/37",
+   "mergedAt": "2026-12-06T18:01:13Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 35,
    "title": "fix(api): /api/live bounded fetch + miniapp fallback + chainId 480",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/35",
@@ -48,42 +83,7 @@
    "title": "receipt(token): EVM default + tree-shape law (Harley re-pin P2)",
    "url": "https://github.com/FluxNimbusAi/tanda/pull/303",
    "mergedAt": "2026-12-06T14:08:50Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 302,
-   "title": "bridge(gate): amendment 3 w10 self-correction (no fee-field claims)",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/302",
-   "mergedAt": "2026-12-06T13:59:36Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 301,
-   "title": "feat(token): TandaToken.sol M1-M4 staging + Amendment 3 truth fix (no broadcast; M5 holds)",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/301",
-   "mergedAt": "2026-12-06T13:55:49Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 32,
-   "title": "fix(widget): leftover $5/flat-fee strings killed (Xixi live-probe close)",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/32",
-   "mergedAt": "2026-12-06T12:58:21Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 32,
-   "title": "fix(feed): 429 hardening  concurrency 4 + back-retry (acceptance caught 154 failures)",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/32",
-   "mergedAt": "2026-12-06T12:39:18Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 31,
-   "title": "fix(feed): scan window 8h -> 24h (root cause #2 of 0/0, RPC-proven)",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/31",
-   "mergedAt": "2026-12-06T12:35:55Z"
   }
  ],
- "generatedAt": "2026-12-06T17:49:25.903894+00:00"
+ "generatedAt": "2026-12-06T19:31:13.811015+00:00"
 }

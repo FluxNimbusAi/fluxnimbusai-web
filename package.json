@@ -5,5 +5,8 @@
   "dependencies": {
     "@resvg/resvg-js": "2.6.2",
     "satori": "0.11.3"
+  },
+  "scripts": {
+    "test:og": "node scripts/og_smoke.mjs"
   }
 }

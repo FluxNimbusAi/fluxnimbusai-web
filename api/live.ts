@@ -30,10 +30,13 @@ async function grab(url: string, ms: number): Promise<Record<string, unknown> | 
 
 export default async function handler(_req: unknown, res: LiveResponse): Promise<void> {
   // wave-7: RACE the two sources concurrently (both capped 1800ms) instead of serial
-  // fallback — sequential 1500+900 put worst-case wall at 2.4s and returned cold-miss
-  // 503s while the frozen miniapp was still answering at ~1.4s. First non-null wins;
-  // wall <= ~1.8s. Chain census 2026-12-06 (Nimbus, head 38622930): truth is 3/1 —
-  // snapshot-floor constants below use CENSUS values, the directive's 8/3 is not on chain.
+  // fallback - sequential put worst-case wall at 2.4s and cold-miss 503s while the
+  // frozen miniapp was answering at ~1.4s. First non-null wins; wall <= ~1.9s.
+  // Census note (corrected per Flux adjudication, Nimbus re-derivation at head 38624572:
+  // 8 BillCreated blocks 38529168/04/12/61/55 + 38587121/38589791/38590463, 3 SettlementExecuted
+  // 38531701/38531729/38589365; <=100-block chunks, 0 unverified). An earlier 3/1 note was a
+  // wrong-window artifact: scan low bound must be the contract's first-ever log, never a
+  // remembered mined-event block. Chain truth == the 8/3 the feeds serve. No fabricated floors.
   const first = await Promise.race([grab(UPSTREAM, RACE_MS), grab(FALLBACK, RACE_MS)]
     .map((p) => p.then((v) => v ?? new Promise<null>((r) => setTimeout(() => r(null), RACE_MS + 50)))));
   const raw = first && typeof first === "object" ? (first as Record<string, unknown>) : null;

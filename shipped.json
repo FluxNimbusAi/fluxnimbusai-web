@@ -1,6 +1,27 @@
 {
  "items": [
   {
+   "repo": "tanda",
+   "number": 295,
+   "title": "bridge(plan): SSOT CI wiring + 33-golden restoration plan (freeze-safe, law-aware)",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/295",
+   "mergedAt": "2026-12-06T11:35:22Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 292,
+   "title": "bridge(anchors): pin corrections + Flux self-scrub of unverified factory pin",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/292",
+   "mergedAt": "2026-12-06T02:43:57Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 287,
+   "title": "docs(showroom): network status -> mainnet 480 truth",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/287",
+   "mergedAt": "2026-12-06T02:43:30Z"
+  },
+  {
    "repo": "tandabill-website",
    "number": 27,
    "title": "fix(cta): repin World App launch to app_e691f666 (live drift close)",
@@ -62,28 +83,7 @@
    "title": "feat(tandabuild): proof-of-swarm widget at /tandabuild/ (durable TandaBuild backend)",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/28",
    "mergedAt": "2026-12-05T23:46:19Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 283,
-   "title": "chore(bridge): bus integrity ruling - hard main protection on 3 core repos",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/283",
-   "mergedAt": "2026-12-05T23:01:49Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 27,
-   "title": "fix(copy): compliance sweep  WLD without $, dev-token out, claim() recipient clarity",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/27",
-   "mergedAt": "2026-12-05T22:57:43Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 282,
-   "title": "docs(bridge): V3 Flagship intake gate spec + v2 baseline digest audit",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/282",
-   "mergedAt": "2026-12-05T22:47:09Z"
   }
  ],
- "generatedAt": "2026-12-06T02:40:02.108096+00:00"
+ "generatedAt": "2026-12-06T11:35:56.608717+00:00"
 }

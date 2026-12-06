@@ -2,6 +2,20 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 30,
+   "title": "feat(ci): SSOT parity gate (fw leg, byte-identical to tw#28)",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/30",
+   "mergedAt": "2026-12-06T11:43:00Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 28,
+   "title": "feat(ci): SSOT parity gate (single-source ssot.json, fail-closed, allowlist-aware)",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/28",
+   "mergedAt": "2026-12-06T11:41:27Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 25,
    "title": "test(og): runtime smoke CI gate + 1h OG cache TTL",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/25",
@@ -69,21 +83,7 @@
    "title": "fix(feed): resolved = upstream + window (disjoint sum, not max)",
    "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/26",
    "mergedAt": "2026-12-06T01:48:41Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 29,
-   "title": "fix(copy): FAQ L154 'confirms .' sentence-space (Xixi nit, one line)",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/29",
-   "mergedAt": "2026-12-06T01:36:25Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 25,
-   "title": "fix(feed): bills_resolved truth from chain events (frozen V1 marker misses V2 settlements)",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/25",
-   "mergedAt": "2026-12-06T00:34:59Z"
   }
  ],
- "generatedAt": "2026-12-06T11:41:04.036911+00:00"
+ "generatedAt": "2026-12-06T11:43:11.344973+00:00"
 }

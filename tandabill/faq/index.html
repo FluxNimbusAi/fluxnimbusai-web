@@ -39,7 +39,7 @@
   ul.pt li::before { content:"›"; position:absolute; left:4px; color:var(--zumba); font-weight:800; }
   ul.pt li b { color:var(--text); }
   .contracts { display:grid; gap:10px; margin:12px 0; }
-  .c-item { border:1px solid rgba(139,152,165,.18); border-radius:12px; background:rgba(10,14,20,.5); padding:12px 14px; }
+  .c-item { overflow-wrap:anywhere; border:1px solid rgba(139,152,165,.18); border-radius:12px; background:rgba(10,14,20,.5); padding:12px 14px; }
   .c-item h3 { font-size:15px; margin-bottom:2px; }
   .c-item .role { color:var(--dim); font-size:13.5px; margin-bottom:6px; }
   .c-item a.addr { font:12.5px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; color:var(--zumba); text-decoration:none; word-break:break-all; }
@@ -65,11 +65,11 @@
       </svg>
       <span>FluxNimbusAi</span>
     </a>
-    <a class="back" href="/">← Home</a>
+    <a class="back" href="/tandabill/">← Home</a>
   </div>
 
   <h1>TandaBill <em>Security &amp; Technical FAQ</em></h1>
-  <p class="lede">Real money, real Mainnet, open books. Every answer below starts in plain English and ends with <strong>a contract address you can check yourself on Worldscan</strong>.</p>
+  <p class="lede">Real money, real Mainnet, open books. Every answer below starts in plain English and ends with <strong>a contract address you can check yourself on Worldscan</strong>.</p>   <p>Money questions first: TandaBill MVP bills carry a $0.00 protocol fee (0 bps). Settlement is self-service by design - every seat claims its own share via claimSettlement(), and any bill nobody settles releases each seat's money back through refundExpired() after 72 hours. No support ticket, no custody, no permission required.</p>
 
   <nav class="toc" aria-label="FAQ sections">
     <b>Jump to</b>

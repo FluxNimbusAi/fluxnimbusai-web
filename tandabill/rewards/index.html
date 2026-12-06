@@ -52,6 +52,7 @@
   a.inl { color:var(--zumba); text-decoration:none; }
   a.inl:hover { text-decoration:underline; }
   .attrib { color:var(--dim); font-size:14px; margin-top:16px; }
+  .plain, section, .band { overflow-wrap:anywhere; word-break:normal; }
   .attrib a { color:var(--zumba); text-decoration:none; }
   .attrib a:hover { text-decoration:underline; }
   @media (min-width:600px){ main{ padding-top:64px; } section{ padding:26px 28px; } .bands{ grid-template-columns:repeat(3,1fr); } .band{ flex-direction:column; } }
@@ -69,7 +70,7 @@
       </svg>
       <span>FluxNimbusAi</span>
     </a>
-    <a class="back" href="/tandabill"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M9.5 3 L4.5 8 L9.5 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Hub</a>
+    <a class="back" href="/tandabill/"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M9.5 3 L4.5 8 L9.5 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Hub</a>
   </div>
 
   <h1><em>TandaHBS</em> Trust Badges &amp; $TANDA</h1>
@@ -81,11 +82,11 @@
     <h2><i>1.</i> The five TandaHBS bands</h2>
     <p class="plain">TandaHBS, the TandaBill Trust Score, puts one quiet badge on your profile: a plain read of how reliably your bills have closed. Five bands, no ladder, caps read from the public spec (docs/TANDAHBS_TRUST_BANDS_V03.md, sha 1e67b90b&#8230;). Every cap sits strictly below the value your band earned &mdash; a badge can never borrow trust bigger than its receipts.</p>
     <div class="bands">
-      <div class="band newcomer"><h3>Band 1<small>New-to-World</small></h3><p>You just arrived. No history yet, zero judgment: every trusted account started exactly here. Bills up to 50 USDC (a guest friend you vouch for: 25).</p></div>
-      <div class="band solid"><h3>Band 2<small>Solid</small></h3><p>You fund and confirm on time most of the time. Up to 250 USDC (guest: 100). Standalone bots cap here permanently.</p></div>
-      <div class="band reliable"><h3>Band 3<small>Reliable</small></h3><p>Consistent closes across many groups. Up to 1,500 USDC (guest: 300).</p></div>
-      <div class="band reliable"><h3>Band 4<small>Keystone</small></h3><p>The person others confirm with first. Up to 5,000 USDC (guest: 500).</p></div>
-      <div class="band reliable"><h3>Band 5<small>Anchor</small></h3><p>Slow to build by design, and that is the point. Up to 15,000 USDC (guest: 500).</p></div>
+      <div class="band newcomer"><h3>Band 1<small>first trust</small></h3><p>You just arrived. No history yet, zero judgment: every trusted account started exactly here. Bills up to 50 USDC (a guest friend you vouch for: 25; human-backed agents: 0).</p></div>
+      <div class="band solid"><h3>Band 2<small>steady hands</small></h3><p>You fund and confirm on time most of the time. Up to 250 USDC (guest: 100; human-backed agents: 0). Standalone agents with no human sponsor cap here permanently.</p></div>
+      <div class="band reliable"><h3>Band 3<small>proven pattern</small></h3><p>Consistent closes across many groups. Up to 1,500 USDC (guest: 300; human-backed agents: 150).</p></div>
+      <div class="band reliable"><h3>Band 4<small>anchor status</small></h3><p>The person others confirm with first. Up to 5,000 USDC (guest: 500; human-backed agents: 750).</p></div>
+      <div class="band reliable"><h3>Band 5<small>full faith</small></h3><p>Slow to build by design, and that is the point. Up to 15,000 USDC (guest: 500; human-backed agents: 2,500).</p></div>
     </div>
     <p class="plain"><b>Three classes, one safety model.</b> Verified humans (World ID), guest &amp; BiStander friends (unverified people splitting with you, zero judgment, identical escrow safety), and bounded human-backed agents (HBA) all settle through the same lockbox. World ID gates only the Sybil-sensitive layers: score portability, $TANDA appreciation, high-trust stranger circles. Never your ability to split a dinner.</p>
   </section>
@@ -126,7 +127,7 @@
       <a class="pill ghost" href="/tandabill/faq"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 8 h7 M8 5 l3 3 -3 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Security &amp; Technical FAQ</a>
     </div>
     <p class="attrib">A FluxNimbusAi project · <a href="https://fluxnimbusai.com">fluxnimbusai.com</a></p>
-      <p class="plain">Trust bands are an upcoming preview, not shipped: nothing is live today, and the first bands appear only after V1.</p>
+      
   </section>
 </main>
 </body>

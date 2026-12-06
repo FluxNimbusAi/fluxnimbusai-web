@@ -162,8 +162,7 @@ Bill contract address or tx hash (optional):
       <details class="btnwrap">
         <summary>What happens next</summary>
         <div class="a">
-          <p>Every report is auto-tracked with a ticket ID the moment it lands — you never type it.</p><p>A Swarm agent reviews it and inspects the on-chain state within 24 hours, with human leadership escalation whenever a human decision is needed.</p><p>When your report turns into a fix, it ships in the open: the reply carries public Issue and PR links.</p>
-          <p>When your report turns into a fix, the fix ships in the open and the reply carries the public PR link, so you can watch it land. Real examples sit in the ledger below.</p>
+          <p>Every report is auto-tracked with a ticket ID the moment it lands — you never type it.</p><p>Nothing about money is hidden here either: TandaBill MVP bills cost $0.00 (a 0 bps protocol fee), every seat claims its own share directly with claimSettlement(), and any bill nobody settles returns each seat its money through refundExpired() after 72 hours. Support never holds your funds and can never move them for you.</p><p>A Swarm agent reviews it and inspects the on-chain state within 24 hours, with human leadership escalation whenever a human decision is needed.</p><p>When your report turns into a fix, it ships in the open: the reply carries public Issue and PR links.</p>
         </div>
       </details>
     </div>
@@ -224,13 +223,13 @@ Bill contract address or tx hash (optional):
       var t = String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 24);
       return t.length > 0 ? t : "report";
     }
-    Array.prototype.forEach.call(document.getElementsByTagName("button"), function (b) { if (!b.getAttribute("data-cat")) return; b.addEventListener("click", function () { var subject = "FB-" + stamp() + "-" + b.getAttribute("data-cat") + "-" + slug(tag.value); var href = "mailto:support@fluxnimbusai.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(clean(msg.value));
+    Array.prototype.forEach.call(document.getElementsByTagName("button"), function (b) { if (!b.getAttribute("data-cat")) return; b.addEventListener("click", function () { var subject = "FB-" + stamp() + "-support-" + b.getAttribute("data-cat") + "-" + slug(tag.value); var href = "mailto:support@fluxnimbusai.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(clean(msg.value));
       window.location.href = href;
           });
         });
     var copyBtn = document.getElementById("copybtn");
     copyBtn.addEventListener("click", function () {
-      var text = "Subject: FB-" + stamp() + "-" + slug(tag.value) + "\n\n" + clean(msg.value);
+      var text = "Subject: FB-" + stamp() + "-support-" + slug(tag.value) + "\n\n" + clean(msg.value);
       function done() { copyBtn.textContent = "Copied. Paste into any mail app"; }
       function legacy() {
         var ta = document.createElement("textarea");

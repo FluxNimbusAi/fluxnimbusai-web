@@ -22,7 +22,14 @@ async function grab(url: string, ms: number): Promise<Record<string, unknown> | 
     const r = await fetch(url, { headers: { accept: "application/json" }, signal: AbortSignal.timeout(ms) });
     if (!r.ok) return null;
     const parsed = JSON.parse(await r.text()) as unknown;
-    return parsed && typeof parsed === "object" ? (parsed as Record<string, unknown>) : null;
+    // card t_a480f6c1: a REACHED-but-degraded fast answer {indexed:false,...} from the
+    // frozen miniapp must not win the race and poison the output - require finite numbers
+    // for both counters, else treat as absent so the other source (or snapshot floor) serves.
+    if (!parsed || typeof parsed !== "object") return null;
+    const o = parsed as Record<string, unknown>;
+    const ok = typeof o.bills_indexed === "number" && Number.isFinite(o.bills_indexed)
+      && typeof o.bills_resolved === "number" && Number.isFinite(o.bills_resolved);
+    return ok ? o : null;
   } catch {
     return null;
   }

@@ -2,6 +2,20 @@
  "items": [
   {
    "repo": "tanda",
+   "number": 288,
+   "title": "bridge(census): live copy-violation probe  3 banned patterns LIVE on miniapp today",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/288",
+   "mergedAt": "2026-12-06T02:11:58Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 286,
+   "title": "docs(hbs): TandaHBS vocabulary lock + Three Neutral Classes + River framing (SSOT amend 4)",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/286",
+   "mergedAt": "2026-12-06T02:02:29Z"
+  },
+  {
+   "repo": "tanda",
    "number": 285,
    "title": "bridge(TRUTH): close dogfood-feed item  feed truth==3 live (tw#26 accepted)",
    "url": "https://github.com/FluxNimbusAi/tanda/pull/285",
@@ -69,21 +83,7 @@
    "title": "chore(bridge): DF-1 funding transfer receipt (1.00 USDC mined on 480)",
    "url": "https://github.com/FluxNimbusAi/tanda/pull/280",
    "mergedAt": "2026-12-05T22:41:59Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 24,
-   "title": "fix(copy): WLD ticker sweep (6x $WLD -> WLD)  fresh vehicle, squash-orphan repair",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/24",
-   "mergedAt": "2026-12-05T22:23:16Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 23,
-   "title": "fix(copy): drop 'pays itself' framing from meta/og:description",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/23",
-   "mergedAt": "2026-12-05T21:36:03Z"
   }
  ],
- "generatedAt": "2026-12-06T02:01:46.003551+00:00"
+ "generatedAt": "2026-12-06T02:16:43.875620+00:00"
 }

@@ -56,12 +56,12 @@
 
   const PIPE_MODES = {
     split: {
-      feeLabel: "12¢ flat fee",
+      feeLabel: "No platform fee (fee-free MVP)",
       principalTitle: "Dinner Split · $16.00 share",
       principalBadge: "100% protected",
       principalBody: "Held safely until everyone settles; 1-tap 100% pull-back if stalled past 72h.",
-      feeTitle: "Everyday Split · 12¢ flat",
-      feeBadge: "Fixed micro-fee",
+      feeTitle: "Everyday Split · no platform fee",
+      feeBadge: "Fee-free MVP",
       feeBody: "Added cleanly above your share - never skimmed from payouts or refunds.",
       poolTitle: "Community Payback Pool",
       poolBadge: "Never self-paid",

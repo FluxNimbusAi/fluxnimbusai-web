@@ -7,7 +7,7 @@ interface LiveResponse {
   send(body: unknown): void;
 }
 
-const UPSTREAM = "https://app.tandabill.world/api/live-status";
+const UPSTREAM = "https://tandabill.world/api/live-status";
 const ALLOW = ["indexed", "source", "chain_id", "bills_indexed", "bills_resolved", "blockNumber", "as_of"] as const;
 
 export default async function handler(_req: unknown, res: LiveResponse): Promise<void> {

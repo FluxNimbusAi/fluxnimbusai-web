@@ -13,7 +13,7 @@ function call(bill) {
   });
 }
 let fail = 0;
-for (const bill of ["B", "C"]) {
+for (const bill of ["B", "C", "DF1", "df-1", "0xc0901cfd785c31dcb7c4f93620f46ead11910222"]) {
   const r = await call(bill);
   const png = r.body && r.body.length > 8 && r.body[0] === 0x89 && r.body[1] === 0x50;
   if (r.code !== 200 || !png) { console.error(`FAIL bill=${bill} status=${r.code} png=${png}`); fail = 1; }

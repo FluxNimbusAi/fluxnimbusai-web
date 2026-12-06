@@ -10,13 +10,14 @@ import path from "path";
 import crypto from "crypto";
 
 const outDir = "docs/artifacts/settled-card-v0";
-const SLUG = { B: "card-B-usdc", C: "card-C-wld" };
+const SLUG = { B: "card-B-usdc", C: "card-C-wld", DF1: "card-DF1-usdc" };
+const BILL_KEYS = ["B", "C", "DF1"];
 const sha = (buf) => crypto.createHash("sha256").update(buf).digest("hex");
 const pngDims = (buf) => ({ w: buf.readUInt32BE(16), h: buf.readUInt32BE(20) });
 const files = [];
 
 // 1200x630 via the live handler contract (proves endpoint==artifact, incl. 404 guard)
-for (const bill of ["B", "C"]) {
+for (const bill of BILL_KEYS) {
   const res = {
     code: null, headers: {}, body: null, jsonBody: null,
     status(c) { this.code = c; return this; },
@@ -33,7 +34,7 @@ for (const bill of ["B", "C"]) {
 }
 
 // small variants via the shared render export (no second copy of the design)
-for (const bill of ["B", "C"]) {
+for (const bill of BILL_KEYS) {
   const png = await renderCardPng(bill, 401);
   const { w, h } = pngDims(png);
   const name = `${SLUG[bill]}_${w}x${h}.png`;

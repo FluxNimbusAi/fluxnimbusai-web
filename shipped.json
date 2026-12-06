@@ -2,6 +2,20 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 40,
+   "title": "feat(og+copy): wave-9 QR proof cards + heading/CTA $TANDA scrub",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/40",
+   "mergedAt": "2026-12-06T23:38:32Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 41,
+   "title": "fix(p0): live-foot }}} SyntaxError froze all DOM updates + static.yml node --check gate",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/41",
+   "mergedAt": "2026-12-06T23:36:35Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 39,
    "title": "fix(live): per-isolate 20s memo [fw39 salvage - rejected guards + inverted pins dropped]",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/39",
@@ -69,21 +83,7 @@
    "title": "feat(v6+feed): zero-fee & TandaHBS 5-band proofs + concurrent /api/live-status timeout fix",
    "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/35",
    "mergedAt": "2026-12-06T19:25:02Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 313,
-   "title": "feat(ssot+v6): enforce cross-repo SSOT parity, V6 zero-fee bundle MANIFEST sync & D1 impl fix",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/313",
-   "mergedAt": "2026-12-06T18:24:08Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 37,
-   "title": "fix(api): live-status snapshot floor 404-class kill (v5.1, self-caught post-#36)",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/37",
-   "mergedAt": "2026-12-06T18:01:13Z"
   }
  ],
- "generatedAt": "2026-12-06T22:55:46.933463+00:00"
+ "generatedAt": "2026-12-06T23:38:40.467676+00:00"
 }

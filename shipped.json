@@ -2,6 +2,34 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 35,
+   "title": "fix(api): /api/live bounded fetch + miniapp fallback + chainId 480",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/35",
+   "mergedAt": "2026-12-06T17:49:15Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 36,
+   "title": "perf(api): live-status p95 <2.5s  bounded 4096-block scan + 2s budget + parallel feeds",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/36",
+   "mergedAt": "2026-12-06T17:48:06Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 284,
+   "title": "bridge(V3): merkle anchor request + branch protection record (bundle intake blocked-honest)",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/284",
+   "mergedAt": "2026-12-06T17:42:58Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 294,
+   "title": "bridge(receipt): flux tick 12-06  pin ccf0a9c52 verified, #285 held, no actionable nimbus card",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/294",
+   "mergedAt": "2026-12-06T17:41:23Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 33,
    "title": "fix(rewards): <title> 'TandaBill Rewards'  Aeye tb-rewards defect + bare-$TANDA title scrub",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/33",
@@ -55,35 +83,7 @@
    "title": "fix(feed): scan window 8h -> 24h (root cause #2 of 0/0, RPC-proven)",
    "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/31",
    "mergedAt": "2026-12-06T12:35:55Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 30,
-   "title": "fix(feed): 16x parallel getLogs + snapshot set-union fallback (telemetry cascade)",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/30",
-   "mergedAt": "2026-12-06T12:29:45Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 300,
-   "title": "bridge(gate): amendment 2  founder-Safe launch lineage, self-correction + governance flag",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/300",
-   "mergedAt": "2026-12-06T12:09:49Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 299,
-   "title": "bridge(gate): $TANDA REBUILD deploy-packet law M1-M7 + stranger-token disposition",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/299",
-   "mergedAt": "2026-12-06T12:07:31Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 298,
-   "title": "fix(plan): doc-exact BiStander caps in restoration plan (kill-pass leak close)",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/298",
-   "mergedAt": "2026-12-06T12:05:50Z"
   }
  ],
- "generatedAt": "2026-12-06T17:34:08.381001+00:00"
+ "generatedAt": "2026-12-06T17:49:25.903894+00:00"
 }

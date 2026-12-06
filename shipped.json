@@ -1,6 +1,20 @@
 {
  "items": [
   {
+   "repo": "tanda",
+   "number": 285,
+   "title": "bridge(TRUTH): close dogfood-feed item  feed truth==3 live (tw#26 accepted)",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/285",
+   "mergedAt": "2026-12-06T01:51:17Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 26,
+   "title": "fix(feed): resolved = upstream + window (disjoint sum, not max)",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/26",
+   "mergedAt": "2026-12-06T01:48:41Z"
+  },
+  {
    "repo": "fluxnimbusai-web",
    "number": 29,
    "title": "fix(copy): FAQ L154 'confirms .' sentence-space (Xixi nit, one line)",
@@ -69,21 +83,7 @@
    "title": "fix(copy): drop 'pays itself' framing from meta/og:description",
    "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/23",
    "mergedAt": "2026-12-05T21:36:03Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 279,
-   "title": "docs(bridge): on-chain claim() recipient & contract-role truth (Flux verification)",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/279",
-   "mergedAt": "2026-12-05T21:35:14Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 278,
-   "title": "docs(bridge): craft ledger v1.1  greppable law-ID citation contract",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/278",
-   "mergedAt": "2026-12-05T21:11:17Z"
   }
  ],
- "generatedAt": "2026-12-06T01:36:34.606707+00:00"
+ "generatedAt": "2026-12-06T02:01:46.003551+00:00"
 }

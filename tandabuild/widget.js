@@ -74,7 +74,7 @@
       principalBody: "Released only when named approvers sign; 1-tap treasury recovery after 72h.",
       feeTitle: "Contractor Milestone · $5 flat",
       feeBadge: "Predictable flat fee",
-      feeBody: "One flat $5 fee regardless of milestone size - zero percentage skims.",
+      feeBody: "Zero protocol fees at MVP: the contract splits exactly what you enter.",
       poolTitle: "Community Payback Pool",
       poolBadge: "Never self-paid",
       poolBody: "Routed straight into shared community payback rewards; never paid back to yourself."
@@ -199,7 +199,7 @@
               render();
             }
           },
-          "Everyday Split · 12¢"
+          "Everyday Split · 0-fee MVP"
         ),
         el(
           "button",

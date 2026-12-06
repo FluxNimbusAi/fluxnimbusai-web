@@ -1,7 +1,7 @@
-// Settled Card OG generator (v0) - ADR-ESC-001 Proof of Value surface
-// GET /api/og?bill=B -> 1200x630 PNG share card for a SETTLED mainnet bill.
+// Settled Card OG generator (v1) - ADR-ESC-001 Proof of Value surface
+// GET /api/og?bill=B|C|DF1|<0x_settled_address> -> 1200x630 PNG share card for a SETTLED mainnet bill.
 // Data law (swarm): every figure copied from proofs/mainnet480_settlement_receipts.json
-// (FluxNimbusAi/tanda-sync) and RPC-verified txs - never from memory. Regenerate
+// (FluxNimbusAi/tanda) and RPC-verified txs - never from memory. Regenerate
 // BILL dataset via scripts when new bills settle; unknown bill -> 404, never a fake.
 import satori from "satori";
 import { Resvg } from "@resvg/resvg-js";
@@ -9,13 +9,28 @@ import { Resvg } from "@resvg/resvg-js";
 import fs from "fs";
 const FONT = Promise.resolve(fs.readFileSync(new URL("./fonts/Inter-Regular.ttf", import.meta.url)).buffer);
 
-// ground truth, 2026-12-04, chain 480 (file: proofs/mainnet480_settlement_receipts.json)
+// ground truth, 2026-12-06, chain 480 (file: proofs/mainnet480_settlement_receipts.json)
 const BILLS = {
-  B: { headline: "Dinner, split 2 ways. $0.10 each — settled in USDC.", sub: "Nobody chased anybody. It just settled.",
+  B: { headline: "Dinner, split 2 ways. $0.10\u00A0each — settled in USDC.", sub: "Nobody chased anybody. It just settled.",
        tx: "0x42a0...adbb", block: 38531701, seats: "2 of 2 seats confirmed", when: "settled in full" },
-  C: { headline: "The trip tab, squared. $0.04 each — settled in WLD.", sub: "Held by the bill itself, not by a person.",
+  C: { headline: "The trip tab, squared. $0.04\u00A0each — settled in WLD.", sub: "Held by the bill itself, not by a person.",
        tx: "0xdd72...a603", block: 38531729, seats: "2 of 2 seats confirmed", when: "settled in full" },
+  DF1: { headline: "Lunch split 2 ways. $0.25\u00A0each — settled in USDC.", sub: "Claimed per seat via claimSettlement(). Nobody chased anybody.",
+       tx: "0x614b...54f8", block: 38589365, seats: "2 of 2 seats confirmed", when: "settled in full" },
 };
+
+const ALIASES = {
+  "DF-1": "DF1",
+  "0XABE5154C7DAB3EF075ABF656F4BECABBD554208E": "B",
+  "0XB9004D09003B1BE5EE6D0D6D5A9F2781A956283F": "C",
+  "0XC0901CFD785C31DCB7C4F93620F46EAD11910222": "DF1",
+};
+
+function resolveBillKey(raw) {
+  const key = String(raw || "").trim().toUpperCase();
+  const canonical = ALIASES[key] || key;
+  return BILLS[canonical] ? canonical : null;
+}
 
 function tree(b) {
   const col = c => ({ type: "span", props: { style: { fontSize: c.s, color: c.c || "#e6edf3", letterSpacing: c.l || 0 }, children: c.t } });
@@ -36,26 +51,20 @@ function tree(b) {
 // call this same function, so committed artifacts can never drift from prod bytes
 // again (root cause of the 2026-12-05 vis5 manual re-pin).
 export async function renderCardPng(bill, width = 1200) {
+  const key = resolveBillKey(bill);
+  if (!key) throw new Error("unknown bill");
   const font = await FONT;
-  const svg = await satori(tree(BILLS[bill]), { width: 1200, height: 630, fonts: [{ name: "Inter", data: font, weight: 400, style: "normal" }] });
+  const svg = await satori(tree(BILLS[key]), { width: 1200, height: 630, fonts: [{ name: "Inter", data: font, weight: 400, style: "normal" }] });
   return Buffer.from(new Resvg(svg, { fitTo: { mode: "width", value: width } }).render().asPng());
 }
 
 export default async function handler(req, res) {
-  const bill = String(req.query.bill || "").toUpperCase();
-  if (!BILLS[bill]) { res.status(404).json({ error: "no settled bill by that id" }); return; }
+  const key = resolveBillKey(req.query.bill);
+  if (!key) { res.status(404).json({ error: "no settled bill by that id" }); return; }
   try {
-    const png = await renderCardPng(bill, 1200);
+    const png = await renderCardPng(key, 1200);
     res.setHeader("Content-Type", "image/png");
     res.setHeader("Cache-Control", "public, max-age=600, s-maxage=3600, stale-while-revalidate=86400");
     res.status(200).send(png);
   } catch (e) { res.status(500).json({ error: "render_failed" }); }
 }
-
-
-
-
-
-
-
-

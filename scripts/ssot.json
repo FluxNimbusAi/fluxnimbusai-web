@@ -37,7 +37,9 @@
   "loyalty perks",
   "12\u00a2",
   "flat $5",
-  "$5 service fee"
+  "$5 service fee",
+  "the host pulled",
+  "host pulled it"
  ],
  "allowlist_patterns": [
   "no streaks",
@@ -61,5 +63,6 @@
   "lib",
   "scripts",
   "*.html root files"
- ]
+ ],
+ "support_email": "support@fluxnimbusai.com"
 }

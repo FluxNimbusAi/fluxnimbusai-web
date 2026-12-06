@@ -1,0 +1,32 @@
+{
+  "schema": "tanda-hbs-ssot/v1",
+  "source_of_truth": "docs/TANDAHBS_TRUST_BANDS_V03.md (caps) + docs/TANDAHBS_VOCABULARY_LOCK.md (naming/classes/river) in FluxNimbusAi/tanda",
+  "updated_utc": "2026-12-06T03:30:00Z",
+  "bands": {
+    "human": [50, 250, 1500, 5000, 15000],
+    "bistander": [25, 100, 500, 1000, 3000],
+    "standalone_bot_ceiling": 250,
+    "bistander_psti_ceiling": 500,
+    "note": "BiStander caps are 25/100/500/1k/3k per bands doc bc49d4242 — any surface shipping 25/100/300/500/500 is WRONG and this file says so"
+  },
+  "zero_fee_mvp": true,
+  "fee_honesty_law": "contracts are fee-free MVP at main tip (FastTandaBillV2.sol L28); present-tense fee strings (12c/$5) are banned; River copy may be design-direction only until R7 ships",
+  "miniapp_id": "app_e691f66620f3537878f639160a0e31f7",
+  "retired_miniapp_ids": ["app_d3f03e8bce15b7c4580069bf4ea882c2"],
+  "claim_fn": "claimSettlement()",
+  "banned_terms": ["$WLD", "TBTS", "pays out on its own", "pays itself", "streaks", "loyalty perks"],
+  "allowlist_patterns": [
+    "no streaks",
+    "zero streaks",
+    "streak wording removed",
+    "streaks? (and|\\\")?(circle )?perks (launching|removed)",
+    "bridge/",
+    "docs/TANDAHBS_VOCABULARY_LOCK.md",
+    "V3_COLDTEST_FRICTION_LEDGER"
+  ],
+  "allowlist_law": "a banned-term hit is legal ONLY inside a sentence matching an allowlist pattern (law-describing/meta reference) or an archive path; CI and cron MUST share this file, not copy the list",
+  "required_where_present": {
+    "app_id_single_value": true,
+    "claimSettlement_on_settlement_copy": true
+  }
+}

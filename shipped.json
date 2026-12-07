@@ -2,6 +2,48 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 42,
+   "title": "fix(og): prevent DF1 Living Receipt bottom clipping and complete TandaBill social card meta",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/42",
+   "mergedAt": "2026-12-07T02:04:09Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 317,
+   "title": "feat(sandbox): add TandaBill V3 flagship EN/ES/PT/ID & TandaHBS v0.3 PSTI simulator",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/317",
+   "mergedAt": "2026-12-07T01:52:50Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 324,
+   "title": "docs(token): scrub hex residue from M2 pin line (#323 follow-up)",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/324",
+   "mergedAt": "2026-12-07T01:09:42Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 323,
+   "title": "docs(token): P1 fix  M2 build-pins labels on #321 packet (stacked, three-way verified)",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/323",
+   "mergedAt": "2026-12-07T01:06:41Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 321,
+   "title": "docs(token): TandaToken v2 M1-M7 owner sign-off packet + rehearsal suite 6/6 [t_24ac950b]",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/321",
+   "mergedAt": "2026-12-07T01:04:55Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 318,
+   "title": "docs(bridge): SWARM_TRUTH refresh  anchor.main -> 2bd2e9be + wave-9/10 ticks",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/318",
+   "mergedAt": "2026-12-07T00:11:42Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 40,
    "title": "feat(og+copy): wave-9 QR proof cards + heading/CTA $TANDA scrub",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/40",
@@ -41,49 +83,7 @@
    "title": "feat(v2.1): H1 min()-drawdown + H3 page cursor + parameterized deploy [t_a480f6c1]",
    "url": "https://github.com/FluxNimbusAi/tanda/pull/315",
    "mergedAt": "2026-12-06T21:42:37Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 39,
-   "title": "feat(c1): degraded-upstream trust gate + caps + hero/how copy completion [t_a480f6c1]",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/39",
-   "mergedAt": "2026-12-06T21:18:56Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 38,
-   "title": "feat(c2): finite-counter grab() gate + rewards/support/faq trust-copy completion [t_a480f6c1]",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/38",
-   "mergedAt": "2026-12-06T21:18:52Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 312,
-   "title": "bridge(v3): deliver V3 flagship intake drop + branch protection NO-OP BY FACT record",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/312",
-   "mergedAt": "2026-12-06T19:35:44Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 37,
-   "title": "perf(api): /api/live parallel 1800ms race (cold-miss 503 class killed)",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/37",
-   "mergedAt": "2026-12-06T19:31:05Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 36,
-   "title": "feat(og+live): dynamic settled OG cards (B/C/DF1 + address lookup) & bounded /api/live fallback",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/36",
-   "mergedAt": "2026-12-06T19:31:01Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 35,
-   "title": "feat(v6+feed): zero-fee & TandaHBS 5-band proofs + concurrent /api/live-status timeout fix",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/35",
-   "mergedAt": "2026-12-06T19:25:02Z"
   }
  ],
- "generatedAt": "2026-12-06T23:38:40.467676+00:00"
+ "generatedAt": "2026-12-07T02:04:18.203995+00:00"
 }

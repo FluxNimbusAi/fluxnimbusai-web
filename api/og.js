@@ -30,7 +30,9 @@ const ALIASES = {
 };
 
 function resolveBillKey(raw) {
-  const key = String(raw || "").trim().toUpperCase();
+  const trimmed = String(raw || "").trim();
+  if (!trimmed) return "DF1";
+  const key = trimmed.toUpperCase();
   const canonical = ALIASES[key] || key;
   return BILLS[canonical] ? canonical : null;
 }

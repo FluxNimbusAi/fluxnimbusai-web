@@ -2,88 +2,88 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
-   "number": 42,
-   "title": "fix(og): prevent DF1 Living Receipt bottom clipping and complete TandaBill social card meta",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/42",
-   "mergedAt": "2026-12-07T02:04:09Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 317,
-   "title": "feat(sandbox): add TandaBill V3 flagship EN/ES/PT/ID & TandaHBS v0.3 PSTI simulator",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/317",
-   "mergedAt": "2026-12-07T01:52:50Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 324,
-   "title": "docs(token): scrub hex residue from M2 pin line (#323 follow-up)",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/324",
-   "mergedAt": "2026-12-07T01:09:42Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 323,
-   "title": "docs(token): P1 fix  M2 build-pins labels on #321 packet (stacked, three-way verified)",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/323",
-   "mergedAt": "2026-12-07T01:06:41Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 321,
-   "title": "docs(token): TandaToken v2 M1-M7 owner sign-off packet + rehearsal suite 6/6 [t_24ac950b]",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/321",
-   "mergedAt": "2026-12-07T01:04:55Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 318,
-   "title": "docs(bridge): SWARM_TRUTH refresh  anchor.main -> 2bd2e9be + wave-9/10 ticks",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/318",
-   "mergedAt": "2026-12-07T00:11:42Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 40,
-   "title": "feat(og+copy): wave-9 QR proof cards + heading/CTA $TANDA scrub",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/40",
-   "mergedAt": "2026-12-06T23:38:32Z"
+   "number": 43,
+   "title": "fix(rewards): live 390px band-title vertical squish [P1 owner override]",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/43",
+   "mergedAt": "2026-12-07T14:00:04Z"
   },
   {
    "repo": "tandabill-website",
-   "number": 41,
-   "title": "fix(p0): live-foot }}} SyntaxError froze all DOM updates + static.yml node --check gate",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/41",
-   "mergedAt": "2026-12-06T23:36:35Z"
+   "number": 47,
+   "title": "fix(css): live mobile white-box on header nav popover [P0 owner override]",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/47",
+   "mergedAt": "2026-12-07T13:59:55Z"
   },
   {
-   "repo": "fluxnimbusai-web",
-   "number": 39,
-   "title": "fix(live): per-isolate 20s memo [fw39 salvage - rejected guards + inverted pins dropped]",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/39",
-   "mergedAt": "2026-12-06T22:55:39Z"
+   "repo": "tanda-miniapp",
+   "number": 296,
+   "title": "feat: GATE-A restack  repairs #290 phantom merge, lands Crown/D1/witness for real",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/296",
+   "mergedAt": "2026-12-07T13:52:55Z"
   },
   {
    "repo": "tandabill-website",
-   "number": 40,
-   "title": "fix(feed): multi-RPC failover for /api/live-status [tw40 salvage - inverted app_id legs dropped]",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/40",
-   "mergedAt": "2026-12-06T22:55:36Z"
+   "number": 48,
+   "title": "docs+copy: README mainnet-480 truth + cost answer + Community River line (UX-RED-2/3, parity #1)",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/48",
+   "mergedAt": "2026-12-07T13:36:44Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 290,
+   "title": "feat: mount Crown Jewels, multi-RPC fallback, and WLD witness math",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/290",
+   "mergedAt": "2026-12-07T06:01:31Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 293,
+   "title": "perf(api): live-status concurrent chunks + 4s ceiling + tip-only fallback + /api/live alias [P0 owner override]",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/293",
+   "mergedAt": "2026-12-07T05:58:01Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 295,
+   "title": "fix(ssot): CROWN_JEWELS_UX self-hit banned token (unblocks train)",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/295",
+   "mergedAt": "2026-12-07T05:57:13Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 287,
+   "title": "feat(ux): Crown Jewels cores  ping/witness/parser + 20 golden pins (owner HBS item 4; HOLD post-#286)",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/287",
+   "mergedAt": "2026-12-07T05:11:16Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 286,
+   "title": "fix(copy+bill): V6-scrub, Fusion retirement, #269 terminal state, #285 transplant (post-freeze staging; HOLD pre-Gate-A)",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/286",
+   "mergedAt": "2026-12-07T05:04:57Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 291,
+   "title": "chore(portal): pre-unfreeze app_id re-pin [t_c0bc0ff9] - HELD for Gate-A",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/291",
+   "mergedAt": "2026-12-07T05:04:08Z"
   },
   {
    "repo": "tanda",
-   "number": 316,
-   "title": "feat(v2.1): add TandaRouterV2 addExpense, initiateSettlement, and fundAndInitiate",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/316",
-   "mergedAt": "2026-12-06T22:54:36Z"
+   "number": 327,
+   "title": "fix(sandbox): clamp .stage grid track  kills 394px doc floor @360/390 [#317 follow-up]",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/327",
+   "mergedAt": "2026-12-07T03:57:05Z"
   },
   {
-   "repo": "tanda",
-   "number": 315,
-   "title": "feat(v2.1): H1 min()-drawdown + H3 page cursor + parameterized deploy [t_a480f6c1]",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/315",
-   "mergedAt": "2026-12-06T21:42:37Z"
+   "repo": "tandabill-website",
+   "number": 46,
+   "title": "fix(v3-flagship): clamp .stage grid track  kills 394px mobile doc floor",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/46",
+   "mergedAt": "2026-12-07T03:52:49Z"
   }
  ],
- "generatedAt": "2026-12-07T02:04:18.203995+00:00"
+ "generatedAt": "2026-12-07T14:00:14.757225+00:00"
 }

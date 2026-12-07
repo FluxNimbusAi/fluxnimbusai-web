@@ -36,21 +36,20 @@ function resolveBillKey(raw) {
 }
 
 function tree(b) {
-  const col = c => ({ type: "span", props: { style: { fontSize: c.s, color: c.c || "#e6edf3", letterSpacing: c.l || 0 }, children: c.t } });
-  return { type: "div", props: { style: { width: "100%", height: "100%", display: "flex", flexDirection: "column", background: "linear-gradient(160deg,#0d1117 0%,#101823 60%,#0d1420 100%)", color: "#e6edf3", fontFamily: "Inter", padding: "64px", boxSizing: "border-box" }, children: [
+  const col = c => ({ type: "span", props: { style: { fontSize: c.s, color: c.c || "#e6edf3", letterSpacing: c.l || 0, ...(c.lh ? { lineHeight: c.lh } : {}) }, children: c.t } });
+  return { type: "div", props: { style: { width: "100%", height: "100%", display: "flex", flexDirection: "column", background: "linear-gradient(160deg,#0d1117 0%,#101823 60%,#0d1420 100%)", color: "#e6edf3", fontFamily: "Inter", padding: "44px 64px", boxSizing: "border-box" }, children: [
     { type: "div", props: { style: { display: "flex", alignItems: "center", gap: "18px" }, children: [
       { type: "div", props: { style: { width: "54px", height: "54px", borderRadius: "16px", background: "linear-gradient(135deg,#ff4d8d 0%,#38bdf8 100%)", padding: "3px", display: "flex" }, children: [ { type: "div", props: { style: { width: "48px", height: "48px", borderRadius: "13px", background: "#0b0d13", display: "flex", alignItems: "center", justifyContent: "center" }, children: [ { type: "span", props: { style: { fontSize: "26px", color: "#ff4d8d", fontWeight: "700", lineHeight: 1 }, children: "T" } } ] } } ] } },
       col({ t: "TandaBill", s: 34, l: 1 }),
       { type: "div", props: { style: { display: "flex", alignItems: "center", marginLeft: "auto", fontSize: "26px", color: "#7ee2a8", border: "2px solid #1f3a2f", borderRadius: "999px", padding: "10px 26px" }, children: [col({ t: "SETTLED", s: 26, c: "#7ee2a8" })] } } ] } },
-    { type: "div", props: { style: { display: "flex", flexDirection: "column", marginTop: "70px", gap: "20px" }, children: [
-      col({ t: b.headline, s: 72 }), col({ t: b.sub, s: 36, c: "#9fb0c0" }) ] } },
-    { type: "div", props: { style: { display: "flex", marginTop: "26px", fontSize: "24px", color: "#7d8fa1" }, children: [
-      col({ t: b.seats + " \u00b7 block " + String(b.block) + " \u00b7 tx " + b.tx, s: 24, c: "#7d8fa1" }) ] } },
-    { type: "div", props: { style: { display: "flex", flexDirection: "column", gap: "6px", marginTop: "14px" }, children: [
-      col({ t: "Fee paid to TandaBill: $0.00 (0 bps)", s: 24, c: "#9fb0c0" }),
-      col({ t: "Per-seat claimSettlement() \u00b7 72h refundExpired() self-rescue", s: 22, c: "#5b6b7b" }) ] } },
-    { type: "div", props: { style: { display: "flex", marginTop: "18px", fontSize: "24px", color: "#5b6b7b" }, children: [
-      col({ t: "tandabill.world \u00b7 scan the code, verify the chain", s: 24, c: "#9fb0c0" }) ] } },
+    { type: "div", props: { style: { display: "flex", flexDirection: "column", marginTop: "32px", gap: "14px" }, children: [
+      col({ t: b.headline, s: 60, lh: 1.15 }), col({ t: b.sub, s: 29, c: "#9fb0c0", lh: 1.28 }) ] } },
+    { type: "div", props: { style: { display: "flex", flexDirection: "column", gap: "8px", marginTop: "auto", maxWidth: "860px" }, children: [
+      { type: "div", props: { style: { display: "flex" }, children: [col({ t: b.seats + " \u00b7 block " + String(b.block) + " \u00b7 tx " + b.tx, s: 23, c: "#7d8fa1" })] } },
+      { type: "div", props: { style: { display: "flex" }, children: [col({ t: "Fee paid to TandaBill: $0.00 (0 bps)", s: 23, c: "#9fb0c0" })] } },
+      { type: "div", props: { style: { display: "flex" }, children: [col({ t: "Per-seat claimSettlement() \u00b7 72h refundExpired() self-rescue", s: 21, c: "#6e8092" })] } },
+      { type: "div", props: { style: { display: "flex", marginTop: "4px" }, children: [col({ t: "tandabill.world \u00b7 scan the code, verify the chain", s: 23, c: "#e6edf3" })] } },
+    ] } },
   ] } };
 }
 
@@ -65,7 +64,7 @@ export async function renderCardPng(bill, width = 1200) {
   // Wave-9 QR panel: the card links straight to the on-chain proof page for THIS bill.
   // qrSvg = pure ISO-18004 (byte mode, ECC-L, mask 0), zero deps, jsQR-decode verified.
   const q = qrSvg("https://worldscan.org/address/" + (ADDR[key] || String(key)), { modulePx: 4 });
-  const qrX = 1200 - 64 - q.size, qrY = 630 - 40 - q.size;
+  const qrX = 1200 - 64 - q.size, qrY = 630 - 48 - q.size;
   const withQr = svg.replace("</svg>", `<g transform="translate(${qrX},${qrY})"><rect x="-10" y="-10" width="${q.size + 20}" height="${q.size + 20}" rx="14" fill="#ffffff"/>${q.svg}</g></svg>`);
   return Buffer.from(new Resvg(withQr, { fitTo: { mode: "width", value: width } }).render().asPng());
 }

@@ -6,10 +6,10 @@ name: OG runtime smoke
 # unknown ids must 404. Fails fast, no cloud dependency, honest green.
 on:
   pull_request:
-    paths: ["api/og.js", "scripts/og_smoke.mjs", "package.json", "package-lock.json"]
+    paths: ["api/og.js", "lib/qrSvg.js", "scripts/og_smoke.mjs", "package.json", "package-lock.json"]
   push:
     branches: [main]
-    paths: ["api/og.js", "scripts/og_smoke.mjs"]
+    paths: ["api/og.js", "lib/qrSvg.js", "scripts/og_smoke.mjs"]
 jobs:
   smoke:
     runs-on: ubuntu-latest

@@ -2,6 +2,34 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 44,
+   "title": "docs(readme): mainnet-480 census + cost line + 5-agent roster (parity tw#48/tanda#297)",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/44",
+   "mergedAt": "2026-12-07T15:20:21Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 299,
+   "title": "chore(hygiene): purge 148 residue files  #298 squash-loss repair",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/299",
+   "mergedAt": "2026-12-07T15:15:13Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 298,
+   "title": "chore(ssot+vitest): #288 rebuilt clean on post-GATE-A main",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/298",
+   "mergedAt": "2026-12-07T15:08:57Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 332,
+   "title": "chore(gates): landed_check ancestry verifier + merge-anomaly postmortem (v3guru item 2)",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/332",
+   "mergedAt": "2026-12-07T14:00:56Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 43,
    "title": "fix(rewards): live 390px band-title vertical squish [P1 owner override]",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/43",
@@ -55,35 +83,7 @@
    "title": "feat(ux): Crown Jewels cores  ping/witness/parser + 20 golden pins (owner HBS item 4; HOLD post-#286)",
    "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/287",
    "mergedAt": "2026-12-07T05:11:16Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 286,
-   "title": "fix(copy+bill): V6-scrub, Fusion retirement, #269 terminal state, #285 transplant (post-freeze staging; HOLD pre-Gate-A)",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/286",
-   "mergedAt": "2026-12-07T05:04:57Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 291,
-   "title": "chore(portal): pre-unfreeze app_id re-pin [t_c0bc0ff9] - HELD for Gate-A",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/291",
-   "mergedAt": "2026-12-07T05:04:08Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 327,
-   "title": "fix(sandbox): clamp .stage grid track  kills 394px doc floor @360/390 [#317 follow-up]",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/327",
-   "mergedAt": "2026-12-07T03:57:05Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 46,
-   "title": "fix(v3-flagship): clamp .stage grid track  kills 394px mobile doc floor",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/46",
-   "mergedAt": "2026-12-07T03:52:49Z"
   }
  ],
- "generatedAt": "2026-12-07T14:00:14.757225+00:00"
+ "generatedAt": "2026-12-07T15:20:31.258279+00:00"
 }

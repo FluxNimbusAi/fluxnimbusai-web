@@ -1,6 +1,27 @@
 {
  "items": [
   {
+   "repo": "tanda",
+   "number": 353,
+   "title": "feat(river+portal): upgrade TANDA River v2.1 (Break A/B/C + FIFO/TWAP) & repin live app_d3f03e8b",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/353",
+   "mergedAt": "2026-12-08T14:27:45Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 369,
+   "title": "docs(bridge): Guru consult 2026-12-08  fleet priorities + Flux adjudication",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/369",
+   "mergedAt": "2026-12-08T14:25:56Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 319,
+   "title": "fix(ui,cyoa): restore Night Ledger active pills, step /try screens, and add 1-tap tester share",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/319",
+   "mergedAt": "2026-12-08T13:26:58Z"
+  },
+  {
    "repo": "fluxnimbusai-web",
    "number": 59,
    "title": "feat(mcp+hub): add 6th CYOA Quest card & tandabill_cyoa_quest_invite MCP tool",
@@ -62,28 +83,7 @@
    "title": "fix(html): escape pattern character-class hyphen for /v validation & reserve OG aspect ratio",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/57",
    "mergedAt": "2026-12-08T07:55:00Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 56,
-   "title": "feat(rewards): flagship AI trust lens, positive-sum simulator, 6-node Swarm shield & Gate-0 contributions API",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/56",
-   "mergedAt": "2026-12-08T07:51:06Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 315,
-   "title": "feat(ce-kaizen): Curated Experiences closed-loop telemetry, /api/ce-kaizen & Gate-0 Airlock",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/315",
-   "mergedAt": "2026-12-08T07:37:01Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 363,
-   "title": "docs(swarm): Parallel Top-5 priorities, CE closed-loop Kaizen & Multi-Chain World-PoH spec",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/363",
-   "mergedAt": "2026-12-08T07:25:41Z"
   }
  ],
- "generatedAt": "2026-12-08T13:19:13.907902+00:00"
+ "generatedAt": "2026-12-08T14:37:26.559943+00:00"
 }

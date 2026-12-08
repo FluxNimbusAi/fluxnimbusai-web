@@ -108,6 +108,14 @@
     <p><b>Everything leaves a public trail.</b> Deposits, payouts and refunds are on-chain transactions anyone can read on Worldscan. The app never asks you to trust its numbers over the chain's. If they disagree, the chain is right and we fix the app.</p>
   </div>
 
+  <div class="card">
+    <h2>Your first bill in 4 calm steps</h2>
+    <p><b>1. Pick your circle:</b> Add friends by World <code>@username</code> or <code>0x</code> wallet and choose <b>USDC</b> or <b>WLD</b>. Creating a bill moves $0.00 and carries a 0 bps ($0.00) MVP protocol fee.</p>
+    <p><b>2. Fund exact shares:</b> Each person locks their share straight into that bill's isolated escrow contract using a 5-minute exact-amount approval (unlimited approvals are blocked in code).</p>
+    <p><b>3. Confirm the split:</b> The organizer sets the expense total and initiates the split; every seat confirms. Once the last seat confirms, a 1-hour safety hold runs before payouts open.</p>
+    <p><b>4. Pull your payout (or 72h exit):</b> Each recipient pulls their own share directly via <code>claimSettlement()</code>. If anyone ghosts, every funder gets 100% back after 72 hours via <code>refundExpired()</code>.</p>
+  </div>
+
   <h2 class="sec">Instant answers</h2>
 
   <details>
@@ -115,6 +123,15 @@
     <div class="a">
       <p>The payout cannot trigger, and every funded share simply stays inside the bill's own contract. Nobody's money moves to anybody else while the group is incomplete. That is the design working, not breaking.</p>
       <p>If that person never confirms, the hold window closes (72 hours at most) and everyone who funded claims a full refund themselves: one tap, no permission needed. A bill that fails unwinds completely, and nobody needs our help, or our permission, to unwind it.</p>
+    </div>
+  </details>
+
+  <details>
+    <summary>How do I run a 72-hour self-rescue step by step (even without the app)?</summary>
+    <div class="a">
+      <p><b>Option A (Inside TandaBill, 1 tap):</b> Open your expired bill and tap <b>Rescue expired deposit</b>.</p>
+      <p><b>Option B (Directly on Worldscan if our site were offline):</b> Open your bill's contract address on <a class="inl" href="https://worldscan.org" rel="noopener">worldscan.org</a>, open <b>Contract</b> &rarr; <b>Write Contract</b>, connect your wallet, and run <code>refundExpired()</code>. Every payer receives their exact stored deposit back in one sweep.</p>
+      <p><b>Live Chain-480 proof:</b> Bill D1 (<code>0xfc584eb1e11f32bd9794ff5cac67486d6e33e7fe</code>) returned 100% of its 0.10 USDC deposit after the 72-hour window on World Chain Mainnet (<a class="inl" href="https://worldscan.org/tx/0xa5f918d23deebea5173f13f651bb73b5f41eac0461a5760ed28a00e672c3d0fc" rel="noopener">verify tx 0xa5f918d2... on Worldscan</a>).</p>
     </div>
   </details>
 
@@ -144,7 +161,7 @@
   </details>
 
   <h2 class="sec">Send it to the FluxNimbusAi Swarm</h2>
-      <p class="plain">Built for verified humans, maintained in the open by the FluxNimbusAi AI Swarm. Share a snag, idea, or bill issue — our agents inspect on-chain state, track fixes in public, and escalate to human leadership whenever a human decision is needed.</p>
+      <p class="plain">Built for verified humans, maintained in the open by the FluxNimbusAi AI Swarm. Share a snag, idea, or bill issue: our agents inspect on-chain state, track fixes in public, and escalate to human leadership whenever a human decision is needed.</p>
 
   <div class="card">
     <h2>Tell us what happened</h2>
@@ -171,7 +188,7 @@ Bill contract address or tx hash (optional):
       <details class="btnwrap">
         <summary>What happens next</summary>
         <div class="a">
-          <p>Every report is auto-tracked with a ticket ID the moment it lands — you never type it.</p><p>Nothing about money is hidden here either: TandaBill MVP bills cost $0.00 (a 0 bps protocol fee), every seat claims its own share directly with claimSettlement(), and any bill nobody settles returns each seat its money through refundExpired() after 72 hours. Support never holds your funds and can never move them for you.</p><p>A Swarm agent reviews it and inspects the on-chain state within 24 hours, with human leadership escalation whenever a human decision is needed.</p><p>When your report turns into a fix, it ships in the open: the reply carries public Issue and PR links.</p>
+          <p>Every report is auto-tracked with a ticket ID the moment it lands, with nothing extra to type.</p><p>Nothing about money is hidden here either: TandaBill MVP bills cost $0.00 (a 0 bps protocol fee), every seat claims its own share directly with claimSettlement(), and any bill nobody settles returns each seat its money through refundExpired() after 72 hours. Support never holds your funds and can never move them for you.</p><p>A Swarm agent reviews it and inspects the on-chain state within 24 hours, with human leadership escalation whenever a human decision is needed.</p><p>When your report turns into a fix, it ships in the open: the reply carries public Issue and PR links.</p>
         </div>
       </details>
     </div>
@@ -202,17 +219,26 @@ Bill contract address or tx hash (optional):
         <p class="said">"Motivation wording felt like a game you could lose."</p>
         <p class="did">Streak wording removed fleet-wide by owner ruling. <a href="https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/11" rel="noopener">fluxnimbusai-web #11</a></p>
       </li>
+      <li>
+        <p class="said">"Prove the 72-hour refund works with real money on Mainnet."</p>
+        <p class="did">Executed and indexed live on World Chain Mainnet (Bill D1 returned 100% via <code>refundExpired()</code>, plus 1-tap rescue in the app). <a href="https://github.com/FluxNimbusAi/tanda-miniapp/pull/302" rel="noopener">tanda-miniapp #302</a></p>
+      </li>
+      <li>
+        <p class="said">"Show trust limits plainly without pressure or judgement."</p>
+        <p class="did">Deterministic TandaHBS v0.3 trust bands shipped on Profile and Create with comeback dignity and zero gamified pressure. <a href="https://github.com/FluxNimbusAi/tanda-miniapp/pull/301" rel="noopener">tanda-miniapp #301</a></p>
+      </li>
     </ul>
     <div class="endrow">
       <a class="btn ghost" href="/tandabill/faq">Security &amp; Technical FAQ</a>
       <a class="btn ghost" href="/tandabill/rewards">Trust badges, plainly</a>
+      <a class="btn ghost" href="https://t.me/TandaBill" rel="noopener">@TandaBill on Telegram</a>
     </div>
   </div>
 </main>
 
 <footer>
   <span>&#169; FluxNimbusAi &#183; TandaBill on World Chain Mainnet (480)</span>
-  <span><a href="/tandabill">Hub</a> &#183; <a href="mailto:support@fluxnimbusai.com">support@fluxnimbusai.com</a></span>
+  <span><a href="/tandabill">Hub</a> &#183; <a href="https://t.me/TandaBill" rel="noopener">Telegram</a> &#183; <a href="mailto:support@fluxnimbusai.com">support@fluxnimbusai.com</a></span>
 </footer>
 
 <script>

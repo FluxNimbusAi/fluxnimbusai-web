@@ -1,7 +1,7 @@
 {
  "schema": "tanda-hbs-ssot/v1",
  "source_of_truth": "docs/TANDAHBS_TRUST_BANDS_V03.md (caps) + docs/TANDAHBS_VOCABULARY_LOCK.md (naming/classes/river) in FluxNimbusAi/tanda",
- "updated_utc": "2026-12-06T03:30:00Z",
+ "updated_utc": "2026-12-08T01:40:00Z",
  "bands": {
   "human": [
    50,
@@ -23,9 +23,10 @@
  },
  "zero_fee_mvp": true,
  "fee_honesty_law": "contracts are fee-free MVP at main tip (FastTandaBillV2.sol L28); present-tense fee strings (12c/$5) are banned; River copy may be design-direction only until R7 ships",
- "miniapp_id": "app_e691f66620f3537878f639160a0e31f7",
+ "miniapp_id": "app_d3f03e8bce15b7c4580069bf4ea882c2",
  "retired_miniapp_ids": [
-  "app_d3f03e8bce15b7c4580069bf4ea882c2"
+  "app_e691f66620f3537878f639160a0e31f7",
+  "app_037888545fd6af21d686a535524c0e11"
  ],
  "claim_fn": "claimSettlement()",
  "banned_terms": [

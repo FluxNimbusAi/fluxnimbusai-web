@@ -60,6 +60,10 @@
   footer { max-width:720px; margin:0 auto; padding:24px 20px 48px; color:var(--dim); font-size:14px; border-top:1px solid rgba(139,152,165,.15); display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; }
   footer a { color:var(--zumba); text-decoration:none; }
   footer a:hover { text-decoration:underline; }
+  .lang-bar { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:22px; }
+  .lang-btn { min-height:36px; padding:6px 12px; border-radius:999px; border:1px solid var(--line); background:var(--panel); color:var(--dim); font-size:13px; font-weight:600; cursor:pointer; }
+  .lang-btn:hover { border-color:var(--zumba); color:var(--text); }
+  .lang-btn[aria-pressed="true"] { border-color:var(--zumba); color:var(--text); background:rgba(0,174,239,.14); }
   @media (min-width:600px){ main{ padding-top:64px; } section{ padding:26px 28px; } }
 </style>
 </head>
@@ -74,35 +78,42 @@
       </svg>
       <span>FluxNimbusAi</span>
     </a>
-    <a class="back" href="/tandabill/">← Home</a>
+    <a class="back" href="/tandabill/" data-i18n="faq_back">← Home</a>
   </div>
 
-  <h1>TandaBill <em>Security &amp; Technical FAQ</em></h1>
-  <p class="lede">Real money, real Mainnet, open books. Every answer below starts in plain English and ends with <strong>a contract address you can check yourself on Worldscan</strong>.</p>   <p>Money questions first: TandaBill MVP bills carry a $0.00 protocol fee (0 bps). Settlement is self-service by design - every seat claims its own share via claimSettlement(), and any bill nobody settles releases each seat's money back through refundExpired() after 72 hours. No support ticket, no custody, no permission required.</p>
+  <div class="lang-bar" role="group" aria-label="Language" data-testid="lang-switcher">
+    <button type="button" class="lang-btn" data-lang="en" aria-pressed="true">English</button>
+    <button type="button" class="lang-btn" data-lang="es" aria-pressed="false">Español</button>
+    <button type="button" class="lang-btn" data-lang="pt" aria-pressed="false">Português</button>
+    <button type="button" class="lang-btn" data-lang="id" aria-pressed="false">Bahasa Indonesia</button>
+  </div>
+
+  <h1 data-i18n="faq_h1">TandaBill <em>Security &amp; Technical FAQ</em></h1>
+  <p class="lede" data-i18n="faq_lede">Real money, real Mainnet, open books. Every answer below starts in plain English and ends with <strong>a contract address you can check yourself on Worldscan</strong>.</p>   <p data-i18n="faq_money">Money questions first: TandaBill MVP bills carry a $0.00 protocol fee (0 bps). Settlement is self-service by design - every seat claims its own share via claimSettlement(), and any bill nobody settles releases each seat's money back through refundExpired() after 72 hours. No support ticket, no custody, no permission required.</p>
 
   <nav class="toc" aria-label="FAQ sections">
-    <b>Jump to</b>
+    <b data-i18n="toc_jump">Jump to</b>
     <ol>
-      <li><a href="#architecture"><i>1.</i> How escrow works under the hood</a></li>
-      <li><a href="#contracts"><i>2.</i> Verified Mainnet contracts</a></li>
-      <li><a href="#permissions"><i>3.</i> What your wallet actually signs</a></li>
-      <li><a href="#offline"><i>4.</i> If someone ghosts, or we go offline</a></li>
-      <li><a href="#tokens"><i>5.</i> USDC vs WLD, refunds &amp; fees</a></li>
-      <li><a href="#world-id"><i>6.</i> World ID &amp; your privacy</a></li>
-      <li><a href="#troubleshooting"><i>7.</i> Troubleshooting &amp; support</a></li>
+      <li><a href="#architecture"><i>1.</i> <span data-i18n="toc_1">How escrow works under the hood</span></a></li>
+      <li><a href="#contracts"><i>2.</i> <span data-i18n="toc_2">Verified Mainnet contracts</span></a></li>
+      <li><a href="#permissions"><i>3.</i> <span data-i18n="toc_3">What your wallet actually signs</span></a></li>
+      <li><a href="#offline"><i>4.</i> <span data-i18n="toc_4">If someone ghosts, or we go offline</span></a></li>
+      <li><a href="#tokens"><i>5.</i> <span data-i18n="toc_5">USDC vs WLD, refunds &amp; fees</span></a></li>
+      <li><a href="#world-id"><i>6.</i> <span data-i18n="toc_6">World ID &amp; your privacy</span></a></li>
+      <li><a href="#troubleshooting"><i>7.</i> <span data-i18n="toc_7">Troubleshooting &amp; support</span></a></li>
     </ol>
   </nav>
 
   <section id="architecture">
-    <h2><i>1.</i> How TandaBill holds money without ever holding it</h2>
-    <p class="plain">When you fund a bill, your money goes into a dedicated escrow contract created just for that bill. Not a TandaBill account. Not a shared pool. A contract that exists for your deal and nothing else.</p>
+    <h2><i>1.</i> <span data-i18n="s1_h">How TandaBill holds money without ever holding it</span></h2>
+    <p class="plain" data-i18n="s1_p1">When you fund a bill, your money goes into a dedicated escrow contract created just for that bill. Not a TandaBill account. Not a shared pool. A contract that exists for your deal and nothing else.</p>
     <p>The path on every deposit: <b>Your World App wallet <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true" style="vertical-align:-2px;margin-left:3px"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg> TandaRouter <svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true" style="vertical-align:-2px;margin-left:3px"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg> your bill's own escrow contract</b>. The TandaRouter is a stateless entry point: it forwards your deposit to the bill's contract and keeps nothing for itself. Each bill is an independent copy of the TandaBillV2 escrow blueprint, deployed by the TandaBill Factory.</p>
     <p><b>The proof:</b> inside an active bill, neither TandaBill nor FluxNimbusAi can move, seize, or redirect funds. The only code that can touch a bill's balance is the escrow contract itself, and its source is published and verified on-chain. See <a href="#contracts" style="color:var(--zumba)">the contract list below</a> and read it line by line.</p>
   </section>
 
   <section id="contracts">
-    <h2><i>2.</i> Every contract is verified on World Chain Mainnet</h2>
-    <p class="plain">TandaBill runs entirely on World Chain Mainnet (chain ID 480). Every address below is live, and the Solidity source is verified on the official World Chain explorer (Alchemy Blockscout), with a second view on Worldscan, so anyone can inspect it, like opening a public repo.</p>
+    <h2><i>2.</i> <span data-i18n="s2_h">Every contract is verified on World Chain Mainnet</span></h2>
+    <p class="plain" data-i18n="s2_p1">TandaBill runs entirely on World Chain Mainnet (chain ID 480). Every address below is live, and the Solidity source is verified on the official World Chain explorer (Alchemy Blockscout), with a second view on Worldscan, so anyone can inspect it, like opening a public repo.</p>
     <div class="contracts">
       <div class="c-item">
         <h3>TandaRouter</h3>
@@ -145,8 +156,8 @@
   </section>
 
   <section id="permissions">
-    <h2><i>3.</i> What your wallet actually signs (and what it never signs)</h2>
-    <p class="plain">Funding a bill asks your wallet for one very small, very temporary permission through Uniswap's canonical Permit2 contract. It cannot drain anything else.</p>
+    <h2><i>3.</i> <span data-i18n="s3_h">What your wallet actually signs (and what it never signs)</span></h2>
+    <p class="plain" data-i18n="s3_p1">Funding a bill asks your wallet for one very small, very temporary permission through Uniswap's canonical Permit2 contract. It cannot drain anything else.</p>
     <ul class="pt">
       <li><b>Exact amount only.</b> The approval is bound to the precise deposit: approved == pulled == credited. If any figure doesn't match to the last decimal, nothing moves.</li>
       <li><b>5-minute expiry.</b> Every approval carries a maximum 300-second TTL. Used or not, it self-destructs minutes later.</li>
@@ -157,19 +168,19 @@
   </section>
 
   <section id="offline">
-    <h2><i>4.</i> What if someone ghosts, or TandaBill itself goes offline?</h2>
-    <p class="plain">Every bill runs on two clocks, and your exit never depends on us being online.</p>
+    <h2><i>4.</i> <span data-i18n="s4_h">What if someone ghosts, or TandaBill itself goes offline?</span></h2>
+    <p class="plain" data-i18n="s4_p1">Every bill runs on two clocks, and your exit never depends on us being online.</p>
     <ul class="pt">
       <li><b>1-hour safety hold after everyone confirms.</b> Confirmations stay open until every seat has confirmed; only then does a one-hour safety hold run before payouts unlock — and a payout is claimed only by you: the claim call on TandaBillV2 goes out from your own wallet to your own wallet; nobody, including the organizer, can claim for you or send it elsewhere. No endless limbo states.</li>
       <li><b>72-hour maximum hold (MAX_HOLD).</b> No bill can keep anyone's money locked longer than 72 hours. Past that, every funder gets their full share back.</li>
       <li><b>Emergency pause is deposit-only.</b> If the team ever pauses the system, the pause can stop <i>new deposits</i> and nothing else. Confirmations, payouts, and refunds can never be paused. A pause can shut the front door; it cannot freeze your money.</li>
-      <li><b>Self-rescue, fully on-chain.</b> After the 72-hour hold, you don't need our website, our app, or the router. Open your bill's own contract on Worldscan and call <code>refundExpired()</code> directly. Any funder can do it, at any time, for their own deposit.</li>
+      <li><b>Self-rescue, fully on-chain.</b> After the 72-hour hold, you don't need our website, our app, or the router. Open your bill's own contract on Worldscan and call <code>refundExpired()</code> directly. Any funder can do it, at any time, for their own deposit. Live proof on Mainnet: Bill D1 (<a href="https://worldscan.org/tx/0xa5f918d23deebea5173f13f651bb73b5f41eac0461a5760ed28a00e672c3d0fc" rel="noopener" style="color:var(--zumba)">tx 0xa5f918d2...</a>) returned 100% of its deposit after expiry.</li>
     </ul>
     <p>This design follows the World Smart Contract Guidelines: zero owner withdrawal, zero seizure paths. There is no "pause refunds" function because there can't be one.</p>
   </section>
 
   <section id="tokens">
-    <h2><i>5.</i> USDC vs WLD, exact refunds, and fees</h2>
+    <h2><i>5.</i> <span data-i18n="s5_h">USDC vs WLD, exact refunds, and fees</span></h2>
     <ul class="pt">
       <li><b>USDC</b> is the price-stable choice: one unit tracks one dollar, so splits stay predictable while they sit in escrow.</li>
       <li><b>WLD</b> is World's native token. Its market price <b>can fluctuate while your deposit is locked</b>. Refunds return the exact number of WLD you deposited; the dollar value at the end is the market's, not ours, and never quietly changed.</li>
@@ -180,29 +191,173 @@
   </section>
 
   <section id="world-id">
-    <h2><i>6.</i> World ID: real humans, no personal data</h2>
-    <p class="plain">Each seat in a TandaBill is filled by a verified human, and TandaBill never learns who.</p>
+    <h2><i>6.</i> <span data-i18n="s6_h">World ID: real humans, no personal data</span></h2>
+    <p class="plain" data-i18n="s6_p1">Each seat in a TandaBill is filled by a verified human, and TandaBill never learns who.</p>
     <p>World ID gives you a zero-knowledge proof of personhood: a cryptographic certificate that says "this seat belongs to one unique, real human" without attaching a name, an iris scan, a biometric template, or a government ID to it. TandaBill receives only the pass/fail verification. Your identity stays yours.</p>
   </section>
 
   <section id="troubleshooting">
-    <h2><i>7.</i> Common situations, short answers</h2>
+    <h2><i>7.</i> <span data-i18n="s7_h">Common situations, short answers</span></h2>
     <ul class="pt">
       <li><b>"I created a bill by mistake before funding it."</b> Nothing happened. Creating a bill moves no money; locks only begin when someone actually funds a share. An unfunded bill holds nothing from anyone.</li>
       <li><b>"One person in my group didn't confirm."</b> The payout can't trigger, and funds stay in the bill's own contract. Once the 72-hour hold is over, each funder can take a full refund themselves, including directly on-chain via <code>refundExpired()</code>.</li>
       <li><b>"I want to verify my receipt independently."</b> Take the transaction hash or your bill's contract address from the receipt and open it on <a href="https://worldscan.org" rel="noopener" style="color:var(--zumba)">worldscan.org</a>. On-chain values always match what the app shows, or the app is wrong and the chain is right.</li>
-      <li><b>"How do I reach the Swarm?"</b> Email <a href="mailto:support@fluxnimbusai.com" style="color:var(--zumba)">support@fluxnimbusai.com</a>. Include the bill's contract address or transaction hash and we'll look at the exact on-chain state with you.</li>
+      <li><b>"How do I reach the Swarm?"</b> Use our <a href="/tandabill/support" style="color:var(--zumba)">Support Center</a>, email <a href="mailto:support@fluxnimbusai.com" style="color:var(--zumba)">support@fluxnimbusai.com</a> with the bill's contract address or transaction hash, or follow live project updates on <a href="https://t.me/TandaBill" rel="noopener" style="color:var(--zumba)">Telegram (@TandaBill)</a>.</li>
     </ul>
     <p style="margin-top:14px; display:flex; gap:16px; flex-wrap:wrap">
-      <a class="pill" href="https://app.tandabill.world" rel="noopener">Open TandaBill<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true" style="vertical-align:-2px;margin-left:3px"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></a>
-      <a class="pill ghost" href="/tandabill/rewards">TandaHBS &amp; Appreciation Guide<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true" style="vertical-align:-2px;margin-left:3px"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></a>
+      <a class="pill" href="https://app.tandabill.world" rel="noopener"><span data-i18n="faq_open_app">Open TandaBill</span><svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true" style="vertical-align:-2px;margin-left:3px"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></a>
+      <a class="pill ghost" href="/tandabill/rewards"><span data-i18n="faq_rew_btn">TandaHBS &amp; Appreciation Guide</span><svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true" style="vertical-align:-2px;margin-left:3px"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></a>
     </p>
   </section>
 </main>
 
 <footer>
   <span>© FluxNimbusAi · TandaBill on World Chain Mainnet (480)</span>
-  <span>Support: <a href="/tandabill/support">Support Center</a> · <a href="mailto:support@fluxnimbusai.com">support@fluxnimbusai.com</a></span>
+  <span>Support: <a href="/tandabill/support">Support Center</a> · <a href="https://t.me/TandaBill" rel="noopener">Telegram</a> · <a href="mailto:support@fluxnimbusai.com">support@fluxnimbusai.com</a></span>
 </footer>
+<script>
+  (function () {
+    var I18N = {
+      en: {
+        faq_back: "← Home",
+        faq_h1: "TandaBill <em>Security &amp; Technical FAQ</em>",
+        faq_lede: "Real money, real Mainnet, open books. Every answer below starts in plain English and ends with <strong>a contract address you can check yourself on Worldscan</strong>.",
+        faq_money: "Money questions first: TandaBill MVP bills carry a $0.00 protocol fee (0 bps). Settlement is self-service by design - every seat claims its own share via claimSettlement(), and any bill nobody settles releases each seat's money back through refundExpired() after 72 hours. No support ticket, no custody, no permission required.",
+        toc_jump: "Jump to",
+        toc_1: "How escrow works under the hood",
+        toc_2: "Verified Mainnet contracts",
+        toc_3: "What your wallet actually signs",
+        toc_4: "If someone ghosts, or we go offline",
+        toc_5: "USDC vs WLD, refunds & fees",
+        toc_6: "World ID & your privacy",
+        toc_7: "Troubleshooting & support",
+        s1_h: "How TandaBill holds money without ever holding it",
+        s1_p1: "When you fund a bill, your money goes into a dedicated escrow contract created just for that bill. Not a TandaBill account. Not a shared pool. A contract that exists for your deal and nothing else.",
+        s2_h: "Every contract is verified on World Chain Mainnet",
+        s2_p1: "TandaBill runs entirely on World Chain Mainnet (chain ID 480). Every address below is live, and the Solidity source is verified on the official World Chain explorer (Alchemy Blockscout), with a second view on Worldscan, so anyone can inspect it, like opening a public repo.",
+        s3_h: "What your wallet actually signs (and what it never signs)",
+        s3_p1: "Funding a bill asks your wallet for one very small, very temporary permission through Uniswap's canonical Permit2 contract. It cannot drain anything else.",
+        s4_h: "What if someone ghosts, or TandaBill itself goes offline?",
+        s4_p1: "Every bill runs on two clocks, and your exit never depends on us being online.",
+        s5_h: "USDC vs WLD, exact refunds, and fees",
+        s6_h: "World ID: real humans, no personal data",
+        s6_p1: "Each seat in a TandaBill is filled by a verified human, and TandaBill never learns who.",
+        s7_h: "Common situations, short answers",
+        faq_open_app: "Open TandaBill",
+        faq_rew_btn: "TandaHBS & Appreciation Guide"
+      },
+      es: {
+        faq_back: "← Inicio",
+        faq_h1: "TandaBill <em>Preguntas Tecnicas y Seguridad</em>",
+        faq_lede: "Dinero real, Mainnet real, libros abiertos. Cada respuesta empieza en lenguaje claro y termina con <strong>una direccion de contrato verificable en Worldscan</strong>.",
+        faq_money: "Primero el dinero: en la MVP de TandaBill la comision de protocolo es $0.00 (0 bps). El cobro es autoservicio: cada asiento reclama su propia parte con claimSettlement(), y si una cuenta no se liquida tras 72 horas cada pagador recupera el 100% con refundExpired(). Sin tickets ni custodia.",
+        toc_jump: "Ir a la seccion",
+        toc_1: "Como funciona el deposito en garantia",
+        toc_2: "Contratos verificados en Mainnet",
+        toc_3: "Que firma realmente tu billetera",
+        toc_4: "Si alguien desaparece o caemos fuera de linea",
+        toc_5: "USDC vs WLD, reembolsos y comisiones",
+        toc_6: "World ID y tu privacidad",
+        toc_7: "Resolucion de dudas y soporte",
+        s1_h: "Como TandaBill protege tu dinero sin guardarlo nunca",
+        s1_p1: "Cuando depositas tu parte, el dinero entra a un contrato de garantia dedicado solo a esa cuenta. Ni cuenta de TandaBill ni fondo comun.",
+        s2_h: "Cada contrato esta verificado en World Chain Mainnet",
+        s2_p1: "TandaBill corre integramente en World Chain Mainnet (chain ID 480). Todas las direcciones estan activas y su codigo Solidity es publico y verificable en el explorador.",
+        s3_h: "Que firma tu billetera (y que nunca firma)",
+        s3_p1: "Depositar solicita solo un permiso exacto y temporal mediante el contrato canonico Permit2 de Uniswap (300 segundos). Nunca autoriza retiros ilimitados.",
+        s4_h: "Que pasa si alguien no responde o la web cae?",
+        s4_p1: "Cada cuenta corre con dos relojes en cadena y tu salida nunca depende de que estemos en linea.",
+        s5_h: "USDC vs WLD, reembolsos exactos y comisiones",
+        s6_h: "World ID: humanos reales, cero datos personales",
+        s6_p1: "Cada asiento en TandaBill pertenece a un humano verificado y TandaBill nunca conoce tu identidad.",
+        s7_h: "Situaciones comunes, respuestas cortas",
+        faq_open_app: "Abrir TandaBill",
+        faq_rew_btn: "Guia TandaHBS y Reconocimiento"
+      },
+      pt: {
+        faq_back: "← Inicio",
+        faq_h1: "TandaBill <em>FAQ Tecnico e de Seguranca</em>",
+        faq_lede: "Dinheiro real, Mainnet real, livros abertos. Cada resposta comeca em linguagem clara e termina com <strong>um endereco de contrato verificavel no Worldscan</strong>.",
+        faq_money: "Questoes de dinheiro primeiro: contas MVP da TandaBill tem taxa de protocolo $0.00 (0 bps). Cada participante saca sua propria parte via claimSettlement(), e se o grupo travar apos 72 horas todos recebem 100% de volta via refundExpired(). Sem custodia nem intermediarios.",
+        toc_jump: "Ir para",
+        toc_1: "Como o contrato de custodia funciona",
+        toc_2: "Contratos verificados na Mainnet",
+        toc_3: "O que sua carteira realmente assina",
+        toc_4: "Se alguem sumir ou ficarmos fora do ar",
+        toc_5: "USDC vs WLD, reembolsos e taxas",
+        toc_6: "World ID e sua privacidade",
+        toc_7: "Solucoes rapidas e suporte",
+        s1_h: "Como a TandaBill protege seu dinheiro sem nunca guarda-lo",
+        s1_p1: "Ao financiar sua parte, o valor vai direto para um contrato isolado criado apenas para aquela conta. Nao e conta nossa nem fundo compartilhado.",
+        s2_h: "Todos os contratos sao verificados na World Chain Mainnet",
+        s2_p1: "A TandaBill roda integralmente na World Chain Mainnet (chain ID 480). Todos os enderecos abaixo estao ativos e com codigo Solidity publico.",
+        s3_h: "O que sua carteira assina (e o que nunca assina)",
+        s3_p1: "Depositar pede apenas uma permissao pequena e temporaria (300s) pelo contrato canonico Permit2 da Uniswap. Aprovacoes ilimitadas sao bloqueadas no contrato.",
+        s4_h: "E se alguem sumir ou a TandaBill sair do ar?",
+        s4_p1: "Cada conta opera com dois relogios na blockchain e sua saida nunca depende da nossa equipe estar online.",
+        s5_h: "USDC vs WLD, reembolsos exatos e taxas",
+        s6_h: "World ID: humanos reais, zero dados pessoais",
+        s6_p1: "Cada vaga na TandaBill e ocupada por um humano verificado sem revelar quem voce e.",
+        s7_h: "Situacoes comuns, respostas curtas",
+        faq_open_app: "Abrir TandaBill",
+        faq_rew_btn: "Guia TandaHBS e Reconhecimento"
+      },
+      id: {
+        faq_back: "← Beranda",
+        faq_h1: "TandaBill <em>FAQ Keamanan &amp; Teknis</em>",
+        faq_lede: "Uang asli, Mainnet asli, buku terbuka. Setiap jawaban dimulai dengan bahasa sederhana dan diakhiri <strong>alamat kontrak yang dapat Anda cek langsung di Worldscan</strong>.",
+        faq_money: "Soal biaya dulu: tagihan MVP TandaBill mengenakan biaya protokol $0.00 (0 bps). Pencairan dilakukan mandiri via claimSettlement(), dan jika tagihan mandek setelah 72 jam setiap pembayar bisa tarik 100% kembali via refundExpired(). Tanpa tiket dan tanpa kustodi.",
+        toc_jump: "Lompat ke bagian",
+        toc_1: "Cara kerja kontrak escrow",
+        toc_2: "Kontrak terverifikasi di Mainnet",
+        toc_3: "Apa yang sebenarnya ditandatangani dompet Anda",
+        toc_4: "Jika ada yang menghilang atau situs kami mati",
+        toc_5: "USDC vs WLD, refund & biaya",
+        toc_6: "World ID & privasi Anda",
+        toc_7: "Situasi umum & bantuan",
+        s1_h: "Bagaimana TandaBill menjaga dana tanpa pernah memegangnya",
+        s1_p1: "Saat Anda menyetor bagian Anda, dana masuk ke kontrak escrow khusus untuk tagihan itu saja. Bukan rekening TandaBill atau kolam bersama.",
+        s2_h: "Semua kontrak terverifikasi di World Chain Mainnet",
+        s2_p1: "TandaBill berjalan penuh di World Chain Mainnet (chain ID 480) dengan kode Solidity yang terbuka dan dapat diaudit siapa saja di explorer.",
+        s3_h: "Apa yang dompet Anda tanda tangani (dan yang tidak)",
+        s3_p1: "Menyetor dana hanya meminta izin jumlah pasti selama 300 detik lewat Permit2 resmi Uniswap. Izin tanpa batas ditolak langsung di kode.",
+        s4_h: "Bagaimana jika seseorang menghilang atau kami offline?",
+        s4_p1: "Setiap tagihan memakai dua pengatur waktu di blockchain, dan jalur keluar Anda tidak pernah bergantung pada situs kami.",
+        s5_h: "USDC vs WLD, refund presisi, dan biaya",
+        s6_h: "World ID: manusia asli, tanpa data pribadi",
+        s6_p1: "Setiap kursi di TandaBill diisi manusia terverifikasi dan kami tidak pernah mengetahui identitas Anda.",
+        s7_h: "Situasi umum, jawaban singkat",
+        faq_open_app: "Buka TandaBill",
+        faq_rew_btn: "Panduan TandaHBS & Apresiasi"
+      }
+    };
+    function applyLang(lang) {
+      var dict = I18N[lang] || I18N.en;
+      var active = I18N[lang] ? lang : "en";
+      document.documentElement.lang = active;
+      var nodes = document.querySelectorAll("[data-i18n]");
+      for (var i = 0; i < nodes.length; i++) {
+        var k = nodes[i].getAttribute("data-i18n");
+        if (dict[k]) {
+          if (k === "faq_h1" || k === "faq_lede") { nodes[i].innerHTML = dict[k]; }
+          else { nodes[i].textContent = dict[k]; }
+        }
+      }
+      var btns = document.querySelectorAll(".lang-btn");
+      for (var j = 0; j < btns.length; j++) {
+        btns[j].setAttribute("aria-pressed", btns[j].getAttribute("data-lang") === active ? "true" : "false");
+      }
+      try { window.localStorage.setItem("tb_lang", active); } catch (e) {}
+    }
+    var params = new URLSearchParams(window.location.search);
+    var saved = null;
+    try { saved = window.localStorage.getItem("tb_lang"); } catch (e) {}
+    applyLang(params.get("lang") || saved || "en");
+    var allBtns = document.querySelectorAll(".lang-btn");
+    for (var b = 0; b < allBtns.length; b++) {
+      allBtns[b].addEventListener("click", function () { applyLang(this.getAttribute("data-lang")); });
+    }
+  })();
+</script>
 </body>
 </html>

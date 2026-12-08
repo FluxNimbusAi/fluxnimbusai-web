@@ -1194,6 +1194,30 @@ Impl: 0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a</div>
       if (d.share && d.share.badge_png_url) {
         shareOgImg.src = "/api/trust-og?q=" + encodeURIComponent(d.share.query_token || d.address);
       }
+      var repSplitBtn = document.getElementById("rep-split-btn");
+      if (repSplitBtn) {
+        var tok = (d.share && d.share.query_token) || d.world_handle || d.address || "";
+        var cls = (d.trust_score && d.trust_score.classification) || "";
+        var baseSplitHref = (d.share && d.share.split_with_url) || ("https://app.tandabill.world/create?to=" + encodeURIComponent(tok));
+        if (d.posture === "quarantined_contract") {
+          repSplitBtn.removeAttribute("href");
+          repSplitBtn.setAttribute("aria-disabled", "true");
+          repSplitBtn.style.opacity = "0.45";
+          repSplitBtn.style.pointerEvents = "none";
+          repSplitBtn.textContent = "Quarantined Contract (Split Disabled)";
+        } else {
+          repSplitBtn.removeAttribute("aria-disabled");
+          repSplitBtn.style.opacity = "";
+          repSplitBtn.style.pointerEvents = "";
+          if (cls === "risky_caution") {
+            repSplitBtn.setAttribute("href", baseSplitHref + "&amount=25");
+            repSplitBtn.textContent = "Start Bounded <= 25 USDC Split →";
+          } else {
+            repSplitBtn.setAttribute("href", baseSplitHref);
+            repSplitBtn.textContent = "Start Protected TandaBill Split →";
+          }
+        }
+      }
     }
 
     function buildQueryUrl(query) {

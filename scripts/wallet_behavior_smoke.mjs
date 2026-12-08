@@ -253,6 +253,7 @@ await assert.rejects(
   assert.match(trustHtml, /id="trust-input"[\s\S]*value=""/);
   assert.match(trustHtml, /data-preset="@samaltman"/);
   assert.match(trustHtml, /data-preset="0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045"/);
+  assert.match(trustHtml, /rep-split-btn[\s\S]*split_with_url/);
   assert.equal(/@harry/i.test(trustHtml), false);
   assert.equal(/0000dead|0x0+dead|0000…dead/i.test(trustHtml), false);
 
@@ -313,6 +314,10 @@ await assert.rejects(
   assert.equal(normalRes.caps_usdc.human, 50);
   assert.equal(normalRes.multichain_scan.chains_scanned, 6);
   assert.equal(normalRes.multichain_scan.chains_active, 5);
+  assert.equal(
+    normalRes.share.split_with_url,
+    "https://app.tandabill.world/create?to=0x3333333333333333333333333333333333333333",
+  );
 
   const dustRes = await inspectWalletBehavior("0x07fbbf42c9ab4c400932ff46ae6565f3d92f2142", {
     fetch: async (url) => {

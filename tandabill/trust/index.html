@@ -371,13 +371,13 @@
           <div class="table-wrapper">
             <table>
               <thead>
-                <tr><th>Caller Tier</th><th>Daily Checks (24h)</th><th>How to Unlock</th></tr>
+                <tr><th data-i18n="th_tier">Caller Tier</th><th data-i18n="th_daily">Daily Checks (24h)</th><th data-i18n="th_unlock">How to Unlock</th></tr>
               </thead>
               <tbody>
-                <tr><td>Own Wallet Self-Check</td><td>Unlimited</td><td>Connect wallet or inspect matching address</td></tr>
-                <tr><td>Open Guest (No Wallet)</td><td>15 / day</td><td>Zero login required</td></tr>
-                <tr><td>Band 1 · First Trust</td><td>40 / day</td><td>Connect wallet (read-only)</td></tr>
-                <tr><td>Band 2 · Steady Hands</td><td>120 / day</td><td>Clean settled circles</td></tr>
+                <tr><td data-i18n="td_own_wallet">Own Wallet Self-Check</td><td data-i18n="td_unlimited">Unlimited</td><td data-i18n="td_connect_wallet">Connect wallet or inspect matching address</td></tr>
+                <tr><td data-i18n="td_open_guest">Open Guest (No Wallet)</td><td data-i18n="td_15_day">15 / day</td><td data-i18n="td_zero_login">Zero login required</td></tr>
+                <tr><td data-i18n="td_band1">Band 1 · First Trust</td><td data-i18n="td_40_day">40 / day</td><td data-i18n="td_connect_readonly">Connect wallet (read-only)</td></tr>
+                <tr><td data-i18n="td_band2">Band 2 · Steady Hands</td><td data-i18n="td_120_day">120 / day</td><td>Clean settled circles</td></tr>
                 <tr><td>Band 3 · Proven Pattern</td><td>400 / day</td><td>Sustained peer settlements</td></tr>
                 <tr><td>Band 4 · Anchor Status</td><td>1,000 / day</td><td>Multi-epoch stewardship</td></tr>
                 <tr><td>Band 5 · Full Faith</td><td>2,500 / day</td><td>Anchor reputation + community value</td></tr>
@@ -589,7 +589,26 @@ Impl: 0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a</div>
         s2_lede: "<strong>d3b0m3n</strong> ideates for the FluxNimbusAi Swarm and holds zero escrow funds or score overrides. TandaHBS scoring runs 100% by verifiable AI Swarm evidence, and TandaBill escrows run 100% by immutable World Chain 480 contracts.",
         s3_title: "Connect Your AI Agent · Agent-to-Agent Trust Mesh",
         s3_lede: "Let your AI assistant verify any World <strong>@username</strong> or <strong>0x</strong> wallet before you split or pay — zero API keys, zero paywalls. Agents discover our facts via MCP &amp; OpenAPI, show users the math, and route escrows cleanly into TandaBill."
-      },
+      
+        th_tier: "Caller Tier",
+        th_daily: "Daily Checks (24h)",
+        th_unlock: "How to Unlock",
+        td_own_wallet: "Own Wallet Self-Check",
+        td_unlimited: "Unlimited",
+        td_connect_wallet: "Connect wallet or inspect matching address",
+        td_open_guest: "Open Guest (No Wallet)",
+        td_15_day: "15 / day",
+        td_zero_login: "Zero login required",
+        td_band1: "Band 1 · First Trust",
+        td_40_day: "40 / day",
+        td_connect_readonly: "Connect wallet (read-only)",
+        td_band2: "Band 2 · Steady Hands",
+        td_120_day: "120 / day",
+        ui_connect_wallet_btn: "Connect Wallet",
+        ui_live_chain: "Live on World Chain (480)",
+        s4_title: "Fair Escrow Guidelines (KBB)",
+        s5_title: "5-Pillar Behavioral Credit",
+    },
       es: {
         nav_hub: "Centro TandaBill",
         nav_rewards: "Recompensas y Río",
@@ -602,7 +621,26 @@ Impl: 0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a</div>
         s2_lede: "<strong>d3b0m3n</strong> aporta ideas para el Enjambre FluxNimbusAi y no controla fondos ni puntuaciones. TandaHBS se evalúa 100% por evidencia en Chain-480 y contratos inmutables.",
         s3_title: "Conecta Tu Agente IA · Red de Confianza Entre Agentes",
         s3_lede: "Permite que tu asistente de IA verifique cualquier <strong>@usuario</strong> o cartera <strong>0x</strong> vía MCP u OpenAPI antes de dividir un pago — sin claves ni paywalls."
-      },
+      
+        th_tier: "Nivel de Llamante",
+        th_daily: "Verificaciones Diarias (24h)",
+        th_unlock: "Cómo Desbloquear",
+        td_own_wallet: "Autoverificación de Wallet Propio",
+        td_unlimited: "Ilimitado",
+        td_connect_wallet: "Conecta wallet o inspecciona dirección coincidente",
+        td_open_guest: "Invitado Abierto (Sin Wallet)",
+        td_15_day: "15 / día",
+        td_zero_login: "Cero inicio de sesión requerido",
+        td_band1: "Banda 1 · Primera Confianza",
+        td_40_day: "40 / día",
+        td_connect_readonly: "Conecta wallet (solo lectura)",
+        td_band2: "Banda 2 · Manos Estables",
+        td_120_day: "120 / día",
+        ui_connect_wallet_btn: "Conectar Wallet",
+        ui_live_chain: "En vivo en World Chain (480)",
+        s4_title: "Guías de Escrow Justo (KBB)",
+        s5_title: "Crédito Conductual de 5 Pilares",
+    },
       pt: {
         nav_hub: "Central TandaBill",
         nav_rewards: "Recompensas e Rio",
@@ -615,7 +653,26 @@ Impl: 0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a</div>
         s2_lede: "<strong>d3b0m3n</strong> idealiza para o Enxame FluxNimbusAi sem custódia de fundos nem alteração manual de pontuação. Tudo roda por código verificável na World Chain 480.",
         s3_title: "Conecte Seu Agente de IA · Rede Agente-a-Agente",
         s3_lede: "Deixe seu assistente de IA checar qualquer <strong>@usuário</strong> ou carteira <strong>0x</strong> via MCP ou OpenAPI antes de dividir valores — zero chaves, zero paywalls."
-      },
+      
+        th_tier: "Nível de Chamada",
+        th_daily: "Verificações Diárias (24h)",
+        th_unlock: "Como Desbloquear",
+        td_own_wallet: "Autoverificação da Própria Carteira",
+        td_unlimited: "Ilimitado",
+        td_connect_wallet: "Conecte a carteira ou inspecione endereço correspondente",
+        td_open_guest: "Convidado Aberto (Sem Carteira)",
+        td_15_day: "15 / dia",
+        td_zero_login: "Zero login necessário",
+        td_band1: "Faixa 1 · Primeira Confiança",
+        td_40_day: "40 / dia",
+        td_connect_readonly: "Conecte a carteira (somente leitura)",
+        td_band2: "Faixa 2 · Mãos Estáveis",
+        td_120_day: "120 / dia",
+        ui_connect_wallet_btn: "Conectar Carteira",
+        ui_live_chain: "Ao vivo na World Chain (480)",
+        s4_title: "Diretrizes de Escrow Justo (KBB)",
+        s5_title: "Crédito Comportamental de 5 Pilares",
+    },
       id: {
         nav_hub: "Pusat TandaBill",
         nav_rewards: "Hadiah & Sungai",
@@ -628,7 +685,26 @@ Impl: 0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a</div>
         s2_lede: "<strong>d3b0m3n</strong> memberi ide untuk Swarm FluxNimbusAi tanpa hak akses dana maupun ubahan skor manual. Penilaian & escrow berjalan 100% oleh kode terverifikasi di Chain 480.",
         s3_title: "Hubungkan Agen AI Anda · Jaringan Kepercayaan Agen",
         s3_lede: "Biarkan asisten AI Anda memeriksa <strong>@username</strong> atau dompet <strong>0x</strong> via MCP atau OpenAPI sebelum berbagi tagihan — tanpa API key dan tanpa paywall."
-      }
+      
+        th_tier: "Tingkat Penelepon",
+        th_daily: "Pemeriksaan Harian (24 jam)",
+        th_unlock: "Cara Membuka",
+        td_own_wallet: "Self-Cek Wallet Sendiri",
+        td_unlimited: "Tak Terbatas",
+        td_connect_wallet: "Hubungkan wallet atau periksa alamat yang cocok",
+        td_open_guest: "Tamu Terbuka (Tanpa Wallet)",
+        td_15_day: "15 / hari",
+        td_zero_login: "Tanpa login diperlukan",
+        td_band1: "Band 1 · Kepercayaan Pertama",
+        td_40_day: "40 / hari",
+        td_connect_readonly: "Hubungkan wallet (hanya-baca)",
+        td_band2: "Band 2 · Tangan Stabil",
+        td_120_day: "120 / hari",
+        ui_connect_wallet_btn: "Hubungkan Wallet",
+        ui_live_chain: "Live di World Chain (480)",
+        s4_title: "Panduan Escrow Adil (KBB)",
+        s5_title: "Kredit Perilaku 5 Pilar",
+    }
     };
 
     function setLang(lang) {

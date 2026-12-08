@@ -859,9 +859,9 @@ Impl: 0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a</div>
     fetch("/api/live", { cache: "no-store" })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (d) {
-        if (d && typeof d.bills_indexed === "number") {
+        if (d && typeof d.bills_indexed === "number" && typeof d.bills_resolved === "number") {
           var span = document.querySelector("#live span:last-child");
-          if (span) span.textContent = "bills: " + d.bills_indexed + " · settled: " + d.bills_resolved + " · chain " + (d.chain_id || 480);
+          if (span) span.textContent = "bills: " + d.bills_indexed + " · resolved: " + d.bills_resolved + " · chain " + (d.chain_id || 480);
         }
       })
       .catch(function () {});

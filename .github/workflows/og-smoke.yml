@@ -6,10 +6,10 @@ name: OG runtime smoke
 # unknown ids must 404. Fails fast, no cloud dependency, honest green.
 on:
   pull_request:
-    paths: ["api/og.js", "api/trust-og.js", "api/wallet-behavior.js", "lib/qrSvg.js", "scripts/og_smoke.mjs", "package.json", "package-lock.json"]
+    paths: ["api/og.js", "api/trust-og.js", "api/wallet-behavior.js", "api/mcp.js", "lib/qrSvg.js", "well-known/**", "skills/**", "openapi.json", "vercel.json", "scripts/og_smoke.mjs", "scripts/mcp_discovery_smoke.mjs", "package.json", "package-lock.json"]
   push:
     branches: [main]
-    paths: ["api/og.js", "api/trust-og.js", "api/wallet-behavior.js", "lib/qrSvg.js", "scripts/og_smoke.mjs"]
+    paths: ["api/og.js", "api/trust-og.js", "api/wallet-behavior.js", "api/mcp.js", "lib/qrSvg.js", "well-known/**", "skills/**", "openapi.json", "vercel.json", "scripts/og_smoke.mjs", "scripts/mcp_discovery_smoke.mjs"]
 jobs:
   smoke:
     runs-on: ubuntu-latest
@@ -19,3 +19,4 @@ jobs:
         with: { node-version: 22, cache: npm }
       - run: npm ci --no-audit --no-fund
       - run: npm run test:og
+      - run: npm run test:mcp

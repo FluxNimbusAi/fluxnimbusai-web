@@ -1,0 +1,21 @@
+{
+  "schema_version": "ai-catalog/v1",
+  "publisher": "FluxNimbusAi",
+  "homepage": "https://fluxnimbusai.com/tandabill/trust/",
+  "mcp_servers": [
+    {
+      "name": "tandahbs-trust-bureau",
+      "server_card": "https://fluxnimbusai.com/.well-known/mcp/server-card.json",
+      "endpoint": "https://fluxnimbusai.com/mcp",
+      "transport": "streamable-http",
+      "authentication": "none"
+    }
+  ],
+  "agent_cards": [
+    "https://fluxnimbusai.com/.well-known/agent.json",
+    "https://app.tandabill.world/.well-known/agent.json"
+  ],
+  "skills_index": "https://fluxnimbusai.com/.well-known/agent-skills/index.json",
+  "openapi": "https://fluxnimbusai.com/openapi.json",
+  "llms_txt": "https://fluxnimbusai.com/llms.txt"
+}

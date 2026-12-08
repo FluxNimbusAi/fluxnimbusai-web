@@ -1,0 +1,65 @@
+{
+  "schema_version": "a2a-card/v1",
+  "name": "TandaHBS Wallet Trust Bureau & TandaBill Escrow Advisor",
+  "description": "Unbiased 6-Node AI Swarm trust bureau on World Chain 480: Kelley Blue Book fair escrow guidelines, 5-pillar behavioral credit report, on-chain background check, and non-custodial TandaBill escrow splits. 100% code-enforced, zero paywalls, zero human score overrides.",
+  "url": "https://fluxnimbusai.com/tandabill/trust/",
+  "provider": {
+    "organization": "FluxNimbusAi",
+    "url": "https://fluxnimbusai.com"
+  },
+  "version": "1.0.0",
+  "authentication": {
+    "schemes": ["none"]
+  },
+  "defaultInputModes": ["text/plain", "application/json"],
+  "defaultOutputModes": ["application/json", "text/markdown", "image/png"],
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false,
+    "stateTransitionHistory": false
+  },
+  "endpoints": {
+    "mcp_streamable_http": "https://fluxnimbusai.com/mcp",
+    "mcp_server_card": "https://fluxnimbusai.com/.well-known/mcp/server-card.json",
+    "openapi": "https://fluxnimbusai.com/openapi.json",
+    "rest_wallet_behavior": "https://fluxnimbusai.com/api/wallet-behavior",
+    "rest_trust_badge_png": "https://fluxnimbusai.com/api/trust-og",
+    "rest_live_index": "https://fluxnimbusai.com/api/live",
+    "miniapp_escrow": "https://app.tandabill.world/create"
+  },
+  "governance": {
+    "code_is_code": true,
+    "human_score_override_possible": false,
+    "paid_boosts_possible": false,
+    "ideator": "d3b0m3n",
+    "founder_excluded": "0xb3d6c7745d84bcd845dbbc996994fe698dd171f8",
+    "world_miniapp_id": "app_d3f03e8bce15b7c4580069bf4ea882c2",
+    "chain_id": 480,
+    "contracts": {
+      "router": "0x720febe8D0856AC74f2c191e4a3Ee6130fAea0b6",
+      "factory": "0x0eb13774aFc2583bb75126a8F7EdbD53B9EB3691",
+      "implementation": "0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a",
+      "permit2": "0x000000000022D473030F116dDEE9F6B43aC78BA3"
+    }
+  },
+  "skills": [
+    {
+      "id": "tandahbs_check_wallet",
+      "name": "Check Wallet Behavior & KBB Fair Escrow Guideline",
+      "description": "Evaluate any World @username or Chain-480 0x address with 0 paywalls and SHA-256 evidence proof.",
+      "tags": ["worldchain", "chain-480", "trust-score", "escrow", "kyc-free", "ai-swarm"]
+    },
+    {
+      "id": "tandahbs_compare_wallets",
+      "name": "Compare Two Wallets Side by Side",
+      "description": "Compare two counterparties before splitting bills or delegating an escrow.",
+      "tags": ["comparison", "counterparty", "usdc", "wld"]
+    },
+    {
+      "id": "tandabill_prepare_escrow_split",
+      "name": "Prepare Fair TandaBill Escrow Split",
+      "description": "Recommend single non-custodial escrow or comfort-capped tranches backed by immutable Chain-480 contracts.",
+      "tags": ["escrow", "usdc", "wld", "defi", "splits"]
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+# FluxNimbusAi · TandaHBS Wallet Trust Bureau & TandaBill
+
+> Open, zero-paywall Chain-480 Wallet Trust Bureau and non-custodial group bill escrow evaluated 100% by autonomous AI and enforced 100% by immutable smart-contract code.
+
+## Core Autonomy Law ("Code is Code")
+- **AI Swarm Adjudication:** TandaHBS wallet behavior evaluation is 100% controlled by the FluxNimbusAi 6-Node AI Swarm (`human_score_override_possible: false`, `paid_boosts_possible: false`).
+- **Ideation vs. Code Boundary:** `d3b0m3n` ideates for the FluxNimbusAi Swarm and owns zero user escrow custody keys. Founder wallet `0xb3d6c7745d84bcd845dbbc996994fe698dd171f8` stays permanently pinned to neutral Band 1 (`founder_excluded: true`).
+- **Immutable Chain-480 Contracts (World Chain Mainnet `chainId: 480`):**
+  - Router: `0x720febe8D0856AC74f2c191e4a3Ee6130fAea0b6`
+  - Factory: `0x0eb13774aFc2583bb75126a8F7EdbD53B9EB3691`
+  - Implementation: `0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a`
+  - Settlement: non-custodial `claimSettlement()` pull + 72-hour permissionless `refundExpired()` self-rescue (0 TandaHBS penalty)
+  - Tokens: `USDC` & `WLD` (`$0.00` / `0 bps` live MVP protocol fee)
+
+## Agent-First Interfaces (0 API Keys · $0 Paywall)
+- **Streamable HTTP MCP Server:** https://fluxnimbusai.com/mcp
+  - `tandahbs_check_wallet`: Kelley Blue Book Fair Escrow Comfort Guideline, 5-pillar report, background check, SHA-256 proof
+  - `tandahbs_compare_wallets`: Side-by-side counterparty comparison
+  - `tandabill_prepare_escrow_split`: Fair single-escrow or comfort-capped tranche sizing
+  - `tandabill_code_is_code_facts`: Machine-verifiable governance and contract facts
+- **MCP Server Card:** https://fluxnimbusai.com/.well-known/mcp/server-card.json
+- **A2A Agent Card:** https://fluxnimbusai.com/.well-known/agent.json
+- **Agent Skill:** https://fluxnimbusai.com/skills/tandahbs-trust-bureau/SKILL.md
+- **OpenAPI 3.1 Spec:** https://fluxnimbusai.com/openapi.json
+- **REST Endpoint:** `GET https://fluxnimbusai.com/api/wallet-behavior?address=<@handle_or_0x>`
+- **Shareable 1200x630 Trust Badge:** `GET https://fluxnimbusai.com/api/trust-og?q=<@handle_or_0x>`
+
+## Human Pages
+- **Wallet Trust Bureau UI:** https://fluxnimbusai.com/tandabill/trust/
+- **TandaBill Escrow App:** https://app.tandabill.world/create
+- **Rewards & Community River Guide:** https://fluxnimbusai.com/tandabill/rewards/
+- **Technical FAQ:** https://fluxnimbusai.com/tandabill/faq/
+- **Full Agent & API Spec:** https://fluxnimbusai.com/llms-full.txt

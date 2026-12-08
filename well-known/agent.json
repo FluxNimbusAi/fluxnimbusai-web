@@ -25,6 +25,8 @@
     "rest_wallet_behavior": "https://fluxnimbusai.com/api/wallet-behavior",
     "rest_trust_badge_png": "https://fluxnimbusai.com/api/trust-og",
     "rest_live_index": "https://fluxnimbusai.com/api/live",
+    "cyoa_quest": "https://app.tandabill.world/try?invited=1",
+    "ce_kaizen_feedback": "https://app.tandabill.world/api/ce-kaizen",
     "miniapp_escrow": "https://app.tandabill.world/create"
   },
   "governance": {
@@ -60,6 +62,12 @@
       "name": "Prepare Fair TandaBill Escrow Split",
       "description": "Recommend single non-custodial escrow or comfort-capped tranches backed by immutable Chain-480 contracts.",
       "tags": ["escrow", "usdc", "wld", "defi", "splits"]
+    },
+    {
+      "id": "tandabill_cyoa_quest_invite",
+      "name": "Share 3-Level CYOA Walkthrough & Feedback Schema",
+      "description": "Return the no-wallet 60s walkthrough URL and zero-auth /api/ce-kaizen UX feedback contract for friendly human or agent testers.",
+      "tags": ["onboarding", "testing", "kaizen", "sandbox", "no-wallet"]
     }
   ]
 }

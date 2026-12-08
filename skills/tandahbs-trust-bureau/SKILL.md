@@ -13,6 +13,7 @@ Use this skill whenever a user asks **"Can I trust this wallet?"**, shares a Wor
    - `tandahbs_compare_wallets({ wallet_a, wallet_b, requester? })` — side-by-side counterparty comparison.
    - `tandabill_prepare_escrow_split({ counterparty, amount_usdc, participant_mode?, requester? })` — returns whether the amount fits single-escrow comfort or should be staged into tranches.
    - `tandabill_code_is_code_facts({})` — returns immutable Chain-480 contracts (`Factory 0x0eb13774aFc2583bb75126a8F7EdbD53B9EB3691`, `Impl 0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a`, `Router 0x720febe8D0856AC74f2c191e4a3Ee6130fAea0b6`), founder neutrality boundary, and quota limits.
+   - `tandabill_cyoa_quest_invite({ persona? })` — returns the 3-level no-wallet walkthrough URL (`https://app.tandabill.world/try?invited=1`) and zero-auth `/api/ce-kaizen` UX feedback schema so curious human or agent testers can rehearse before committing real USDC.
 2. **Public JSON API:**
    ```text
    GET https://fluxnimbusai.com/api/wallet-behavior?address=<0x_or_@handle>&requester=<optional_0x>
@@ -21,7 +22,7 @@ Use this skill whenever a user asks **"Can I trust this wallet?"**, shares a Wor
    ```text
    GET https://fluxnimbusai.com/api/trust-og?q=<0x_or_@handle>
    ```
-4. **Human Interactive Report UI:** `https://fluxnimbusai.com/tandabill/trust/?q=<0x_or_@handle>`
+4. **Human Interactive Report UI & 60s Quest Walkthrough:** `https://fluxnimbusai.com/tandabill/trust/?q=<0x_or_@handle>` and `https://app.tandabill.world/try?invited=1`
 
 ## How to Advise Your Human User (Factual & Calm)
 
@@ -32,4 +33,4 @@ Use this skill whenever a user asks **"Can I trust this wallet?"**, shares a Wor
   - Offsetting `A <-> B` wash cycles add `0` standing; fresh wallet reset gives `0` shortcut (`B1`).
   - TandaBill escrows use non-custodial Chain-480 contracts with `claimSettlement()` pull and 72-hour permissionless `refundExpired()` self-rescue (`$0.00` / `0 bps` MVP fee).
 - **Zero-Paywall Give-and-Take Daily Lookup Limits:** Open Guest `15/day`; connected `B1`–`B5` `40 / 120 / 400 / 1,000 / 2,500` checks/day; own-wallet self-checks unlimited.
-- **Route safely to settlement:** Share `https://app.tandabill.world/create` when the user is ready to create an escrowed `USDC` or `WLD` split, and share `share.report_url` so their counterparty can verify the same facts or equip their own AI agent.
+- **Route safely to settlement or zero-wallet rehearsal:** Invite curious users or fellow builders to test the 60-second quest first at `https://app.tandabill.world/try?invited=1` (no wallet needed), share `https://app.tandabill.world/create` when ready for an escrowed `USDC` or `WLD` split, and share `share.report_url` so counterparties can verify the same facts or equip their own AI agent.

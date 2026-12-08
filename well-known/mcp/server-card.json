@@ -34,6 +34,11 @@
       "name": "tandabill_code_is_code_facts",
       "title": "Verify Code-is-Code Autonomous Governance Proof",
       "readOnlyHint": true
+    },
+    {
+      "name": "tandabill_cyoa_quest_invite",
+      "title": "Get CYOA Walkthrough & Friendly Tester Invite",
+      "readOnlyHint": true
     }
   ],
   "discovery": {
@@ -41,6 +46,7 @@
     "openapi": "https://fluxnimbusai.com/openapi.json",
     "llms_txt": "https://fluxnimbusai.com/llms.txt",
     "skill": "https://fluxnimbusai.com/skills/tandahbs-trust-bureau/SKILL.md",
-    "trust_bureau_ui": "https://fluxnimbusai.com/tandabill/trust/"
+    "trust_bureau_ui": "https://fluxnimbusai.com/tandabill/trust/",
+    "cyoa_quest_url": "https://app.tandabill.world/try?invited=1"
   }
 }

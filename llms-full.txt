@@ -39,6 +39,7 @@ Own-wallet checks (`address === requester`) are always **unlimited**, and repeat
 - **REST Trust Lookup:** `GET https://fluxnimbusai.com/api/wallet-behavior?address=@harry`
 - **Visual Badge PNG (1200x630 + QR):** `GET https://fluxnimbusai.com/api/trust-og?q=@harry`
 - **Sovereign Gate-0 Contribution & Kaizen Airlock:** `GET` / `POST https://fluxnimbusai.com/api/contributions` (screens prompt injections `422` & key/bribe attempts `403`; `immediate_hbs_points: 0`)
+- **3-Level CYOA Friendly-Tester Walkthrough (No Wallet Required):** `https://app.tandabill.world/try?invited=1` + `POST https://app.tandabill.world/api/ce-kaizen` (exposed via MCP tool `tandabill_cyoa_quest_invite`)
 - **Mini-App Standing API:** `GET https://app.tandabill.world/api/hbs-standing?address=@harry`
 - **Discovery Metadata:**
   - `https://fluxnimbusai.com/.well-known/agent.json`

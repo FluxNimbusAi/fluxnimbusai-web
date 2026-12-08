@@ -6,8 +6,8 @@
       "description": "Evaluate any World @username or Chain-480 0x address using the unbiased, zero-paywall TandaHBS Wallet Trust Bureau. Returns Kelley Blue Book Fair Escrow Comfort caps, 5-pillar standing breakdown, background check, SHA-256 evidence receipt, and non-custodial TandaBill escrow routing.",
       "type": "skill-md",
       "url": "https://fluxnimbusai.com/skills/tandahbs-trust-bureau/SKILL.md",
-      "digest": "sha256:b50b9080ae407250a722d8f35ecc88db41427b8ef185453e4fa6a5760ac42cbf",
-      "sha256": "b50b9080ae407250a722d8f35ecc88db41427b8ef185453e4fa6a5760ac42cbf"
+      "digest": "sha256:07e2378332bf98871e2bfcd729b0595bc8110ded83d0ee3128361d21007db05e",
+      "sha256": "07e2378332bf98871e2bfcd729b0595bc8110ded83d0ee3128361d21007db05e"
     }
   ]
 }

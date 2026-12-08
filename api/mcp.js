@@ -163,6 +163,29 @@ export const TOOLS = [
       openWorldHint: false,
     },
   },
+  {
+    name: "tandabill_cyoa_quest_invite",
+    description:
+      "Return the 3-level Choose Your Own Adventure interactive walkthrough link, participant character modes (everyday human, venture milestone, AI agent HBA), and zero-auth CE Kaizen feedback schema so humans or AI agents can test TandaBill with zero wallet required.",
+    inputSchema: {
+      type: "object",
+      additionalProperties: false,
+      properties: {
+        persona: {
+          type: "string",
+          enum: ["everyday", "venture", "agent"],
+          description: "Optional starting character class for the walkthrough link.",
+        },
+      },
+    },
+    annotations: {
+      title: "Get CYOA Walkthrough & Friendly Tester Invite",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+  },
 ];
 
 export const SERVER_CARD = {
@@ -189,6 +212,7 @@ export const SERVER_CARD = {
     llms_txt: "https://fluxnimbusai.com/llms.txt",
     skill: "https://fluxnimbusai.com/skills/tandahbs-trust-bureau/SKILL.md",
     trust_bureau_ui: "https://fluxnimbusai.com/tandabill/trust/",
+    cyoa_quest_url: "https://app.tandabill.world/try?invited=1",
   },
 };
 
@@ -360,6 +384,58 @@ export async function handleMcpRpc(msg, ctx = {}) {
           result: {
             content: [{ type: "text", text: CODE_IS_CODE_MARKDOWN }],
             structuredContent: CODE_IS_CODE_PROOF,
+          },
+        },
+      };
+    }
+
+    if (toolName === "tandabill_cyoa_quest_invite") {
+      const requestedPersona = ["everyday", "venture", "agent"].includes(String(args.persona || ""))
+        ? String(args.persona)
+        : "everyday";
+      const questUrl = `https://app.tandabill.world/try?invited=1&persona=${requestedPersona}`;
+      const invitePayload = {
+        schema: "tandabill-cyoa-invite/v1",
+        persona: requestedPersona,
+        quest_url: questUrl,
+        feedback_endpoint: "https://app.tandabill.world/api/ce-kaizen",
+        wallet_required: false,
+        protocol_fee_usdc: 0,
+        levels: [
+          "Screen 1: Pick a character class (Everyday Human/BiStander, Venture Architect, or Bounded HBA Agent)",
+          "Screen 2: Classify mission (Standard Escrow Run, 72h Ghosted Peer Rescue, or Ungameable Shield Check)",
+          "Screen 3: Play contract levels, verify wash-loop zero-gain defense, optional 0.01 USDC rehearsal, and submit 1-tap CE Kaizen pulse",
+        ],
+        operator_invite_snippet: `Can you test this 60-second TandaBill walkthrough and drop one UX note? No wallet needed: ${questUrl}`,
+        ce_kaizen_post_schema: {
+          method: "POST",
+          url: "https://app.tandabill.world/api/ce-kaizen",
+          headers: { "content-type": "application/json" },
+          body_example: {
+            track: "quick",
+            persona: requestedPersona,
+            reaction: "clear",
+            focusStep: 0,
+            handle: "@optional_world_handle_or_0x",
+            note: "Optional concise UX feedback note",
+          },
+          anti_gaming: "immediateHbsPoints is always 0 on click/submission; only verified improvements merged into production qualify.",
+        },
+      };
+      const text = [
+        `## TandaBill 3-Level CYOA Walkthrough (${requestedPersona})`,
+        `- **Direct Tester URL (No Wallet Needed):** ${questUrl}`,
+        `- **Human Operator Invite:** \`${invitePayload.operator_invite_snippet}\``,
+        `- **Zero-Auth UX Feedback Endpoint:** \`POST https://app.tandabill.world/api/ce-kaizen\` (\`reaction\`: \`clear|simpler|idea|bot\`)`,
+      ].join("\n");
+      return {
+        isNotification: false,
+        response: {
+          jsonrpc: "2.0",
+          id,
+          result: {
+            content: [{ type: "text", text }],
+            structuredContent: invitePayload,
           },
         },
       };
@@ -580,6 +656,14 @@ export async function handleMcpRpc(msg, ctx = {}) {
                 { name: "amount_usdc", description: "Planned USDC split amount", required: false },
               ],
             },
+            {
+              name: "try_cyoa_quest_and_feedback",
+              description:
+                "Get the no-wallet 60s CYOA interactive quest invite URL and CE Kaizen feedback instructions for human or AI testers.",
+              arguments: [
+                { name: "persona", description: "everyday | venture | agent", required: false },
+              ],
+            },
           ],
         },
       },
@@ -588,13 +672,37 @@ export async function handleMcpRpc(msg, ctx = {}) {
 
   if (method === "prompts/get") {
     const name = String(params.name || "");
+    const args = params.arguments && typeof params.arguments === "object" ? params.arguments : {};
+    if (name === "try_cyoa_quest_and_feedback") {
+      const requestedPersona = ["everyday", "venture", "agent"].includes(String(args.persona || ""))
+        ? String(args.persona)
+        : "everyday";
+      return {
+        isNotification: false,
+        response: {
+          jsonrpc: "2.0",
+          id,
+          result: {
+            description: "Friendly-tester 60s CYOA walkthrough briefing",
+            messages: [
+              {
+                role: "user",
+                content: {
+                  type: "text",
+                  text: `Call tandabill_cyoa_quest_invite with persona="${requestedPersona}" and share the no-wallet quest URL plus the /api/ce-kaizen feedback format so a friendly human or agent tester can run through Screen 1-3 and leave UX feedback.`,
+                },
+              },
+            ],
+          },
+        },
+      };
+    }
     if (name !== "check_counterparty_before_escrow") {
       return {
         isNotification: false,
         response: { jsonrpc: "2.0", id, error: { code: -32602, message: `Unknown prompt: ${name}` } },
       };
     }
-    const args = params.arguments && typeof params.arguments === "object" ? params.arguments : {};
     const target = String(args.counterparty || "@harry");
     const amt = args.amount_usdc ? ` for a planned ${args.amount_usdc} USDC split` : "";
     return {

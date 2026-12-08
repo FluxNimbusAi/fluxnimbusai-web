@@ -8,6 +8,7 @@
   },
   "scripts": {
     "test:og": "node scripts/og_smoke.mjs",
-    "test:mcp": "node scripts/mcp_discovery_smoke.mjs"
+    "test:mcp": "node scripts/mcp_discovery_smoke.mjs",
+    "test:contrib": "node scripts/contributions_smoke.mjs"
   }
 }

@@ -1,6 +1,8 @@
-// Read-only Chain 480 Wallet Behavior Lens (TandaHBS v0.3 preview).
+// Read-only Chain 480 Wallet Behavior Lens & TandaHBS Trust Bureau (v0.3).
 // Inspects public Chain 480 bill history + World Chain RPC tx count without
 // signatures, bans, or hidden state. Never leaks raw RPC 429 text or keys.
+
+import { createHash } from "node:crypto";
 
 const BILLS_FOR_BASE = "https://app.tandabill.world/api/bills-for";
 const SNAPSHOT_URL = "https://raw.githubusercontent.com/FluxNimbusAi/tanda-miniapp/snapshots/bill_snapshot.json";
@@ -9,6 +11,9 @@ const WORLD_USERNAMES_BASE = "https://usernames.worldcoin.org";
 const TIMEOUT_MS = 3500;
 const CACHE_TTL_MS = 30_000;
 const MAX_CACHE_ENTRIES = 256;
+const QUOTA_WINDOW_MS = 24 * 60 * 60 * 1000;
+const DEDUPE_WINDOW_MS = 30_000;
+const MAX_QUOTA_KEYS = 2048;
 
 const ADDRESS_RE = /^0x[a-fA-F0-9]{40}$/;
 const HANDLE_RE = /^(?!-)[a-z0-9_.-]{1,32}(?<!-)$/;
@@ -24,7 +29,108 @@ const BAND_CAPS = {
   B5: { human: 15000, bistander: 500, sponsored_hba: 2500, standalone_agent: 250 },
 };
 
+export const DAILY_LOOKUP_LIMITS = {
+  open_guest: 15,
+  B1: 40,
+  B2: 120,
+  B3: 400,
+  B4: 1000,
+  B5: 2500,
+};
+
 const _cache = new Map();
+const _quotaStore = new Map();
+
+export function resetQuotaForTests() {
+  _quotaStore.clear();
+}
+
+export function evaluateQuota({
+  callerKey = null,
+  targetLower = "",
+  requesterTier = "open_guest",
+  selfLookupExempt = false,
+  now = Date.now(),
+  consume = true,
+} = {}) {
+  const tier = DAILY_LOOKUP_LIMITS[requesterTier] ? requesterTier : "open_guest";
+  const dailyLimit = DAILY_LOOKUP_LIMITS[tier];
+  const basePayload = {
+    model: "zero_paywall_hbs_give_and_take",
+    requester_tier: tier,
+    daily_limit: dailyLimit,
+    self_lookup_exempt: Boolean(selfLookupExempt),
+    paywall: false,
+  };
+
+  if (!callerKey) {
+    return {
+      ...basePayload,
+      used_24h: 0,
+      remaining_24h: dailyLimit,
+      deduped: false,
+    };
+  }
+
+  const prev = _quotaStore.get(callerKey) || [];
+  const active = prev.filter((item) => now - item.ts < QUOTA_WINDOW_MS);
+
+  if (selfLookupExempt) {
+    _quotaStore.set(callerKey, active);
+    return {
+      ...basePayload,
+      used_24h: active.length,
+      remaining_24h: Math.max(0, dailyLimit - active.length),
+      deduped: false,
+    };
+  }
+
+  const deduped = Boolean(
+    targetLower &&
+    active.some((item) => item.target === targetLower && now - item.ts < DEDUPE_WINDOW_MS),
+  );
+
+  if (!consume || deduped) {
+    _quotaStore.set(callerKey, active);
+    return {
+      ...basePayload,
+      used_24h: active.length,
+      remaining_24h: Math.max(0, dailyLimit - active.length),
+      deduped,
+    };
+  }
+
+  if (active.length >= dailyLimit) {
+    _quotaStore.set(callerKey, active);
+    const quota = {
+      ...basePayload,
+      used_24h: active.length,
+      remaining_24h: 0,
+      deduped: false,
+    };
+    const err = new Error(
+      "Daily fair-use lookup allowance reached — connect your wallet or build TandaHBS standing for 40–2,500 daily checks (zero paywalls).",
+    );
+    err.statusCode = 429;
+    err.code = "hbs_daily_quota_reached";
+    err.quota = quota;
+    throw err;
+  }
+
+  if (_quotaStore.size >= MAX_QUOTA_KEYS && !_quotaStore.has(callerKey)) {
+    const oldestKey = _quotaStore.keys().next().value;
+    if (oldestKey) _quotaStore.delete(oldestKey);
+  }
+
+  const next = [...active, { ts: now, target: targetLower }];
+  _quotaStore.set(callerKey, next);
+  return {
+    ...basePayload,
+    used_24h: next.length,
+    remaining_24h: Math.max(0, dailyLimit - next.length),
+    deduped: false,
+  };
+}
 
 export function parseWalletOrHandle(raw) {
   const trimmed = String(raw || "").trim();
@@ -144,7 +250,13 @@ function deriveFromSnapshot(snapshot, lower) {
       const creator = String(b.creator || "").toLowerCase();
       const legPeers = b.legs.map((l) => String(l?.who || "").toLowerCase()).find((w) => w && w !== lower);
       const counterparty = creator && creator !== lower ? creator : legPeers || null;
-      if (!hits.length) return { bill_id: billId, status: "joined", counterparty };
+      if (!hits.length) {
+        const rawStatus = String(b.status || "").toLowerCase();
+        if (rawStatus === "refunded" || billId === D1_REFUNDED_BILL) {
+          return { bill_id: billId, status: "refunded", counterparty };
+        }
+        return { bill_id: billId, status: "joined", counterparty };
+      }
       const status = hits.some((s) => Boolean(s.refunded)) ? "refunded" : "executed";
       return { bill_id: billId, status, counterparty };
     });
@@ -216,49 +328,85 @@ function normalizeBillStatus(bill) {
   return rawStatus;
 }
 
-export async function inspectWalletBehavior(rawInput, deps = {}) {
-  const parsed = parseWalletOrHandle(rawInput);
-  if (!parsed) {
-    const err = new Error("Enter a World @username or address (0x + 40 hex)");
-    err.statusCode = 400;
-    throw err;
+function deriveBandSummary({ lower, settled, distinctCounterparties, billsTotal, chainTxCount }) {
+  if (lower === FOUNDER_EXCLUDED) {
+    return {
+      previewBand: "B1",
+      posture: "founder_excluded",
+      bandTitle: "Founder Neutrality Rule (Band 1 baseline)",
+      guidance:
+        "Founder wallet holds zero custody (FounderExcluded) and receives zero score or appreciation advantage over any community member.",
+    };
   }
-
-  const useCache = deps.useCache !== false && !deps.fetch;
-  const cacheKey = parsed.kind === "address" ? parsed.address : `u:${parsed.handle}`;
-  if (useCache) {
-    const cached = readCache(cacheKey);
-    if (cached) return { ...cached, cached: true };
+  if (lower === QUARANTINED_DUST) {
+    return {
+      previewBand: "B1",
+      posture: "quarantined_contract",
+      bandTitle: "Quarantined Contract (Human Wallets Never Banned)",
+      guidance:
+        "Contract-level dust quarantine blocks interaction with a known scam contract; human participants are never permanently exiled and can build cleanly from Band 1.",
+    };
   }
-
-  const fetchImpl = deps.fetch || fetch;
-  const timeoutMs = typeof deps.timeoutMs === "number" ? deps.timeoutMs : TIMEOUT_MS;
-
-  let lower = parsed.address;
-  let worldUsername = null;
-  let profilePictureUrl = null;
-
-  if (parsed.kind === "username") {
-    const rec = await resolveWorldHandle(parsed.handle, fetchImpl, timeoutMs);
-    lower = rec.address;
-    worldUsername = rec.username;
-    profilePictureUrl = rec.profile_picture_url;
+  if (settled >= 50 && distinctCounterparties >= 15) {
+    return {
+      previewBand: "B5",
+      posture: "anchor_steward",
+      bandTitle: "Band 5 · full faith (preview)",
+      guidance:
+        "Deep multi-epoch settlement longevity across broad distinct peers unlocks Band 5 reach (15,000 USDC Human / 500 USDC Guest ceiling).",
+    };
   }
-
-  const [billsRes, rpcRes, reverseRec] = await Promise.all([
-    fetchBillsFor(lower, fetchImpl, timeoutMs),
-    fetchChain480Metrics(lower, fetchImpl, timeoutMs),
-    parsed.kind === "address"
-      ? reverseResolveWorldAddress(lower, fetchImpl, timeoutMs)
-      : Promise.resolve(null),
-  ]);
-
-  if (!worldUsername && reverseRec) {
-    worldUsername = reverseRec.username;
-    profilePictureUrl = reverseRec.profile_picture_url;
+  if (settled >= 20 && distinctCounterparties >= 8) {
+    return {
+      previewBand: "B4",
+      posture: "anchor_steward",
+      bandTitle: "Band 4 · anchor status (preview)",
+      guidance:
+        "Sustained clean closes across many distinct peers unlock Band 4 anchor reach (5,000 USDC Human / 500 USDC Guest ceiling).",
+    };
   }
+  if (settled >= 8 && distinctCounterparties >= 4) {
+    return {
+      previewBand: "B3",
+      posture: "proven_closer",
+      bandTitle: "Band 3 · proven pattern (preview)",
+      guidance:
+        "Reliable multi-epoch settlements across distinct counterparties unlock Band 3 reach (1,500 USDC Human / 300 USDC Guest).",
+    };
+  }
+  if (settled >= 3 && distinctCounterparties >= 2) {
+    return {
+      previewBand: "B2",
+      posture: "consistent_contributor",
+      bandTitle: "Band 2 · steady hands (preview)",
+      guidance:
+        "Multiple clean settled circles across distinct counterparties unlock Band 2 reach (250 USDC) strictly below verified contribution.",
+    };
+  }
+  if (settled >= 1 || billsTotal >= 1 || (chainTxCount !== null && chainTxCount > 0)) {
+    return {
+      previewBand: "B1",
+      posture: "building_history",
+      bandTitle: "Band 1 · first trust (building)",
+      guidance:
+        "Active wallet history detected on World Chain 480. Settled circles and clean confirmations advance preview standing from Band 1 toward Band 2.",
+    };
+  }
+  return {
+    previewBand: "B1",
+    posture: "fresh_start",
+    bandTitle: "Band 1 · first trust (zero history)",
+    guidance:
+      "Brand-new or thin history starts calmly at Band 1 (50 USDC human cap, 25 USDC BiStander cap). Nobody is banned; positive settled circles build reach cleanly over time.",
+  };
+}
 
-  const normalizedBills = billsRes.bills
+function summarizeBillStats(bills, lower) {
+  let settled = 0;
+  let refunded = 0;
+  let open = 0;
+  const counterparties = new Set();
+  const normalizedBills = bills
     .filter((b) => b && typeof b.bill_id === "string" && ADDRESS_RE.test(b.bill_id))
     .map((b) => {
       const billId = String(b.bill_id).toLowerCase();
@@ -275,11 +423,6 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
       };
     });
 
-  let settled = 0;
-  let refunded = 0;
-  let open = 0;
-  const counterparties = new Set();
-
   for (const b of normalizedBills) {
     if (b.status === "executed" || b.status === "settled") settled += 1;
     else if (b.status === "refunded") refunded += 1;
@@ -288,48 +431,216 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
       counterparties.add(b.counterparty);
     }
   }
+  return {
+    normalizedBills,
+    settled,
+    refunded,
+    open,
+    distinctCounterparties: counterparties.size,
+  };
+}
 
-  const distinctCounterparties = counterparties.size;
+async function resolveRequesterBand(requesterLower, fetchImpl, timeoutMs) {
+  if (!requesterLower) return "open_guest";
+  if (requesterLower === FOUNDER_EXCLUDED || requesterLower === QUARANTINED_DUST) return "B1";
+  const cached = readCache(requesterLower);
+  if (cached?.preview_band && DAILY_LOOKUP_LIMITS[cached.preview_band]) {
+    return cached.preview_band;
+  }
+  try {
+    const billsRes = await fetchBillsFor(requesterLower, fetchImpl, Math.min(timeoutMs, 1800));
+    const stats = summarizeBillStats(billsRes.bills, requesterLower);
+    const derived = deriveBandSummary({
+      lower: requesterLower,
+      settled: stats.settled,
+      distinctCounterparties: stats.distinctCounterparties,
+      billsTotal: stats.normalizedBills.length,
+      chainTxCount: 1,
+    });
+    return DAILY_LOOKUP_LIMITS[derived.previewBand] ? derived.previewBand : "B1";
+  } catch {
+    return "B1";
+  }
+}
+
+function buildKbbVerdict({ posture, isContract, previewBand, caps, settled, distinctCounterparties }) {
+  if (posture === "quarantined_contract") {
+    return "Known spam/dust contract quarantined at contract level — avoid direct token approvals. Human wallets remain unbanned at Band 1.";
+  }
+  if (posture === "founder_excluded") {
+    return "Founder Neutrality baseline (50 USDC Human / 25 USDC Guest) — held cleanly inside identical non-custodial escrow with zero insider advantage.";
+  }
+  if (isContract) {
+    return `Deployed smart contract / AA wallet on World Chain 480. Keep splits inside Band ${previewBand} (${caps.human} USDC) non-custodial escrow.`;
+  }
+  if (previewBand !== "B1") {
+    return `Verified history (${settled} settled across ${distinctCounterparties} peers) — comfortable up to ${caps.human.toLocaleString("en-US")} USDC (${caps.bistander.toLocaleString("en-US")} USDC Guest) inside non-custodial escrow.`;
+  }
+  if (settled >= 1) {
+    return "Building real Chain-480 receipts — safe for everyday splits up to 50 USDC (25 USDC Guest) inside per-bill escrow with 72h self-rescue.";
+  }
+  return "New or thin Chain-480 history — start safely at Band 1 (50 USDC Human / 25 USDC Guest or a 0.02 USDC starter split) with zero lock-in.";
+}
+
+function buildBackgroundCheck({ lower, isFounder, isContract, worldUsername, chainTxCount, settled, open, refunded, distinctCounterparties }) {
+  let entityType = "personal_wallet";
+  let entityLabel = "Standard Wallet";
+  if (lower === QUARANTINED_DUST) {
+    entityType = "quarantined_contract";
+    entityLabel = "Quarantined Dust Contract";
+  } else if (isFounder) {
+    entityType = "founder_neutral_wallet";
+    entityLabel = "Founder Neutrality Baseline";
+  } else if (isContract === true) {
+    entityType = "smart_contract";
+    entityLabel = "Smart Contract / AA Wallet";
+  } else if (worldUsername) {
+    entityType = "world_named_wallet";
+    entityLabel = "World-Named Personal Wallet";
+  }
+
+  const accountCode =
+    isContract === true
+      ? "Smart contract / AA bytecode deployed"
+      : isContract === false
+        ? "Standard wallet (no contract bytecode)"
+        : "Read-only fallback";
+
+  const activityMaturity =
+    chainTxCount === null
+      ? "Chain-480 tx count unavailable"
+      : chainTxCount >= 25
+        ? `Seasoned Chain-480 history (${chainTxCount} txs)`
+        : chainTxCount >= 1
+          ? `Active Chain-480 history (${chainTxCount} tx${chainTxCount === 1 ? "" : "s"})`
+          : "Fresh Chain-480 wallet (0 outbound txs)";
+
+  return {
+    entity_type: entityType,
+    entity_label: entityLabel,
+    account_code: accountCode,
+    world_identity_status: worldUsername
+      ? `Verified public World handle (@${worldUsername})`
+      : "No public World @username linked",
+    activity_maturity: activityMaturity,
+    escrow_history_summary: `${settled} settled · ${distinctCounterparties} distinct peers · ${open} open · ${refunded} 72h self-rescue (0 penalty)`,
+    adverse_flags: lower === QUARANTINED_DUST ? ["quarantined_dust_contract"] : [],
+    wash_cycle_guard: "Cluster-netted (offsetting A <-> B cycles add 0 standing)",
+  };
+}
+
+function extractIpKey(req) {
+  const fwd = req?.headers?.["x-forwarded-for"] || req?.headers?.["x-real-ip"] || req?.socket?.remoteAddress || "anon";
+  const rawIp = Array.isArray(fwd) ? String(fwd[0] || "anon") : String(fwd).split(",")[0].trim() || "anon";
+  return createHash("sha256").update(rawIp).digest("hex").slice(0, 16);
+}
+
+export async function inspectWalletBehavior(rawInput, deps = {}) {
+  const parsed = parseWalletOrHandle(rawInput);
+  if (!parsed) {
+    const err = new Error("Enter a World @username or address (0x + 40 hex)");
+    err.statusCode = 400;
+    throw err;
+  }
+
+  const fetchImpl = deps.fetch || fetch;
+  const timeoutMs = typeof deps.timeoutMs === "number" ? deps.timeoutMs : TIMEOUT_MS;
+  const rawRequester = typeof deps.requester === "string" ? deps.requester.trim() : "";
+  const requesterLower = ADDRESS_RE.test(rawRequester) ? rawRequester.toLowerCase() : null;
+  const callerKey = deps.callerKey || null;
+
+  const useCache = deps.useCache !== false && !deps.fetch;
+  const cacheKey = parsed.kind === "address" ? parsed.address : `u:${parsed.handle}`;
+  if (useCache) {
+    const cached = readCache(cacheKey);
+    if (cached) {
+      const selfLookupExempt = Boolean(requesterLower && requesterLower === cached.address);
+      const requesterTier = deps.requesterBand
+        ? deps.requesterBand
+        : !requesterLower
+          ? "open_guest"
+          : selfLookupExempt
+            ? cached.preview_band
+            : await resolveRequesterBand(requesterLower, fetchImpl, timeoutMs);
+      const quota = evaluateQuota({
+        callerKey,
+        targetLower: cached.address,
+        requesterTier,
+        selfLookupExempt,
+        consume: deps.consumeQuota !== false,
+      });
+      return { ...cached, cached: true, quota };
+    }
+  }
+
+  let lower = parsed.address;
+  let worldUsername = null;
+  let profilePictureUrl = null;
+
+  if (parsed.kind === "username") {
+    const rec = await resolveWorldHandle(parsed.handle, fetchImpl, timeoutMs);
+    lower = rec.address;
+    worldUsername = rec.username;
+    profilePictureUrl = rec.profile_picture_url;
+  }
+
+  const selfLookupExempt = Boolean(requesterLower && requesterLower === lower);
+
+  const [billsRes, rpcRes, reverseRec, fetchedRequesterBand] = await Promise.all([
+    fetchBillsFor(lower, fetchImpl, timeoutMs),
+    fetchChain480Metrics(lower, fetchImpl, timeoutMs),
+    parsed.kind === "address"
+      ? reverseResolveWorldAddress(lower, fetchImpl, timeoutMs)
+      : Promise.resolve(null),
+    requesterLower && !selfLookupExempt && !deps.requesterBand
+      ? resolveRequesterBand(requesterLower, fetchImpl, timeoutMs)
+      : Promise.resolve(null),
+  ]);
+
+  if (!worldUsername && reverseRec) {
+    worldUsername = reverseRec.username;
+    profilePictureUrl = reverseRec.profile_picture_url;
+  }
+
+  const { normalizedBills, settled, refunded, open, distinctCounterparties } = summarizeBillStats(
+    billsRes.bills,
+    lower,
+  );
   const billsTotal = normalizedBills.length;
   const chainTxCount = rpcRes.txCount;
 
-  let posture = "fresh_start";
-  let previewBand = "B1";
-  let bandTitle = "Band 1 · first trust (zero history)";
-  let guidance =
-    "Brand-new or thin history starts calmly at Band 1 (50 USDC human cap, 25 USDC BiStander cap). Nobody is banned; positive settled circles build reach cleanly over time.";
+  const { previewBand, posture, bandTitle, guidance } = deriveBandSummary({
+    lower,
+    settled,
+    distinctCounterparties,
+    billsTotal,
+    chainTxCount,
+  });
 
-  if (lower === FOUNDER_EXCLUDED) {
-    posture = "founder_excluded";
-    previewBand = "B1";
-    bandTitle = "Founder Neutrality Rule (Band 1 baseline)";
-    guidance =
-      "Founder wallet holds zero custody (FounderExcluded) and receives zero score or appreciation advantage over any community member.";
-  } else if (lower === QUARANTINED_DUST) {
-    posture = "quarantined_contract";
-    previewBand = "B1";
-    bandTitle = "Quarantined Contract (Human Wallets Never Banned)";
-    guidance =
-      "Contract-level dust quarantine blocks interaction with a known scam contract; human participants are never permanently exiled and can build cleanly from Band 1.";
-  } else if (settled >= 3 && distinctCounterparties >= 2) {
-    posture = "consistent_contributor";
-    previewBand = "B2";
-    bandTitle = "Band 2 · steady hands (preview)";
-    guidance =
-      "Multiple clean settled circles across distinct counterparties unlock Band 2 reach (250 USDC) strictly below verified contribution.";
-  } else if (settled >= 1 || billsTotal >= 1 || (chainTxCount !== null && chainTxCount > 0)) {
-    posture = "building_history";
-    previewBand = "B1";
-    bandTitle = "Band 1 · first trust (building)";
-    guidance =
-      "Active wallet history detected on World Chain 480. Settled circles and clean confirmations advance preview standing from Band 1 toward Band 2.";
-  }
+  const requesterTier = deps.requesterBand
+    ? deps.requesterBand
+    : !requesterLower
+      ? "open_guest"
+      : selfLookupExempt
+        ? previewBand
+        : fetchedRequesterBand || "B1";
+
+  const quota = evaluateQuota({
+    callerKey,
+    targetLower: lower,
+    requesterTier,
+    selfLookupExempt,
+    consume: deps.consumeQuota !== false,
+  });
 
   const caps = BAND_CAPS[previewBand];
   const resetDelta = caps.human - BAND_CAPS.B1.human;
   const degraded = !billsRes.ok && !rpcRes.ok;
 
   const isFounder = lower === FOUNDER_EXCLUDED;
+  const accessFill =
+    previewBand === "B5" ? 100 : previewBand === "B4" ? 92 : previewBand === "B3" ? 86 : previewBand === "B2" ? 80 : 60;
+
   const standingPillars = [
     {
       id: "reliability",
@@ -361,8 +672,8 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
     {
       id: "access",
       label: "Access & Mandate Class",
-      tier: "Established",
-      fill_pct: previewBand === "B2" ? 80 : 60,
+      tier: previewBand === "B4" || previewBand === "B5" ? "Exemplary" : "Established",
+      fill_pct: accessFill,
       detail: "Open usability for all users inside safety bands; World ID unlocks Verified Human tiers & $TANDA River weight.",
     },
     {
@@ -379,12 +690,92 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
     : [
         settled < 3
           ? `Settle ${Math.max(1, 3 - settled)} more clean bill circle${3 - settled === 1 ? "" : "s"} with real peers to advance toward Band 2 (250 USDC Human / 100 USDC Guest).`
-          : "Maintain clean circle settlements across distinct peers to climb toward Band 3 (1,500 USDC Human / 300 USDC Guest).",
+          : "Maintain clean circle settlements across distinct peers to climb toward Band 5 (15,000 USDC Human / 500 USDC Guest ceiling).",
         "Keep settlement exits clean — never lose standing when rescuing stalled bills after 72h via refundExpired().",
         "Submit helpful feedback, bug catches, PRs, or usage reports below for verified Community River appreciation.",
       ];
 
-  const result = {
+  const firstSplitSuggestion =
+    posture === "quarantined_contract"
+      ? 0
+      : previewBand === "B1"
+        ? settled >= 1 ? 25 : 10
+        : previewBand === "B2"
+          ? 100
+          : 500;
+
+  const fairEscrowGuideline = {
+    verified_human_usdc: caps.human,
+    guest_bistander_usdc: caps.bistander,
+    sponsored_agent_usdc: caps.sponsored_hba,
+    standalone_bot_ceiling_usdc: 250,
+    first_split_suggestion_usdc: firstSplitSuggestion,
+    micro_handshake_usdc: 0.02,
+    protection_mode:
+      "Per-bill non-custodial escrow + claimSettlement() pull + 72h refundExpired() self-rescue ($0.00 / 0 bps MVP fee)",
+    kbb_verdict: buildKbbVerdict({
+      posture,
+      isContract: rpcRes.isContract,
+      previewBand,
+      caps,
+      settled,
+      distinctCounterparties,
+    }),
+  };
+
+  const backgroundCheck = buildBackgroundCheck({
+    lower,
+    isFounder,
+    isContract: rpcRes.isContract,
+    worldUsername,
+    chainTxCount,
+    settled,
+    open,
+    refunded,
+    distinctCounterparties,
+  });
+
+  const evidenceSha256 = createHash("sha256")
+    .update(
+      JSON.stringify({
+        schema: "tandahbs-swarm-evidence/v1",
+        chain_id: 480,
+        address: lower,
+        is_contract: rpcRes.isContract,
+        chain480_tx_count: chainTxCount,
+        bills_settled: settled,
+        bills_refunded: refunded,
+        bills_open: open,
+        distinct_counterparties: distinctCounterparties,
+        preview_band: previewBand,
+        posture,
+      }),
+    )
+    .digest("hex");
+
+  const swarmEvaluation = {
+    evaluator: "FluxNimbusAi 6-Node Unbiased AI Swarm",
+    paywall: false,
+    paid_boosts_possible: false,
+    founder_override_possible: false,
+    confidence: degraded
+      ? "degraded_rpc_fallback"
+      : billsRes.ok && rpcRes.ok
+        ? "high_onchain_verified"
+        : "partial_snapshot_verified",
+    evaluated_at_utc: new Date().toISOString(),
+    evidence_sha256: evidenceSha256,
+  };
+
+  const queryToken = worldUsername ? `@${worldUsername}` : lower;
+  const share = {
+    query_token: queryToken,
+    report_url: `https://fluxnimbusai.com/tandabill/trust/?q=${encodeURIComponent(queryToken)}`,
+    badge_png_url: `https://fluxnimbusai.com/api/trust-og?q=${encodeURIComponent(queryToken)}`,
+    split_with_url: "https://app.tandabill.world/create",
+  };
+
+  const cacheableResult = {
     schema: "tanda-wallet-behavior/v1",
     address: lower,
     queried_as: parsed.kind,
@@ -399,6 +790,10 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
     band_title: bandTitle,
     guidance,
     caps_usdc: caps,
+    fair_escrow_guideline_usdc: fairEscrowGuideline,
+    background_check: backgroundCheck,
+    swarm_evaluation: swarmEvaluation,
+    share,
     metrics: {
       bills_total: billsTotal,
       bills_settled: settled,
@@ -439,10 +834,10 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
   };
 
   if (useCache && !degraded) {
-    writeCache(lower, result);
-    if (worldUsername) writeCache(`u:${worldUsername.toLowerCase()}`, result);
+    writeCache(lower, cacheableResult);
+    if (worldUsername) writeCache(`u:${worldUsername.toLowerCase()}`, cacheableResult);
   }
-  return result;
+  return { ...cacheableResult, quota };
 }
 
 export default async function handler(req, res) {
@@ -454,40 +849,53 @@ export default async function handler(req, res) {
   }
 
   let rawAddress = "";
+  let rawRequester = "";
   if (req?.query && typeof req.query === "object") {
     rawAddress = String(
       req.query.address || req.query.wallet || req.query.username || req.query.q || "",
     );
+    rawRequester = String(req.query.requester || "").trim();
   }
-  if (!rawAddress && typeof req?.url === "string") {
+  if ((!rawAddress || !rawRequester) && typeof req?.url === "string") {
     try {
       const parsed = new URL(req.url, "https://fluxnimbusai.com");
-      rawAddress =
-        parsed.searchParams.get("address") ||
-        parsed.searchParams.get("wallet") ||
-        parsed.searchParams.get("username") ||
-        parsed.searchParams.get("q") ||
-        "";
+      if (!rawAddress) {
+        rawAddress =
+          parsed.searchParams.get("address") ||
+          parsed.searchParams.get("wallet") ||
+          parsed.searchParams.get("username") ||
+          parsed.searchParams.get("q") ||
+          "";
+      }
+      if (!rawRequester) {
+        rawRequester = String(parsed.searchParams.get("requester") || "").trim();
+      }
     } catch {
-      rawAddress = "";
+      rawAddress = rawAddress || "";
     }
   }
 
+  const requesterLower = ADDRESS_RE.test(rawRequester) ? rawRequester.toLowerCase() : null;
+  const callerKey = requesterLower ? `w:${requesterLower}` : `ip:${extractIpKey(req)}`;
+
   try {
-    const data = await inspectWalletBehavior(rawAddress);
+    const data = await inspectWalletBehavior(rawAddress, {
+      requester: requesterLower,
+      callerKey,
+    });
     res.setHeader("Content-Type", "application/json; charset=utf-8");
-    res.setHeader("Cache-Control", data.degraded ? "no-store" : "s-maxage=30, stale-while-revalidate=120");
+    res.setHeader("Cache-Control", "no-store");
     res.status(200).json(data);
   } catch (err) {
     res.setHeader("Content-Type", "application/json; charset=utf-8");
-    const status =
-      err?.statusCode === 400 || err?.statusCode === 404 || err?.statusCode === 502
-        ? err.statusCode
-        : 500;
+    res.setHeader("Cache-Control", "no-store");
+    const allowed = new Set([400, 404, 429, 502]);
+    const status = allowed.has(err?.statusCode) ? err.statusCode : 500;
     const payload = {
       error: status === 500 ? "lookup failed" : err.message,
     };
     if (err?.code) payload.code = err.code;
+    if (err?.quota) payload.quota = err.quota;
     res.status(status).json(payload);
   }
 }

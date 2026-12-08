@@ -384,6 +384,9 @@
         <b>Start-Over-at-Zero Proof:</b> Fresh-wallet reset advantage is <b>0 USDC</b>. Starting over on a brand-new wallet gives only Band 1 (50 USDC) and forfeits earned standing.
       </div>
       <p class="gov-pledge" id="r-governance" data-i18n="gov_pledge"><b>100% AI-Adjudicated Proprietary Formula:</b> Exact internal scoring weights stay proprietary under FluxNimbusAi stewardship to defeat gaming and unwarranted disputes. Careful Kaizen refinements protect honest earned standing with zero bait-and-switch.</p>
+      <div class="btn-row" style="margin-top:10px;">
+        <a class="btn ghost sm" id="open-trust-bureau-link" data-testid="open-trust-bureau-link" href="/tandabill/trust/">Open Full AI Trust Bureau &amp; Shareable Card →</a>
+      </div>
       <ul class="bill-list" id="r-bills"></ul>
     </div>
 
@@ -894,31 +897,52 @@
     var rBills = document.getElementById("r-bills");
 
     var STORAGE_WALLET_KEY = "tb_user_wallet";
+    var isSelfParam = params.get("self") === "1";
+    var savedOwnWallet = "";
+    try { savedOwnWallet = (localStorage.getItem(STORAGE_WALLET_KEY) || "").trim(); } catch (e) {}
     var paramAddr = (params.get("address") || params.get("wallet") || params.get("username") || params.get("q") || "").trim();
     if (QUERY_RE.test(paramAddr)) {
       walletInput.value = paramAddr;
-      var cWalletInit = document.getElementById("c-wallet");
-      if (cWalletInit && !cWalletInit.value) cWalletInit.value = paramAddr;
-      if (/^0x[a-fA-F0-9]{40}$/.test(paramAddr)) {
-        if (rConnectedBadge) rConnectedBadge.hidden = false;
-        try { localStorage.setItem(STORAGE_WALLET_KEY, paramAddr); } catch (e) {}
-      }
-    } else {
-      try {
-        var savedAddr = (localStorage.getItem(STORAGE_WALLET_KEY) || "").trim();
-        if (/^0x[a-fA-F0-9]{40}$/.test(savedAddr)) {
-          walletInput.value = savedAddr;
-          var cWalletSaved = document.getElementById("c-wallet");
-          if (cWalletSaved && !cWalletSaved.value) cWalletSaved.value = savedAddr;
-          if (rConnectedBadge) rConnectedBadge.hidden = false;
+      var matchesSaved = Boolean(savedOwnWallet && /^0x[a-fA-F0-9]{40}$/.test(savedOwnWallet) && paramAddr.toLowerCase() === savedOwnWallet.toLowerCase());
+      if (isSelfParam || matchesSaved) {
+        var cWalletInit = document.getElementById("c-wallet");
+        if (cWalletInit && !cWalletInit.value) cWalletInit.value = paramAddr;
+        if (rConnectedBadge) {
+          rConnectedBadge.textContent = "Personal TandaBill Wallet Loaded";
+          rConnectedBadge.hidden = false;
         }
-      } catch (e) {}
+        if (/^0x[a-fA-F0-9]{40}$/.test(paramAddr)) {
+          savedOwnWallet = paramAddr.toLowerCase();
+          try { localStorage.setItem(STORAGE_WALLET_KEY, paramAddr); } catch (e) {}
+        }
+      } else if (rConnectedBadge) {
+        rConnectedBadge.textContent = "Public Counterparty Check";
+        rConnectedBadge.hidden = false;
+      }
+    } else if (/^0x[a-fA-F0-9]{40}$/.test(savedOwnWallet)) {
+      walletInput.value = savedOwnWallet;
+      var cWalletSaved = document.getElementById("c-wallet");
+      if (cWalletSaved && !cWalletSaved.value) cWalletSaved.value = savedOwnWallet;
+      if (rConnectedBadge) {
+        rConnectedBadge.textContent = "Personal TandaBill Wallet Loaded";
+        rConnectedBadge.hidden = false;
+      }
     }
 
     function renderWalletData(d) {
       rBand.textContent = d.band_title || "Band 1 · first trust";
       rStanding.textContent = (d.anti_gaming && d.anti_gaming.banned === false ? "Never banned · " : "") + (d.chain480_tx_count !== null ? d.chain480_tx_count + " Chain-480 tx" : "Read-only preview");
-      rGuidance.textContent = d.guidance || "";
+      if (rConnectedBadge) {
+        var isOwnLoaded = Boolean(savedOwnWallet && /^0x[a-fA-F0-9]{40}$/.test(savedOwnWallet) && d.address === savedOwnWallet.toLowerCase()) || isSelfParam;
+        rConnectedBadge.textContent = isOwnLoaded ? "Personal TandaBill Wallet Loaded" : "Public Counterparty Check";
+        rConnectedBadge.hidden = false;
+      }
+      var bureauLink = document.getElementById("open-trust-bureau-link");
+      if (bureauLink) {
+        var token = (d.share && d.share.query_token) || d.world_handle || d.address;
+        bureauLink.href = "/tandabill/trust/?q=" + encodeURIComponent(token);
+      }
+      rGuidance.textContent = (d.fair_escrow_guideline_usdc && d.fair_escrow_guideline_usdc.kbb_verdict) ? d.fair_escrow_guideline_usdc.kbb_verdict : (d.guidance || "");
       rAddr.textContent = (d.world_handle ? d.world_handle + " · " : "") + (d.address || "");
       rHuman.textContent = (d.caps_usdc && d.caps_usdc.human !== undefined ? d.caps_usdc.human : 50) + " USDC";
       rGuest.textContent = (d.caps_usdc && d.caps_usdc.bistander !== undefined ? d.caps_usdc.bistander : 25) + " USDC";
@@ -1006,7 +1030,11 @@
       var cleaned = String(query || "").trim();
       if (!QUERY_RE.test(cleaned)) return;
       rGuidance.textContent = "Resolving World identity & Chain-480 standing…";
-      fetch("/api/wallet-behavior?address=" + encodeURIComponent(cleaned), { cache: "no-store" })
+      var reqUrl = "/api/wallet-behavior?address=" + encodeURIComponent(cleaned);
+      if (/^0x[a-fA-F0-9]{40}$/.test(savedOwnWallet)) {
+        reqUrl += "&requester=" + encodeURIComponent(savedOwnWallet);
+      }
+      fetch(reqUrl, { cache: "no-store" })
         .then(function (r) {
           return r.json().catch(function () { return {}; }).then(function (body) {
             if (!r.ok) {
@@ -1019,6 +1047,11 @@
         })
         .then(renderWalletData)
         .catch(function (err) {
+          if (err && err.status === 429) {
+            rBand.textContent = "Daily check allowance reached";
+            rGuidance.textContent = err.message || "Connect a wallet or open the AI Trust Bureau for expanded daily checks ($0 paywall).";
+            return;
+          }
           if (err && err.status === 404) {
             rBand.textContent = "Handle not found";
             rGuidance.textContent = err.message || "No World @username matched that handle. Check spelling or paste a 42-character 0x address.";
@@ -1036,7 +1069,7 @@
       dirtyMap.set(walletInput, { touched: true, committed: true });
       syncFieldAria(walletInput, true);
       if (walletInput.checkValidity()) {
-        if (rConnectedBadge) rConnectedBadge.hidden = true;
+        isSelfParam = false;
         runLookup(val);
       }
     });
@@ -1045,7 +1078,7 @@
       btn.addEventListener("click", function () {
         var addr = btn.getAttribute("data-preset");
         walletInput.value = addr;
-        if (rConnectedBadge) rConnectedBadge.hidden = true;
+        isSelfParam = false;
         dirtyMap.set(walletInput, { touched: true, committed: true });
         syncFieldAria(walletInput, false);
         runLookup(addr);
@@ -1070,10 +1103,15 @@
           var acct = Array.isArray(accounts) && accounts[0] ? String(accounts[0]) : "";
           if (/^0x[a-fA-F0-9]{40}$/.test(acct)) {
             walletInput.value = acct;
+            savedOwnWallet = acct.toLowerCase();
+            isSelfParam = true;
             var contribWallet = document.getElementById("c-wallet");
             if (contribWallet && !contribWallet.value) contribWallet.value = acct;
             try { localStorage.setItem(STORAGE_WALLET_KEY, acct); } catch (e) {}
-            if (rConnectedBadge) rConnectedBadge.hidden = false;
+            if (rConnectedBadge) {
+              rConnectedBadge.textContent = "Personal TandaBill Wallet Loaded";
+              rConnectedBadge.hidden = false;
+            }
             dirtyMap.set(walletInput, { touched: true, committed: true });
             syncFieldAria(walletInput, false);
             runLookup(acct);

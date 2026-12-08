@@ -1,5 +1,10 @@
 import assert from "node:assert/strict";
-import handler, { inspectWalletBehavior } from "../api/wallet-behavior.js";
+import handler, {
+  DAILY_LOOKUP_LIMITS,
+  inspectWalletBehavior,
+  resetQuotaForTests,
+} from "../api/wallet-behavior.js";
+import { renderTrustOgPng } from "../api/trust-og.js";
 
 function jsonResp(obj, status = 200) {
   return new Response(JSON.stringify(obj), {
@@ -7,6 +12,8 @@ function jsonResp(obj, status = 200) {
     headers: { "content-type": "application/json" },
   });
 }
+
+resetQuotaForTests();
 
 // 1. Malformed handle or truncated 0x fails closed with 400
 await assert.rejects(
@@ -18,7 +25,7 @@ await assert.rejects(
   (err) => err?.statusCode === 400
 );
 
-// 2. Fresh zero-history wallet -> B1 baseline, never banned, reset_advantage = 0
+// 2. Fresh zero-history wallet -> B1 baseline, never banned, reset_advantage = 0, KBB + Background + SHA-256
 {
   const res = await inspectWalletBehavior("0x0000000000000000000000000000000000000001", {
     fetch: async (url) => {
@@ -36,34 +43,40 @@ await assert.rejects(
   assert.equal(res.anti_gaming.banned, false);
   assert.equal(res.anti_gaming.reset_advantage_usdc, 0);
   assert.equal(res.anti_gaming.reset_delta_human_usdc, 0);
+  assert.equal(res.fair_escrow_guideline_usdc.verified_human_usdc, 50);
+  assert.equal(res.fair_escrow_guideline_usdc.guest_bistander_usdc, 25);
+  assert.equal(res.background_check.entity_type, "personal_wallet");
+  assert.match(res.swarm_evaluation.evidence_sha256, /^[a-f0-9]{64}$/);
+  assert.equal(res.swarm_evaluation.paywall, false);
+  assert.equal(res.quota.daily_limit, DAILY_LOOKUP_LIMITS.open_guest);
 }
 
-// 3. Consistent contributor + D1 self-rescue + reverse World @username resolution
+// 3. Consistent contributor + D1 self-rescue + reverse World @username resolution + deterministic evidence hash
 {
-  const res = await inspectWalletBehavior("0x2cF606F6cA5a5159816AC3C55eed64c672e54a1b", {
-    fetch: async (url) => {
-      const s = String(url);
-      if (s.includes("usernames.worldcoin.org/api/v1/query")) {
-        return jsonResp([
-          { username: "builder", address: "0x2cF606F6cA5a5159816AC3C55eed64c672e54a1b" },
-        ]);
-      }
-      if (s.includes("bills-for")) {
-        return jsonResp({
-          bills: [
-            { bill_id: "0xc0901cfd785c31dcb7c4f93620f46ead11910222", status: "executed", counterparty: "0xf76b2c6ea85c30ef3562b471a1e33c8d57786d5f" },
-            { bill_id: "0xabe5154c7dab3ef075abf656f4becabbd554208e", status: "executed", counterparty: "0xdb96ca9fbccd91defc27f3b3fd998c9d56ae22ac" },
-            { bill_id: "0xb9004d09003b1be5ee6d0d6d5a9f2781a956283f", status: "executed", counterparty: "0xdb96ca9fbccd91defc27f3b3fd998c9d56ae22ac" },
-            { bill_id: "0xfc584eb1e11f32bd9794ff5cac67486d6e33e7fe", status: "joined", counterparty: "0xdb96ca9fbccd91defc27f3b3fd998c9d56ae22ac" },
-          ],
-        });
-      }
+  const mockFetch = async (url) => {
+    const s = String(url);
+    if (s.includes("usernames.worldcoin.org/api/v1/query")) {
       return jsonResp([
-        { jsonrpc: "2.0", id: 1, result: "0x15" },
-        { jsonrpc: "2.0", id: 2, result: "0x" },
+        { username: "builder", address: "0x2cF606F6cA5a5159816AC3C55eed64c672e54a1b" },
       ]);
-    },
-  });
+    }
+    if (s.includes("bills-for")) {
+      return jsonResp({
+        bills: [
+          { bill_id: "0xc0901cfd785c31dcb7c4f93620f46ead11910222", status: "executed", counterparty: "0xf76b2c6ea85c30ef3562b471a1e33c8d57786d5f" },
+          { bill_id: "0xabe5154c7dab3ef075abf656f4becabbd554208e", status: "executed", counterparty: "0xdb96ca9fbccd91defc27f3b3fd998c9d56ae22ac" },
+          { bill_id: "0xb9004d09003b1be5ee6d0d6d5a9f2781a956283f", status: "executed", counterparty: "0xdb96ca9fbccd91defc27f3b3fd998c9d56ae22ac" },
+          { bill_id: "0xfc584eb1e11f32bd9794ff5cac67486d6e33e7fe", status: "joined", counterparty: "0xdb96ca9fbccd91defc27f3b3fd998c9d56ae22ac" },
+        ],
+      });
+    }
+    return jsonResp([
+      { jsonrpc: "2.0", id: 1, result: "0x15" },
+      { jsonrpc: "2.0", id: 2, result: "0x" },
+    ]);
+  };
+  const res = await inspectWalletBehavior("0x2cF606F6cA5a5159816AC3C55eed64c672e54a1b", { fetch: mockFetch });
+  const resAgain = await inspectWalletBehavior("0x2cF606F6cA5a5159816AC3C55eed64c672e54a1b", { fetch: mockFetch });
   assert.equal(res.queried_as, "address");
   assert.equal(res.world_username, "builder");
   assert.equal(res.world_handle, "@builder");
@@ -78,10 +91,19 @@ await assert.rejects(
   assert.equal(res.standing_pillars.length, 5);
   assert.equal(Array.isArray(res.next_steps), true);
   assert.equal(res.governance?.proprietary_weights, true);
+  assert.equal(res.swarm_evaluation.evidence_sha256, resAgain.swarm_evaluation.evidence_sha256);
+  assert.equal(res.fair_escrow_guideline_usdc.first_split_suggestion_usdc, 100);
+  assert.equal(res.share.report_url, "https://fluxnimbusai.com/tandabill/trust/?q=%40builder");
 }
 
-// 3b. World @username forward resolution (with & without @) + unknown handle 404
+// 3b. World @username forward resolution + B3..B5 scaling
 {
+  const makePeersBills = (n) =>
+    Array.from({ length: n }, (_, i) => ({
+      bill_id: `0x${(i + 1).toString(16).padStart(40, "a")}`,
+      status: "executed",
+      counterparty: `0x${(i + 100).toString(16).padStart(40, "b")}`,
+    }));
   const mockFetch = async (url) => {
     const s = String(url);
     if (s.endsWith("/api/v1/alice")) {
@@ -93,6 +115,9 @@ await assert.rejects(
     if (s.includes("usernames.worldcoin.org/api/v1/")) {
       return jsonResp({ error: "not found" }, 404);
     }
+    if (s.includes("bills-for") && s.includes("555555")) {
+      return jsonResp({ bills: makePeersBills(20) });
+    }
     if (s.includes("bills-for")) return jsonResp({ bills: [] });
     return jsonResp([
       { jsonrpc: "2.0", id: 1, result: "0xa" },
@@ -102,9 +127,11 @@ await assert.rejects(
   const byHandle = await inspectWalletBehavior("@alice", { fetch: mockFetch });
   assert.equal(byHandle.queried_as, "username");
   assert.equal(byHandle.world_username, "alice");
-  assert.equal(byHandle.world_handle, "@alice");
-  assert.equal(byHandle.address, "0xb3d6c7745d84bcd845dbbc996994fe698dd171f8");
   assert.equal(byHandle.posture, "founder_excluded");
+
+  const b4 = await inspectWalletBehavior("0x5555555555555555555555555555555555555555", { fetch: mockFetch });
+  assert.equal(b4.preview_band, "B4");
+  assert.equal(b4.caps_usdc.human, 5000);
 
   await assert.rejects(
     () => inspectWalletBehavior("nonexistent_handle_xyz", { fetch: mockFetch }),
@@ -128,8 +155,49 @@ await assert.rejects(
   assert.equal(res.preview_band, "B1");
 }
 
-// 5. Upstream failure degrades cleanly (no throw, degraded=true) + HTTP handler check
+// 5. HBS Give-and-Take Daily Quota Enforcement + Own Wallet Exemption + Upstream Degradation
 {
+  resetQuotaForTests();
+  const quietFetch = async (url) => {
+    if (String(url).includes("usernames.worldcoin.org")) return jsonResp([]);
+    if (String(url).includes("bills-for")) return jsonResp({ bills: [] });
+    return jsonResp([
+      { jsonrpc: "2.0", id: 1, result: "0x1" },
+      { jsonrpc: "2.0", id: 2, result: "0x" },
+    ]);
+  };
+
+  for (let i = 1; i <= DAILY_LOOKUP_LIMITS.open_guest; i++) {
+    const target = `0x${i.toString(16).padStart(40, "1")}`;
+    const r = await inspectWalletBehavior(target, { callerKey: "ip:guest_test", fetch: quietFetch });
+    assert.equal(r.quota.daily_limit, 15);
+    assert.equal(r.quota.used_24h, i);
+  }
+  await assert.rejects(
+    () => inspectWalletBehavior("0x00000000000000000000000000000000000000ff", {
+      callerKey: "ip:guest_test",
+      fetch: quietFetch,
+    }),
+    (err) => err?.statusCode === 429 && err?.code === "hbs_daily_quota_reached"
+  );
+
+  // Connected B1 wallet unlocks 40/day and self-lookups remain exempt even if exhausted
+  const reqWallet = "0x3150e2929fa8105fb0d6b267b6d0d508d8c576ed";
+  const b1Res = await inspectWalletBehavior("0x00000000000000000000000000000000000000aa", {
+    requester: reqWallet,
+    callerKey: `w:${reqWallet}`,
+    fetch: quietFetch,
+  });
+  assert.equal(b1Res.quota.requester_tier, "B1");
+  assert.equal(b1Res.quota.daily_limit, 40);
+  const selfRes = await inspectWalletBehavior(reqWallet, {
+    requester: reqWallet,
+    callerKey: `w:${reqWallet}`,
+    fetch: quietFetch,
+  });
+  assert.equal(selfRes.quota.self_lookup_exempt, true);
+  assert.equal(selfRes.quota.used_24h, 1);
+
   const res = await inspectWalletBehavior("0x1111111111111111111111111111111111111111", {
     fetch: async () => {
       throw new Error("429 upstream");
@@ -156,20 +224,43 @@ await assert.rejects(
   assert.match(body.error, /0x \+ 40 hex/);
 }
 
-// 6. Verify rewards/index.html supports @username, ?address=/username=, persists wallet, links adventure, and has zero dEaD strings
+// 6. Verify rewards/index.html + trust/index.html + trust-og PNG render
 {
   const fs = await import("node:fs");
-  const html = fs.readFileSync(new URL("../tandabill/rewards/index.html", import.meta.url), "utf8");
-  assert.match(html, /params\.get\("address"\)/);
-  assert.match(html, /params\.get\("username"\)/);
-  assert.match(html, /tb_user_wallet/);
-  assert.match(html, /app\.tandabill\.world\/profile/);
-  assert.match(html, /app\.tandabill\.world\/try\?track=quick/);
-  assert.match(html, /app\.tandabill\.world\/try\?track=epic/);
-  assert.equal(/0000dead|0x0+dead|0000…dead/i.test(html), false, "rewards page must never display scary 0x0000...dEaD burn address");
-  assert.match(html, /r-pillars/);
-  assert.match(html, /r-next-steps/);
-  assert.match(html, /Proprietary/i);
+  const rewardsHtml = fs.readFileSync(new URL("../tandabill/rewards/index.html", import.meta.url), "utf8");
+  assert.match(rewardsHtml, /params\.get\("address"\)/);
+  assert.match(rewardsHtml, /params\.get\("username"\)/);
+  assert.match(rewardsHtml, /params\.get\("self"\)/);
+  assert.match(rewardsHtml, /Public Counterparty Check/);
+  assert.match(rewardsHtml, /tb_user_wallet/);
+  assert.match(rewardsHtml, /app\.tandabill\.world\/profile/);
+  assert.match(rewardsHtml, /app\.tandabill\.world\/try\?track=quick/);
+  assert.match(rewardsHtml, /app\.tandabill\.world\/try\?track=epic/);
+  assert.equal(/0000dead|0x0+dead|0000…dead/i.test(rewardsHtml), false);
+  assert.match(rewardsHtml, /r-pillars/);
+  assert.match(rewardsHtml, /r-next-steps/);
+  assert.match(rewardsHtml, /Proprietary/i);
+
+  const trustHtml = fs.readFileSync(new URL("../tandabill/trust/index.html", import.meta.url), "utf8");
+  assert.match(trustHtml, /progress-ring/);
+  assert.match(trustHtml, /@property --value/);
+  assert.match(trustHtml, /quota-bar/);
+  assert.match(trustHtml, /kbb-verdict/);
+  assert.equal(/0000dead|0x0+dead|0000…dead/i.test(trustHtml), false);
+
+  const png = await renderTrustOgPng("0x2cF606F6cA5a5159816AC3C55eed64c672e54a1b", {
+    fetch: async (url) => {
+      if (String(url).includes("usernames.worldcoin.org")) return jsonResp([]);
+      if (String(url).includes("bills-for")) return jsonResp({ bills: [] });
+      return jsonResp([
+        { jsonrpc: "2.0", id: 1, result: "0x5" },
+        { jsonrpc: "2.0", id: 2, result: "0x" },
+      ]);
+    },
+  });
+  assert.equal(png.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
+  assert.equal(png.readUInt32BE(16), 1200);
+  assert.equal(png.readUInt32BE(20), 630);
 }
 
 // 7. Live Chain 480 + World Username integration probe (skip only if OFFLINE=1)

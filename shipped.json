@@ -2,6 +2,27 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 62,
+   "title": "fix(copy): label bills_resolved accurately as resolved across Hub pages",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/62",
+   "mergedAt": "2026-12-08T21:37:20Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 374,
+   "title": "fix(indexer): salvage #372 Chain-480 factory allowlist & creator-OR in /bills-for",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/374",
+   "mergedAt": "2026-12-08T21:36:19Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 330,
+   "title": "feat(showcase): launch v2.0 Two-Part 6-chain TandaHBS showcase across Home, Profile, Explorer & Adventure",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/330",
+   "mergedAt": "2026-12-08T21:34:15Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 63,
    "title": "feat(trust): upgrade TandaHBS to v2.0 Two-Part Independent Multi-Chain Engine",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/63",
@@ -62,28 +83,7 @@
    "title": "fix(copy): clarify resolved vs settled hero and chip labels",
    "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/55",
    "mergedAt": "2026-12-08T16:47:13Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 58,
-   "title": "fix(support+ci): fix I18N double-comma SyntaxError on support page & add HTML inline JS syntax gate",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/58",
-   "mergedAt": "2026-12-08T16:47:09Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 371,
-   "title": "docs(step6): Portal handoff one-pager (owner F1/F2 + Submit packet)",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/371",
-   "mergedAt": "2026-12-08T16:14:57Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 324,
-   "title": "fix(worldapp-ux): unblock legacy CLI drafts, World ID verify, inline Guardian card & 1-seat prefills",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/324",
-   "mergedAt": "2026-12-08T16:05:41Z"
   }
  ],
- "generatedAt": "2026-12-08T21:21:27.463426+00:00"
+ "generatedAt": "2026-12-08T21:37:30.238756+00:00"
 }

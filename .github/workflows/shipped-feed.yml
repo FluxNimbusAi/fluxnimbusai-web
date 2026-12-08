@@ -20,7 +20,8 @@ jobs:
           import json, urllib.request, datetime, re, os, sys
           repos = ["tanda-miniapp", "tanda", "tandabill-website", "fluxnimbusai-web"]
           since = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=7)).isoformat()
-          banned = re.compile(r"sepolia|testnet|4801|permit2|tanda router|max_hold|canonical|\blane\b|oracle|selector", re.I)
+          banned = re.compile(r"sepolia|testnet|4801|permit2|tanda router|max_hold|canonical|\blane\b|oracle|selector|kelley|kelly|blue book|\bkbb\b|\bharry\b", re.I)
+          ssot_banned = [t.lower() for t in json.load(open("scripts/ssot.json"))["banned_terms"]]
           tok = os.environ.get("GH_TOKEN", "")
           items, failures = [], []
           for repo in repos:
@@ -36,7 +37,7 @@ jobs:
               for pr in rows:
                   if pr.get("merged_at") and pr["merged_at"] >= since:
                       title = re.sub(r"[^\x20-\x7e]", "", str(pr["title"]))[:120]
-                      if banned.search(title):
+                      if banned.search(title) or any(t in title.lower() for t in ssot_banned):
                           continue
                       items.append({"repo": repo, "number": pr["number"], "title": title,
                                     "url": pr["html_url"], "mergedAt": pr["merged_at"]})

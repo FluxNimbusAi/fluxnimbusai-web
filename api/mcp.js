@@ -81,7 +81,7 @@ export const TOOLS = [
       properties: {
         query: {
           type: "string",
-          description: "World @username (e.g. @harry or harry) or 42-char Chain-480 0x wallet address.",
+          description: "World @username (e.g. @samaltman or samaltman) or 42-char Chain-480 0x wallet address.",
         },
         requester: {
           type: "string",
@@ -727,7 +727,7 @@ export async function handleMcpRpc(msg, ctx = {}) {
         response: { jsonrpc: "2.0", id, error: { code: -32602, message: `Unknown prompt: ${name}` } },
       };
     }
-    const target = String(args.counterparty || "@harry");
+    const target = String(args.counterparty || "@samaltman");
     const amt = args.amount_usdc ? ` for a planned ${args.amount_usdc} USDC split` : "";
     return {
       isNotification: false,

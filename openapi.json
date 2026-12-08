@@ -22,7 +22,7 @@
             "name": "address",
             "in": "query",
             "required": true,
-            "description": "World @username (e.g. @harry or harry) or 42-char Chain-480 0x wallet address",
+            "description": "World @username (e.g. @samaltman or samaltman) or 42-char Chain-480 0x wallet address",
             "schema": { "type": "string" }
           },
           {

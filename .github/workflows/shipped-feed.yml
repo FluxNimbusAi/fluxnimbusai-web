@@ -21,6 +21,15 @@ jobs:
           repos = ["tanda-miniapp", "tanda", "tandabill-website", "fluxnimbusai-web"]
           since = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=7)).isoformat()
           banned = re.compile(r"sepolia|testnet|4801|permit2|tanda router|max_hold|canonical|\blane\b|oracle|selector", re.I)
+          # SSOT parity guard (t_9c601001): a merged PR whose TITLE contains an SSOT banned
+          # term poisons shipped.json and fails every later ssot-parity run on main.
+          # The wall shows headlines, not enforcement vocabulary — drop such titles here too.
+          import pathlib, json as _j
+          ssot_terms = []
+          try:
+              ssot_terms = [str(x).lower() for x in _j.loads(pathlib.Path("scripts/ssot.json").read_text(encoding="utf-8")).get("banned_terms", [])]
+          except Exception as e:
+              print("FAIL-CLOSED: cannot load scripts/ssot.json for title scrub:", e); sys.exit(1)
           tok = os.environ.get("GH_TOKEN", "")
           items, failures = [], []
           for repo in repos:
@@ -37,6 +46,9 @@ jobs:
                   if pr.get("merged_at") and pr["merged_at"] >= since:
                       title = re.sub(r"[^\x20-\x7e]", "", str(pr["title"]))[:120]
                       if banned.search(title):
+                          continue
+                      low = title.lower()
+                      if any(term and term in low for term in ssot_terms):
                           continue
                       items.append({"repo": repo, "number": pr["number"], "title": title,
                                     "url": pr["html_url"], "mergedAt": pr["merged_at"]})

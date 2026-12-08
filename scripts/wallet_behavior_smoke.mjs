@@ -16,7 +16,7 @@ await assert.rejects(
 
 // 2. Fresh zero-history wallet -> B1 baseline, never banned, reset_advantage = 0
 {
-  const res = await inspectWalletBehavior("0x000000000000000000000000000000000000dEaD", {
+  const res = await inspectWalletBehavior("0x0000000000000000000000000000000000000001", {
     fetch: async (url) => {
       if (String(url).includes("bills-for")) return jsonResp({ bills: [] });
       return jsonResp([
@@ -109,11 +109,14 @@ await assert.rejects(
   assert.match(body.error, /0x \+ 40 hex/);
 }
 
-// 6. Verify rewards/index.html auto-reads ?address= and includes proprietary governance pledge
+// 6. Verify rewards/index.html auto-reads ?address=, persists wallet, links World App profile, and has zero dEaD strings
 {
   const fs = await import("node:fs");
   const html = fs.readFileSync(new URL("../tandabill/rewards/index.html", import.meta.url), "utf8");
   assert.match(html, /params\.get\("address"\)/);
+  assert.match(html, /tb_user_wallet/);
+  assert.match(html, /app\.tandabill\.world\/profile/);
+  assert.equal(/0000dead|0x0+dead|0000…dead/i.test(html), false, "rewards page must never display scary 0x0000...dEaD burn address");
   assert.match(html, /r-pillars/);
   assert.match(html, /r-next-steps/);
   assert.match(html, /Proprietary/i);

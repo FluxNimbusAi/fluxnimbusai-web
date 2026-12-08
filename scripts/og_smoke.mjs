@@ -7,6 +7,8 @@ import { inflateSync } from "zlib";
 mkdirSync(".vercel", { recursive: true }); writeFileSync(".vercel/project.json", JSON.stringify({ projectId: "prj_smoke", orgId: "team_smoke", projectName: "smoke" }));
 const mod = await import("../api/og.js");
 const handler = mod.default;
+const trustMod = await import("../api/trust-og.js");
+const renderTrustOgPng = trustMod.renderTrustOgPng;
 
 function decodePngRgba(buf) {
   const sig = "89504e470d0a1a0a";
@@ -105,5 +107,19 @@ for (const bill of [undefined, "", "B", "C", "DF1", "df-1", "0xc0901cfd785c31dcb
 }
 const nf = await call("ZZZ");
 if (nf.code !== 404) { console.error(`FAIL unknown-bill status=${nf.code} (want 404)`); fail = 1; } else console.log("PASS unknown bill -> 404");
+
+// Deterministic offline check for /api/trust-og
+const mockJson = (obj) => new Response(JSON.stringify(obj), { status: 200, headers: { "content-type": "application/json" } });
+const trustPng = await renderTrustOgPng("@harry", {
+  fetch: async (url) => {
+    const s = String(url);
+    if (s.includes("/api/v1/harry")) return mockJson({ username: "harry", address: "0xb94da2a9cf4aee2be9efa8bfe8a6e781576154c5" });
+    if (s.includes("bills-for")) return mockJson({ bills: [] });
+    return mockJson([{ jsonrpc: "2.0", id: 1, result: "0x1" }, { jsonrpc: "2.0", id: 2, result: "0x" }]);
+  },
+});
+assertLayoutSafe("trust:@harry", trustPng);
+console.log(`PASS trust-og @harry 200 PNG ${(trustPng.length / 1024).toFixed(1)} KB`);
+
 if (fail) process.exit(1);
 console.log("OG SMOKE GREEN");

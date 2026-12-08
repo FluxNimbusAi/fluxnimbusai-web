@@ -29,6 +29,16 @@
       "source": "/tandabill/faq.html",
       "destination": "/tandabill/faq",
       "permanent": true
+    },
+    {
+      "source": "/tandabill/check",
+      "destination": "/tandabill/trust/",
+      "permanent": false
+    },
+    {
+      "source": "/tandabill/check/",
+      "destination": "/tandabill/trust/",
+      "permanent": false
     }
   ]
 }

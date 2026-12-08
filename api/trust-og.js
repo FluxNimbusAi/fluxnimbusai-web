@@ -1,0 +1,213 @@
+// TandaHBS Trust Bureau Share Card OG generator (1200x630 PNG)
+// GET /api/trust-og?q=<@username|0x...> -> scannable unbiased AI Swarm standing & Fair Escrow badge.
+import fs from "node:fs";
+import satori from "satori";
+import { Resvg } from "@resvg/resvg-js";
+import { qrSvg } from "../lib/qrSvg.js";
+import { inspectWalletBehavior } from "./wallet-behavior.js";
+
+const DEFAULT_SHOWCASE = "0x2cF606F6cA5a5159816AC3C55eed64c672e54a1b";
+const FONT = Promise.resolve(fs.readFileSync(new URL("./fonts/Inter-Regular.ttf", import.meta.url)).buffer);
+
+function shortAddr(addr) {
+  const s = String(addr || "");
+  return s.length > 16 ? `${s.slice(0, 8)}...${s.slice(-6)}` : s;
+}
+
+function postureBadge(data) {
+  if (data.posture === "quarantined_contract") return `${data.preview_band} · QUARANTINED`;
+  if (data.posture === "founder_excluded") return "B1 · FOUNDER NEUTRAL";
+  if (data.preview_band !== "B1") return `${data.preview_band} · VERIFIED CLOSER`;
+  if (data.metrics.bills_settled > 0) return `${data.preview_band} · BUILDING`;
+  return `${data.preview_band} · BASELINE`;
+}
+
+function cardTree(data) {
+  const isQuarantined = data.posture === "quarantined_contract";
+  const badgeColor = isQuarantined ? "#ff7b9c" : data.preview_band !== "B1" ? "#7ee2a8" : "#38bdf8";
+  const badgeBorder = isQuarantined ? "#5c2233" : data.preview_band !== "B1" ? "#1f4733" : "#1f3a52";
+  const col = (c) => ({
+    type: "span",
+    props: {
+      style: {
+        fontSize: c.s,
+        color: c.c || "#e6edf3",
+        letterSpacing: c.l || 0,
+        ...(c.lh ? { lineHeight: c.lh } : {}),
+      },
+      children: c.t,
+    },
+  });
+
+  const subjectLine = data.world_handle
+    ? `${data.world_handle}  (${shortAddr(data.address)})`
+    : shortAddr(data.address);
+
+  const comfortHeadline = `Fair Escrow Comfort: up to ${data.caps_usdc.human.toLocaleString("en-US")} USDC`;
+  const subLine = `Guest / BiStander cap: ${data.caps_usdc.bistander.toLocaleString("en-US")} USDC  ·  Suggested first split: ${data.fair_escrow_guideline_usdc.first_split_suggestion_usdc} USDC`;
+  const metricsLine = `${data.metrics.bills_settled} settled  ·  ${data.metrics.distinct_counterparties} distinct peers  ·  ${data.metrics.bills_refunded} 72h rescue (0 penalty)  ·  ${data.chain480_tx_count ?? 0} Chain-480 txs`;
+  const evidenceLine = `Zero paywalls  ·  Swarm SHA-256 ${data.swarm_evaluation.evidence_sha256.slice(0, 12)}...`;
+  const footerLine = "fluxnimbusai.com/tandabill/trust  ·  scan the code, inspect live on Chain 480";
+
+  return {
+    type: "div",
+    props: {
+      style: {
+        width: "100%",
+        height: "100%",
+        display: "flex",
+        flexDirection: "column",
+        background: "linear-gradient(160deg,#0d1117 0%,#101823 60%,#0d1420 100%)",
+        color: "#e6edf3",
+        fontFamily: "Inter",
+        padding: "44px 64px 52px 64px",
+        boxSizing: "border-box",
+      },
+      children: [
+        {
+          type: "div",
+          props: {
+            style: { display: "flex", alignItems: "center", gap: "18px" },
+            children: [
+              {
+                type: "div",
+                props: {
+                  style: {
+                    width: "54px",
+                    height: "54px",
+                    borderRadius: "16px",
+                    background: "linear-gradient(135deg,#00AEEF 0%,#FF3E8A 100%)",
+                    padding: "3px",
+                    display: "flex",
+                  },
+                  children: [
+                    {
+                      type: "div",
+                      props: {
+                        style: {
+                          width: "48px",
+                          height: "48px",
+                          borderRadius: "13px",
+                          background: "#0b0d13",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                        },
+                        children: [
+                          {
+                            type: "span",
+                            props: {
+                              style: { fontSize: "26px", color: "#00AEEF", fontWeight: "700", lineHeight: 1 },
+                              children: "T",
+                            },
+                          },
+                        ],
+                      },
+                    },
+                  ],
+                },
+              },
+              col({ t: "TandaHBS Trust Bureau  ·  Unbiased AI Swarm", s: 26, c: "#c7d2dc" }),
+              {
+                type: "div",
+                props: {
+                  style: {
+                    display: "flex",
+                    alignItems: "center",
+                    marginLeft: "auto",
+                    fontSize: "22px",
+                    color: badgeColor,
+                    border: `2px solid ${badgeBorder}`,
+                    borderRadius: "999px",
+                    padding: "8px 22px",
+                  },
+                  children: [col({ t: postureBadge(data), s: 22, c: badgeColor })],
+                },
+              },
+            ],
+          },
+        },
+        {
+          type: "div",
+          props: {
+            style: { display: "flex", flexDirection: "column", marginTop: "28px", gap: "12px" },
+            children: [
+              col({ t: subjectLine, s: 38, c: "#38bdf8", lh: 1.15 }),
+              col({ t: comfortHeadline, s: 50, c: "#e6edf3", lh: 1.15 }),
+              col({ t: subLine, s: 24, c: "#9fb0c0", lh: 1.3 }),
+            ],
+          },
+        },
+        {
+          type: "div",
+          props: {
+            style: {
+              display: "flex",
+              flexDirection: "column",
+              gap: "8px",
+              marginTop: "auto",
+              maxWidth: "840px",
+            },
+            children: [
+              { type: "div", props: { style: { display: "flex" }, children: [col({ t: metricsLine, s: 21, c: "#7d8fa1" })] } },
+              { type: "div", props: { style: { display: "flex" }, children: [col({ t: evidenceLine, s: 21, c: "#9fb0c0" })] } },
+              { type: "div", props: { style: { display: "flex", marginTop: "4px" }, children: [col({ t: footerLine, s: 22, c: "#e6edf3" })] } },
+            ],
+          },
+        },
+      ],
+    },
+  };
+}
+
+export async function renderTrustOgPng(rawQuery, deps = {}, width = 1200) {
+  const query = String(rawQuery || "").trim() || DEFAULT_SHOWCASE;
+  const data = await inspectWalletBehavior(query, {
+    ...deps,
+    callerKey: null,
+    consumeQuota: false,
+  });
+  const font = await FONT;
+  const svg = await satori(cardTree(data), {
+    width: 1200,
+    height: 630,
+    fonts: [{ name: "Inter", data: font, weight: 400, style: "normal" }],
+  });
+  const q = qrSvg(data.share.report_url, { modulePx: 4 });
+  const qrX = 1200 - 64 - q.size;
+  const qrY = 630 - 54 - q.size;
+  const withQr = svg.replace(
+    "</svg>",
+    `<g transform="translate(${qrX},${qrY})"><rect x="-10" y="-10" width="${q.size + 20}" height="${q.size + 20}" rx="14" fill="#ffffff"/>${q.svg}</g></svg>`,
+  );
+  return Buffer.from(new Resvg(withQr, { fitTo: { mode: "width", value: width } }).render().asPng());
+}
+
+export default async function handler(req, res) {
+  let raw = "";
+  if (req?.query && typeof req.query === "object") {
+    raw = String(req.query.q || req.query.address || req.query.wallet || req.query.username || "");
+  }
+  if (!raw && typeof req?.url === "string") {
+    try {
+      const parsed = new URL(req.url, "https://fluxnimbusai.com");
+      raw =
+        parsed.searchParams.get("q") ||
+        parsed.searchParams.get("address") ||
+        parsed.searchParams.get("wallet") ||
+        parsed.searchParams.get("username") ||
+        "";
+    } catch {
+      raw = "";
+    }
+  }
+  try {
+    const png = await renderTrustOgPng(raw);
+    res.setHeader("Content-Type", "image/png");
+    res.setHeader("Cache-Control", "public, max-age=120, s-maxage=300, stale-while-revalidate=600");
+    res.status(200).send(png);
+  } catch (err) {
+    const status = err?.statusCode === 400 || err?.statusCode === 404 || err?.statusCode === 502 ? err.statusCode : 500;
+    res.status(status).json({ error: status === 500 ? "render_failed" : err.message });
+  }
+}

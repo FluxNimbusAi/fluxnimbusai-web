@@ -2,6 +2,20 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 65,
+   "title": "feat(trust): empty prompt, @samaltman & vitalik.eth benchmark, public-sink rule",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/65",
+   "mergedAt": "2026-12-08T22:12:23Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 329,
+   "title": "fix(ux+rpc): support /bill/DF1 & /bill/D1 aliases on mainnet 480 and bound RPC/snapshot cascades",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/329",
+   "mergedAt": "2026-12-08T22:09:43Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 62,
    "title": "fix(copy): label bills_resolved accurately as resolved across Hub pages",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/62",
@@ -69,14 +83,7 @@
    "title": "fix(ux): eliminate /bill browser Alchemy 400 + D1 refund mismatch and batch /api/usernames",
    "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/325",
    "mergedAt": "2026-12-08T17:59:58Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 55,
-   "title": "fix(copy): clarify resolved vs settled hero and chip labels",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/55",
-   "mergedAt": "2026-12-08T16:47:13Z"
   }
  ],
- "generatedAt": "2026-12-08T21:37:30.238756+00:00"
+ "generatedAt": "2026-12-08T22:12:32.843684+00:00"
 }

@@ -529,7 +529,7 @@ function buildBackgroundCheck({ lower, isFounder, isContract, worldUsername, cha
   };
 }
 
-function extractIpKey(req) {
+export function extractIpKey(req) {
   const fwd = req?.headers?.["x-forwarded-for"] || req?.headers?.["x-real-ip"] || req?.socket?.remoteAddress || "anon";
   const rawIp = Array.isArray(fwd) ? String(fwd[0] || "anon") : String(fwd).split(",")[0].trim() || "anon";
   return createHash("sha256").update(rawIp).digest("hex").slice(0, 16);
@@ -805,7 +805,20 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
     next_steps: nextSteps,
     governance: {
       proprietary_weights: true,
+      code_is_code: true,
       adjudicator: "FluxNimbusAi Swarm AI (100%)",
+      human_score_override_possible: false,
+      escrow_custody:
+        "100% immutable smart-contract code on World Chain 480 (0 admin drain keys; claimSettlement pull + 72h refundExpired self-rescue)",
+      ideator_role:
+        "d3b0m3n ideates for FluxNimbusAi Swarm; founder wallet is pinned to neutral Band 1 (founder_excluded) with 0 score or custody privileges",
+      contracts_chain_480: {
+        chain_id: 480,
+        router: "0x720febe8D0856AC74f2c191e4a3Ee6130fAea0b6",
+        factory: "0x0eb13774aFc2583bb75126a8F7EdbD53B9EB3691",
+        implementation: "0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a",
+        permit2: "0x000000000022D473030F116dDEE9F6B43aC78BA3",
+      },
       kaizen_fairness_pledge:
         "Internal weights remain proprietary to defeat gaming and unwarranted disputes; surgical Kaizen refinements protect earned honest standing with zero bait-and-switch.",
     },

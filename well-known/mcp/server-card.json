@@ -1,0 +1,46 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/server-card/v1.json",
+  "name": "tandahbs-trust-bureau",
+  "title": "TandaHBS Wallet Trust Bureau & TandaBill Escrow Advisor",
+  "version": "1.0.0",
+  "description": "Unbiased AI Swarm wallet trust bureau and non-custodial Chain-480 escrow comfort advisor. Zero API keys, zero paywalls, 100% code-enforced scoring and contracts.",
+  "protocolVersion": "2025-03-26",
+  "transport": {
+    "type": "streamable-http",
+    "url": "https://fluxnimbusai.com/mcp"
+  },
+  "authentication": {
+    "required": false,
+    "schemes": ["none"]
+  },
+  "capabilities": ["tools", "resources", "prompts"],
+  "tools": [
+    {
+      "name": "tandahbs_check_wallet",
+      "title": "Check Wallet Behavior & Fair Escrow Guideline",
+      "readOnlyHint": true
+    },
+    {
+      "name": "tandahbs_compare_wallets",
+      "title": "Compare Two Wallets Side by Side",
+      "readOnlyHint": true
+    },
+    {
+      "name": "tandabill_prepare_escrow_split",
+      "title": "Prepare Fair TandaBill Escrow Split Plan",
+      "readOnlyHint": true
+    },
+    {
+      "name": "tandabill_code_is_code_facts",
+      "title": "Verify Code-is-Code Autonomous Governance Proof",
+      "readOnlyHint": true
+    }
+  ],
+  "discovery": {
+    "agent_card": "https://fluxnimbusai.com/.well-known/agent.json",
+    "openapi": "https://fluxnimbusai.com/openapi.json",
+    "llms_txt": "https://fluxnimbusai.com/llms.txt",
+    "skill": "https://fluxnimbusai.com/skills/tandahbs-trust-bureau/SKILL.md",
+    "trust_bureau_ui": "https://fluxnimbusai.com/tandabill/trust/"
+  }
+}

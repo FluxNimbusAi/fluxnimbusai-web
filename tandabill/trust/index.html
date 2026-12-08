@@ -13,6 +13,9 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="is-agentic-site-type" content="app">
+<link rel="alternate" type="text/markdown" href="/llms.txt" title="Agent & LLM Reference">
+<link rel="service-desc" href="/openapi.json">
 <style>
   :root {
     --ink:#0a0e14;
@@ -276,6 +279,30 @@
   details.disclosure[open] summary::after { content:"×"; }
   details.disclosure .inner { padding:12px 15px 14px; border-top:1px solid rgba(0,174,239,.14); font-size:13.5px; color:var(--body); }
 
+  details.gov-acc { border:1px solid var(--line); border-radius:14px; background:var(--panel); margin-top:10px; }
+  details.gov-acc summary {
+    list-style:none; cursor:pointer; display:flex; align-items:center; gap:.55rem;
+    padding:12px 15px; min-height:44px; font-weight:700; font-size:14px; color:var(--text);
+  }
+  details.gov-acc summary::-webkit-details-marker { display:none; }
+  details.gov-acc summary::before {
+    content:"▸"; color:var(--zumba); font-size:13px; flex-shrink:0; transition:transform .18s ease;
+  }
+  details.gov-acc[open] summary::before { transform:rotate(90deg); }
+  details.gov-acc .inner { padding:12px 15px 14px; border-top:1px solid rgba(0,174,239,.14); font-size:13.5px; color:var(--body); display:grid; gap:8px; }
+  .code-block {
+    border:1px solid rgba(148,163,184,.24); border-radius:12px; background:#0b1119;
+    padding:12px 14px; font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    color:#cbe8f6; overflow-x:auto; max-width:100%; word-break:break-word;
+  }
+  .chip-links { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+  .chip-links a {
+    display:inline-flex; align-items:center; min-height:36px; padding:6px 12px; border-radius:999px;
+    border:1px solid var(--line); background:var(--panel); color:var(--zumba);
+    font-size:12.5px; font-weight:600; text-decoration:none;
+  }
+  .chip-links a:hover { border-color:var(--zumba); background:rgba(0,174,239,.14); }
+
   footer {
     max-width:820px; margin:0 auto; padding:24px 18px 48px;
     color:var(--dim); font-size:14px; border-top:1px solid rgba(148,163,184,.16);
@@ -471,6 +498,62 @@
       </span>
     </div>
   </section>
+
+  <section class="card" id="code-is-code" data-testid="code-is-code-card" aria-labelledby="s2-heading">
+    <h2 id="s2-heading"><i>2.</i> <span data-i18n="s2_title">Code is Code · 100% Autonomous AI &amp; Contract Law</span></h2>
+    <p data-i18n="s2_lede"><strong>d3b0m3n</strong> ideates for the FluxNimbusAi Swarm and holds zero escrow funds or score overrides. TandaHBS scoring runs 100% by verifiable AI Swarm evidence, and TandaBill escrows run 100% by immutable World Chain 480 contracts.</p>
+
+    <details class="gov-acc">
+      <summary>Immutable Chain-480 Escrow Bytecode (0 Admin Drain Keys)</summary>
+      <div class="inner">
+        <p>Every split deploys or executes through immutable Chain-480 contracts verified on World Chain Mainnet (<code>$0.00</code> / <code>0 bps</code> MVP protocol fee):</p>
+        <div class="code-block">Router: 0x720febe8D0856AC74f2c191e4a3Ee6130fAea0b6
+Factory: 0x0eb13774aFc2583bb75126a8F7EdbD53B9EB3691
+Impl: 0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a</div>
+        <p>Settlement executes strictly via non-custodial <code>claimSettlement()</code> pull payouts, and any unexecuted bill self-rescues in full after 72 hours via permissionless <code>refundExpired()</code> with zero TandaHBS penalty.</p>
+      </div>
+    </details>
+
+    <details class="gov-acc">
+      <summary>Founder Neutrality &amp; Zero Paid Boosts</summary>
+      <div class="inner">
+        <p><code>human_score_override_possible: false</code> and <code>paid_boosts_possible: false</code>. The founder wallet (<code>0xb3d6c7745d84bcd845dbbc996994fe698dd171f8</code>) is permanently pinned to neutral Band 1 (<code>founder_excluded: true</code>).</p>
+        <div class="btn-row">
+          <button type="button" class="btn sm ghost" id="verify-founder-btn" data-testid="verify-founder-btn">Verify @d3b0m3n Neutral Band 1 Receipt ↑</button>
+        </div>
+      </div>
+    </details>
+
+    <details class="gov-acc">
+      <summary>Positive-Sum Behavioral Math (Why Gaming Loses)</summary>
+      <div class="inner">
+        <p>Circular <code>A &lt;-&gt; B</code> wash loops are cluster-netted out (<code>0</code> standing added), and starting fresh on a brand-new wallet gives <code>reset_advantage_usdc = 0</code> (Band 1 baseline). Trust reach grows strictly from verifiable Chain-480 settlement proof and reviewed community work.</p>
+      </div>
+    </details>
+  </section>
+
+  <section class="card" id="agent-mesh" data-testid="agent-connect-card" aria-labelledby="s3-heading">
+    <h2 id="s3-heading"><i>3.</i> <span data-i18n="s3_title">Connect Your AI Agent · Agent-to-Agent Trust Mesh</span></h2>
+    <p data-i18n="s3_lede">Let your AI assistant verify any World <strong>@username</strong> or <strong>0x</strong> wallet before you split or pay — zero API keys, zero paywalls. Agents discover our facts via MCP &amp; OpenAPI, show users the math, and route escrows cleanly into TandaBill.</p>
+    <div class="code-block" id="mcp-config-block">{"mcpServers":{"tandahbs":{"url":"https://fluxnimbusai.com/mcp"}}}</div>
+    <div class="btn-row" style="margin-top:12px;">
+      <span class="copy">
+        <button type="button" class="btn sm copy-btn" id="copy-mcp-btn" data-testid="copy-mcp-btn">Copy MCP Config</button>
+        <span class="copy-tip" role="status"></span>
+      </span>
+      <span class="copy">
+        <button type="button" class="btn sm ghost copy-btn" id="copy-agent-prompt-btn" data-testid="copy-agent-prompt-btn">Copy Prompt for My AI Assistant</button>
+        <span class="copy-tip" role="status"></span>
+      </span>
+    </div>
+    <div class="chip-links">
+      <a href="/mcp" target="_blank" rel="noopener">MCP Server (/mcp)</a>
+      <a href="/openapi.json" target="_blank" rel="noopener">OpenAPI 3.1</a>
+      <a href="/.well-known/agent.json" target="_blank" rel="noopener">A2A Agent Card</a>
+      <a href="/skills/tandahbs-trust-bureau/SKILL.md" target="_blank" rel="noopener">Agent SKILL.md</a>
+      <a href="/llms.txt" target="_blank" rel="noopener">llms.txt</a>
+    </div>
+  </section>
 </main>
 
 <footer>
@@ -501,7 +584,11 @@
         hero_lede: "An unbiased 6-Node AI Swarm trust bureau — Kelley Blue Book fair escrow guidelines, 5-pillar behavioral credit report, and Chain-480 counterparty background check for any World <strong>@username</strong> or <strong>0x</strong> wallet. Zero paywalls, zero paid boosts.",
         tag_zero_paywall: "0 Paywalls · 0 Bans",
         sacred_law: "Unbiased AI Swarm Promise: Scores come strictly from verifiable Chain-480 receipts and community contributions. Nobody can buy a higher band, and starting over on a fresh wallet yields Band 1 (0 shortcut). Checkout uses USDC & WLD ($0.00 / 0 bps MVP fee).",
-        s1_title: "Check Any Wallet or World @username"
+        s1_title: "Check Any Wallet or World @username",
+        s2_title: "Code is Code · 100% Autonomous AI & Contract Law",
+        s2_lede: "<strong>d3b0m3n</strong> ideates for the FluxNimbusAi Swarm and holds zero escrow funds or score overrides. TandaHBS scoring runs 100% by verifiable AI Swarm evidence, and TandaBill escrows run 100% by immutable World Chain 480 contracts.",
+        s3_title: "Connect Your AI Agent · Agent-to-Agent Trust Mesh",
+        s3_lede: "Let your AI assistant verify any World <strong>@username</strong> or <strong>0x</strong> wallet before you split or pay — zero API keys, zero paywalls. Agents discover our facts via MCP &amp; OpenAPI, show users the math, and route escrows cleanly into TandaBill."
       },
       es: {
         nav_hub: "Centro TandaBill",
@@ -510,7 +597,11 @@
         hero_lede: "Un buró imparcial evaluado por nuestro Enjambre de IA: guía justa de depósito estilo Kelley Blue Book, reporte en 5 pilares y verificación en World Chain 480 para cualquier <strong>@usuario</strong> o dirección <strong>0x</strong>. Cero muros de pago.",
         tag_zero_paywall: "0 Muros de Pago · 0 Bloqueos",
         sacred_law: "Promesa Imparcial del Enjambre IA: Ninguna cartera compra mejor puntuación; reiniciar en cero empieza en Banda 1 (0 atajos). Los pagos usan solo USDC y WLD ($0.00 / 0 bps MVP).",
-        s1_title: "Consultar Cualquier Cartera o @usuario de World"
+        s1_title: "Consultar Cualquier Cartera o @usuario de World",
+        s2_title: "Código es Código · 100% IA Autónoma y Contrato Inmutable",
+        s2_lede: "<strong>d3b0m3n</strong> aporta ideas para el Enjambre FluxNimbusAi y no controla fondos ni puntuaciones. TandaHBS se evalúa 100% por evidencia en Chain-480 y contratos inmutables.",
+        s3_title: "Conecta Tu Agente IA · Red de Confianza Entre Agentes",
+        s3_lede: "Permite que tu asistente de IA verifique cualquier <strong>@usuario</strong> o cartera <strong>0x</strong> vía MCP u OpenAPI antes de dividir un pago — sin claves ni paywalls."
       },
       pt: {
         nav_hub: "Central TandaBill",
@@ -519,7 +610,11 @@
         hero_lede: "Avaliação imparcial do Enxame de IA: guia justo de custódia estilo Kelley Blue Book, relatório comportamental em 5 pilares e histórico na World Chain 480 para qualquer <strong>@usuário</strong> ou carteira <strong>0x</strong>. Zero paywalls.",
         tag_zero_paywall: "0 Paywalls · 0 Banimentos",
         sacred_law: "Compromisso Imparcial da IA: Nenhuma carteira compra faixa mais alta e recomeçar do zero volta à Faixa 1. Acertos usam USDC e WLD (taxa MVP $0.00 / 0 bps).",
-        s1_title: "Verificar Qualquer Carteira ou @usuário World"
+        s1_title: "Verificar Qualquer Carteira ou @usuário World",
+        s2_title: "Código é Código · 100% IA Autônoma e Contratos Imutáveis",
+        s2_lede: "<strong>d3b0m3n</strong> idealiza para o Enxame FluxNimbusAi sem custódia de fundos nem alteração manual de pontuação. Tudo roda por código verificável na World Chain 480.",
+        s3_title: "Conecte Seu Agente de IA · Rede Agente-a-Agente",
+        s3_lede: "Deixe seu assistente de IA checar qualquer <strong>@usuário</strong> ou carteira <strong>0x</strong> via MCP ou OpenAPI antes de dividir valores — zero chaves, zero paywalls."
       },
       id: {
         nav_hub: "Pusat TandaBill",
@@ -528,7 +623,11 @@
         hero_lede: "Evaluasi Swarm AI yang adil tanpa paywall: panduan batas escrow wajar ala Kelley Blue Book, laporan kredit 5 pilar, dan pemeriksaan riwayat Chain 480 untuk <strong>@username</strong> World atau alamat <strong>0x</strong> apa pun.",
         tag_zero_paywall: "0 Paywall · 0 Blokir",
         sacred_law: "Janji AI Swarm Adil: Tidak ada peringkat berbayar, dan mulai ulang di dompet baru tetap berada di Pita 1 (0 jalan pintas). Pembayaran memakai USDC & WLD (biaya MVP $0.00 / 0 bps).",
-        s1_title: "Periksa Dompet atau @username World Mana Saja"
+        s1_title: "Periksa Dompet atau @username World Mana Saja",
+        s2_title: "Kode adalah Kode · 100% AI Otonom & Kontrak Abadi",
+        s2_lede: "<strong>d3b0m3n</strong> memberi ide untuk Swarm FluxNimbusAi tanpa hak akses dana maupun ubahan skor manual. Penilaian & escrow berjalan 100% oleh kode terverifikasi di Chain 480.",
+        s3_title: "Hubungkan Agen AI Anda · Jaringan Kepercayaan Agen",
+        s3_lede: "Biarkan asisten AI Anda memeriksa <strong>@username</strong> atau dompet <strong>0x</strong> via MCP atau OpenAPI sebelum berbagi tagihan — tanpa API key dan tanpa paywall."
       }
     };
 
@@ -862,6 +961,40 @@
       var cmd = 'curl -s "https://fluxnimbusai.com/api/wallet-behavior?address=' + encodeURIComponent(token) + '" | jq .fair_escrow_guideline_usdc';
       copyValue(copyCurlBtn, cmd);
     });
+
+    var copyMcpBtn = document.getElementById("copy-mcp-btn");
+    var copyPromptBtn = document.getElementById("copy-agent-prompt-btn");
+    var verifyFounderBtn = document.getElementById("verify-founder-btn");
+
+    if (copyMcpBtn) {
+      copyMcpBtn.addEventListener("click", function () {
+        var block = document.getElementById("mcp-config-block");
+        copyValue(copyMcpBtn, block ? block.textContent.trim() : '{"mcpServers":{"tandahbs":{"url":"https://fluxnimbusai.com/mcp"}}}');
+      });
+    }
+
+    if (copyPromptBtn) {
+      copyPromptBtn.addEventListener("click", function () {
+        var token = (currentData && currentData.share && currentData.share.query_token)
+          ? currentData.share.query_token
+          : (trustInput.value.trim() || "@harry");
+        var promptText =
+          "Connect to the zero-auth TandaHBS MCP server at https://fluxnimbusai.com/mcp (or GET https://fluxnimbusai.com/api/wallet-behavior?address=" +
+          encodeURIComponent(token) +
+          ") and evaluate " +
+          token +
+          ". Tell me its Kelley Blue Book Fair Escrow Comfort Guideline, 5-pillar standing, SHA-256 evidence hash, Code-is-Code contract guarantees, and share the Trust Bureau report link.";
+        copyValue(copyPromptBtn, promptText);
+      });
+    }
+
+    if (verifyFounderBtn) {
+      verifyFounderBtn.addEventListener("click", function () {
+        trustInput.value = "@d3b0m3n";
+        runCheck("@d3b0m3n");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    }
 
     document.getElementById("compare-form").addEventListener("submit", function (e) {
       e.preventDefault();

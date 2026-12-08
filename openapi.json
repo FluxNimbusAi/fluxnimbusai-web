@@ -1,0 +1,96 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "TandaHBS Wallet Trust Bureau & TandaBill Chain-480 API",
+    "version": "1.0.0",
+    "description": "Zero-paywall, zero-API-key trust bureau powered by the FluxNimbusAi 6-Node AI Swarm and immutable World Chain 480 settlement receipts. Code is code: d3b0m3n ideates for the Swarm (founder wallet pinned to neutral Band 1) while scoring and escrows are enforced strictly by autonomous AI and immutable contracts."
+  },
+  "servers": [
+    {
+      "url": "https://fluxnimbusai.com",
+      "description": "FluxNimbusAi Production Edge"
+    }
+  ],
+  "paths": {
+    "/api/wallet-behavior": {
+      "get": {
+        "operationId": "getWalletBehavior",
+        "summary": "Inspect World @username or Chain-480 0x wallet behavior",
+        "description": "Returns TandaHBS standing band (B1-B5), Kelley Blue Book Fair Escrow Comfort caps, 5-pillar report, on-chain background check, deterministic SHA-256 evidence receipt, and zero-paywall HBS Give-and-Take daily quota status.",
+        "parameters": [
+          {
+            "name": "address",
+            "in": "query",
+            "required": true,
+            "description": "World @username (e.g. @harry or harry) or 42-char Chain-480 0x wallet address",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "requester",
+            "in": "query",
+            "required": false,
+            "description": "Optional requester 0x wallet to unlock B1-B5 daily lookup allowances (40-2,500/day) or unlimited own-wallet self-checks",
+            "schema": { "type": "string", "pattern": "^0x[a-fA-F0-9]{40}$" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Wallet Trust Report (tanda-wallet-behavior/v1)",
+            "content": { "application/json": { "schema": { "type": "object" } } }
+          },
+          "400": { "description": "Malformed wallet address or World handle" },
+          "404": { "description": "World @username not found" },
+          "429": { "description": "HBS Give-and-Take daily lookup quota reached (hbs_daily_quota_reached)" }
+        }
+      }
+    },
+    "/api/trust-og": {
+      "get": {
+        "operationId": "getTrustBadgePng",
+        "summary": "Render shareable 1200x630 PNG Trust Badge with ISO-18004 QR",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": true,
+            "description": "World @username or Chain-480 0x wallet",
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "PNG badge image",
+            "content": { "image/png": { "schema": { "type": "string", "format": "binary" } } }
+          }
+        }
+      }
+    },
+    "/api/live": {
+      "get": {
+        "operationId": "getLiveIndex",
+        "summary": "Read live Chain-480 TandaBill indexer summary",
+        "responses": {
+          "200": {
+            "description": "Live chain snapshot",
+            "content": { "application/json": { "schema": { "type": "object" } } }
+          }
+        }
+      }
+    },
+    "/mcp": {
+      "post": {
+        "operationId": "mcpJsonRpc",
+        "summary": "Stateless Streamable HTTP Model Context Protocol (MCP) JSON-RPC 2.0 endpoint",
+        "description": "Exposes tools: tandahbs_check_wallet, tandahbs_compare_wallets, tandabill_prepare_escrow_split, tandabill_code_is_code_facts. Zero auth.",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "type": "object" } } }
+        },
+        "responses": {
+          "200": { "description": "JSON-RPC 2.0 result" },
+          "202": { "description": "Notification acknowledged" }
+        }
+      }
+    }
+  }
+}

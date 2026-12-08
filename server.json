@@ -1,0 +1,14 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "ai.fluxnimbusai/tandahbs-trust-bureau",
+  "title": "TandaHBS Wallet Trust Bureau & TandaBill Escrow Advisor",
+  "description": "Zero-paywall AI Swarm trust bureau and Chain-480 non-custodial escrow advisor for World @usernames and 0x wallets.",
+  "version": "1.0.0",
+  "websiteUrl": "https://fluxnimbusai.com/tandabill/trust/",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://fluxnimbusai.com/mcp"
+    }
+  ]
+}

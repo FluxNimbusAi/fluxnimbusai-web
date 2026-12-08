@@ -7,6 +7,7 @@
     "satori": "0.11.3"
   },
   "scripts": {
-    "test:og": "node scripts/og_smoke.mjs"
+    "test:og": "node scripts/og_smoke.mjs",
+    "test:mcp": "node scripts/mcp_discovery_smoke.mjs"
   }
 }

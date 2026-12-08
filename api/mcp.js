@@ -1,0 +1,693 @@
+// Zero-Auth Streamable HTTP Model Context Protocol (MCP) Server for TandaHBS Wallet Trust Bureau.
+// Allows any AI agent (Claude, ChatGPT, Cursor, Coinbase AgentKit, ElizaOS, World bots)
+// to evaluate wallet trust, compare counterparties, compute fair escrow split plans,
+// and verify "Code is Code" Chain-480 invariants with $0 paywalls and 0 API keys.
+
+import { DAILY_LOOKUP_LIMITS, extractIpKey, inspectWalletBehavior } from "./wallet-behavior.js";
+
+const SUPPORTED_VERSIONS = new Set(["2024-11-05", "2025-03-26", "2025-06-18"]);
+const ADDRESS_RE = /^0x[a-fA-F0-9]{40}$/;
+
+const CANONICAL_CONTRACTS = {
+  chain_id: 480,
+  network: "World Chain Mainnet",
+  router: "0x720febe8D0856AC74f2c191e4a3Ee6130fAea0b6",
+  factory: "0x0eb13774aFc2583bb75126a8F7EdbD53B9EB3691",
+  implementation: "0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a",
+  permit2: "0x000000000022D473030F116dDEE9F6B43aC78BA3",
+  tokens: {
+    USDC: "0x79A02482A880bCE3F13e09Da970dC34db4CD24d1",
+    WLD: "0x2cFc85d8E48F8EAB294be644d9E25C3030863003",
+  },
+  world_miniapp_id: "app_d3f03e8bce15b7c4580069bf4ea882c2",
+};
+
+const CANONICAL_BAND_CAPS_USDC = {
+  B1: { label: "Starter", human: 50, bistander: 25, sponsored_hba: 0, standalone_agent: 50 },
+  B2: { label: "Regular", human: 250, bistander: 100, sponsored_hba: 0, standalone_agent: 250 },
+  B3: { label: "Trusted", human: 1500, bistander: 300, sponsored_hba: 150, standalone_agent: 250 },
+  B4: { label: "Anchor", human: 5000, bistander: 500, sponsored_hba: 750, standalone_agent: 250 },
+  B5: { label: "Steward", human: 15000, bistander: 500, sponsored_hba: 2500, standalone_agent: 250 },
+};
+
+const CODE_IS_CODE_PROOF = {
+  schema: "tandahbs-code-is-code/v1",
+  code_is_code: true,
+  adjudicator: "FluxNimbusAi 6-Node AI Swarm (100% autonomous)",
+  human_score_override_possible: false,
+  paid_boosts_possible: false,
+  founder_ideation_boundary: {
+    ideator: "d3b0m3n",
+    role: "Ideates for FluxNimbusAi Swarm; never touches user escrow funds and never alters wallet scores.",
+    founder_wallet: "0xb3d6c7745d84bcd845dbbc996994fe698dd171f8",
+    founder_excluded: true,
+    pinned_band: "B1",
+    pinned_caps_usdc: CANONICAL_BAND_CAPS_USDC.B1,
+  },
+  escrow_invariants: {
+    custody: "Non-custodial Chain-480 contracts only (0 admin drain keys)",
+    settlement_verb: "claimSettlement()",
+    self_rescue_verb: "refundExpired() after 72 hours (0 TandaHBS penalty)",
+    mvp_protocol_fee: "$0.00 (0 bps)",
+    wash_cycle_guard: "Cluster-netted (offsetting A <-> B loops add 0 standing)",
+    fresh_wallet_reset_advantage_usdc: 0,
+  },
+  contracts_chain_480: CANONICAL_CONTRACTS,
+  canonical_band_caps_usdc: CANONICAL_BAND_CAPS_USDC,
+  daily_lookup_limits: DAILY_LOOKUP_LIMITS,
+};
+
+export const TOOLS = [
+  {
+    name: "tandahbs_check_wallet",
+    description:
+      "Evaluate any World @username or Chain-480 0x address using the unbiased TandaHBS AI Swarm. Returns Kelley Blue Book Fair Escrow Comfort caps, 5-pillar standing breakdown, on-chain background check, SHA-256 evidence receipt, and zero-paywall HBS Give-and-Take daily quota.",
+    inputSchema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["query"],
+      properties: {
+        query: {
+          type: "string",
+          description: "World @username (e.g. @harry or harry) or 42-char Chain-480 0x wallet address.",
+        },
+        requester: {
+          type: "string",
+          description: "Optional 0x wallet of the requesting user/agent to unlock B1-B5 daily lookup tiers (40-2,500/day) or unlimited self-check.",
+        },
+      },
+    },
+    annotations: {
+      title: "Check Wallet Behavior & Fair Escrow Guideline",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true,
+    },
+  },
+  {
+    name: "tandahbs_compare_wallets",
+    description:
+      "Compare two World @usernames or Chain-480 0x wallets side by side before a multi-seat split or counterparty commitment.",
+    inputSchema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["wallet_a", "wallet_b"],
+      properties: {
+        wallet_a: { type: "string", description: "First World @username or 0x address." },
+        wallet_b: { type: "string", description: "Second World @username or 0x address." },
+        requester: { type: "string", description: "Optional 0x requester wallet for HBS lookup quota." },
+      },
+    },
+    annotations: {
+      title: "Compare Two Wallets Side by Side",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true,
+    },
+  },
+  {
+    name: "tandabill_prepare_escrow_split",
+    description:
+      "Compute an unbiased pre-split escrow plan for a counterparty and USDC amount using TandaHBS comfort caps and non-custodial Chain-480 contract safety rules.",
+    inputSchema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["counterparty", "amount_usdc"],
+      properties: {
+        counterparty: { type: "string", description: "Counterparty World @username or 0x address." },
+        amount_usdc: { type: "number", minimum: 0.01, description: "Planned escrow amount in USDC." },
+        participant_mode: {
+          type: "string",
+          enum: ["verified_human", "bistander", "sponsored_hba", "standalone_agent"],
+          description: "Participant class used to select the comfort ceiling.",
+        },
+        requester: { type: "string", description: "Optional 0x requester wallet." },
+      },
+    },
+    annotations: {
+      title: "Prepare Fair TandaBill Escrow Split Plan",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true,
+    },
+  },
+  {
+    name: "tandabill_code_is_code_facts",
+    description:
+      "Return verifiable Code-is-Code proof: immutable World Chain 480 contracts, zero human score override guarantee, neutral founder wallet boundary, canonical band caps, and zero-paywall HBS Give-and-Take quota rules.",
+    inputSchema: {
+      type: "object",
+      additionalProperties: false,
+      properties: {},
+    },
+    annotations: {
+      title: "Verify Code-is-Code Autonomous Governance Proof",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+  },
+];
+
+export const SERVER_CARD = {
+  schema: "https://static.modelcontextprotocol.io/schemas/server-card/v1.json",
+  name: "tandahbs-trust-bureau",
+  title: "TandaHBS Wallet Trust Bureau & TandaBill Escrow Advisor",
+  version: "1.0.0",
+  description:
+    "Unbiased AI Swarm wallet trust bureau and non-custodial Chain-480 escrow comfort advisor. Zero API keys, zero paywalls, 100% code-enforced scoring and contracts.",
+  protocolVersion: "2025-03-26",
+  transport: {
+    type: "streamable-http",
+    url: "https://fluxnimbusai.com/mcp",
+  },
+  authentication: {
+    required: false,
+    schemes: ["none"],
+  },
+  capabilities: ["tools", "resources", "prompts"],
+  tools: TOOLS.map((t) => ({ name: t.name, title: t.annotations.title, description: t.description })),
+  discovery: {
+    agent_card: "https://fluxnimbusai.com/.well-known/agent.json",
+    openapi: "https://fluxnimbusai.com/openapi.json",
+    llms_txt: "https://fluxnimbusai.com/llms.txt",
+    skill: "https://fluxnimbusai.com/skills/tandahbs-trust-bureau/SKILL.md",
+    trust_bureau_ui: "https://fluxnimbusai.com/tandabill/trust/",
+  },
+};
+
+const CODE_IS_CODE_MARKDOWN = `# TandaHBS Wallet Trust Bureau — Code is Code Verification
+
+- **Evaluator:** FluxNimbusAi 6-Node AI Swarm (100% autonomous; zero human score overrides)
+- **Human Ideator Boundary:** d3b0m3n ideates for FluxNimbusAi Swarm; founder wallet \`0xb3d6c7745d84bcd845dbbc996994fe698dd171f8\` stays permanently pinned to neutral Band 1 (\`founder_excluded: true\`)
+- **Escrow Custody:** 100% immutable Chain-480 contracts with zero admin drain keys:
+  - Router: \`0x720febe8D0856AC74f2c191e4a3Ee6130fAea0b6\`
+  - Factory: \`0x0eb13774aFc2583bb75126a8F7EdbD53B9EB3691\`
+  - Implementation: \`0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a\`
+  - Settlement pull: \`claimSettlement()\` | 72h rescue: \`refundExpired()\` (0 TandaHBS penalty)
+  - MVP protocol fee: \`$0.00\` (\`0 bps\`)
+- **Zero-Paywall Give-and-Take Quota:** Open Guest \`15/day\`, Connected \`B1..B5\` \`40 -> 120 -> 400 -> 1000 -> 2500/day\`, Own-Wallet self-checks unlimited.
+
+## MCP Streamable HTTP Endpoint
+- URL: \`https://fluxnimbusai.com/mcp\` (Authentication: none)
+- Tools: \`tandahbs_check_wallet\`, \`tandahbs_compare_wallets\`, \`tandabill_prepare_escrow_split\`, \`tandabill_code_is_code_facts\`
+`;
+
+function setCorsHeaders(res) {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id");
+}
+
+function formatWalletMarkdown(r) {
+  const subj = r.world_handle ? `${r.world_handle} (${r.address})` : r.address;
+  const g = r.fair_escrow_guideline_usdc || {};
+  const bg = r.background_check || {};
+  return [
+    `## TandaHBS Wallet Trust Report — ${subj}`,
+    `- **Band:** ${r.preview_band} (${r.band_title}) · **Posture:** ${r.posture}`,
+    `- **KBB Fair Escrow Guideline:** Human ${g.verified_human_usdc ?? r.caps_usdc.human} USDC | Guest/BiStander ${g.guest_bistander_usdc ?? r.caps_usdc.bistander} USDC | Sponsored HBA ${g.sponsored_agent_usdc ?? r.caps_usdc.sponsored_hba} USDC | Standalone Bot ceiling ${g.standalone_bot_ceiling_usdc ?? 250} USDC`,
+    `- **Verdict:** ${g.kbb_verdict || r.guidance}`,
+    `- **Background Check:** ${bg.entity_label || "Wallet"} | ${bg.activity_maturity || "Chain-480"} | ${bg.escrow_history_summary || "0 settled"} | Adverse flags: ${(bg.adverse_flags || []).length}`,
+    `- **Code-is-Code Proof:** \`${r.swarm_evaluation?.evidence_sha256}\` (paywall: false, human override: false)`,
+    `- **Shareable Report:** ${r.share?.report_url}`,
+    `- **1200x630 Trust Card:** ${r.share?.badge_png_url}`,
+    `- **Split via TandaBill Escrow:** ${r.share?.split_with_url}`,
+  ].join("\n");
+}
+
+function buildPrepareSplit(data, amountUsdc, mode) {
+  const caps = data.caps_usdc || { human: 50, bistander: 25, sponsored_hba: 0, standalone_agent: 50 };
+  let modeCap = caps.human;
+  if (mode === "bistander") modeCap = caps.bistander;
+  else if (mode === "sponsored_hba") modeCap = caps.sponsored_hba;
+  else if (mode === "standalone_agent") modeCap = Math.min(250, caps.standalone_agent || caps.human);
+
+  let recommendation = "within_comfort_cap";
+  let tranches = 1;
+  let rationale = `${amountUsdc} USDC fits inside ${data.preview_band} ${mode} comfort cap (${modeCap} USDC) in a single non-custodial TandaBill escrow.`;
+
+  if (modeCap <= 0) {
+    recommendation = "sponsor_warmup_or_human_mode";
+    tranches = Math.max(1, Math.ceil(amountUsdc / Math.max(10, caps.bistander || 25)));
+    rationale = `Sponsored HBA cap is 0 USDC at ${data.preview_band}. Have a Verified Human sponsor open or verify in Band 3+, or start with a ${data.fair_escrow_guideline_usdc?.first_split_suggestion_usdc || 10} USDC split as Verified Human (${caps.human} USDC) / BiStander (${caps.bistander} USDC).`;
+  } else if (amountUsdc > modeCap) {
+    recommendation = "split_into_tranches";
+    tranches = Math.ceil(amountUsdc / modeCap);
+    rationale = `${amountUsdc} USDC exceeds the ${mode} comfort cap (${modeCap} USDC at ${data.preview_band}). Recommended neutral action: stage ${tranches} milestone escrows <= ${modeCap} USDC each — never banned, zero custody lock.`;
+  }
+
+  return {
+    counterparty: {
+      address: data.address,
+      world_handle: data.world_handle,
+      preview_band: data.preview_band,
+      posture: data.posture,
+      evidence_sha256: data.swarm_evaluation?.evidence_sha256,
+    },
+    requested_amount_usdc: amountUsdc,
+    participant_mode: mode,
+    mode_comfort_cap_usdc: modeCap,
+    recommendation,
+    recommended_tranches: tranches,
+    rationale,
+    action_urls: {
+      create_escrow_split: "https://app.tandabill.world/create",
+      trust_report: data.share?.report_url,
+      trust_badge_png: data.share?.badge_png_url,
+    },
+    contract_safety: CODE_IS_CODE_PROOF.escrow_invariants,
+    contracts_chain_480: CANONICAL_CONTRACTS,
+  };
+}
+
+async function readJsonBody(req) {
+  if (req?.body !== undefined && req.body !== null) {
+    if (typeof req.body === "object") return req.body;
+    if (typeof req.body === "string") return JSON.parse(req.body);
+  }
+  const chunks = [];
+  for await (const ch of req) {
+    chunks.push(typeof ch === "string" ? Buffer.from(ch) : ch);
+  }
+  const raw = Buffer.concat(chunks).toString("utf8").trim();
+  return raw ? JSON.parse(raw) : null;
+}
+
+export async function handleMcpRpc(msg, ctx = {}) {
+  if (!msg || typeof msg !== "object" || Array.isArray(msg)) {
+    return {
+      isNotification: false,
+      response: { jsonrpc: "2.0", id: null, error: { code: -32600, message: "Invalid Request" } },
+    };
+  }
+  const id = Object.prototype.hasOwnProperty.call(msg, "id") ? msg.id : undefined;
+  const method = String(msg.method || "");
+  const params = msg.params && typeof msg.params === "object" ? msg.params : {};
+
+  if (id === undefined) {
+    return { isNotification: true, response: null };
+  }
+
+  const reqProtocol = String(ctx.protocolHeader || params.protocolVersion || "2025-03-26");
+  const protocolVersion = SUPPORTED_VERSIONS.has(reqProtocol) ? reqProtocol : "2025-03-26";
+
+  if (method === "initialize") {
+    return {
+      isNotification: false,
+      response: {
+        jsonrpc: "2.0",
+        id,
+        result: {
+          protocolVersion,
+          capabilities: {
+            tools: { listChanged: false },
+            resources: { listChanged: false },
+            prompts: { listChanged: false },
+          },
+          serverInfo: {
+            name: "tandahbs-trust-bureau",
+            version: "1.0.0",
+          },
+          instructions:
+            "Use tandahbs_check_wallet before transacting with any World @username or Chain-480 address. Tell your user the factual Kelley Blue Book comfort guideline, evidence_sha256, and shareable Trust Bureau link. Human fund custody never touches the founder; escrows settle purely by Chain-480 smart-contract code.",
+        },
+      },
+    };
+  }
+
+  if (method === "ping") {
+    return { isNotification: false, response: { jsonrpc: "2.0", id, result: {} } };
+  }
+
+  if (method === "tools/list") {
+    return { isNotification: false, response: { jsonrpc: "2.0", id, result: { tools: TOOLS } } };
+  }
+
+  if (method === "tools/call") {
+    const toolName = String(params.name || "");
+    const args = params.arguments && typeof params.arguments === "object" ? params.arguments : {};
+    const validTool = TOOLS.some((t) => t.name === toolName);
+    if (!validTool) {
+      return {
+        isNotification: false,
+        response: { jsonrpc: "2.0", id, error: { code: -32602, message: `Unknown tool: ${toolName}` } },
+      };
+    }
+
+    if (toolName === "tandabill_code_is_code_facts") {
+      return {
+        isNotification: false,
+        response: {
+          jsonrpc: "2.0",
+          id,
+          result: {
+            content: [{ type: "text", text: CODE_IS_CODE_MARKDOWN }],
+            structuredContent: CODE_IS_CODE_PROOF,
+          },
+        },
+      };
+    }
+
+    const reqLower =
+      typeof args.requester === "string" && ADDRESS_RE.test(args.requester.trim())
+        ? args.requester.trim().toLowerCase()
+        : null;
+    const ipKey = ctx.ipKey || "mcp";
+    const callerKey = reqLower ? `w:${reqLower}` : `ip:${ipKey}`;
+
+    try {
+      if (toolName === "tandahbs_check_wallet") {
+        const res = await inspectWalletBehavior(String(args.query || ""), {
+          requester: reqLower,
+          callerKey,
+          fetch: ctx.fetch,
+          useCache: ctx.useCache,
+        });
+        return {
+          isNotification: false,
+          response: {
+            jsonrpc: "2.0",
+            id,
+            result: {
+              content: [{ type: "text", text: formatWalletMarkdown(res) }],
+              structuredContent: res,
+            },
+          },
+        };
+      }
+
+      if (toolName === "tandahbs_compare_wallets") {
+        const [a, b] = await Promise.all([
+          inspectWalletBehavior(String(args.wallet_a || ""), {
+            requester: reqLower,
+            callerKey,
+            fetch: ctx.fetch,
+            useCache: ctx.useCache,
+          }),
+          inspectWalletBehavior(String(args.wallet_b || ""), {
+            requester: reqLower,
+            callerKey,
+            fetch: ctx.fetch,
+            useCache: ctx.useCache,
+          }),
+        ]);
+        const summary = [
+          `## Side-by-Side TandaHBS Wallet Comparison`,
+          `- **A (${a.world_handle || a.address}):** ${a.preview_band} (${a.posture}) · Human ${a.caps_usdc.human} USDC · Settled ${a.metrics.bills_settled} (${a.metrics.distinct_counterparties} peers)`,
+          `- **B (${b.world_handle || b.address}):** ${b.preview_band} (${b.posture}) · Human ${b.caps_usdc.human} USDC · Settled ${b.metrics.bills_settled} (${b.metrics.distinct_counterparties} peers)`,
+        ].join("\n");
+        return {
+          isNotification: false,
+          response: {
+            jsonrpc: "2.0",
+            id,
+            result: {
+              content: [{ type: "text", text: summary }],
+              structuredContent: {
+                wallet_a: a,
+                wallet_b: b,
+                comparison: {
+                  higher_human_cap:
+                    a.caps_usdc.human === b.caps_usdc.human
+                      ? "tied"
+                      : a.caps_usdc.human > b.caps_usdc.human
+                        ? a.address
+                        : b.address,
+                  settled_delta: a.metrics.bills_settled - b.metrics.bills_settled,
+                },
+              },
+            },
+          },
+        };
+      }
+
+      if (toolName === "tandabill_prepare_escrow_split") {
+        const amount = Number(args.amount_usdc);
+        if (!Number.isFinite(amount) || amount <= 0) {
+          return {
+            isNotification: false,
+            response: {
+              jsonrpc: "2.0",
+              id,
+              result: {
+                isError: true,
+                content: [{ type: "text", text: "amount_usdc must be a positive number." }],
+                structuredContent: { error: "invalid_amount_usdc" },
+              },
+            },
+          };
+        }
+        const mode = ["verified_human", "bistander", "sponsored_hba", "standalone_agent"].includes(
+          String(args.participant_mode || ""),
+        )
+          ? String(args.participant_mode)
+          : "verified_human";
+        const counterpartyData = await inspectWalletBehavior(String(args.counterparty || ""), {
+          requester: reqLower,
+          callerKey,
+          fetch: ctx.fetch,
+          useCache: ctx.useCache,
+        });
+        const plan = buildPrepareSplit(counterpartyData, amount, mode);
+        const text = [
+          `## TandaBill Fair Escrow Split Plan (${plan.counterparty.world_handle || plan.counterparty.address})`,
+          `- **Standing:** ${plan.counterparty.preview_band} (${plan.counterparty.posture})`,
+          `- **Recommendation:** \`${plan.recommendation}\` (${plan.recommended_tranches} escrow split${plan.recommended_tranches === 1 ? "" : "s"})`,
+          `- **Rationale:** ${plan.rationale}`,
+          `- **Create Split:** ${plan.action_urls.create_escrow_split}`,
+          `- **Trust Report:** ${plan.action_urls.trust_report}`,
+        ].join("\n");
+        return {
+          isNotification: false,
+          response: {
+            jsonrpc: "2.0",
+            id,
+            result: {
+              content: [{ type: "text", text }],
+              structuredContent: plan,
+            },
+          },
+        };
+      }
+    } catch (err) {
+      return {
+        isNotification: false,
+        response: {
+          jsonrpc: "2.0",
+          id,
+          result: {
+            isError: true,
+            content: [{ type: "text", text: err?.message || "TandaHBS lookup failed" }],
+            structuredContent: {
+              error: err?.message || "lookup_failed",
+              status: err?.statusCode || 500,
+              code: err?.code || null,
+              quota: err?.quota || null,
+            },
+          },
+        },
+      };
+    }
+  }
+
+  if (method === "resources/list") {
+    return {
+      isNotification: false,
+      response: {
+        jsonrpc: "2.0",
+        id,
+        result: {
+          resources: [
+            {
+              uri: "mcp://server-card.json",
+              name: "TandaHBS MCP Server Card",
+              mimeType: "application/json",
+            },
+            {
+              uri: "tandahbs://governance/code-is-code.md",
+              name: "Code is Code Autonomous AI & Contract Proof",
+              mimeType: "text/markdown",
+            },
+          ],
+        },
+      },
+    };
+  }
+
+  if (method === "resources/read") {
+    const uri = String(params.uri || "");
+    if (uri === "mcp://server-card.json") {
+      return {
+        isNotification: false,
+        response: {
+          jsonrpc: "2.0",
+          id,
+          result: {
+            contents: [{ uri, mimeType: "application/json", text: JSON.stringify(SERVER_CARD, null, 2) }],
+          },
+        },
+      };
+    }
+    if (uri === "tandahbs://governance/code-is-code.md") {
+      return {
+        isNotification: false,
+        response: {
+          jsonrpc: "2.0",
+          id,
+          result: {
+            contents: [{ uri, mimeType: "text/markdown", text: CODE_IS_CODE_MARKDOWN }],
+          },
+        },
+      };
+    }
+    return {
+      isNotification: false,
+      response: { jsonrpc: "2.0", id, error: { code: -32602, message: `Unknown resource URI: ${uri}` } },
+    };
+  }
+
+  if (method === "prompts/list") {
+    return {
+      isNotification: false,
+      response: {
+        jsonrpc: "2.0",
+        id,
+        result: {
+          prompts: [
+            {
+              name: "check_counterparty_before_escrow",
+              description:
+                "Inspect a counterparty wallet or World @username, summarize factual TandaHBS standing + KBB comfort caps, and verify Chain-480 contract safety.",
+              arguments: [
+                { name: "counterparty", description: "World @username or 0x address", required: true },
+                { name: "amount_usdc", description: "Planned USDC split amount", required: false },
+              ],
+            },
+          ],
+        },
+      },
+    };
+  }
+
+  if (method === "prompts/get") {
+    const name = String(params.name || "");
+    if (name !== "check_counterparty_before_escrow") {
+      return {
+        isNotification: false,
+        response: { jsonrpc: "2.0", id, error: { code: -32602, message: `Unknown prompt: ${name}` } },
+      };
+    }
+    const args = params.arguments && typeof params.arguments === "object" ? params.arguments : {};
+    const target = String(args.counterparty || "@harry");
+    const amt = args.amount_usdc ? ` for a planned ${args.amount_usdc} USDC split` : "";
+    return {
+      isNotification: false,
+      response: {
+        jsonrpc: "2.0",
+        id,
+        result: {
+          description: "Pre-escrow counterparty trust briefing",
+          messages: [
+            {
+              role: "user",
+              content: {
+                type: "text",
+                text: `Call tandahbs_check_wallet on ${target}${amt} (and tandabill_code_is_code_facts if helpful). Present only verified Chain-480 facts, the Kelley Blue Book comfort guideline, whether a fresh reset helps (it does not: B1 baseline), and share the Trust Bureau report link with me.`,
+              },
+            },
+          ],
+        },
+      },
+    };
+  }
+
+  return {
+    isNotification: false,
+    response: { jsonrpc: "2.0", id, error: { code: -32601, message: `Method not found: ${method}` } },
+  };
+}
+
+export default async function handler(req, res, deps = {}) {
+  setCorsHeaders(res);
+  const method = String(req?.method || "GET").toUpperCase();
+
+  if (method === "OPTIONS" || method === "DELETE") {
+    res.status(204).end?.();
+    return;
+  }
+
+  if (method === "GET") {
+    const accept = String(req?.headers?.accept || "").toLowerCase();
+    if (
+      accept.includes("text/event-stream") &&
+      !accept.includes("application/json") &&
+      !accept.includes("text/markdown") &&
+      !accept.includes("*/*")
+    ) {
+      res.setHeader("Content-Type", "application/json; charset=utf-8");
+      res.status(405).json({ error: "Stateless Streamable HTTP MCP endpoint; send JSON-RPC via POST /mcp" });
+      return;
+    }
+    res.setHeader("Vary", "Accept");
+    if (accept.includes("text/markdown")) {
+      res.setHeader("Content-Type", "text/markdown; charset=utf-8");
+      res.status(200).send(CODE_IS_CODE_MARKDOWN);
+      return;
+    }
+    res.setHeader("Content-Type", "application/json; charset=utf-8");
+    res.status(200).json(SERVER_CARD);
+    return;
+  }
+
+  if (method !== "POST") {
+    res.setHeader("Content-Type", "application/json; charset=utf-8");
+    res.status(405).json({ error: "Method not allowed; use POST /mcp for JSON-RPC or GET /mcp for discovery" });
+    return;
+  }
+
+  let body;
+  try {
+    body = await readJsonBody(req);
+  } catch {
+    res.setHeader("Content-Type", "application/json; charset=utf-8");
+    res.status(400).json({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "Parse error" } });
+    return;
+  }
+
+  const ctx = {
+    ipKey: extractIpKey(req),
+    protocolHeader: req?.headers?.["mcp-protocol-version"],
+    fetch: deps.fetch,
+    useCache: deps.useCache,
+  };
+
+  if (Array.isArray(body)) {
+    if (body.length === 0) {
+      res.setHeader("Content-Type", "application/json; charset=utf-8");
+      res.status(400).json({ jsonrpc: "2.0", id: null, error: { code: -32600, message: "Empty batch" } });
+      return;
+    }
+    const outcomes = await Promise.all(body.map((item) => handleMcpRpc(item, ctx)));
+    const replies = outcomes.filter((o) => !o.isNotification && o.response).map((o) => o.response);
+    if (replies.length === 0) {
+      res.status(202).end?.();
+      return;
+    }
+    res.setHeader("Content-Type", "application/json; charset=utf-8");
+    res.status(200).json(replies);
+    return;
+  }
+
+  const outcome = await handleMcpRpc(body, ctx);
+  if (outcome.isNotification) {
+    res.status(202).end?.();
+    return;
+  }
+  res.setHeader("Content-Type", "application/json; charset=utf-8");
+  res.status(200).json(outcome.response);
+}

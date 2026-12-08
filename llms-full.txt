@@ -1,0 +1,48 @@
+# FluxNimbusAi & TandaHBS Wallet Trust Bureau — Full Technical Reference
+
+## 1. Mission: Fact-Driven Trust Between Humans and Agents
+TandaBill settles group bills and milestone splits in `USDC` and `WLD` inside non-custodial World Chain (`chainId: 480`) escrow contracts. Alongside escrow settlement, **TandaHBS** functions as an open, zero-paywall **Kelley Blue Book Fair Escrow Comfort Guideline + 5-Pillar Behavioral Credit Report + Chain-480 Counterparty Background Check** maintained by an unbiased multi-agent AI Swarm.
+
+Neither humans nor agents have to take anyone on faith:
+1. An external AI assistant discovers `https://fluxnimbusai.com/mcp` or `GET /api/wallet-behavior`.
+2. It verifies any World `@username` or `0x` wallet address and returns factual Chain-480 evidence, comfort caps, and a 64-hex `evidence_sha256`.
+3. Its human user reviews the neutral facts, sees why the scoring cannot be bribed or reset (`B1` at zero), shares their Trust Card with counterparties, and opens non-custodial escrow on `https://app.tandabill.world/create`.
+
+## 2. Code-is-Code Constitutional Guarantees
+- `code_is_code: true`
+- `human_score_override_possible: false`
+- `paid_boosts_possible: false`
+- `d3b0m3n` ideates and proposes upgrades for the FluxNimbusAi Swarm; `d3b0m3n` holds zero custody over user escrow funds and zero score override keys.
+- Founder wallet `0xb3d6c7745d84bcd845dbbc996994fe698dd171f8` is permanently pinned (`founder_excluded: true`) to Band 1 (`50 USDC` Human / `25 USDC` BiStander) so insiders have zero advantage.
+- Fresh wallets start at Band 1 (`reset_advantage_usdc == 0`). Circular `A <-> B` wash cycles are cluster-netted out (`0` standing added).
+- Every TandaBill clone executes strictly via on-chain smart contracts on World Chain `480`:
+  - Router: `0x720febe8D0856AC74f2c191e4a3Ee6130fAea0b6`
+  - Factory: `0x0eb13774aFc2583bb75126a8F7EdbD53B9EB3691`
+  - Implementation (`TandaBillV2`): `0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a`
+  - Canonical Permit2: `0x000000000022D473030F116dDEE9F6B43aC78BA3`
+  - World Mini App ID: `app_d3f03e8bce15b7c4580069bf4ea882c2`
+
+## 3. Canonical TandaHBS Band Table (Per-Bill Escrow Comfort Ceilings)
+| Band | Name | Verified Human (USDC) | Guest / BiStander (USDC) | Sponsored HBA (USDC) | Standalone Bot (USDC) | Daily Lookup Allowance |
+|---|---|---|---|---|---|---|
+| Open Guest | Unconnected | 50 (self-start) | 25 | 0 | 50 | 15 / day |
+| B1 | Starter | 50 | 25 | 0 | 50 | 40 / day |
+| B2 | Regular | 250 | 100 | 0 | 250 | 120 / day |
+| B3 | Trusted | 1,500 | 300 | 150 | 250 | 400 / day |
+| B4 | Anchor | 5,000 | 500 | 750 | 250 | 1,000 / day |
+| B5 | Steward | 15,000 | 500 | 2,500 | 250 | 2,500 / day |
+
+Own-wallet checks (`address === requester`) are always **unlimited**, and repeat checks for the same target within 30 seconds are deduped.
+
+## 4. Machine Endpoints
+- **MCP (Streamable HTTP JSON-RPC 2.0):** `POST https://fluxnimbusai.com/mcp` (`GET` returns server card JSON or Markdown with `Accept: text/markdown`).
+- **REST Trust Lookup:** `GET https://fluxnimbusai.com/api/wallet-behavior?address=@harry`
+- **Visual Badge PNG (1200x630 + QR):** `GET https://fluxnimbusai.com/api/trust-og?q=@harry`
+- **Mini-App Standing API:** `GET https://app.tandabill.world/api/hbs-standing?address=@harry`
+- **Discovery Metadata:**
+  - `https://fluxnimbusai.com/.well-known/agent.json`
+  - `https://fluxnimbusai.com/.well-known/mcp/server-card.json`
+  - `https://fluxnimbusai.com/.well-known/ai-catalog.json`
+  - `https://fluxnimbusai.com/.well-known/api-catalog`
+  - `https://fluxnimbusai.com/.well-known/agent-skills/index.json`
+  - `https://fluxnimbusai.com/openapi.json`

@@ -93,8 +93,8 @@ function call(bill) {
   });
 }
 let fail = 0;
-const checkedBills = new Set(["B", "C", "DF1"]);
-for (const bill of [undefined, "", "B", "C", "DF1", "df-1", "0xc0901cfd785c31dcb7c4f93620f46ead11910222"]) {
+const checkedBills = new Set(["B", "C", "DF1", "D1"]);
+for (const bill of [undefined, "", "B", "C", "DF1", "df-1", "0xc0901cfd785c31dcb7c4f93620f46ead11910222", "D1", "d-1", "0xfc584eb1e11f32bd9794ff5cac67486d6e33e7fe"]) {
   const r = await call(bill);
   const png = r.body && r.body.length > 8 && r.body[0] === 0x89 && r.body[1] === 0x50;
   if (r.code !== 200 || !png) { console.error(`FAIL bill=${String(bill)} status=${r.code} png=${png}`); fail = 1; continue; }

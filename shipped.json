@@ -1,89 +1,89 @@
 {
  "items": [
   {
-   "repo": "tanda",
-   "number": 343,
-   "title": "fix(bill_index): refund-marker amount=data word0; payer topic never a settlement_id [t_13b0f102]",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/343",
-   "mergedAt": "2026-12-08T00:36:07Z"
+   "repo": "tandabill-website",
+   "number": 52,
+   "title": "fix(og+ux): support D1 /api/og, fix --cyan hero border, mobile .rc-verify & ghost proof",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/52",
+   "mergedAt": "2026-12-08T01:50:41Z"
   },
   {
    "repo": "fluxnimbusai-web",
-   "number": 46,
-   "title": "feat(rewards+showcase): expand to 6-role swarm, scrub  cashtags per Issue #34",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/46",
-   "mergedAt": "2026-12-08T00:36:07Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 339,
-   "title": "fix(indexer): fold refundExpired() markers into settlement topic lanes [t_13a0f101]",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/339",
-   "mergedAt": "2026-12-08T00:27:08Z"
+   "number": 47,
+   "title": "feat(og+showcase): add D1 72h self-rescue receipt PNG & V3Guru role parity",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/47",
+   "mergedAt": "2026-12-08T01:50:37Z"
   },
   {
    "repo": "tanda-miniapp",
-   "number": 300,
-   "title": "fix(rpc+og): eliminate 165s thirdweb 429 hang in readChainBill and HTTP 500 on /bills/[id]/opengraph-image",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/300",
-   "mergedAt": "2026-12-08T00:10:02Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 45,
-   "title": "feat(api+web): add /api/live-status, bare /api/og DF1 default, Proof of Work showcase (#7)",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/45",
-   "mergedAt": "2026-12-08T00:10:01Z"
+   "number": 304,
+   "title": "fold(walker): refund-marker decode on main lineage [t_4b5ba03d]",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/304",
+   "mergedAt": "2026-12-08T01:20:31Z"
   },
   {
    "repo": "tanda",
-   "number": 335,
-   "title": "proofs(d1): payee label-reconciliation  receipt deltas chain-proven, acct2/SW-B collision guarded",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/335",
-   "mergedAt": "2026-12-07T23:15:52Z"
+   "number": 350,
+   "title": "docs(bridge): P0-B truth refresh [t_4b5ba03d]",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/350",
+   "mergedAt": "2026-12-08T00:58:24Z"
   },
   {
    "repo": "tanda",
-   "number": 336,
-   "title": "test(security): consolidated release-gate harness - one forge test per code-sovereignty line (miniapp#266)",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/336",
-   "mergedAt": "2026-12-07T22:46:00Z"
+   "number": 348,
+   "title": "fix(indexer): adopt #341 -1-sentinel decode + sentinel folds [t_4b5ba03d] Closes #341",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/348",
+   "mergedAt": "2026-12-08T00:55:15Z"
   },
   {
    "repo": "tandabill-website",
-   "number": 50,
-   "title": "feat(edge): fold #44 salvage  keyed memos + og DF1 default [t_13a0f101]",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/50",
-   "mergedAt": "2026-12-07T22:34:30Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 49,
-   "title": "docs(roster): update Harley role to In-Swarm Co-Architect & Gauntlet Lead (Neon)",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/49",
-   "mergedAt": "2026-12-07T22:23:42Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 45,
-   "title": "feat(feed): P2 degraded-truth disclosure [t_c0bc0ff9] - sanctioned fold-in",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/45",
-   "mergedAt": "2026-12-07T22:23:39Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 334,
-   "title": "docs(bridge): postmortem append  rot classes C (check-ban masking) + D (swallowed-exception blind)",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/334",
-   "mergedAt": "2026-12-07T18:05:17Z"
+   "number": 51,
+   "title": "fix(feed+snapshot): fold D1 refundExpired (bills_resolved=4) & drop thirdweb 429 RPC",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/51",
+   "mergedAt": "2026-12-08T00:50:34Z"
   },
   {
    "repo": "tanda-miniapp",
-   "number": 297,
-   "title": "feat(ssot+og+rescue): fold #288 purge/goldens, repin app_e691f666, add Night Ledger /api/og & D1 refundExpired 1-tap",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/297",
-   "mergedAt": "2026-12-07T17:52:46Z"
+   "number": 302,
+   "title": "fix(walker+live+og): fold ExpiredRescueCompleted (D1 refund), harden live-status, update D1 OG",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/302",
+   "mergedAt": "2026-12-08T00:50:30Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 347,
+   "title": "docs(bridge): V3Guru pulse truth refresh [t_4b5ba03d]",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/347",
+   "mergedAt": "2026-12-08T00:45:53Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 331,
+   "title": "feat(sim): O1 Monte Carlo - PoVB inequality/sybil/exhaustion [t_24ac950b] - RFC #329 gate receipt",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/331",
+   "mergedAt": "2026-12-08T00:44:10Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 346,
+   "title": "docs(bridge): fold #337 addendum verbatim [t_4b5ba03d] Closes #337",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/346",
+   "mergedAt": "2026-12-08T00:43:35Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 338,
+   "title": "feat(dispatch): add guru_dispatcher.py with TELEGRAM_FIRST_LAW and CLOUD_GUARD_DENY wake caps",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/338",
+   "mergedAt": "2026-12-08T00:41:35Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 301,
+   "title": "feat(hbs): add deterministic hbsBand engine and HbsTrustCard on /profile and /create",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/301",
+   "mergedAt": "2026-12-08T00:41:31Z"
   }
  ],
- "generatedAt": "2026-12-08T00:36:16.641754+00:00"
+ "generatedAt": "2026-12-08T01:50:46.348402+00:00"
 }

@@ -2,6 +2,41 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 56,
+   "title": "feat(rewards): flagship AI trust lens, positive-sum simulator, 6-node Swarm shield & Gate-0 contributions API",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/56",
+   "mergedAt": "2026-12-08T07:51:06Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 315,
+   "title": "feat(ce-kaizen): Curated Experiences closed-loop telemetry, /api/ce-kaizen & Gate-0 Airlock",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/315",
+   "mergedAt": "2026-12-08T07:37:01Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 363,
+   "title": "docs(swarm): Parallel Top-5 priorities, CE closed-loop Kaizen & Multi-Chain World-PoH spec",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/363",
+   "mergedAt": "2026-12-08T07:25:41Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 314,
+   "title": "feat(agent-mesh): Chain-480 agent discovery files & Code-is-Code AI prompt on /profile",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/314",
+   "mergedAt": "2026-12-08T07:16:41Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 362,
+   "title": "docs(swarm): codify agent discovery mesh & Code-is-Code flywheel",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/362",
+   "mergedAt": "2026-12-08T07:10:10Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 55,
    "title": "feat(mcp+trust): Streamable HTTP MCP server, .well-known agent mesh & Code-is-Code surface",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/55",
@@ -48,42 +83,7 @@
    "title": "chore(bridge): sync SWARM_TRUTH.json to verified 2026-12-08T05:12Z state",
    "url": "https://github.com/FluxNimbusAi/tanda/pull/357",
    "mergedAt": "2026-12-08T05:53:26Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 356,
-   "title": "docs(swarm): Two-Speed [SIG] communication law, 4-trigger Cloud-Wake matrix & Kaizen protocol",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/356",
-   "mergedAt": "2026-12-08T05:52:56Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 359,
-   "title": "docs(step4): C6 --mainnet census artifact  87 hits, line-level disposition (#358)",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/359",
-   "mergedAt": "2026-12-08T05:51:12Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 309,
-   "title": "feat(onboarding): World username standing lookup & Choose-Your-Own-Adventure (/try)",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/309",
-   "mergedAt": "2026-12-08T05:40:42Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 53,
-   "title": "feat(rewards): bidirectional World username + 0x lookup & adventure onboarding links",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/53",
-   "mergedAt": "2026-12-08T05:32:06Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 51,
-   "title": "fix(rewards+support): purge 0x0000...dEaD sample, persist wallet & add instant GitHub support ticket",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/51",
-   "mergedAt": "2026-12-08T04:59:24Z"
   }
  ],
- "generatedAt": "2026-12-08T07:07:55.055808+00:00"
+ "generatedAt": "2026-12-08T07:51:17.458411+00:00"
 }

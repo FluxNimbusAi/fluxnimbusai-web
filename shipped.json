@@ -2,6 +2,20 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 55,
+   "title": "feat(mcp+trust): Streamable HTTP MCP server, .well-known agent mesh & Code-is-Code surface",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/55",
+   "mergedAt": "2026-12-08T07:07:46Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 311,
+   "title": "feat(trust-bureau): peer lookup context, HBS give-and-take quota & pre-split counterparty check",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/311",
+   "mergedAt": "2026-12-08T06:53:16Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 54,
    "title": "feat(trust): launch TandaHBS Wallet Trust Bureau, KBB guidelines & HBS quota",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/54",
@@ -69,21 +83,7 @@
    "title": "fix(rewards+support): purge 0x0000...dEaD sample, persist wallet & add instant GitHub support ticket",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/51",
    "mergedAt": "2026-12-08T04:59:24Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 307,
-   "title": "fix(settlement+hbs): fix factory-era clone routing, escrow/action gating & Personal Standing Report",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/307",
-   "mergedAt": "2026-12-08T04:36:53Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 50,
-   "title": "feat(rewards+api): upgrade TandaHBS Personal Standing Report & wallet auto-load",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/50",
-   "mergedAt": "2026-12-08T04:29:00Z"
   }
  ],
- "generatedAt": "2026-12-08T06:37:16.486566+00:00"
+ "generatedAt": "2026-12-08T07:07:55.055808+00:00"
 }

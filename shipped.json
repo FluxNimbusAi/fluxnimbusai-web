@@ -1,6 +1,48 @@
 {
  "items": [
   {
+   "repo": "tanda",
+   "number": 365,
+   "title": "proof(480): stewardship closeout receipts  settled 0x5e04, refunded 0xcdcf, draft-closed 0x4095",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/365",
+   "mergedAt": "2026-12-08T12:54:30Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 317,
+   "title": "fix(billscreen): SettlementTimeline refund-terminal truth  Closed not stuck 1/4 (#316)",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/317",
+   "mergedAt": "2026-12-08T12:52:07Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 318,
+   "title": "feat(stewardship+arcade+qcfix): Chain-480 closeout hub, 3-level CYOA arcade & 10min QCFix loop",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/318",
+   "mergedAt": "2026-12-08T12:51:49Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 364,
+   "title": "[Docs] Add 10min QCFix round-robin protocol, Chain-480 open-bill closeouts, and 3-level CYOA arcade spec",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/364",
+   "mergedAt": "2026-12-08T12:34:21Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 360,
+   "title": "docs(swarm): codify Crown Jewel Smelling-Salts Gate & Digital World Growth Loop",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/360",
+   "mergedAt": "2026-12-08T09:55:09Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 313,
+   "title": "fix(ux): unblock M4-5 golden, align empty-expiry/degraded/CreateBillForm & fix #312 D1 refunded roster",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/313",
+   "mergedAt": "2026-12-08T09:55:02Z"
+  },
+  {
    "repo": "fluxnimbusai-web",
    "number": 57,
    "title": "fix(html): escape pattern character-class hyphen for /v validation & reserve OG aspect ratio",
@@ -41,49 +83,7 @@
    "title": "docs(swarm): codify agent discovery mesh & Code-is-Code flywheel",
    "url": "https://github.com/FluxNimbusAi/tanda/pull/362",
    "mergedAt": "2026-12-08T07:10:10Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 55,
-   "title": "feat(mcp+trust): Streamable HTTP MCP server, .well-known agent mesh & Code-is-Code surface",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/55",
-   "mergedAt": "2026-12-08T07:07:46Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 311,
-   "title": "feat(trust-bureau): peer lookup context, HBS give-and-take quota & pre-split counterparty check",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/311",
-   "mergedAt": "2026-12-08T06:53:16Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 54,
-   "title": "feat(trust): launch TandaHBS Wallet Trust Bureau, KBB guidelines & HBS quota",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/54",
-   "mergedAt": "2026-12-08T06:37:09Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 310,
-   "title": "fix(explorer): surface settled + 72h refunded bills when created_at is null and add show-all toggle",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/310",
-   "mergedAt": "2026-12-08T06:13:56Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 308,
-   "title": "fix(ux+rpc): preserve D1 refunded status, guide funded/expired BillScreen, and hydrate live HBS standing",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/308",
-   "mergedAt": "2026-12-08T06:02:46Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 52,
-   "title": "feat(support): add EN/ES/PT/ID i18n switcher and preserve live pulse dot",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/52",
-   "mergedAt": "2026-12-08T05:56:02Z"
   }
  ],
- "generatedAt": "2026-12-08T07:55:09.135682+00:00"
+ "generatedAt": "2026-12-08T12:54:45.671213+00:00"
 }

@@ -1,6 +1,20 @@
 {
  "items": [
   {
+   "repo": "fluxnimbusai-web",
+   "number": 59,
+   "title": "feat(mcp+hub): add 6th CYOA Quest card & tandabill_cyoa_quest_invite MCP tool",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/59",
+   "mergedAt": "2026-12-08T13:19:04Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 54,
+   "title": "feat(tester-funnel): link 3-level CYOA walkthrough from playground",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/54",
+   "mergedAt": "2026-12-08T13:17:36Z"
+  },
+  {
    "repo": "tanda",
    "number": 365,
    "title": "proof(480): stewardship closeout receipts  settled 0x5e04, refunded 0xcdcf, draft-closed 0x4095",
@@ -69,21 +83,7 @@
    "title": "docs(swarm): Parallel Top-5 priorities, CE closed-loop Kaizen & Multi-Chain World-PoH spec",
    "url": "https://github.com/FluxNimbusAi/tanda/pull/363",
    "mergedAt": "2026-12-08T07:25:41Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 314,
-   "title": "feat(agent-mesh): Chain-480 agent discovery files & Code-is-Code AI prompt on /profile",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/314",
-   "mergedAt": "2026-12-08T07:16:41Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 362,
-   "title": "docs(swarm): codify agent discovery mesh & Code-is-Code flywheel",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/362",
-   "mergedAt": "2026-12-08T07:10:10Z"
   }
  ],
- "generatedAt": "2026-12-08T12:54:45.671213+00:00"
+ "generatedAt": "2026-12-08T13:19:13.907902+00:00"
 }

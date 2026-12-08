@@ -1,6 +1,41 @@
 {
  "items": [
   {
+   "repo": "fluxnimbusai-web",
+   "number": 60,
+   "title": "feat(trust): elevate TandaHBS 6-chain Trust Score cornerstone & private IP",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/60",
+   "mergedAt": "2026-12-08T20:55:33Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 368,
+   "title": "docs(marketing): stage CYOA friendly-tester queue with 390x844 prod proof",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/368",
+   "mergedAt": "2026-12-08T19:42:00Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 326,
+   "title": "fix(bill): decode TandaBillV2 8-tuple settlements(0) so DF1 renders Settled not 72h rescue",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/326",
+   "mergedAt": "2026-12-08T19:34:58Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 373,
+   "title": "fix(portal+river): reconcile Step-6 5-entrypoint/signer truth & add Phase-1 River Shadow Ledger",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/373",
+   "mergedAt": "2026-12-08T18:17:29Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 325,
+   "title": "fix(ux): eliminate /bill browser Alchemy 400 + D1 refund mismatch and batch /api/usernames",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/325",
+   "mergedAt": "2026-12-08T17:59:58Z"
+  },
+  {
    "repo": "tandabill-website",
    "number": 55,
    "title": "fix(copy): clarify resolved vs settled hero and chip labels",
@@ -48,42 +83,7 @@
    "title": "fix(indexer): #366 chain-overlay composes refunded state for event-less Router self-rescues (Guru rank-1)",
    "url": "https://github.com/FluxNimbusAi/tanda/pull/370",
    "mergedAt": "2026-12-08T14:54:31Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 322,
-   "title": "feat(ux): contact-aware smart amount prefills, signed-in receipt clarity, and Explorer identity dossiers",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/322",
-   "mergedAt": "2026-12-08T14:49:37Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 353,
-   "title": "feat(river+portal): upgrade TANDA River v2.1 (Break A/B/C + FIFO/TWAP) & repin live app_d3f03e8b",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/353",
-   "mergedAt": "2026-12-08T14:27:45Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 369,
-   "title": "docs(bridge): Guru consult 2026-12-08  fleet priorities + Flux adjudication",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/369",
-   "mergedAt": "2026-12-08T14:25:56Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 319,
-   "title": "fix(ui,cyoa): restore Night Ledger active pills, step /try screens, and add 1-tap tester share",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/319",
-   "mergedAt": "2026-12-08T13:26:58Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 59,
-   "title": "feat(mcp+hub): add 6th CYOA Quest card & tandabill_cyoa_quest_invite MCP tool",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/59",
-   "mergedAt": "2026-12-08T13:19:04Z"
   }
  ],
- "generatedAt": "2026-12-08T16:47:18.520319+00:00"
+ "generatedAt": "2026-12-08T20:55:43.913702+00:00"
 }

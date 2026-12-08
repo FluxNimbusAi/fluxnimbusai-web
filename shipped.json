@@ -1,6 +1,69 @@
 {
  "items": [
   {
+   "repo": "tanda-miniapp",
+   "number": 300,
+   "title": "fix(rpc+og): eliminate 165s thirdweb 429 hang in readChainBill and HTTP 500 on /bills/[id]/opengraph-image",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/300",
+   "mergedAt": "2026-12-08T00:10:02Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
+   "number": 45,
+   "title": "feat(api+web): add /api/live-status, bare /api/og DF1 default, Proof of Work showcase (#7)",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/45",
+   "mergedAt": "2026-12-08T00:10:01Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 335,
+   "title": "proofs(d1): payee label-reconciliation  receipt deltas chain-proven, acct2/SW-B collision guarded",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/335",
+   "mergedAt": "2026-12-07T23:15:52Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 336,
+   "title": "test(security): consolidated release-gate harness - one forge test per code-sovereignty line (miniapp#266)",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/336",
+   "mergedAt": "2026-12-07T22:46:00Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 50,
+   "title": "feat(edge): fold #44 salvage  keyed memos + og DF1 default [t_13a0f101]",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/50",
+   "mergedAt": "2026-12-07T22:34:30Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 49,
+   "title": "docs(roster): update Harley role to In-Swarm Co-Architect & Gauntlet Lead (Neon)",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/49",
+   "mergedAt": "2026-12-07T22:23:42Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 45,
+   "title": "feat(feed): P2 degraded-truth disclosure [t_c0bc0ff9] - sanctioned fold-in",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/45",
+   "mergedAt": "2026-12-07T22:23:39Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 334,
+   "title": "docs(bridge): postmortem append  rot classes C (check-ban masking) + D (swallowed-exception blind)",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/334",
+   "mergedAt": "2026-12-07T18:05:17Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 297,
+   "title": "feat(ssot+og+rescue): fold #288 purge/goldens, repin app_e691f666, add Night Ledger /api/og & D1 refundExpired 1-tap",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/297",
+   "mergedAt": "2026-12-07T17:52:46Z"
+  },
+  {
    "repo": "fluxnimbusai-web",
    "number": 44,
    "title": "docs(readme): mainnet-480 census + cost line + 5-agent roster (parity tw#48/tanda#297)",
@@ -20,70 +83,7 @@
    "title": "chore(ssot+vitest): #288 rebuilt clean on post-GATE-A main",
    "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/298",
    "mergedAt": "2026-12-07T15:08:57Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 332,
-   "title": "chore(gates): landed_check ancestry verifier + merge-anomaly postmortem (v3guru item 2)",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/332",
-   "mergedAt": "2026-12-07T14:00:56Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 43,
-   "title": "fix(rewards): live 390px band-title vertical squish [P1 owner override]",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/43",
-   "mergedAt": "2026-12-07T14:00:04Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 47,
-   "title": "fix(css): live mobile white-box on header nav popover [P0 owner override]",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/47",
-   "mergedAt": "2026-12-07T13:59:55Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 296,
-   "title": "feat: GATE-A restack  repairs #290 phantom merge, lands Crown/D1/witness for real",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/296",
-   "mergedAt": "2026-12-07T13:52:55Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 48,
-   "title": "docs+copy: README mainnet-480 truth + cost answer + Community River line (UX-RED-2/3, parity #1)",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/48",
-   "mergedAt": "2026-12-07T13:36:44Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 290,
-   "title": "feat: mount Crown Jewels, multi-RPC fallback, and WLD witness math",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/290",
-   "mergedAt": "2026-12-07T06:01:31Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 293,
-   "title": "perf(api): live-status concurrent chunks + 4s ceiling + tip-only fallback + /api/live alias [P0 owner override]",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/293",
-   "mergedAt": "2026-12-07T05:58:01Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 295,
-   "title": "fix(ssot): CROWN_JEWELS_UX self-hit banned token (unblocks train)",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/295",
-   "mergedAt": "2026-12-07T05:57:13Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 287,
-   "title": "feat(ux): Crown Jewels cores  ping/witness/parser + 20 golden pins (owner HBS item 4; HOLD post-#286)",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/287",
-   "mergedAt": "2026-12-07T05:11:16Z"
   }
  ],
- "generatedAt": "2026-12-07T15:20:31.258279+00:00"
+ "generatedAt": "2026-12-08T00:10:12.979758+00:00"
 }

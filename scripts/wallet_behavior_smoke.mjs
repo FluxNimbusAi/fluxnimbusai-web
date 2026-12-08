@@ -60,6 +60,10 @@ await assert.rejects(
   assert.equal(res.metrics.bills_refunded, 1);
   assert.equal(res.anti_gaming.reset_delta_human_usdc, 200);
   assert.equal(res.anti_gaming.self_rescue_penalty, 0);
+  assert.equal(Array.isArray(res.standing_pillars), true);
+  assert.equal(res.standing_pillars.length, 5);
+  assert.equal(Array.isArray(res.next_steps), true);
+  assert.equal(res.governance?.proprietary_weights, true);
 }
 
 // 4. Founder neutrality exclusion
@@ -105,7 +109,17 @@ await assert.rejects(
   assert.match(body.error, /0x \+ 40 hex/);
 }
 
-// 6. Live Chain 480 integration probe (skip only if OFFLINE=1)
+// 6. Verify rewards/index.html auto-reads ?address= and includes proprietary governance pledge
+{
+  const fs = await import("node:fs");
+  const html = fs.readFileSync(new URL("../tandabill/rewards/index.html", import.meta.url), "utf8");
+  assert.match(html, /params\.get\("address"\)/);
+  assert.match(html, /r-pillars/);
+  assert.match(html, /r-next-steps/);
+  assert.match(html, /Proprietary/i);
+}
+
+// 7. Live Chain 480 integration probe (skip only if OFFLINE=1)
 if (process.env.OFFLINE !== "1") {
   const live = await inspectWalletBehavior("0x2cF606F6cA5a5159816AC3C55eed64c672e54a1b");
   assert.equal(live.chain_id, 480);
@@ -115,5 +129,5 @@ if (process.env.OFFLINE !== "1") {
   assert.equal(live.metrics.bills_refunded >= 1, true, "expected D1 normalized to refunded");
   console.log(`WALLET BEHAVIOR SMOKE GREEN (live B${live.preview_band === "B2" ? "2" : "1"} · settled=${live.metrics.bills_settled} · refunded=${live.metrics.bills_refunded} · counterparties=${live.metrics.distinct_counterparties} · tx480=${live.chain480_tx_count})`);
 } else {
-  console.log("WALLET BEHAVIOR SMOKE GREEN (offline unit suite 5/5)");
+  console.log("WALLET BEHAVIOR SMOKE GREEN (offline unit suite 6/6)");
 }

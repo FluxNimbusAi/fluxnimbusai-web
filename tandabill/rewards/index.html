@@ -172,6 +172,41 @@
   }
   .bill-list a { color:var(--orange); font-weight:600; text-decoration:none; }
   .bill-list a:hover { text-decoration:underline; }
+  .pillar-grid { display:grid; gap:10px; margin-top:14px; }
+  @media (min-width:600px) { .pillar-grid { grid-template-columns:repeat(2,1fr); } }
+  .pillar-card {
+    border:1px solid rgba(148,163,184,.2); border-radius:12px;
+    background:rgba(255,255,255,.025); padding:11px 13px;
+  }
+  .pillar-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px; font-size:13px; }
+  .pillar-head b { color:var(--text); }
+  .tier-badge {
+    border-radius:999px; font-size:11px; font-weight:700; padding:2px 8px;
+    border:1px solid rgba(148,163,184,.35); color:var(--dim);
+  }
+  .tier-badge.exemplary { border-color:rgba(77,226,168,.5); background:rgba(77,226,168,.12); color:var(--mint); }
+  .tier-badge.established { border-color:rgba(0,174,239,.45); background:rgba(0,174,239,.12); color:var(--zumba); }
+  .tier-badge.building { border-color:rgba(247,147,26,.45); background:rgba(247,147,26,.12); color:#ffd08a; }
+  progress.pillar-meter {
+    appearance:none; border:0 solid; overflow:clip; border-radius:1e5px;
+    inline-size:100%; block-size:6px; background:rgba(148,163,184,.18);
+  }
+  progress.pillar-meter::-webkit-progress-bar { background:transparent; }
+  progress.pillar-meter::-webkit-progress-value { background:var(--zumba); border-radius:1e5px; transition:inline-size .3s; }
+  progress.pillar-meter::-moz-progress-bar { background:var(--zumba); border-radius:1e5px; transition:inline-size .3s; }
+  .pillar-detail { font-size:12.5px; color:var(--dim); margin-top:6px; line-height:1.45; }
+  .next-steps-box {
+    border:1px solid rgba(0,174,239,.28); border-radius:12px;
+    background:rgba(0,174,239,.055); padding:12px 14px; margin-top:12px;
+  }
+  .next-steps-box h3 { font-size:13px; color:var(--zumba); text-transform:uppercase; letter-spacing:.05em; margin-bottom:6px; }
+  .next-steps-box ul { margin:0; padding-left:18px; display:grid; gap:5px; font-size:13.5px; color:var(--body); }
+  .gov-pledge {
+    margin-top:12px; padding:11px 13px; border-radius:12px;
+    border:1px solid rgba(255,62,138,.28); background:rgba(255,62,138,.05);
+    font-size:13px; color:var(--dim); line-height:1.5;
+  }
+  .gov-pledge b { color:var(--text); }
 
   /* Responsive container table (Modern Web Guidance) */
   .table-wrapper {
@@ -325,6 +360,7 @@
       <div class="readout-head">
         <span class="band-tag" id="r-band">Band 2 · steady hands (preview)</span>
         <span class="standing-pill" id="r-standing">Never banned · Bounded by receipts</span>
+        <span class="standing-pill" id="r-connected-badge" hidden>Personal TandaBill Wallet Loaded</span>
       </div>
       <p id="r-guidance">Loading live Chain-480 behavioral readback for 0x2cF6…4a1b…</p>
       <div class="mono-addr" id="r-addr">0x2cf606f6ca5a5159816ac3c55eed64c672e54a1b</div>
@@ -334,9 +370,12 @@
         <div class="stat-box"><small>Settled Circles</small><strong id="r-settled">3</strong></div>
         <div class="stat-box"><small>72h Self-Rescues</small><strong id="r-rescued">1 (0 penalty)</strong></div>
       </div>
+      <div class="pillar-grid" id="r-pillars" data-testid="r-pillars"></div>
+      <div class="next-steps-box" id="r-next-steps" data-testid="r-next-steps" hidden></div>
       <div class="proof-strip" id="r-reset-proof">
         <b>Start-Over-at-Zero Proof:</b> Fresh-wallet reset advantage is <b>0 USDC</b>. Starting over on a brand-new wallet gives only Band 1 (50 USDC) and forfeits earned standing.
       </div>
+      <p class="gov-pledge" id="r-governance" data-i18n="gov_pledge"><b>100% AI-Adjudicated Proprietary Formula:</b> Exact internal scoring weights stay proprietary under FluxNimbusAi stewardship to defeat gaming and unwarranted disputes. Careful Kaizen refinements protect honest earned standing with zero bait-and-switch.</p>
       <ul class="bill-list" id="r-bills"></ul>
     </div>
   </section>
@@ -697,7 +736,8 @@
         s4_title: "Contribute Openly · Core Keys Stay With FluxNimbusAi",
         s4_intro: "Anyone can contribute and receive transparent recognition, on-chain proof credit, and TandaHBS appreciation. At the same time, project security never leaves steward hands: anyone may propose, while FluxNimbusAi safeguards the core repositories and keys.",
         s5_title: "Biblical Ethics Principles &amp; Live Status Today",
-        s5_intro: "Every rule in TandaHBS and the Community River is designed to pass plain moral scrutiny and survive across 5 users or 5,000,000 users without insider advantages."
+        s5_intro: "Every rule in TandaHBS and the Community River is designed to pass plain moral scrutiny and survive across 5 users or 5,000,000 users without insider advantages.",
+        gov_pledge: "<b>100% AI-Adjudicated Proprietary Formula:</b> Exact internal scoring weights stay proprietary under FluxNimbusAi stewardship to defeat gaming and unwarranted disputes. Careful Kaizen refinements protect honest earned standing with zero bait-and-switch."
       },
       es: {
         nav_hub: "Centro TandaBill",
@@ -717,7 +757,8 @@
         s4_title: "Contribuye en Abierto · Claves Protegidas por FluxNimbusAi",
         s4_intro: "Cualquier persona puede aportar código, pruebas o mejoras y ganar crédito TandaHBS verificado. FluxNimbusAi conserva la custodia exclusiva de las claves centrales, los repositorios y las fusiones.",
         s5_title: "Principios Éticos Bíblicos y Estado Actual",
-        s5_intro: "Cada regla está diseñada con balanzas justas y transparencia para funcionar tanto con 5 personas como con 5,000,000 de usuarios sin privilegios ocultos."
+        s5_intro: "Cada regla está diseñada con balanzas justas y transparencia para funcionar tanto con 5 personas como con 5,000,000 de usuarios sin privilegios ocultos.",
+        gov_pledge: "<b>Fórmula Propietaria 100% Adjudicada por IA:</b> Los pesos matemáticos internos se mantienen reservados bajo custodia de FluxNimbusAi para evitar manipulaciones y disputas injustificadas. Los ajustes quirúrgicos Kaizen protegen el historial ganado sin cambios engañosos."
       },
       pt: {
         nav_hub: "Central TandaBill",
@@ -737,7 +778,8 @@
         s4_title: "Contribuição Aberta · Chaves Sob Custódia da FluxNimbusAi",
         s4_intro: "Qualquer pessoa pode enviar código, testes ou melhorias e receber crédito TandaHBS validado. A FluxNimbusAi mantém a posse exclusiva das chaves centrais, carteiras operacionais e aprovações.",
         s5_title: "Princípios Éticos Bíblicos e Estado Atual",
-        s5_intro: "Cada regra garante pesos justos, respeito aos novos participantes e sustentabilidade verificável de 5 a 5.000.000 de pessoas."
+        s5_intro: "Cada regra garante pesos justos, respeito aos novos participantes e sustentabilidade verificável de 5 a 5.000.000 de pessoas.",
+        gov_pledge: "<b>Fórmula Proprietária 100% Adjudicada por IA:</b> Os pesos matemáticos internos permanecem reservados sob custódia da FluxNimbusAi para impedir manipulações e disputas infundadas. Ajustes cirúrgicos Kaizen protegem o histórico honesto sem troca de regras."
       },
       id: {
         nav_hub: "Pusat TandaBill",
@@ -757,7 +799,8 @@
         s4_title: "Kontribusi Terbuka · Kunci Inti Dijaga FluxNimbusAi",
         s4_intro: "Siapa saja dapat mengirim kode, laporan kendala, atau bukti penggunaan untuk mendapat kredit TandaHBS terverifikasi. FluxNimbusAi memegang kendali penuh atas kunci inti, kode sumber utama, dan persetujuan rilis.",
         s5_title: "Prinsip Etika Alkitabiah &amp; Status Hari Ini",
-        s5_intro: "Setiap aturan dirancang dengan ukuran yang adil dan terbuka bagi 5 maupun 5.000.000 pengguna tanpa hak istimewa orang dalam."
+        s5_intro: "Setiap aturan dirancang dengan ukuran yang adil dan terbuka bagi 5 maupun 5.000.000 pengguna tanpa hak istimewa orang dalam.",
+        gov_pledge: "<b>Formula Pemilik 100% Diadili AI:</b> Bobot penilaian internal tetap dijaga tertutup di bawah pengelolaan FluxNimbusAi untuk mencegah manipulasi dan sengketa tidak berdasar. Pembaruan Kaizen menjaga reputasi jujur tanpa jebakan perubahan aturan."
       }
     };
 
@@ -804,14 +847,25 @@
     var connectBtn = document.getElementById("connect-wallet-btn");
     var rBand = document.getElementById("r-band");
     var rStanding = document.getElementById("r-standing");
+    var rConnectedBadge = document.getElementById("r-connected-badge");
     var rGuidance = document.getElementById("r-guidance");
     var rAddr = document.getElementById("r-addr");
     var rHuman = document.getElementById("r-human-cap");
     var rGuest = document.getElementById("r-guest-cap");
     var rSettled = document.getElementById("r-settled");
     var rRescued = document.getElementById("r-rescued");
+    var rPillars = document.getElementById("r-pillars");
+    var rNextSteps = document.getElementById("r-next-steps");
     var rResetProof = document.getElementById("r-reset-proof");
     var rBills = document.getElementById("r-bills");
+
+    var paramAddr = (params.get("address") || params.get("wallet") || "").trim();
+    if (/^0x[a-fA-F0-9]{40}$/.test(paramAddr)) {
+      walletInput.value = paramAddr;
+      var cWalletInit = document.getElementById("c-wallet");
+      if (cWalletInit && !cWalletInit.value) cWalletInit.value = paramAddr;
+      if (rConnectedBadge) rConnectedBadge.hidden = false;
+    }
 
     function renderWalletData(d) {
       rBand.textContent = d.band_title || "Band 1 · first trust";
@@ -823,6 +877,58 @@
       rSettled.textContent = String(d.metrics && d.metrics.bills_settled !== undefined ? d.metrics.bills_settled : 0) + " (" + String(d.metrics && d.metrics.distinct_counterparties !== undefined ? d.metrics.distinct_counterparties : 0) + " peers)";
       var rescuedCount = d.metrics && d.metrics.bills_refunded !== undefined ? d.metrics.bills_refunded : 0;
       rRescued.textContent = rescuedCount + " (0 penalty)";
+
+      if (rPillars) {
+        rPillars.innerHTML = "";
+        var pillars = Array.isArray(d.standing_pillars) ? d.standing_pillars : [];
+        pillars.forEach(function (p) {
+          var card = document.createElement("div");
+          card.className = "pillar-card";
+          var head = document.createElement("div");
+          head.className = "pillar-head";
+          var title = document.createElement("b");
+          title.textContent = p.label;
+          var badge = document.createElement("span");
+          var tierKey = String(p.tier || "Baseline").toLowerCase();
+          badge.className = "tier-badge " + tierKey;
+          badge.textContent = p.tier || "Baseline";
+          head.appendChild(title);
+          head.appendChild(badge);
+          var meter = document.createElement("progress");
+          meter.className = "pillar-meter";
+          meter.max = 100;
+          meter.value = typeof p.fill_pct === "number" ? p.fill_pct : 20;
+          meter.setAttribute("aria-label", p.label + " standing level");
+          var detail = document.createElement("p");
+          detail.className = "pillar-detail";
+          detail.textContent = p.detail || "";
+          card.appendChild(head);
+          card.appendChild(meter);
+          card.appendChild(detail);
+          rPillars.appendChild(card);
+        });
+      }
+
+      if (rNextSteps) {
+        var steps = Array.isArray(d.next_steps) ? d.next_steps : [];
+        if (steps.length) {
+          rNextSteps.hidden = false;
+          rNextSteps.innerHTML = "";
+          var h3 = document.createElement("h3");
+          h3.textContent = "How to Strengthen Your Standing Next";
+          var ul = document.createElement("ul");
+          steps.forEach(function (st) {
+            var li = document.createElement("li");
+            li.textContent = st;
+            ul.appendChild(li);
+          });
+          rNextSteps.appendChild(h3);
+          rNextSteps.appendChild(ul);
+        } else {
+          rNextSteps.hidden = true;
+        }
+      }
+
       rResetProof.innerHTML = "<b>Start-Over-at-Zero Proof:</b> Fresh-wallet reset advantage is <b>0 USDC</b>. " + (d.anti_gaming && d.anti_gaming.math_note ? d.anti_gaming.math_note : "");
       rBills.innerHTML = "";
       var bills = Array.isArray(d.recent_bills) ? d.recent_bills : [];
@@ -866,6 +972,7 @@
       dirtyMap.set(walletInput, { touched: true, committed: true });
       syncFieldAria(walletInput, true);
       if (walletInput.checkValidity()) {
+        if (rConnectedBadge) rConnectedBadge.hidden = true;
         runLookup(val);
       }
     });
@@ -874,6 +981,7 @@
       btn.addEventListener("click", function () {
         var addr = btn.getAttribute("data-preset");
         walletInput.value = addr;
+        if (rConnectedBadge) rConnectedBadge.hidden = true;
         dirtyMap.set(walletInput, { touched: true, committed: true });
         syncFieldAria(walletInput, false);
         runLookup(addr);
@@ -900,6 +1008,7 @@
             walletInput.value = acct;
             var contribWallet = document.getElementById("c-wallet");
             if (contribWallet && !contribWallet.value) contribWallet.value = acct;
+            if (rConnectedBadge) rConnectedBadge.hidden = false;
             dirtyMap.set(walletInput, { touched: true, committed: true });
             syncFieldAria(walletInput, false);
             runLookup(acct);

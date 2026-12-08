@@ -166,10 +166,11 @@
       <span class="crown-pill">6 Chains · $0 Expensive APIs · HBR Ethics</span>
     </div>
     <p class="sub">TandaHBS Trust Score — Multi-Chain Behavioral Wallet Scan</p>
-    <p class="desc">Scan any World <code>@username</code> or <code>0x</code> wallet across World Chain, Ethereum, Base, Arbitrum, OP Mainnet, and Polygon. Zero activity starts calm at <strong>New</strong>; real history resolves into <strong>Normal Use</strong>, <strong>Contribution Use</strong>, or <strong>Caution</strong> indicators. Scoring formulas stay private proprietary IP to defeat gaming.</p>
+    <p class="desc">Scan any World <code>@username</code> or <code>0x</code> wallet across World Chain, Ethereum, Base, Arbitrum, OP Mainnet, and Polygon. Scores split into <strong>Part I Independent Multi-Chain Wallet Usage</strong> (4 subcategories) + <strong>Part II TandaBill Cooperative Activity</strong> (4 subcategories) synthesized for internal <code>$TANDA</code> rewards. Zero activity starts calm at <strong>New</strong>; formulas stay private proprietary IP.</p>
 
     <div class="scan-presets">
       <button type="button" class="scan-chip home-preset" data-q="0x2cF606F6cA5a5159816AC3C55eed64c672e54a1b">Active Contributor</button>
+      <button type="button" class="scan-chip home-preset" data-q="0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045">Multi-Chain Veteran</button>
       <button type="button" class="scan-chip home-preset" data-q="0x0000000000000000000000000000000000000001">New · Zero Activity</button>
       <button type="button" class="scan-chip home-preset" data-q="@d3b0m3n">Founder Neutral (@d3b0m3n)</button>
       <button type="button" class="scan-chip home-preset" data-q="0x07fbbf42c9ab4c400932ff46ae6565f3d92f2142">Caution Sample</button>
@@ -362,24 +363,32 @@
 
   function renderScan(d) {
     var ts = d.trust_score || {};
+    var tp = d.two_part_score || {};
+    var ir = d.internal_hbs_rewards || {};
+    var p1 = tp.part1_wallet_usage || {};
+    var p2 = tp.part2_tandabill_usage || {};
     var scoreVal = typeof ts.score_100 === "number" ? ts.score_100 : 50;
-    var band = ts.band || d.preview_band || "B1";
+    var p1Val = typeof p1.score_100 === "number" ? p1.score_100 : scoreVal;
+    var p2Val = typeof p2.score_100 === "number" ? p2.score_100 : 50;
+    var irVal = typeof ir.composite_score_100 === "number" ? ir.composite_score_100 : scoreVal;
+    var band = ir.internal_band || ts.band || d.preview_band || "B1";
     var cls = ts.classification || "new";
     var clsLabel = ts.classification_label || "New · Zero Activity";
     var g = d.fair_escrow_guideline_usdc || {};
     var caps = d.caps_usdc || { human: 50, bistander: 25 };
 
-    scoreEl.textContent = "Trust Score " + scoreVal + "/100 · " + band + " (Human " + (g.verified_human_usdc || caps.human) + " USDC cap)";
+    scoreEl.textContent = "Part I Wallet " + p1Val + "/100 · Part II Coop " + p2Val + "/100 · $TANDA " + irVal + "/100 (" + band + " · " + (g.verified_human_usdc || caps.human) + " USDC cap)";
     clsEl.className = "cls-pill" + (cls === "risky_caution" ? " caution" : cls === "contribution_use" ? " contrib" : "");
     clsEl.textContent = clsLabel;
-    verdictEl.textContent = g.comfort_verdict || d.guidance || "";
+    verdictEl.textContent = (g.comfort_verdict || d.guidance || "") + (ir.synthesis_note ? " — " + ir.synthesis_note : "");
 
     chainsEl.innerHTML = "";
     var nets = Array.isArray(d.multichain_scan && d.multichain_scan.networks) ? d.multichain_scan.networks : [];
     nets.forEach(function (n) {
       var pill = document.createElement("span");
       pill.className = "chain-pill" + (n.active ? " on" : "");
-      pill.textContent = n.name + ": " + (n.eip7702_delegated ? "7702 Caution" : n.active ? n.tx_tier : "0 tx");
+      var suffix = n.eip7702_delegated ? "7702 Caution" : n.active ? ((typeof n.tx_count === "number" ? n.tx_count.toLocaleString("en-US") + " tx" : n.tx_tier) + (typeof n.usdc_balance === "number" && n.usdc_balance >= 0.01 ? " · " + n.usdc_balance.toLocaleString("en-US") + " USDC" : "")) : "0 tx";
+      pill.textContent = n.name + ": " + suffix;
       chainsEl.appendChild(pill);
     });
 

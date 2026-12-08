@@ -335,6 +335,32 @@
     border:1px solid rgba(0,174,239,.28); border-radius:14px;
     background:rgba(0,174,239,.05); padding:14px; margin-top:14px;
   }
+  .twopart-grid { display:grid; gap:12px; margin:12px 0; min-width:0; }
+  @media (min-width:600px) { .twopart-grid { grid-template-columns:repeat(2,1fr); } }
+  .twopart-card {
+    border:1px solid rgba(0,174,239,.26); border-radius:14px;
+    background:rgba(255,255,255,.025); padding:14px; min-width:0; display:grid; gap:10px; align-content:start;
+  }
+  .twopart-card.part2 { border-color:rgba(255,62,138,.28); }
+  .twopart-head { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; }
+  .twopart-head small { display:block; font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--dim); }
+  .twopart-head strong { display:block; font-size:15px; color:var(--text); }
+  .twopart-score { font:800 22px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; color:var(--zumba); white-space:nowrap; }
+  .twopart-card.part2 .twopart-score { color:var(--mint); }
+  .subscore-list { display:grid; gap:9px; }
+  .subscore-item { display:grid; gap:4px; }
+  .subscore-meta { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:12.5px; }
+  .subscore-meta b { color:var(--text); font-weight:600; }
+  .subscore-meta span { color:var(--dim); font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:12px; }
+  .subscore-detail { font-size:11.5px; color:var(--dim); line-height:1.35; }
+  .internal-hbs-banner {
+    border:1px solid rgba(247,147,26,.38); border-radius:14px;
+    background:linear-gradient(155deg, rgba(247,147,26,.09), rgba(0,174,239,.05));
+    padding:13px 15px; margin:10px 0 14px; display:grid; gap:8px;
+  }
+  .internal-hbs-top { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; }
+  .internal-hbs-pills { display:flex; flex-wrap:wrap; gap:6px; font-size:12px; color:var(--body); }
+  .internal-hbs-pills span { padding:3px 9px; border-radius:999px; border:1px solid rgba(247,147,26,.35); background:rgba(10,14,20,.55); }
 
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior:auto; }
@@ -417,6 +443,7 @@
 
     <div class="btn-row">
       <button type="button" class="btn ghost sm preset-btn" data-preset="0x2cF606F6cA5a5159816AC3C55eed64c672e54a1b">Contribution Use (0x2cF6…4a1b)</button>
+      <button type="button" class="btn ghost sm preset-btn" data-preset="0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045">Multi-Chain Veteran</button>
       <button type="button" class="btn ghost sm preset-btn" data-preset="@d3b0m3n">Founder Neutral (@d3b0m3n)</button>
       <button type="button" class="btn ghost sm preset-btn" data-preset="0x0000000000000000000000000000000000000001">New · Zero Activity (B1)</button>
       <button type="button" class="btn ghost sm preset-btn" data-preset="0x07fbbf42c9ab4c400932ff46ae6565f3d92f2142">Caution · Risk Sample</button>
@@ -491,6 +518,47 @@
         </div>
         <div class="mono-addr" id="rep-subject-line">0x2cf606f6ca5a5159816ac3c55eed64c672e54a1b</div>
         <p id="rep-guidance" style="margin-top:6px;margin-bottom:0;font-size:14.5px;">Scanning 6 blockchains under sovereign HBR Ethics…</p>
+      </div>
+    </div>
+
+    <div class="twopart-grid" id="rep-twopart-grid" data-testid="rep-twopart-grid">
+      <div class="twopart-card part1">
+        <div class="twopart-head">
+          <div>
+            <small>Part I · Independent of TandaBill</small>
+            <strong>All-Time Multi-Chain Wallet Trust</strong>
+          </div>
+          <span class="twopart-score" id="rep-p1-score">50/100</span>
+        </div>
+        <div class="subscore-list" id="rep-p1-subs"></div>
+      </div>
+      <div class="twopart-card part2">
+        <div class="twopart-head">
+          <div>
+            <small id="rep-p2-status">Part II · Uninitiated on Chain 480</small>
+            <strong>TandaBill App Cooperative Activity</strong>
+          </div>
+          <span class="twopart-score" id="rep-p2-score">50/100</span>
+        </div>
+        <div class="subscore-list" id="rep-p2-subs"></div>
+      </div>
+    </div>
+
+    <div class="internal-hbs-banner" id="rep-internal-hbs" data-testid="rep-internal-hbs">
+      <div class="internal-hbs-top">
+        <div>
+          <small style="display:block;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:#ffd08a;">Internal $TANDA HBS Rewards Index (Part I + Part II)</small>
+          <strong id="rep-ir-headline" style="font-size:15.5px;color:var(--text);">Composite 50/100 · Band 1</strong>
+        </div>
+        <a class="btn sm ghost" href="/tandabill/rewards/" style="min-height:36px;">Open $TANDA Rewards →</a>
+      </div>
+      <div id="rep-ir-note" style="font-size:13px;color:var(--body);line-height:1.45;">Evaluating multi-chain independence &amp; Chain-480 Proof-of-Human conservation…</div>
+      <div class="internal-hbs-pills" id="rep-ir-pills">
+        <span>1.0× Verified Human</span>
+        <span>0.4× Guest / BiStander</span>
+        <span>0.15× Sponsored HBA</span>
+        <span>0.0× Standalone Bot</span>
+        <span>Value Out &lt; Value In (α=2.4)</span>
       </div>
     </div>
 
@@ -858,6 +926,14 @@ Impl: 0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a</div>
     var repSubjectLine = document.getElementById("rep-subject-line");
     var repGuidance = document.getElementById("rep-guidance");
 
+    var repP1Score = document.getElementById("rep-p1-score");
+    var repP1Subs = document.getElementById("rep-p1-subs");
+    var repP2Status = document.getElementById("rep-p2-status");
+    var repP2Score = document.getElementById("rep-p2-score");
+    var repP2Subs = document.getElementById("rep-p2-subs");
+    var repIrHeadline = document.getElementById("rep-ir-headline");
+    var repIrNote = document.getElementById("rep-ir-note");
+
     var repMultichainGrid = document.getElementById("rep-multichain-grid");
     var repCautionBox = document.getElementById("rep-caution-box");
     var repIndTitle = document.getElementById("rep-ind-title");
@@ -912,6 +988,37 @@ Impl: 0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a</div>
         "</strong> (" + tierLabel + ")";
     }
 
+    function renderSubcategoryList(container, items) {
+      container.innerHTML = "";
+      (Array.isArray(items) ? items : []).forEach(function (sub) {
+        var wrap = document.createElement("div");
+        wrap.className = "subscore-item";
+        var meta = document.createElement("div");
+        meta.className = "subscore-meta";
+        var lbl = document.createElement("b");
+        lbl.textContent = sub.label;
+        var val = document.createElement("span");
+        val.textContent = String(sub.score_100) + "/100 · " + (sub.tier || "Baseline");
+        meta.appendChild(lbl);
+        meta.appendChild(val);
+
+        var bar = document.createElement("progress");
+        bar.className = "pillar-meter";
+        bar.max = 100;
+        bar.value = typeof sub.score_100 === "number" ? sub.score_100 : 50;
+        bar.setAttribute("aria-label", sub.label + " subscore");
+
+        var det = document.createElement("div");
+        det.className = "subscore-detail";
+        det.textContent = sub.detail || "";
+
+        wrap.appendChild(meta);
+        wrap.appendChild(bar);
+        wrap.appendChild(det);
+        container.appendChild(wrap);
+      });
+    }
+
     function renderReport(d) {
       currentData = d;
       quota429Box.hidden = true;
@@ -939,6 +1046,30 @@ Impl: 0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a</div>
       repSubjectLine.textContent = (d.world_handle ? d.world_handle + " · " : "") + (d.address || "");
       repGuidance.textContent = d.guidance || "";
 
+      var tp = d.two_part_score || {};
+      var p1 = tp.part1_wallet_usage || {};
+      var p2 = tp.part2_tandabill_usage || {};
+      var ir = d.internal_hbs_rewards || {};
+      repP1Score.textContent = String(p1.score_100 !== undefined ? p1.score_100 : scoreVal) + "/100";
+      renderSubcategoryList(repP1Subs, p1.subcategories || []);
+      repP2Status.textContent =
+        p2.status === "active"
+          ? "Part II · Active on Chain 480"
+          : p2.status === "founder_excluded"
+            ? "Part II · Founder Excluded Baseline"
+            : "Part II · Uninitiated on Chain 480";
+      repP2Score.textContent = String(p2.score_100 !== undefined ? p2.score_100 : 50) + "/100";
+      renderSubcategoryList(repP2Subs, p2.subcategories || []);
+      repIrHeadline.textContent =
+        "Composite " +
+        String(ir.composite_score_100 !== undefined ? ir.composite_score_100 : scoreVal) +
+        "/100 · " +
+        String(ir.internal_band || bandId) +
+        " (" +
+        String(ir.river_status || "b1_poh_gate_required").replace(/_/g, " ") +
+        ")";
+      repIrNote.textContent = ir.synthesis_note || "";
+
       // Render 6-Chain Footprint Grid
       repMultichainGrid.innerHTML = "";
       (Array.isArray(mc.networks) ? mc.networks : []).forEach(function (n) {
@@ -949,12 +1080,16 @@ Impl: 0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a</div>
         var nm = document.createElement("strong");
         nm.textContent = n.name;
         var st = document.createElement("span");
+        var extras = [];
+        if (typeof n.tx_count === "number" && n.tx_count > 0) extras.push(n.tx_count.toLocaleString("en-US") + " tx");
+        if (typeof n.usdc_balance === "number" && n.usdc_balance >= 0.01) extras.push(n.usdc_balance.toLocaleString("en-US") + " USDC");
+        if (typeof n.wld_balance === "number" && n.wld_balance >= 0.01) extras.push(n.wld_balance.toLocaleString("en-US") + " WLD");
         st.textContent = n.eip7702_delegated
           ? "EIP-7702 Caution"
           : !n.reachable
             ? "Offline fallback"
             : n.active
-              ? "Active (" + n.tx_tier + ")"
+              ? extras.length > 0 ? extras.join(" · ") : "Active (" + n.tx_tier + ")"
               : "0 tx (New/Quiet)";
         box.appendChild(role);
         box.appendChild(nm);

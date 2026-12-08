@@ -350,7 +350,47 @@ await assert.rejects(
   assert.equal(burnerRes.trust_score.classification, "risky_caution");
   assert.equal(burnerRes.caution_indicators.some((c) => c.id === "swept_burner_posture"), true);
 
-  for (const sample of [normalRes, dustRes, eip7702Res, burnerRes]) {
+  assert.equal(normalRes.two_part_score.independent_of_tandabill, true);
+  assert.equal(normalRes.two_part_score.part1_wallet_usage.subcategories.length, 4);
+  assert.equal(normalRes.two_part_score.part2_tandabill_usage.subcategories.length, 4);
+  assert.equal(normalRes.two_part_score.part2_tandabill_usage.status, "uninitiated");
+  assert.equal(normalRes.internal_hbs_rewards.poh_non_bypass_enforced, true);
+  assert.equal(normalRes.internal_hbs_rewards.internal_band, "B1");
+  assert.equal(normalRes.internal_hbs_rewards.earn_to_burn_bound, 2.4);
+
+  // Seasoned Multi-Chain Veteran with 0 TandaBill bills earns 75+ Independent Trust Score while PoH stays B1
+  const vetRes = await inspectWalletBehavior("0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045", {
+    fetch: async (url) => {
+      const s = String(url);
+      if (s.includes("usernames.worldcoin.org")) return jsonResp([]);
+      if (s.includes("bills-for")) return jsonResp({ bills: [] });
+      if (s.includes("worldchain")) {
+        return jsonResp([
+          { jsonrpc: "2.0", id: 1, result: "0x2a" },
+          { jsonrpc: "2.0", id: 2, result: "0x" },
+          { jsonrpc: "2.0", id: 3, result: "0xde0b6b3a7640000" },
+          { jsonrpc: "2.0", id: 4, result: "0x5f5e100" },
+          { jsonrpc: "2.0", id: 5, result: "0xde0b6b3a7640000" },
+          { jsonrpc: "2.0", id: 6, result: "0x10" },
+          { jsonrpc: "2.0", id: 7, result: "0x20" },
+        ]);
+      }
+      return jsonResp([
+        { jsonrpc: "2.0", id: 1, result: "0x1f4" },
+        { jsonrpc: "2.0", id: 2, result: "0x" },
+        { jsonrpc: "2.0", id: 3, result: "0xde0b6b3a7640000" },
+        { jsonrpc: "2.0", id: 4, result: "0x5f5e100" },
+      ]);
+    },
+  });
+  assert.equal(vetRes.trust_score.classification, "normal_use");
+  assert.equal(vetRes.trust_score.independent_of_tandabill, true);
+  assert.ok(vetRes.trust_score.score_100 >= 75, `expected veteran score >=75, got ${vetRes.trust_score.score_100}`);
+  assert.equal(vetRes.two_part_score.part2_tandabill_usage.status, "uninitiated");
+  assert.equal(vetRes.preview_band, "B1");
+  assert.equal(vetRes.internal_hbs_rewards.poh_non_bypass_enforced, true);
+
+  for (const sample of [normalRes, vetRes, dustRes, eip7702Res, burnerRes]) {
     const serialized = JSON.stringify(sample);
     for (const secretKey of [
       "risk_deductions",
@@ -358,6 +398,12 @@ await assert.rejects(
       "multichain_tx_log_scale",
       "settlement_log_weight",
       "TANDAHBS_PROPRIETARY_PROFILE",
+      "part1_subweights",
+      "part1_params",
+      "part2_subweights",
+      "part2_params",
+      "internal_composite_weights",
+      "class_weights",
     ]) {
       assert.equal(serialized.includes(secretKey), false, `IP parameter leaked: ${secretKey}`);
     }

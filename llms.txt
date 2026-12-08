@@ -24,6 +24,7 @@
 - **OpenAPI 3.1 Spec:** https://fluxnimbusai.com/openapi.json
 - **REST Endpoint:** `GET https://fluxnimbusai.com/api/wallet-behavior?address=<@handle_or_0x>`
 - **Shareable 1200x630 Trust Badge:** `GET https://fluxnimbusai.com/api/trust-og?q=<@handle_or_0x>`
+- **Sovereign Gate-0 Contribution Airlock:** `GET` / `POST https://fluxnimbusai.com/api/contributions` (5/day, `immediate_hbs_points: 0`)
 
 ## Human Pages
 - **Wallet Trust Bureau UI:** https://fluxnimbusai.com/tandabill/trust/

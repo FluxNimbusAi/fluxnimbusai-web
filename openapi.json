@@ -77,6 +77,34 @@
         }
       }
     },
+    "/api/contributions": {
+      "get": {
+        "operationId": "getContributionsSummary",
+        "summary": "Read 6-node Swarm defense posture, 5-ring Airlock summary, and shipped Kaizen loops",
+        "responses": {
+          "200": {
+            "description": "Sovereign Swarm summary & Kaizen ledger digest",
+            "content": { "application/json": { "schema": { "type": "object" } } }
+          }
+        }
+      },
+      "post": {
+        "operationId": "submitContributionGate0",
+        "summary": "Submit UX friction report, Chain-480 proof, or contribution packet through Gate-0 Sovereign Airlock",
+        "description": "Screens prompt injections (422) and key/custody/band-bribe requests (403), dedupes SHA-256 receipts, enforces 5/day limit (429), and sets immediate_hbs_points=0.",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "type": "object" } } }
+        },
+        "responses": {
+          "200": { "description": "Verified Gate-0 intake receipt (tanda-contributions/v1)" },
+          "400": { "description": "Invalid payload bounds" },
+          "403": { "description": "KEY_CUSTODY_BOUNDARY_DENY" },
+          "422": { "description": "PROMPT_INJECTION_QUARANTINE" },
+          "429": { "description": "contrib_daily_limit_reached (5/day caller cap)" }
+        }
+      }
+    },
     "/mcp": {
       "post": {
         "operationId": "mcpJsonRpc",

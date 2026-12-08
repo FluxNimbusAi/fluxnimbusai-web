@@ -55,6 +55,18 @@ const CODE_IS_CODE_PROOF = {
   contracts_chain_480: CANONICAL_CONTRACTS,
   canonical_band_caps_usdc: CANONICAL_BAND_CAPS_USDC,
   daily_lookup_limits: DAILY_LOOKUP_LIMITS,
+  one_seat_law: {
+    seat_root: "World Chain (480) Proof of Human",
+    seats_per_human: 1,
+    present_momentum_over_past: true,
+    comeback_arc_enabled: true,
+    only_gameable_by_adding_contribution: true,
+  },
+  sovereign_swarm_defense: {
+    team_nodes: ["Flux", "Nimbus", "Xixi", "Harley", "Aeye", "V3Guru"],
+    core_custody_owner: "FluxNimbusAi",
+    gate0_airlock_endpoint: "https://fluxnimbusai.com/api/contributions",
+  },
 };
 
 export const TOOLS = [

@@ -1,6 +1,34 @@
 {
  "items": [
   {
+   "repo": "tandabill-website",
+   "number": 56,
+   "title": "[Kaizen] feat(seo+trust): add robots.txt, sitemap.xml, and TandaHBS Trust Score links",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/56",
+   "mergedAt": "2026-12-08T23:50:17Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
+   "number": 66,
+   "title": "[Kaizen] feat(trust): wire Trust Bureau ?to= handoff into Create Escrow",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/66",
+   "mergedAt": "2026-12-08T23:50:12Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 332,
+   "title": "[Kaizen] feat(trust+seo): wire ?to=&amount= CreateBillForm prefill, HbsTrustCard CTA & robots/sitemap",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/332",
+   "mergedAt": "2026-12-08T23:50:06Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 331,
+   "title": "feat(showcase): empty prompt, @samaltman & vitalik.eth caution benchmark",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/331",
+   "mergedAt": "2026-12-08T22:20:06Z"
+  },
+  {
    "repo": "fluxnimbusai-web",
    "number": 65,
    "title": "feat(trust): empty prompt, @samaltman & vitalik.eth benchmark, public-sink rule",
@@ -55,35 +83,7 @@
    "title": "feat(trust): elevate TandaHBS 6-chain Trust Score cornerstone & private IP",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/60",
    "mergedAt": "2026-12-08T20:55:33Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 368,
-   "title": "docs(marketing): stage CYOA friendly-tester queue with 390x844 prod proof",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/368",
-   "mergedAt": "2026-12-08T19:42:00Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 326,
-   "title": "fix(bill): decode TandaBillV2 8-tuple settlements(0) so DF1 renders Settled not 72h rescue",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/326",
-   "mergedAt": "2026-12-08T19:34:58Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 373,
-   "title": "fix(portal+river): reconcile Step-6 5-entrypoint/signer truth & add Phase-1 River Shadow Ledger",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/373",
-   "mergedAt": "2026-12-08T18:17:29Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 325,
-   "title": "fix(ux): eliminate /bill browser Alchemy 400 + D1 refund mismatch and batch /api/usernames",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/325",
-   "mergedAt": "2026-12-08T17:59:58Z"
   }
  ],
- "generatedAt": "2026-12-08T22:12:32.843684+00:00"
+ "generatedAt": "2026-12-08T23:50:21.735177+00:00"
 }

@@ -207,6 +207,13 @@
     font-size:13px; color:var(--dim); line-height:1.5;
   }
   .gov-pledge b { color:var(--text); }
+  .adventure-strip {
+    margin-top:14px; padding:14px 16px; border-radius:14px;
+    border:1px solid rgba(0,174,239,.35);
+    background:linear-gradient(155deg, rgba(0,174,239,.09), rgba(255,62,138,.05));
+  }
+  .adventure-strip h3 { font-size:15px; color:var(--text); margin-bottom:4px; }
+  .adventure-strip p { font-size:13.5px; color:var(--body); margin-bottom:10px; }
 
   /* Responsive container table (Modern Web Guidance) */
   .table-wrapper {
@@ -323,20 +330,20 @@
   <!-- SECTION 1: LIVE WALLET BEHAVIOR LENS -->
   <section class="card" id="wallet-lens" data-testid="wallet-lens">
     <h2><i>1.</i> <span data-i18n="s1_title">Live Chain-480 Wallet Behavior Lens</span></h2>
-    <p class="plain" data-i18n="s1_intro">Inspect how a connected wallet or any public 0x address appears under TandaHBS. Read-only Chain-480 inspection requests zero signatures, bans nobody, and bounds thin or poor history to Band 1 until positive receipts arrive.</p>
+    <p class="plain" data-i18n="s1_intro">Inspect any connected wallet, World @username, or public 0x address under TandaHBS. Read-only Chain-480 inspection requests zero signatures, bans nobody, and bounds thin or poor history to Band 1 until positive receipts arrive.</p>
 
     <div class="btn-row">
       <button type="button" class="btn" id="connect-wallet-btn" data-testid="connect-wallet-btn" data-i18n="btn_connect">Connect Wallet (Read-Only · Zero Signatures)</button>
       <button type="button" class="btn ghost sm preset-btn" data-preset="0x2cF606F6cA5a5159816AC3C55eed64c672e54a1b" data-testid="preset-active">Active Circle (0x2cF6…4a1b)</button>
       <button type="button" class="btn ghost sm preset-btn" data-preset="0x0000000000000000000000000000000000000001" data-testid="preset-fresh">New Wallet Sample (Band 1)</button>
-      <button type="button" class="btn ghost sm preset-btn" data-preset="0xb3d6c7745d84bcd845dbbc996994fe698dd171f8" data-testid="preset-founder">Founder Neutrality (0xb3d6…71f8)</button>
+      <button type="button" class="btn ghost sm preset-btn" data-preset="@d3b0m3n" data-testid="preset-founder">Founder Neutrality (@d3b0m3n)</button>
     </div>
 
     <form id="inspect-form" novalidate>
       <div class="field inline-form">
         <div>
-          <label for="wallet-input" data-i18n="lbl_addr">Inspect any World Chain (480) address</label>
-          <span id="wallet-hint" class="hint" data-i18n="hint_addr">Format: 0x followed by 40 hex characters (no private keys or signatures)</span>
+          <label for="wallet-input" data-i18n="lbl_addr">Inspect any World @username or World Chain (480) address</label>
+          <span id="wallet-hint" class="hint" data-i18n="hint_addr">Enter a World @username (e.g. @d3b0m3n) or a 0x address (no private keys or signatures)</span>
           <input
             id="wallet-input"
             name="wallet"
@@ -345,12 +352,13 @@
             autocomplete="off"
             spellcheck="false"
             required
-            pattern="^0x[a-fA-F0-9]{40}$"
+            placeholder="@username or 0x..."
+            pattern="^(0x[a-fA-F0-9]{40}|@?[a-zA-Z0-9][a-zA-Z0-9_.-]{0,31})$"
             aria-describedby="wallet-hint"
             data-error="wallet-error"
             value="0x2cF606F6cA5a5159816AC3C55eed64c672e54a1b"
           >
-          <div id="wallet-error" class="error-msg" role="alert"><span role="img" aria-label="Error">❌</span> Enter a valid 42-character address starting with 0x.</div>
+          <div id="wallet-error" class="error-msg" role="alert"><span role="img" aria-label="Error">❌</span> Enter a World @username (like @d3b0m3n) or a 42-character 0x address.</div>
         </div>
         <button type="submit" class="btn ghost" id="inspect-btn" data-testid="inspect-btn" data-i18n="btn_inspect">Inspect Behavior</button>
       </div>
@@ -377,6 +385,15 @@
       </div>
       <p class="gov-pledge" id="r-governance" data-i18n="gov_pledge"><b>100% AI-Adjudicated Proprietary Formula:</b> Exact internal scoring weights stay proprietary under FluxNimbusAi stewardship to defeat gaming and unwarranted disputes. Careful Kaizen refinements protect honest earned standing with zero bait-and-switch.</p>
       <ul class="bill-list" id="r-bills"></ul>
+    </div>
+
+    <div class="adventure-strip" data-testid="rewards-adventure-strip">
+      <h3 data-i18n="adv_title">New to TandaBill? Choose Your Own Interactive Adventure</h3>
+      <p data-i18n="adv_body">Humans and good bots welcome: run a 60-second realistic split walkthrough, try an unscammable 0.01 USDC-share starter split ($0.00 protocol fee), or explore the 5-chapter Epic Journey and share Kaizen feedback.</p>
+      <div class="btn-row">
+        <a class="btn sm" href="https://app.tandabill.world/try?track=quick" target="_blank" rel="noopener" data-testid="adv-quick-link" data-i18n="adv_quick">I'm Interested · Show Me More (60s)</a>
+        <a class="btn ghost sm" href="https://app.tandabill.world/try?track=epic" target="_blank" rel="noopener" data-testid="adv-epic-link" data-i18n="adv_epic">Epic Journey &amp; 0.01 USDC Practice</a>
+      </div>
     </div>
   </section>
 
@@ -512,19 +529,19 @@
       </div>
 
       <div class="field">
-        <label for="c-wallet">Contributor Wallet Address (optional)</label>
-        <span id="c-wallet-hint" class="hint">Optional: 42-character 0x address if you want verified credit linked later</span>
+        <label for="c-wallet">Contributor World @username or Wallet (optional)</label>
+        <span id="c-wallet-hint" class="hint">Optional: World @username or 42-character 0x address if you want verified credit linked later</span>
         <input
           id="c-wallet"
           type="text"
           autocomplete="off"
           spellcheck="false"
-          pattern="^0x[a-fA-F0-9]{40}$"
-          placeholder="0x..."
+          pattern="^(0x[a-fA-F0-9]{40}|@?[a-zA-Z0-9][a-zA-Z0-9_.-]{0,31})$"
+          placeholder="@username or 0x..."
           aria-describedby="c-wallet-hint"
           data-error="c-wallet-error"
         >
-        <div id="c-wallet-error" class="error-msg" role="alert"><span role="img" aria-label="Error">❌</span> If provided, enter a valid 42-character 0x wallet address.</div>
+        <div id="c-wallet-error" class="error-msg" role="alert"><span role="img" aria-label="Error">❌</span> If provided, enter a World @username or 42-character 0x wallet address.</div>
       </div>
 
       <div class="field">
@@ -724,11 +741,15 @@
         hero_lede: "Built on honest math and transparent ethics: <strong>no wallet is banned</strong>, positive community contributions outweigh gaming, and the Tanda Community River rewards real work that makes group settlements safer for everyone. Nothing here is claimable today.",
         sacred_law: "Checkout Law: Bill settlement stays strictly USDC and WLD ($0.00 / 0 bps MVP fee today). TandaHBS trust bands and Tanda appreciation sit beside checkout, never inside escrow.",
         s1_title: "Live Chain-480 Wallet Behavior Lens",
-        s1_intro: "Inspect how a connected wallet or any public 0x address appears under TandaHBS. Read-only Chain-480 inspection requests zero signatures, bans nobody, and bounds thin or poor history to Band 1 until positive receipts arrive.",
+        s1_intro: "Inspect any connected wallet, World @username, or public 0x address under TandaHBS. Read-only Chain-480 inspection requests zero signatures, bans nobody, and bounds thin or poor history to Band 1 until positive receipts arrive.",
         btn_connect: "Connect Wallet (Read-Only · Zero Signatures)",
-        lbl_addr: "Inspect any World Chain (480) address",
-        hint_addr: "Format: 0x followed by 40 hex characters (no private keys or signatures)",
+        lbl_addr: "Inspect any World @username or World Chain (480) address",
+        hint_addr: "Enter a World @username (e.g. @d3b0m3n) or a 0x address (no private keys or signatures)",
         btn_inspect: "Inspect Behavior",
+        adv_title: "New to TandaBill? Choose Your Own Interactive Adventure",
+        adv_body: "Humans and good bots welcome: run a 60-second realistic split walkthrough, try an unscammable 0.01 USDC-share starter split ($0.00 protocol fee), or explore the 5-chapter Epic Journey and share Kaizen feedback.",
+        adv_quick: "I'm Interested · Show Me More (60s)",
+        adv_epic: "Epic Journey &amp; 0.01 USDC Practice",
         s2_title: "Why Gaming Fails Mathematically",
         s2_intro: "Positive-Sum Trust Inequality guarantees that your escrow reach stays strictly below the verified community value you helped create. Trying to abuse a bill or cycle fake splits forfeits more standing than you can extract, and wiping clean on a fresh wallet gives zero shortcut over contributing honestly today.",
         s3_title: "How the Community River Flows Through TandaHBS",
@@ -745,11 +766,15 @@
         hero_lede: "Construido con matemática honesta y ética transparente: <strong>ninguna cartera es bloqueada</strong>, las contribuciones reales superan cualquier trampa y el Río Comunitario Tanda reconoce el trabajo real que cuida cada cobro grupal. Nada aquí es reclamable hoy.",
         sacred_law: "Regla de Pago: Los pagos usan solo USDC y WLD ($0.00 / 0 bps comisión MVP hoy). TandaHBS y el aprecio comunitario acompañan la cuenta, nunca entran en el depósito.",
         s1_title: "Lector en Vivo de Comportamiento en Chain 480",
-        s1_intro: "Consulta cómo se ve cualquier cartera 0x bajo TandaHBS. La lectura en World Chain 480 no pide firmas, no bloquea a nadie y limita el historial mínimo o débil a la Banda 1 hasta acumular recibos reales.",
+        s1_intro: "Consulta cualquier cartera conectada, usuario World @username o dirección 0x bajo TandaHBS. La lectura en World Chain 480 no pide firmas, no bloquea a nadie y limita el historial mínimo o débil a la Banda 1 hasta acumular recibos reales.",
         btn_connect: "Conectar Cartera (Solo Lectura · Sin Firmas)",
-        lbl_addr: "Inspeccionar cualquier dirección de World Chain (480)",
-        hint_addr: "Formato: 0x seguido de 40 caracteres hexadecimales (sin claves ni firmas)",
+        lbl_addr: "Inspeccionar cualquier @usuario de World o dirección Chain 480",
+        hint_addr: "Escribe un @usuario de World (ej. @d3b0m3n) o dirección 0x (sin claves ni firmas)",
         btn_inspect: "Inspeccionar",
+        adv_title: "¿Nuevo en TandaBill? Elige Tu Aventura Interactiva",
+        adv_body: "Humanos y bots legítimos bienvenidos: recorre una guía práctica en 60 segundos, prueba una cuenta inicial de 0.01 USDC ($0.00 comisión) o vive el Viaje Épico con retroalimentación Kaizen.",
+        adv_quick: "Me Interesa · Muéstrame Más (60s)",
+        adv_epic: "Viaje Épico y Práctica de 0.01 USDC",
         s2_title: "Por Qué Hacer Trampa Falla Matemáticamente",
         s2_intro: "La Desigualdad de Confianza Positiva mantiene tu límite por debajo del valor real aportado a la comunidad. Forzar un abuso o reiniciar con una cartera en cero no da ventaja frente a contribuir de forma honesta.",
         s3_title: "Cómo Fluye el Río Comunitario con TandaHBS",
@@ -766,11 +791,15 @@
         hero_lede: "Construído com matemática honesta e ética transparente: <strong>nenhuma carteira é banida</strong>, contribuições reais superam qualquer tentativa de abuso e o Rio Comunitário Tanda reconhece quem torna os acertos em grupo mais seguros. Nada aqui é resgatável hoje.",
         sacred_law: "Regra do Pagamento: Os acertos usam apenas USDC e WLD ($0.00 / 0 bps taxa MVP hoje). As faixas TandaHBS caminham ao lado, nunca dentro da custódia do pagamento.",
         s1_title: "Leitor ao Vivo de Comportamento na Chain 480",
-        s1_intro: "Veja como uma carteira conectada ou endereço 0x aparece no TandaHBS. A leitura na World Chain 480 não exige assinaturas, não bane ninguém e limita históricos novos ou fracos à Faixa 1 até haver recibos reais.",
+        s1_intro: "Veja qualquer carteira conectada, @usuário World ou endereço 0x no TandaHBS. A leitura na World Chain 480 não exige assinaturas, não bane ninguém e limita históricos novos ou fracos à Faixa 1 até haver recibos reais.",
         btn_connect: "Conectar Carteira (Somente Leitura · Sem Assinaturas)",
-        lbl_addr: "Inspecionar qualquer endereço World Chain (480)",
-        hint_addr: "Formato: 0x seguido de 40 caracteres hexadecimais (sem chaves ou assinaturas)",
+        lbl_addr: "Inspecionar qualquer @usuário World ou endereço Chain 480",
+        hint_addr: "Digite um @usuário World (ex: @d3b0m3n) ou endereço 0x (sem chaves ou assinaturas)",
         btn_inspect: "Inspecionar",
+        adv_title: "Novo no TandaBill? Escolha Sua Jornada Interativa",
+        adv_body: "Humanos e bots legítimos são bem-vindos: faça um tour prático de 60 segundos, teste um racha inicial de 0.01 USDC ($0.00 taxa) ou explore a Jornada Épica com feedback Kaizen.",
+        adv_quick: "Tenho Interesse · Mostre-me Mais (60s)",
+        adv_epic: "Jornada Épica e Prática de 0.01 USDC",
         s2_title: "Por Que Manipular Falha na Matemática",
         s2_intro: "A Desigualdade de Confiança Positiva garante que seu alcance fique sempre abaixo do valor verificado já criado. Ciclos artificiais ou recomeçar do zero em uma nova carteira não trazem atalho algum.",
         s3_title: "Como o Rio Comunitário Flui pelo TandaHBS",
@@ -787,11 +816,15 @@
         hero_lede: "Dibangun dengan matematika jujur dan etika transparan: <strong>tidak ada dompet yang diblokir</strong>, kontribusi nyata lebih besar daripada manipulasi, dan Sungai Komunitas Tanda menghargai kerja nyata yang menjaga keamanan patungan. Belum ada klaim hari ini.",
         sacred_law: "Aturan Pembayaran: Penyelesaian patungan hanya memakai USDC dan WLD (biaya MVP $0.00 / 0 bps hari ini). TandaHBS berada di samping, tidak pernah di dalam arus pembayaran.",
         s1_title: "Pemeriksa Perilaku Dompet Chain 480 Langsung",
-        s1_intro: "Lihat tampilan dompet yang terhubung atau alamat 0x publik di bawah TandaHBS. Pemeriksaan baca-saja di World Chain 480 tidak meminta tanda tangan, tidak memblokir siapa pun, dan membatasi riwayat tipis pada Pita 1 hingga ada bukti nyata.",
+        s1_intro: "Periksa dompet terhubung, nama @username World, atau alamat 0x publik di bawah TandaHBS. Pemeriksaan baca-saja di World Chain 480 tidak meminta tanda tangan, tidak memblokir siapa pun, dan membatasi riwayat tipis pada Pita 1 hingga ada bukti nyata.",
         btn_connect: "Hubungkan Dompet (Baca-Saja · Tanpa Tanda Tangan)",
-        lbl_addr: "Periksa alamat World Chain (480) mana saja",
-        hint_addr: "Format: 0x diikuti 40 karakter heksadesimal (tanpa kunci atau tanda tangan)",
+        lbl_addr: "Periksa @username World atau alamat World Chain (480)",
+        hint_addr: "Masukkan @username World (mis. @d3b0m3n) atau alamat 0x (tanpa kunci atau tanda tangan)",
         btn_inspect: "Periksa Perilaku",
+        adv_title: "Baru di TandaBill? Pilih Petualangan Interaktif Anda",
+        adv_body: "Manusia dan bot baik dipersilakan: coba panduan 60 detik sesuai skenario Anda, uji patungan awal 0.01 USDC (biaya $0.00), atau ikuti Perjalanan Epik dengan masukan Kaizen.",
+        adv_quick: "Saya Tertarik · Tunjukkan Lebih (60 dtk)",
+        adv_epic: "Perjalanan Epik &amp; Latihan 0.01 USDC",
         s2_title: "Mengapa Manipulasi Kalah Secara Matematis",
         s2_intro: "Ketidaksamaan Kepercayaan Positif menjaga batas patungan selalu lebih kecil daripada nilai kontribusi yang sudah terverifikasi. Mengulang dari dompet baru bernilai 0 tidak memberi jalan pintas dibanding berkontribusi secara jujur.",
         s3_title: "Bagaimana Sungai Komunitas Mengalir Melalui TandaHBS",
@@ -842,6 +875,7 @@
       .catch(function () {});
 
     // Live Wallet Behavior Lens
+    var QUERY_RE = /^(0x[a-fA-F0-9]{40}|@?[a-zA-Z0-9][a-zA-Z0-9_.-]{0,31})$/;
     var walletInput = document.getElementById("wallet-input");
     var inspectForm = document.getElementById("inspect-form");
     var connectBtn = document.getElementById("connect-wallet-btn");
@@ -860,13 +894,15 @@
     var rBills = document.getElementById("r-bills");
 
     var STORAGE_WALLET_KEY = "tb_user_wallet";
-    var paramAddr = (params.get("address") || params.get("wallet") || "").trim();
-    if (/^0x[a-fA-F0-9]{40}$/.test(paramAddr)) {
+    var paramAddr = (params.get("address") || params.get("wallet") || params.get("username") || params.get("q") || "").trim();
+    if (QUERY_RE.test(paramAddr)) {
       walletInput.value = paramAddr;
       var cWalletInit = document.getElementById("c-wallet");
       if (cWalletInit && !cWalletInit.value) cWalletInit.value = paramAddr;
-      if (rConnectedBadge) rConnectedBadge.hidden = false;
-      try { localStorage.setItem(STORAGE_WALLET_KEY, paramAddr); } catch (e) {}
+      if (/^0x[a-fA-F0-9]{40}$/.test(paramAddr)) {
+        if (rConnectedBadge) rConnectedBadge.hidden = false;
+        try { localStorage.setItem(STORAGE_WALLET_KEY, paramAddr); } catch (e) {}
+      }
     } else {
       try {
         var savedAddr = (localStorage.getItem(STORAGE_WALLET_KEY) || "").trim();
@@ -883,7 +919,7 @@
       rBand.textContent = d.band_title || "Band 1 · first trust";
       rStanding.textContent = (d.anti_gaming && d.anti_gaming.banned === false ? "Never banned · " : "") + (d.chain480_tx_count !== null ? d.chain480_tx_count + " Chain-480 tx" : "Read-only preview");
       rGuidance.textContent = d.guidance || "";
-      rAddr.textContent = d.address || "";
+      rAddr.textContent = (d.world_handle ? d.world_handle + " · " : "") + (d.address || "");
       rHuman.textContent = (d.caps_usdc && d.caps_usdc.human !== undefined ? d.caps_usdc.human : 50) + " USDC";
       rGuest.textContent = (d.caps_usdc && d.caps_usdc.bistander !== undefined ? d.caps_usdc.bistander : 25) + " USDC";
       rSettled.textContent = String(d.metrics && d.metrics.bills_settled !== undefined ? d.metrics.bills_settled : 0) + " (" + String(d.metrics && d.metrics.distinct_counterparties !== undefined ? d.metrics.distinct_counterparties : 0) + " peers)";
@@ -966,13 +1002,29 @@
       }
     }
 
-    function runLookup(addr) {
-      if (!/^0x[a-fA-F0-9]{40}$/.test(addr)) return;
-      rGuidance.textContent = "Inspecting Chain-480 receipts and RPC standing…";
-      fetch("/api/wallet-behavior?address=" + encodeURIComponent(addr), { cache: "no-store" })
-        .then(function (r) { if (!r.ok) throw new Error("lookup error"); return r.json(); })
+    function runLookup(query) {
+      var cleaned = String(query || "").trim();
+      if (!QUERY_RE.test(cleaned)) return;
+      rGuidance.textContent = "Resolving World identity & Chain-480 standing…";
+      fetch("/api/wallet-behavior?address=" + encodeURIComponent(cleaned), { cache: "no-store" })
+        .then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (body) {
+            if (!r.ok) {
+              var err = new Error(body && body.error ? body.error : "lookup error");
+              err.status = r.status;
+              throw err;
+            }
+            return body;
+          });
+        })
         .then(renderWalletData)
-        .catch(function () {
+        .catch(function (err) {
+          if (err && err.status === 404) {
+            rBand.textContent = "Handle not found";
+            rGuidance.textContent = err.message || "No World @username matched that handle. Check spelling or paste a 42-character 0x address.";
+            rAddr.textContent = cleaned;
+            return;
+          }
           rBand.textContent = "Band 1 · baseline";
           rGuidance.textContent = "Live index temporarily busy; Band 1 baseline applies calmly with zero penalty.";
         });
@@ -1010,7 +1062,7 @@
     connectBtn.addEventListener("click", function () {
       var provider = announcedProviders[0] || window.ethereum;
       if (!provider || typeof provider.request !== "function") {
-        rGuidance.innerHTML = 'Inside World App? <a class="inl" href="https://app.tandabill.world/profile">Open your live Personal Standing directly in TandaBill</a>, or paste any 0x address below.';
+        rGuidance.innerHTML = 'Inside World App? <a class="inl" href="https://app.tandabill.world/profile">Open your live Personal Standing directly in TandaBill</a>, or paste any @username or 0x address below.';
         return;
       }
       provider.request({ method: "eth_requestAccounts" })
@@ -1028,7 +1080,7 @@
           }
         })
         .catch(function () {
-          rGuidance.textContent = "Wallet connection cancelled cleanly. You can still inspect any public 0x address below.";
+          rGuidance.textContent = "Wallet connection cancelled cleanly. You can still inspect any @username or 0x address below.";
         });
     });
 

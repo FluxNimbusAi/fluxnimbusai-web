@@ -5,11 +5,13 @@
 const BILLS_FOR_BASE = "https://app.tandabill.world/api/bills-for";
 const SNAPSHOT_URL = "https://raw.githubusercontent.com/FluxNimbusAi/tanda-miniapp/snapshots/bill_snapshot.json";
 const CHAIN480_RPC = "https://worldchain-mainnet.g.alchemy.com/public";
+const WORLD_USERNAMES_BASE = "https://usernames.worldcoin.org";
 const TIMEOUT_MS = 3500;
 const CACHE_TTL_MS = 30_000;
 const MAX_CACHE_ENTRIES = 256;
 
 const ADDRESS_RE = /^0x[a-fA-F0-9]{40}$/;
+const HANDLE_RE = /^(?!-)[a-z0-9_.-]{1,32}(?<!-)$/;
 const D1_REFUNDED_BILL = "0xfc584eb1e11f32bd9794ff5cac67486d6e33e7fe";
 const FOUNDER_EXCLUDED = "0xb3d6c7745d84bcd845dbbc996994fe698dd171f8";
 const QUARANTINED_DUST = "0x07fbbf42c9ab4c400932ff46ae6565f3d92f2142";
@@ -23,6 +25,95 @@ const BAND_CAPS = {
 };
 
 const _cache = new Map();
+
+export function parseWalletOrHandle(raw) {
+  const trimmed = String(raw || "").trim();
+  if (!trimmed) return null;
+  if (ADDRESS_RE.test(trimmed)) {
+    return { kind: "address", address: trimmed.toLowerCase(), handle: null };
+  }
+  const clean = trimmed.replace(/^@+/, "").toLowerCase();
+  if (
+    !clean ||
+    clean.includes("--") ||
+    clean.includes("..") ||
+    /^0x[0-9a-f]{10,}$/i.test(trimmed) ||
+    !HANDLE_RE.test(clean)
+  ) {
+    return null;
+  }
+  return { kind: "username", address: null, handle: clean };
+}
+
+function toWorldUsernameRecord(obj) {
+  if (!obj || typeof obj !== "object") return null;
+  const username = typeof obj.username === "string" ? obj.username.trim() : "";
+  const rawAddr = String(obj.address || "").trim();
+  if (!username || !ADDRESS_RE.test(rawAddr)) return null;
+  return {
+    username,
+    address: rawAddr.toLowerCase(),
+    profile_picture_url:
+      typeof obj.profile_picture_url === "string" ? obj.profile_picture_url : null,
+  };
+}
+
+async function resolveWorldHandle(handle, fetchImpl, timeoutMs) {
+  let r;
+  try {
+    r = await fetchImpl(`${WORLD_USERNAMES_BASE}/api/v1/${encodeURIComponent(handle)}`, {
+      headers: { accept: "application/json", "user-agent": "FluxNimbusAi-WalletLens/1.0" },
+      signal: AbortSignal.timeout(Math.min(timeoutMs, 2500)),
+    });
+  } catch {
+    const err = new Error("World username service temporarily unreachable; paste a 0x address or retry.");
+    err.statusCode = 502;
+    err.code = "username_service_unavailable";
+    throw err;
+  }
+  if (r.status === 404) {
+    const err = new Error(`No World @username matches '@${handle}'. Check spelling or paste a 0x address.`);
+    err.statusCode = 404;
+    err.code = "username_not_found";
+    throw err;
+  }
+  if (!r.ok) {
+    const err = new Error("World username service temporarily unreachable; paste a 0x address or retry.");
+    err.statusCode = 502;
+    err.code = "username_service_unavailable";
+    throw err;
+  }
+  const body = await r.json().catch(() => null);
+  const rec = toWorldUsernameRecord(body);
+  if (!rec) {
+    const err = new Error("World username service returned an unexpected response.");
+    err.statusCode = 502;
+    err.code = "username_service_unavailable";
+    throw err;
+  }
+  return rec;
+}
+
+async function reverseResolveWorldAddress(lower, fetchImpl, timeoutMs) {
+  try {
+    const r = await fetchImpl(`${WORLD_USERNAMES_BASE}/api/v1/query`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "user-agent": "FluxNimbusAi-WalletLens/1.0" },
+      body: JSON.stringify({ addresses: [lower], usernames: [] }),
+      signal: AbortSignal.timeout(Math.min(timeoutMs, 1800)),
+    });
+    if (!r.ok) return null;
+    const rows = await r.json().catch(() => null);
+    if (!Array.isArray(rows)) return null;
+    for (const row of rows) {
+      const rec = toWorldUsernameRecord(row);
+      if (rec && rec.address === lower) return rec;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
 
 function readCache(key) {
   const hit = _cache.get(key);
@@ -125,28 +216,47 @@ function normalizeBillStatus(bill) {
   return rawStatus;
 }
 
-export async function inspectWalletBehavior(rawAddress, deps = {}) {
-  const trimmed = String(rawAddress || "").trim();
-  if (!ADDRESS_RE.test(trimmed)) {
-    const err = new Error("address must be 0x + 40 hex");
+export async function inspectWalletBehavior(rawInput, deps = {}) {
+  const parsed = parseWalletOrHandle(rawInput);
+  if (!parsed) {
+    const err = new Error("Enter a World @username or address (0x + 40 hex)");
     err.statusCode = 400;
     throw err;
   }
 
-  const lower = trimmed.toLowerCase();
   const useCache = deps.useCache !== false && !deps.fetch;
+  const cacheKey = parsed.kind === "address" ? parsed.address : `u:${parsed.handle}`;
   if (useCache) {
-    const cached = readCache(lower);
+    const cached = readCache(cacheKey);
     if (cached) return { ...cached, cached: true };
   }
 
   const fetchImpl = deps.fetch || fetch;
   const timeoutMs = typeof deps.timeoutMs === "number" ? deps.timeoutMs : TIMEOUT_MS;
 
-  const [billsRes, rpcRes] = await Promise.all([
+  let lower = parsed.address;
+  let worldUsername = null;
+  let profilePictureUrl = null;
+
+  if (parsed.kind === "username") {
+    const rec = await resolveWorldHandle(parsed.handle, fetchImpl, timeoutMs);
+    lower = rec.address;
+    worldUsername = rec.username;
+    profilePictureUrl = rec.profile_picture_url;
+  }
+
+  const [billsRes, rpcRes, reverseRec] = await Promise.all([
     fetchBillsFor(lower, fetchImpl, timeoutMs),
     fetchChain480Metrics(lower, fetchImpl, timeoutMs),
+    parsed.kind === "address"
+      ? reverseResolveWorldAddress(lower, fetchImpl, timeoutMs)
+      : Promise.resolve(null),
   ]);
+
+  if (!worldUsername && reverseRec) {
+    worldUsername = reverseRec.username;
+    profilePictureUrl = reverseRec.profile_picture_url;
+  }
 
   const normalizedBills = billsRes.bills
     .filter((b) => b && typeof b.bill_id === "string" && ADDRESS_RE.test(b.bill_id))
@@ -277,6 +387,10 @@ export async function inspectWalletBehavior(rawAddress, deps = {}) {
   const result = {
     schema: "tanda-wallet-behavior/v1",
     address: lower,
+    queried_as: parsed.kind,
+    world_username: worldUsername || null,
+    world_handle: worldUsername ? `@${worldUsername}` : null,
+    world_avatar_url: profilePictureUrl || null,
     chain_id: 480,
     is_contract: rpcRes.isContract,
     chain480_tx_count: chainTxCount,
@@ -326,6 +440,7 @@ export async function inspectWalletBehavior(rawAddress, deps = {}) {
 
   if (useCache && !degraded) {
     writeCache(lower, result);
+    if (worldUsername) writeCache(`u:${worldUsername.toLowerCase()}`, result);
   }
   return result;
 }
@@ -340,12 +455,19 @@ export default async function handler(req, res) {
 
   let rawAddress = "";
   if (req?.query && typeof req.query === "object") {
-    rawAddress = String(req.query.address || req.query.wallet || "");
+    rawAddress = String(
+      req.query.address || req.query.wallet || req.query.username || req.query.q || "",
+    );
   }
   if (!rawAddress && typeof req?.url === "string") {
     try {
       const parsed = new URL(req.url, "https://fluxnimbusai.com");
-      rawAddress = parsed.searchParams.get("address") || parsed.searchParams.get("wallet") || "";
+      rawAddress =
+        parsed.searchParams.get("address") ||
+        parsed.searchParams.get("wallet") ||
+        parsed.searchParams.get("username") ||
+        parsed.searchParams.get("q") ||
+        "";
     } catch {
       rawAddress = "";
     }
@@ -358,7 +480,14 @@ export default async function handler(req, res) {
     res.status(200).json(data);
   } catch (err) {
     res.setHeader("Content-Type", "application/json; charset=utf-8");
-    const status = err?.statusCode === 400 ? 400 : 500;
-    res.status(status).json({ error: status === 400 ? "address must be 0x + 40 hex" : "lookup failed" });
+    const status =
+      err?.statusCode === 400 || err?.statusCode === 404 || err?.statusCode === 502
+        ? err.statusCode
+        : 500;
+    const payload = {
+      error: status === 500 ? "lookup failed" : err.message,
+    };
+    if (err?.code) payload.code = err.code;
+    res.status(status).json(payload);
   }
 }

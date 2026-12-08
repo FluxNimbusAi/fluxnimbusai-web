@@ -94,14 +94,14 @@ function call(bill) {
 }
 let fail = 0;
 const checkedBills = new Set(["B", "C", "DF1"]);
-for (const bill of ["B", "C", "DF1", "df-1", "0xc0901cfd785c31dcb7c4f93620f46ead11910222"]) {
+for (const bill of [undefined, "", "B", "C", "DF1", "df-1", "0xc0901cfd785c31dcb7c4f93620f46ead11910222"]) {
   const r = await call(bill);
   const png = r.body && r.body.length > 8 && r.body[0] === 0x89 && r.body[1] === 0x50;
-  if (r.code !== 200 || !png) { console.error(`FAIL bill=${bill} status=${r.code} png=${png}`); fail = 1; continue; }
+  if (r.code !== 200 || !png) { console.error(`FAIL bill=${String(bill)} status=${r.code} png=${png}`); fail = 1; continue; }
   if (checkedBills.has(bill)) {
     try { assertLayoutSafe(bill, r.body); } catch (e) { console.error("FAIL", e.message); fail = 1; continue; }
   }
-  console.log(`PASS bill=${bill} 200 PNG ${(r.body.length / 1024).toFixed(1)} KB`);
+  console.log(`PASS bill=${String(bill)} 200 PNG ${(r.body.length / 1024).toFixed(1)} KB`);
 }
 const nf = await call("ZZZ");
 if (nf.code !== 404) { console.error(`FAIL unknown-bill status=${nf.code} (want 404)`); fail = 1; } else console.log("PASS unknown bill -> 404");

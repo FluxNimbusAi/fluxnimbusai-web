@@ -2,6 +2,13 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 57,
+   "title": "fix(html): escape pattern character-class hyphen for /v validation & reserve OG aspect ratio",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/57",
+   "mergedAt": "2026-12-08T07:55:00Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 56,
    "title": "feat(rewards): flagship AI trust lens, positive-sum simulator, 6-node Swarm shield & Gate-0 contributions API",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/56",
@@ -76,14 +83,7 @@
    "title": "feat(support): add EN/ES/PT/ID i18n switcher and preserve live pulse dot",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/52",
    "mergedAt": "2026-12-08T05:56:02Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 357,
-   "title": "chore(bridge): sync SWARM_TRUTH.json to verified 2026-12-08T05:12Z state",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/357",
-   "mergedAt": "2026-12-08T05:53:26Z"
   }
  ],
- "generatedAt": "2026-12-08T07:51:17.458411+00:00"
+ "generatedAt": "2026-12-08T07:55:09.135682+00:00"
 }

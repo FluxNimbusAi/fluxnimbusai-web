@@ -2,6 +2,20 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 63,
+   "title": "feat(trust): upgrade TandaHBS to v2.0 Two-Part Independent Multi-Chain Engine",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/63",
+   "mergedAt": "2026-12-08T21:21:15Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 328,
+   "title": "chore(trust): remove comparative Kelley Blue Book / KBB phrasing in HbsTrustCard",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/328",
+   "mergedAt": "2026-12-08T21:00:32Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 61,
    "title": "fix(mcp): align formatWalletMarkdown keys with Trust Score v2 payload",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/61",
@@ -69,21 +83,7 @@
    "title": "fix(worldapp-ux): unblock legacy CLI drafts, World ID verify, inline Guardian card & 1-seat prefills",
    "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/324",
    "mergedAt": "2026-12-08T16:05:41Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 320,
-   "title": "fix(live-chain): detect self-rescue/closed expired bills beyond LOG_WINDOW & union live bills_resolved",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/320",
-   "mergedAt": "2026-12-08T16:03:16Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 323,
-   "title": "fix(billscreen): #321 settled-vs-paid-out receipt truth  settled  claimed",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/323",
-   "mergedAt": "2026-12-08T16:00:14Z"
   }
  ],
- "generatedAt": "2026-12-08T20:59:40.198486+00:00"
+ "generatedAt": "2026-12-08T21:21:27.463426+00:00"
 }

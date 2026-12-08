@@ -245,12 +245,20 @@ function formatWalletMarkdown(r) {
   const bg = r.background_check || {};
   const ts = r.trust_score || {};
   const mc = r.multichain_scan || {};
+  const tp = r.two_part_score || {};
+  const ir = r.internal_hbs_rewards || {};
   const clsLabel = ts.classification_label || ts.classification || r.posture;
   const scoreVal = ts.score_100 ?? ts.score_0_100;
+  const p1 = tp.part1_wallet_usage;
+  const p2 = tp.part2_tandabill_usage;
   const scoreLine =
     typeof scoreVal === "number"
-      ? `- **TandaHBS Trust Score:** ${scoreVal}/100 · **Classification:** ${clsLabel} (\`${ts.classification || "unknown"}\`) · **Band:** ${r.preview_band} (${r.band_title})`
+      ? `- **TandaHBS Trust Score:** ${scoreVal}/100 (Independent Multi-Chain) · **Classification:** ${clsLabel} (\`${ts.classification || "unknown"}\`) · **PoH Band:** ${r.preview_band} (${r.band_title})`
       : `- **Band:** ${r.preview_band} (${r.band_title}) · **Posture:** ${r.posture}`;
+  const twoPartLine =
+    p1 && p2
+      ? `- **Two-Part Split:** Part I Multi-Chain Wallet **${p1.score_100}/100** (${(p1.subcategories || []).map((s) => `${s.label}: ${s.score_100}`).join(", ")}) | Part II TandaBill Coop **${p2.score_100}/100** (${p2.status}) | **Internal $TANDA HBS:** ${ir.composite_score_100 ?? scoreVal}/100 (${ir.internal_band || r.preview_band}, ${ir.river_status || "b1_poh_gate_required"})`
+      : null;
   const chainLine =
     typeof mc.chains_scanned === "number"
       ? `- **6-Chain Zero-API Scan:** ${mc.chains_active ?? 0}/${mc.chains_scanned} chains active (${mc.chains_reachable ?? mc.chains_scanned}/${mc.chains_scanned} reachable) · Framework: ${ts.ethics_framework || "HBR Code of Ethics (Private IP weights)"}`
@@ -258,6 +266,7 @@ function formatWalletMarkdown(r) {
   return [
     `## TandaHBS Trust Score Report — ${subj}`,
     scoreLine,
+    twoPartLine,
     chainLine,
     `- **Fair Escrow Comfort Guideline:** Human ${g.verified_human_usdc ?? r.caps_usdc.human} USDC | Guest/BiStander ${g.guest_bistander_usdc ?? r.caps_usdc.bistander} USDC | Sponsored HBA ${g.sponsored_agent_usdc ?? r.caps_usdc.sponsored_hba} USDC | Standalone Bot ceiling ${g.standalone_bot_ceiling_usdc ?? 250} USDC`,
     `- **Verdict:** ${g.comfort_verdict || r.guidance}`,

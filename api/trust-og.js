@@ -50,9 +50,13 @@ function cardTree(data) {
   const clsLabel = data?.trust_score?.classification_label || "Sovereign AI Trust";
   const chainsActive = data?.multichain_scan?.chains_active ?? 0;
   const chainsScanned = data?.multichain_scan?.chains_scanned ?? 6;
+  const p1 = data?.two_part_score?.part1_wallet_usage?.score_100 ?? data?.trust_score?.score_100 ?? 50;
+  const p2 = data?.two_part_score?.part2_tandabill_usage?.score_100 ?? 0;
+  const irScore = data?.internal_hbs_rewards?.composite_score_100 ?? p1;
+  const irBand = data?.internal_hbs_rewards?.internal_band || data.preview_band;
   const comfortHeadline = `Fair Escrow Comfort: up to ${data.caps_usdc.human.toLocaleString("en-US")} USDC`;
-  const subLine = `${clsLabel}  ·  ${chainsActive}/${chainsScanned} chains active  ·  Guest cap: ${data.caps_usdc.bistander.toLocaleString("en-US")} USDC`;
-  const metricsLine = `${data.metrics.bills_settled} settled  ·  ${data.metrics.distinct_counterparties} distinct peers  ·  ${data.metrics.bills_refunded} 72h rescue (0 penalty)`;
+  const subLine = `${clsLabel} · Wallet ${p1}/100 · Coop ${p2}/100 · $TANDA ${irScore}/100 (${irBand})`;
+  const metricsLine = `${chainsActive}/${chainsScanned} chains active · ${data.metrics.bills_settled} settled · ${data.metrics.distinct_counterparties} peers · Guest ${data.caps_usdc.bistander.toLocaleString("en-US")} USDC`;
   const evidenceLine = `HBR Ethics · Private IP Formula · Zero Paywalls · SHA-256 ${data.swarm_evaluation.evidence_sha256.slice(0, 12)}...`;
   const footerLine = "fluxnimbusai.com/tandabill/trust  ·  scan across 6 blockchains";
 

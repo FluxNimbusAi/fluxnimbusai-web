@@ -1,4 +1,4 @@
-// Read-only Multi-Chain Wallet Behavior Lens & Sovereign TandaHBS Trust Engine (v0.4).
+// Read-only Multi-Chain Wallet Behavior Lens & Sovereign TandaHBS Trust Engine (v0.5).
 // Scans 6 EVM blockchains via zero-cost public JSON-RPC calls + Chain-480 TandaBill
 // escrow history without expensive indexing APIs, paywalls, or human overrides.
 // Live proprietary weight matrices live exclusively in encrypted runtime env.
@@ -33,6 +33,9 @@ export const SCAN_CHAINS = [
     rpc_url: "https://worldchain-mainnet.g.alchemy.com/public",
     poh_root: true,
     scan_erc20_stables: true,
+    usdc_address: USDC_CHAIN_480,
+    wld_address: WLD_CHAIN_480,
+    archive_blocks: { y1: "0x1600000", d90: "0x2100000" },
   },
   {
     chain_id: 1,
@@ -41,7 +44,8 @@ export const SCAN_CHAINS = [
     role: "L1 Settlement Anchor",
     rpc_url: "https://ethereum-rpc.publicnode.com",
     poh_root: false,
-    scan_erc20_stables: false,
+    scan_erc20_stables: true,
+    usdc_address: "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
   },
   {
     chain_id: 8453,
@@ -50,7 +54,8 @@ export const SCAN_CHAINS = [
     role: "Consumer L2 Commerce",
     rpc_url: "https://base-rpc.publicnode.com",
     poh_root: false,
-    scan_erc20_stables: false,
+    scan_erc20_stables: true,
+    usdc_address: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
   },
   {
     chain_id: 42161,
@@ -59,7 +64,8 @@ export const SCAN_CHAINS = [
     role: "DeFi Activity L2",
     rpc_url: "https://arbitrum-one-rpc.publicnode.com",
     poh_root: false,
-    scan_erc20_stables: false,
+    scan_erc20_stables: true,
+    usdc_address: "0xaf88d065e77c8cC2239327C5EDb3A432268e5831",
   },
   {
     chain_id: 10,
@@ -68,7 +74,8 @@ export const SCAN_CHAINS = [
     role: "Superchain L2",
     rpc_url: "https://optimism-rpc.publicnode.com",
     poh_root: false,
-    scan_erc20_stables: false,
+    scan_erc20_stables: true,
+    usdc_address: "0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85",
   },
   {
     chain_id: 137,
@@ -77,7 +84,8 @@ export const SCAN_CHAINS = [
     role: "Payments Sidechain",
     rpc_url: "https://polygon-bor-rpc.publicnode.com",
     poh_root: false,
-    scan_erc20_stables: false,
+    scan_erc20_stables: true,
+    usdc_address: "0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359",
   },
 ];
 
@@ -101,7 +109,7 @@ export const DAILY_LOOKUP_LIMITS = {
 // Coarse offline fallback used strictly when encrypted Vercel env is unset (public CI / local smoke).
 // Live production scoring parameters reside in private encrypted Vercel env & private repo IP store.
 const _CI_STUB_PROFILE = {
-  schema: "ci-stub",
+  schema: "ci-stub-v2",
   base_score: 50,
   multichain_max_bonus: 16,
   multichain_tx_log_scale: 3.0,
@@ -111,6 +119,47 @@ const _CI_STUB_PROFILE = {
   peer_sqrt_weight: 3.5,
   self_rescue_bonus: 1.0,
   max_contribution_score: 99,
+  part1_subweights: {
+    chain_breadth: 0.24,
+    alltime_depth: 0.32,
+    economic_posture: 0.22,
+    hygiene_shield: 0.22,
+  },
+  part1_params: {
+    tx_log_coef: 11.2,
+    tx_log_base: 8.0,
+    entropy_bonus: 22.0,
+    breadth_scale: 64.0,
+    vintage_1y_bonus: 9.0,
+    vintage_90d_bonus: 6.0,
+    l1_maturity_bonus: 10.0,
+    native_reserve_max: 30.0,
+    stable_reserve_max: 20.0,
+  },
+  part2_subweights: {
+    settlement_reliability: 0.35,
+    circle_diversity: 0.30,
+    escrow_stewardship: 0.20,
+    poh_kaizen_mastery: 0.15,
+  },
+  part2_params: {
+    settlement_log_coef: 16.5,
+    peer_sqrt_coef: 13.0,
+    stewardship_rescue_bonus: 8.0,
+    corroboration_max_lift: 8.0,
+    corroboration_log_coef: 2.5,
+  },
+  internal_composite_weights: {
+    wallet_hbs: 0.35,
+    tandabill_activity: 0.65,
+  },
+  class_weights: {
+    verified_human: 1.0,
+    guest_bistander: 0.4,
+    hba_sponsored: 0.15,
+    standalone_bot: 0.0,
+  },
+  earn_to_burn_alpha_max: 2.4,
   risk_deductions: {
     quarantined_dust_contract: 40,
     eip7702_delegation_caution: 26,
@@ -138,6 +187,32 @@ function loadProprietaryProfile() {
         return {
           ..._CI_STUB_PROFILE,
           ...parsed,
+          part1_subweights: {
+            ..._CI_STUB_PROFILE.part1_subweights,
+            ...(parsed.part1_subweights && typeof parsed.part1_subweights === "object" ? parsed.part1_subweights : {}),
+          },
+          part1_params: {
+            ..._CI_STUB_PROFILE.part1_params,
+            ...(parsed.part1_params && typeof parsed.part1_params === "object" ? parsed.part1_params : {}),
+          },
+          part2_subweights: {
+            ..._CI_STUB_PROFILE.part2_subweights,
+            ...(parsed.part2_subweights && typeof parsed.part2_subweights === "object" ? parsed.part2_subweights : {}),
+          },
+          part2_params: {
+            ..._CI_STUB_PROFILE.part2_params,
+            ...(parsed.part2_params && typeof parsed.part2_params === "object" ? parsed.part2_params : {}),
+          },
+          internal_composite_weights: {
+            ..._CI_STUB_PROFILE.internal_composite_weights,
+            ...(parsed.internal_composite_weights && typeof parsed.internal_composite_weights === "object"
+              ? parsed.internal_composite_weights
+              : {}),
+          },
+          class_weights: {
+            ..._CI_STUB_PROFILE.class_weights,
+            ...(parsed.class_weights && typeof parsed.class_weights === "object" ? parsed.class_weights : {}),
+          },
           risk_deductions: { ..._CI_STUB_PROFILE.risk_deductions, ...parsed.risk_deductions },
           thresholds: { ..._CI_STUB_PROFILE.thresholds, ...parsed.thresholds },
           quarantined_addresses: Array.isArray(parsed.quarantined_addresses)
@@ -450,6 +525,26 @@ function parseHexBigInt(hexStr) {
   }
 }
 
+function parseTokenUnits(hexBig, decimals) {
+  if (hexBig === null || hexBig === undefined) return null;
+  if (decimals <= 6) {
+    return Number(hexBig) / 10 ** decimals;
+  }
+  const scale = BigInt(10 ** (decimals - 4));
+  return Number(hexBig / scale) / 1e4;
+}
+
+function clampScore(val, lo = 0, hi = 100) {
+  return Math.max(lo, Math.min(hi, val));
+}
+
+function tierForSubscore(score) {
+  if (score >= 80) return "Exemplary";
+  if (score >= 62) return "Established";
+  if (score >= 35) return "Building";
+  return "Baseline";
+}
+
 async function scanSingleChain(chain, lower, fetchImpl, timeoutMs) {
   const balanceOfCall = `0x70a08231000000000000000000000000${lower.slice(2)}`;
   const payload = [
@@ -457,12 +552,41 @@ async function scanSingleChain(chain, lower, fetchImpl, timeoutMs) {
     { jsonrpc: "2.0", id: 2, method: "eth_getCode", params: [lower, "latest"] },
     { jsonrpc: "2.0", id: 3, method: "eth_getBalance", params: [lower, "latest"] },
   ];
-  if (chain.scan_erc20_stables) {
-    payload.push(
-      { jsonrpc: "2.0", id: 4, method: "eth_call", params: [{ to: USDC_CHAIN_480, data: balanceOfCall }, "latest"] },
-      { jsonrpc: "2.0", id: 5, method: "eth_call", params: [{ to: WLD_CHAIN_480, data: balanceOfCall }, "latest"] },
-    );
+  if (chain.usdc_address) {
+    payload.push({ jsonrpc: "2.0", id: 4, method: "eth_call", params: [{ to: chain.usdc_address, data: balanceOfCall }, "latest"] });
   }
+  if (chain.wld_address) {
+    payload.push({ jsonrpc: "2.0", id: 5, method: "eth_call", params: [{ to: chain.wld_address, data: balanceOfCall }, "latest"] });
+  }
+  if (chain.archive_blocks?.y1) {
+    payload.push({ jsonrpc: "2.0", id: 6, method: "eth_getTransactionCount", params: [lower, chain.archive_blocks.y1] });
+  }
+  if (chain.archive_blocks?.d90) {
+    payload.push({ jsonrpc: "2.0", id: 7, method: "eth_getTransactionCount", params: [lower, chain.archive_blocks.d90] });
+  }
+
+  const unavailableRow = {
+    chain_id: chain.chain_id,
+    key: chain.key,
+    name: chain.name,
+    role: chain.role,
+    poh_root: chain.poh_root,
+    ok: false,
+    tx_count: null,
+    tx_tier: "unavailable",
+    active: false,
+    has_contract_code: null,
+    eip7702_delegated: false,
+    balance_known: false,
+    balance_nonzero: null,
+    native_balance: null,
+    stable_nonzero: null,
+    usdc_balance: null,
+    wld_balance: null,
+    vintage_1y_active: null,
+    vintage_90d_active: null,
+  };
+
   try {
     const r = await fetchImpl(chain.rpc_url, {
       method: "POST",
@@ -470,44 +594,11 @@ async function scanSingleChain(chain, lower, fetchImpl, timeoutMs) {
       body: JSON.stringify(payload),
       signal: AbortSignal.timeout(Math.min(timeoutMs, 2400)),
     });
-    if (!r.ok) {
-      return {
-        chain_id: chain.chain_id,
-        key: chain.key,
-        name: chain.name,
-        role: chain.role,
-        poh_root: chain.poh_root,
-        ok: false,
-        tx_count: null,
-        tx_tier: "unavailable",
-        active: false,
-        has_contract_code: null,
-        eip7702_delegated: false,
-        balance_known: false,
-        balance_nonzero: null,
-        stable_nonzero: null,
-      };
-    }
+    if (!r.ok) return unavailableRow;
     const rows = await r.json();
-    if (!Array.isArray(rows)) {
-      return {
-        chain_id: chain.chain_id,
-        key: chain.key,
-        name: chain.name,
-        role: chain.role,
-        poh_root: chain.poh_root,
-        ok: false,
-        tx_count: null,
-        tx_tier: "unavailable",
-        active: false,
-        has_contract_code: null,
-        eip7702_delegated: false,
-        balance_known: false,
-        balance_nonzero: null,
-        stable_nonzero: null,
-      };
-    }
-    const byId = new Map(rows.map((item) => [item?.id, item]));
+    if (!Array.isArray(rows)) return unavailableRow;
+
+    const byId = new Map(rows.filter((x) => x && typeof x === "object").map((item) => [item?.id, item]));
     const txHex = byId.get(1)?.result;
     const codeHexRaw = byId.get(2)?.result;
     const codeHex = typeof codeHexRaw === "string" ? codeHexRaw.toLowerCase() : null;
@@ -521,14 +612,19 @@ async function scanSingleChain(chain, lower, fetchImpl, timeoutMs) {
         ? codeHex !== "0x" && codeHex !== "0x0" && !eip7702Delegated
         : null;
 
+    const nativeBalance = balWei !== null ? parseTokenUnits(balWei, 18) : null;
+    const usdcBal = chain.usdc_address ? parseHexBigInt(byId.get(4)?.result) : null;
+    const wldBal = chain.wld_address ? parseHexBigInt(byId.get(5)?.result) : null;
+    const usdcBalance = usdcBal !== null ? parseTokenUnits(usdcBal, 6) : null;
+    const wldBalance = wldBal !== null ? parseTokenUnits(wldBal, 18) : null;
+
     let stableNonzero = null;
-    if (chain.scan_erc20_stables) {
-      const usdcBal = parseHexBigInt(byId.get(4)?.result);
-      const wldBal = parseHexBigInt(byId.get(5)?.result);
-      if (usdcBal !== null || wldBal !== null) {
-        stableNonzero = (usdcBal !== null && usdcBal > 0n) || (wldBal !== null && wldBal > 0n);
-      }
+    if (usdcBal !== null || wldBal !== null) {
+      stableNonzero = (usdcBal !== null && usdcBal > 0n) || (wldBal !== null && wldBal > 0n);
     }
+
+    const tx1y = chain.archive_blocks?.y1 ? parseHexBigInt(byId.get(6)?.result) : null;
+    const tx90d = chain.archive_blocks?.d90 ? parseHexBigInt(byId.get(7)?.result) : null;
 
     return {
       chain_id: chain.chain_id,
@@ -544,25 +640,15 @@ async function scanSingleChain(chain, lower, fetchImpl, timeoutMs) {
       eip7702_delegated: eip7702Delegated,
       balance_known: balWei !== null,
       balance_nonzero: balWei !== null ? balWei > 0n : null,
+      native_balance: nativeBalance !== null ? Number(nativeBalance.toFixed(6)) : null,
       stable_nonzero: stableNonzero,
+      usdc_balance: usdcBalance !== null ? Number(usdcBalance.toFixed(2)) : null,
+      wld_balance: wldBalance !== null ? Number(wldBalance.toFixed(2)) : null,
+      vintage_1y_active: tx1y !== null ? tx1y > 0n : null,
+      vintage_90d_active: tx90d !== null ? tx90d > 0n : null,
     };
   } catch {
-    return {
-      chain_id: chain.chain_id,
-      key: chain.key,
-      name: chain.name,
-      role: chain.role,
-      poh_root: chain.poh_root,
-      ok: false,
-      tx_count: null,
-      tx_tier: "unavailable",
-      active: false,
-      has_contract_code: null,
-      eip7702_delegated: false,
-      balance_known: false,
-      balance_nonzero: null,
-      stable_nonzero: null,
-    };
+    return unavailableRow;
   }
 }
 
@@ -572,9 +658,35 @@ async function scanMultichainFootprint(lower, fetchImpl, timeoutMs) {
   );
   const chain480 = networks.find((n) => n.chain_id === 480) || networks[0];
   const chainsReachable = networks.filter((n) => n.ok).length;
-  const chainsActive = networks.filter((n) => n.active).length;
+  const activeNets = networks.filter((n) => n.active);
+  const chainsActive = activeNets.length;
   const totalVerifiedTxs = networks.reduce((acc, n) => acc + (n.tx_count ?? 0), 0);
   const chain480StableNonzero = Boolean(chain480?.stable_nonzero);
+  const anyStableNonzero = networks.some((n) => n.stable_nonzero === true);
+  const anyNativeNonzero = networks.some((n) => n.balance_nonzero === true);
+  const anyBalanceKnown = networks.some((n) => n.balance_known === true);
+  const totalUsdcReserve = Number(
+    networks.reduce((acc, n) => acc + (typeof n.usdc_balance === "number" ? n.usdc_balance : 0), 0).toFixed(2),
+  );
+  const worldWldReserve = Number((chain480?.wld_balance || 0).toFixed(2));
+  const totalNativeEth = Number(
+    networks.reduce((acc, n) => acc + (typeof n.native_balance === "number" ? n.native_balance : 0), 0).toFixed(6),
+  );
+  const nativeActiveChains = networks.filter((n) => n.balance_nonzero === true).length;
+  const l1Active = Boolean(networks.find((n) => n.chain_id === 1)?.active);
+  const vintage1yActive = networks.some((n) => n.vintage_1y_active === true);
+  const vintage90dActive = networks.some((n) => n.vintage_90d_active === true);
+  let entropyNorm = 0;
+  if (chainsActive >= 2 && totalVerifiedTxs > 0) {
+    let h = 0;
+    for (const n of activeNets) {
+      const p = (n.tx_count || 0) / totalVerifiedTxs;
+      if (p > 0) h -= p * Math.log(p);
+    }
+    entropyNorm = Math.min(1, h / Math.log(chainsActive));
+  } else if (chainsActive === 1) {
+    entropyNorm = 0.2;
+  }
 
   return {
     networks,
@@ -583,6 +695,17 @@ async function scanMultichainFootprint(lower, fetchImpl, timeoutMs) {
     chainsActive,
     totalVerifiedTxs,
     chain480StableNonzero,
+    anyStableNonzero,
+    anyNativeNonzero,
+    anyBalanceKnown,
+    totalUsdcReserve,
+    worldWldReserve,
+    totalNativeEth,
+    nativeActiveChains,
+    l1Active,
+    vintage1yActive,
+    vintage90dActive,
+    entropyNorm,
   };
 }
 
@@ -629,7 +752,7 @@ function evaluateCautionSignals({ lower, multichain, settled, open, billsTotal, 
   if (
     multichain.totalVerifiedTxs >= thresholds.swept_burner_min_tx &&
     allZeroNative &&
-    !multichain.chain480StableNonzero &&
+    !multichain.anyStableNonzero &&
     settled === 0
   ) {
     flags.push({
@@ -675,19 +798,440 @@ function evaluateCautionSignals({ lower, multichain, settled, open, billsTotal, 
   return flags;
 }
 
-function deriveBehaviorSummary({
+function buildTwoPartAndRewards({
   lower,
+  isFounder,
+  isQuarantined,
+  previewBand,
+  classification,
   settled,
   refunded,
+  open,
   distinctCounterparties,
   billsTotal,
+  worldUsername,
+  verified = false,
   multichain,
   cautionIndicators,
   profile,
 }) {
+  const p1w = profile.part1_subweights;
+  const p1p = profile.part1_params;
+  const p2w = profile.part2_subweights;
+  const p2p = profile.part2_params;
+  const icw = profile.internal_composite_weights;
+  const cw = profile.class_weights;
   const deductions = profile.risk_deductions;
 
+  const isPoHVerified = Boolean(verified || settled >= 1);
+  const worldTxs = multichain.chain480?.tx_count ?? 0;
+  const ethTxs = multichain.networks.find((n) => n.chain_id === 1)?.tx_count ?? 0;
+
+  if (isFounder) {
+    return {
+      twoPartScore: {
+        schema: "tandahbs-two-part/v2",
+        independent_of_tandabill: true,
+        part1_wallet_usage: {
+          title: "Part I · All-Time Multi-Chain Wallet Usage",
+          score_100: 50,
+          classification,
+          subcategories: [
+            { id: "chain_breadth", label: "Multi-Chain Ecosystem Breadth", score_100: 50, tier: "Baseline", detail: "Founder wallet pinned at neutral Band 1 baseline." },
+            { id: "alltime_depth", label: "All-Time Tx Depth & Vintage", score_100: 50, tier: "Baseline", detail: "Founder neutrality rule overrides scoring depth." },
+            { id: "economic_posture", label: "Economic & Stablecoin Posture", score_100: 50, tier: "Baseline", detail: "Zero custody and zero founder score advantage." },
+            { id: "hygiene_shield", label: "Contract Hygiene & Risk Shield", score_100: 50, tier: "Baseline", detail: "Publicly auditable founder neutrality boundary." },
+          ],
+        },
+        part2_tandabill_usage: {
+          title: "Part II · TandaBill Cooperative Activity",
+          status: "founder_excluded",
+          score_100: 50,
+          subcategories: [
+            { id: "settlement_reliability", label: "Escrow Settlement Reliability", score_100: 50, tier: "Baseline", detail: "Founder excluded from cooperative reward boosts." },
+            { id: "circle_diversity", label: "Counterparty Graph Diversity", score_100: 50, tier: "Baseline", detail: "Founder wallet cannot accrue higher band tier." },
+            { id: "escrow_stewardship", label: "72h Self-Rescue Stewardship", score_100: 50, tier: "Baseline", detail: "Identical 72h non-custodial rescue guarantees." },
+            { id: "poh_kaizen_mastery", label: "World PoH & Curated Mastery", score_100: 50, tier: "Baseline", detail: "Founder Excluded Invariant (B1)." },
+          ],
+        },
+      },
+      internalHbsRewards: {
+        schema: "tanda-internal-hbs/v2",
+        composite_score_100: 50,
+        internal_band: "B1",
+        poh_non_bypass_enforced: true,
+        river_status: "founder_neutral",
+        participant_multipliers: {
+          verified_human: cw.verified_human,
+          guest_bistander: cw.guest_bistander,
+          hba_sponsored: cw.hba_sponsored,
+          standalone_bot: cw.standalone_bot,
+        },
+        earn_to_burn_bound: profile.earn_to_burn_alpha_max,
+        synthesis_note: "Founder Excluded Invariant: pinned permanently at Band 1 (50/100) with zero $TANDA reward claim.",
+      },
+    };
+  }
+
+  const isZeroNew =
+    !isQuarantined &&
+    multichain.totalVerifiedTxs === 0 &&
+    !multichain.anyNativeNonzero &&
+    !multichain.anyStableNonzero &&
+    cautionIndicators.length === 0 &&
+    billsTotal === 0;
+
+  if (isZeroNew) {
+    return {
+      twoPartScore: {
+        schema: "tandahbs-two-part/v2",
+        independent_of_tandabill: true,
+        part1_wallet_usage: {
+          title: "Part I · All-Time Multi-Chain Wallet Usage",
+          score_100: 50,
+          classification: "new",
+          subcategories: [
+            { id: "chain_breadth", label: "Multi-Chain Ecosystem Breadth", score_100: 50, tier: "Baseline", detail: "0 of 6 scanned EVM networks active — calm New baseline." },
+            { id: "alltime_depth", label: "All-Time Tx Depth & Vintage", score_100: 50, tier: "Baseline", detail: "0 prior outbound transactions; zero stigma and zero bans." },
+            { id: "economic_posture", label: "Economic & Stablecoin Posture", score_100: 50, tier: "Baseline", detail: "Fresh address starts calmly at 50/100 baseline." },
+            { id: "hygiene_shield", label: "Contract Hygiene & Risk Shield", score_100: 50, tier: "Baseline", detail: "0 adverse flags; clean slate verified." },
+          ],
+        },
+        part2_tandabill_usage: {
+          title: "Part II · TandaBill Cooperative Activity",
+          status: "uninitiated",
+          score_100: 50,
+          subcategories: [
+            { id: "settlement_reliability", label: "Escrow Settlement Reliability", score_100: 50, tier: "Baseline", detail: "Ready — settle 1st Chain-480 bill to activate Part II." },
+            { id: "circle_diversity", label: "Counterparty Graph Diversity", score_100: 50, tier: "Baseline", detail: "Starts at calm Band 1 baseline (50/100)." },
+            { id: "escrow_stewardship", label: "72h Self-Rescue Stewardship", score_100: 50, tier: "Baseline", detail: "72h refundExpired() self-rescue carries 0 penalty." },
+            { id: "poh_kaizen_mastery", label: "World PoH & Curated Mastery", score_100: 50, tier: "Baseline", detail: "Connect World ID & Chain-480 split to initiate $TANDA flow." },
+          ],
+        },
+      },
+      internalHbsRewards: {
+        schema: "tanda-internal-hbs/v2",
+        composite_score_100: 50,
+        internal_band: "B1",
+        poh_non_bypass_enforced: true,
+        river_status: "b1_poh_gate_required",
+        participant_multipliers: {
+          verified_human: cw.verified_human,
+          guest_bistander: cw.guest_bistander,
+          hba_sponsored: cw.hba_sponsored,
+          standalone_bot: cw.standalone_bot,
+        },
+        earn_to_burn_bound: profile.earn_to_burn_alpha_max,
+        synthesis_note: "Ready — Complete your first Chain-480 split to initiate $TANDA HBS flow (Value Out < Value In).",
+      },
+    };
+  }
+
+  // --- PART I: All-Time Multi-Chain Wallet Usage Subscores (exact kaizen_calibration v2.0 math) ---
+  const activeNets = multichain.networks.filter((n) => n.active);
+  const nActive = activeNets.length;
+  const nTotal = Math.max(1, SCAN_CHAINS.length);
+  let breadthScore = isQuarantined ? 45.0 : 50.0;
+  if (nActive > 0 && multichain.totalVerifiedTxs > 0) {
+    let shannon = 0.0;
+    for (const n of activeNets) {
+      const p = Number(n.tx_count || 0) / Number(multichain.totalVerifiedTxs);
+      if (p > 0) shannon -= p * Math.log(p);
+    }
+    const normEntropy = shannon / Math.log(nTotal);
+    breadthScore = clampScore(22.0 + p1p.breadth_scale * (nActive / nTotal) + p1p.entropy_bonus * normEntropy);
+  }
+
+  const l1VintageBonus = ethTxs >= 50 ? p1p.l1_maturity_bonus : ethTxs >= 5 ? 4.0 : 0.0;
+  const w480VintageBonus = multichain.vintage1yActive
+    ? p1p.vintage_1y_bonus
+    : multichain.vintage90dActive
+      ? p1p.vintage_90d_bonus
+      : 0.0;
+  const depthScore =
+    multichain.totalVerifiedTxs > 0
+      ? clampScore(
+          p1p.tx_log_base +
+            p1p.tx_log_coef * Math.log1p(multichain.totalVerifiedTxs) +
+            l1VintageBonus +
+            w480VintageBonus,
+          5.0,
+          99.0,
+        )
+      : 50.0;
+
+  const balancesKnown = activeNets.length > 0 && activeNets.every((n) => n.balance_known);
+  const nativeFunded = activeNets.filter((n) => n.balance_known && n.balance_nonzero).length;
+  const stableFunded = multichain.networks.filter((n) => n.ok && n.stable_nonzero).length;
+  let economicScore = 50.0;
+  if (nActive > 0) {
+    if (balancesKnown && nativeFunded === 0 && !multichain.anyStableNonzero && multichain.totalVerifiedTxs >= 50) {
+      economicScore = 18.0;
+    } else if (!multichain.anyBalanceKnown) {
+      economicScore = clampScore(48.0 + p1p.native_reserve_max * 0.5, 12.0, 99.0);
+    } else {
+      const nativeRatio = nativeFunded / nActive;
+      economicScore = clampScore(
+        48.0 +
+          p1p.native_reserve_max * nativeRatio +
+          Math.min(p1p.stable_reserve_max, 9.0 * stableFunded),
+        12.0,
+        99.0,
+      );
+    }
+  }
+
+  const walletCautionIds = new Set([
+    "quarantined_dust_contract",
+    "eip7702_delegation_caution",
+    "swept_burner_posture",
+    "extreme_automation_velocity",
+  ]);
+  const walletCautionPenalty = cautionIndicators
+    .filter((c) => walletCautionIds.has(c.id))
+    .reduce((sum, c) => sum + Number(deductions[c.id] ?? 10), 0);
+  const hygieneScore = clampScore(
+    (multichain.totalVerifiedTxs > 0 ? 98.0 : 50.0) - 1.45 * walletCautionPenalty,
+    5.0,
+    99.0,
+  );
+
+  const part1Raw =
+    p1w.chain_breadth * breadthScore +
+    p1w.alltime_depth * depthScore +
+    p1w.economic_posture * economicScore +
+    p1w.hygiene_shield * hygieneScore;
+
+  // --- PART II: TandaBill Cooperative Activity Subscores ---
+  const uninitiated = billsTotal === 0 && settled === 0 && refunded === 0 && open === 0;
+  let relScore = 50.0;
+  let divScore = 50.0;
+  let stewScore = 50.0;
+  let pohKScore = 50.0;
+  let part2Score = 50.0;
+  let part2Status = "uninitiated";
+
+  if (!uninitiated && !isQuarantined) {
+    part2Status = "active";
+    relScore = clampScore(50.0 + p2p.settlement_log_coef * Math.log1p(settled), 10.0, 99.0);
+    const hasLoop = cautionIndicators.some((c) => c.id === "single_peer_loop_pattern");
+    const divRaw = hasLoop ? 42.0 : 50.0 + p2p.peer_sqrt_coef * Math.sqrt(Math.max(0, distinctCounterparties));
+    divScore = clampScore(divRaw, 10.0, 99.0);
+
+    let stewRaw = settled >= 1 ? 86.0 : 62.0;
+    if (refunded > 0) stewRaw += p2p.stewardship_rescue_bonus;
+    if (cautionIndicators.some((c) => c.id === "unfunded_draft_abandonment")) stewRaw -= 28.0;
+    stewScore = clampScore(stewRaw, 10.0, 99.0);
+
+    const pohRaw =
+      58.0 +
+      (isPoHVerified ? 18.0 : 0.0) +
+      (worldUsername || worldTxs > 0 ? 8.0 : 0.0) +
+      Math.min(14.0, 3.0 * settled);
+    pohKScore = clampScore(pohRaw, 10.0, 99.0);
+
+    part2Score = clampScore(
+      p2w.settlement_reliability * relScore +
+        p2w.circle_diversity * divScore +
+        p2w.escrow_stewardship * stewScore +
+        p2w.poh_kaizen_mastery * pohKScore,
+      10.0,
+      99.0,
+    );
+  }
+
+  // --- Dual Final Scores ---
+  const corroborationLift =
+    settled > 0 && cautionIndicators.length === 0
+      ? Math.min(p2p.corroboration_max_lift, p2p.corroboration_log_coef * Math.log1p(settled))
+      : 0.0;
+  let indepRaw = isQuarantined
+    ? 10.0
+    : clampScore(part1Raw + corroborationLift, 5.0, Number(profile.max_contribution_score));
+
+  const hasSevere = cautionIndicators.some((c) => c.severity === "high" || c.severity === "elevated");
+  if (cautionIndicators.length > 0) {
+    indepRaw = Math.min(indepRaw, hasSevere ? 48.0 : 64.0);
+  }
+
+  const independentScore = Math.round(indepRaw);
+  const part1Int = isQuarantined ? 10 : Math.round(clampScore(part1Raw, 5.0, 99.0));
+  const part2Int = isQuarantined ? 10 : Math.round(part2Score);
+
+  let compositeRaw = isQuarantined
+    ? 10.0
+    : icw.wallet_hbs * independentScore + icw.tandabill_activity * part2Int;
+  if (cautionIndicators.length > 0 && !isQuarantined) {
+    compositeRaw = Math.min(compositeRaw, hasSevere ? 44.0 : 62.0);
+  }
+  const compositeInt = isQuarantined ? 10 : Math.round(clampScore(compositeRaw, 5.0, 99.0));
+  const internalBand = settled >= 1 && !isQuarantined ? previewBand : "B1";
+  const pohNonBypassEnforced = settled === 0 || isQuarantined;
+  const riverStatus =
+    isQuarantined || hasSevere
+      ? "quarantined"
+      : internalBand !== "B1" && cautionIndicators.length === 0
+        ? "eligible"
+        : settled >= 1
+          ? "building_b1"
+          : "b1_poh_gate_required";
+
+  const breadthInt = Math.round(breadthScore);
+  const depthInt = Math.round(depthScore);
+  const econInt = Math.round(economicScore);
+  const hygieneInt = Math.round(hygieneScore);
+
+  const part1Subcategories = [
+    {
+      id: "chain_breadth",
+      label: "Multi-Chain Ecosystem Breadth",
+      score_100: breadthInt,
+      tier: tierForSubscore(breadthInt),
+      detail: `${nActive} of ${SCAN_CHAINS.length} scanned EVM networks active${ethTxs > 0 ? " including Ethereum L1" : ""}.`,
+    },
+    {
+      id: "alltime_depth",
+      label: "All-Time Tx Depth & Vintage",
+      score_100: depthInt,
+      tier: tierForSubscore(depthInt),
+      detail: `${multichain.totalVerifiedTxs.toLocaleString("en-US")} verified outbound txs${multichain.vintage1yActive ? " · 1y+ Chain-480 vintage" : multichain.vintage90dActive ? " · 90d+ vintage" : ""}.`,
+    },
+    {
+      id: "economic_posture",
+      label: "Economic & Stablecoin Posture",
+      score_100: econInt,
+      tier: tierForSubscore(econInt),
+      detail: !multichain.anyBalanceKnown
+        ? "Read-only nonce & contract mode (balance snapshot skipped)."
+        : `${nativeFunded} active chain${nativeFunded === 1 ? "" : "s"} with native gas · ${stableFunded} chain${stableFunded === 1 ? "" : "s"} with USDC/WLD.`,
+    },
+    {
+      id: "hygiene_shield",
+      label: "Contract Hygiene & Risk Shield",
+      score_100: hygieneInt,
+      tier: cautionIndicators.length > 0 ? "Caution" : tierForSubscore(hygieneInt),
+      detail:
+        cautionIndicators.length > 0
+          ? `${cautionIndicators.length} observable risk caution signal${cautionIndicators.length === 1 ? "" : "s"} active.`
+          : "Clean EOA security — zero EIP-7702 delegation overrides, zero burner sweep signals.",
+    },
+  ];
+
+  const relInt = Math.round(relScore);
+  const divInt = Math.round(divScore);
+  const stewInt = Math.round(stewScore);
+  const pohKInt = Math.round(pohKScore);
+
+  const part2Subcategories = [
+    {
+      id: "settlement_reliability",
+      label: "Escrow Settlement Reliability",
+      score_100: relInt,
+      tier: part2Status === "uninitiated" ? "Baseline" : tierForSubscore(relInt),
+      detail:
+        settled > 0
+          ? `${settled} completed settlement${settled === 1 ? "" : "s"} pulled cleanly via claimSettlement().`
+          : "No completed Chain-480 TandaBill settlements yet (starts calmly at 50).",
+    },
+    {
+      id: "circle_diversity",
+      label: "Counterparty Graph Diversity",
+      score_100: divInt,
+      tier: part2Status === "uninitiated" ? "Baseline" : tierForSubscore(divInt),
+      detail:
+        distinctCounterparties > 0
+          ? `${distinctCounterparties} unique counterparty circle${distinctCounterparties === 1 ? "" : "s"} (wash loops netted to 0).`
+          : "Complete splits with distinct verified humans to build diversity.",
+    },
+    {
+      id: "escrow_stewardship",
+      label: "72h Self-Rescue Stewardship",
+      score_100: stewInt,
+      tier: part2Status === "uninitiated" ? "Baseline" : tierForSubscore(stewInt),
+      detail:
+        refunded > 0
+          ? `${refunded} clean 72h refundExpired() self-rescue recorded with zero penalty.`
+          : "Zero adverse defaults; 72h self-rescue protects every participant.",
+    },
+    {
+      id: "poh_kaizen_mastery",
+      label: "World PoH & Curated Mastery",
+      score_100: pohKInt,
+      tier: part2Status === "uninitiated" ? "Baseline" : tierForSubscore(pohKInt),
+      detail: worldUsername
+        ? `@${worldUsername} anchored on World Chain 480.`
+        : "Link World App Proof-of-Human + Chain-480 bills to unlock B2–B5 & $TANDA River tiers.",
+    },
+  ];
+
+  return {
+    twoPartScore: {
+      schema: "tandahbs-two-part/v2",
+      independent_of_tandabill: true,
+      part1_wallet_usage: {
+        title: "Part I · All-Time Multi-Chain Wallet Usage",
+        score_100: part1Int,
+        classification,
+        subcategories: part1Subcategories,
+      },
+      part2_tandabill_usage: {
+        title: "Part II · TandaBill Cooperative Activity",
+        status: part2Status,
+        score_100: part2Int,
+        subcategories: part2Subcategories,
+      },
+    },
+    internalHbsRewards: {
+      schema: "tanda-internal-hbs/v2",
+      composite_score_100: compositeInt,
+      internal_band: internalBand,
+      poh_non_bypass_enforced: pohNonBypassEnforced,
+      river_status: riverStatus,
+      participant_multipliers: {
+        verified_human: cw.verified_human,
+        guest_bistander: cw.guest_bistander,
+        hba_sponsored: cw.hba_sponsored,
+        standalone_bot: cw.standalone_bot,
+      },
+      earn_to_burn_bound: profile.earn_to_burn_alpha_max,
+      synthesis_note:
+        pohNonBypassEnforced && settled === 0
+          ? `Multi-chain wallet score is ${independentScore}/100, while internal $TANDA rewards stay anchored at B1 until verified Chain-480 Proof-of-Human settlements complete (Value Out < Value In).`
+          : `Internal $TANDA HBS Index (${compositeInt}/100 · ${internalBand}) combines 6-chain HBS trust (${independentScore}/100) with cooperative TandaBill standing (${part2Int}/100) under Value Out < Value In conservation.`,
+    },
+    independentScore,
+  };
+}
+
+function deriveBehaviorSummary({
+  lower,
+  settled,
+  refunded,
+  open = 0,
+  distinctCounterparties,
+  billsTotal,
+  worldUsername,
+  multichain,
+  cautionIndicators,
+  profile,
+}) {
   if (lower === FOUNDER_EXCLUDED) {
+    const founderTwoPart = buildTwoPartAndRewards({
+      lower,
+      isFounder: true,
+      isQuarantined: false,
+      previewBand: "B1",
+      classification: settled > 0 ? "contribution_use" : "normal_use",
+      settled,
+      refunded,
+      open,
+      distinctCounterparties,
+      billsTotal,
+      worldUsername,
+      multichain,
+      cautionIndicators,
+      profile,
+    });
     return {
       classification: settled > 0 ? "contribution_use" : "normal_use",
       classificationLabel: "Founder Neutrality Baseline",
@@ -697,10 +1241,28 @@ function deriveBehaviorSummary({
       bandTitle: "Founder Neutrality Rule (Band 1 baseline)",
       guidance:
         "Founder wallet holds zero custody (FounderExcluded) and receives zero score or appreciation advantage over any community member.",
+      twoPartScore: founderTwoPart.twoPartScore,
+      internalHbsRewards: founderTwoPart.internalHbsRewards,
     };
   }
 
   if (lower === QUARANTINED_DUST) {
+    const qTwoPart = buildTwoPartAndRewards({
+      lower,
+      isFounder: false,
+      isQuarantined: true,
+      previewBand: "B1",
+      classification: "risky_caution",
+      settled,
+      refunded,
+      open,
+      distinctCounterparties,
+      billsTotal,
+      worldUsername,
+      multichain,
+      cautionIndicators,
+      profile,
+    });
     return {
       classification: "risky_caution",
       classificationLabel: "Caution · Risk Indicators Detected",
@@ -710,6 +1272,8 @@ function deriveBehaviorSummary({
       bandTitle: "Quarantined Contract (Human Wallets Never Banned)",
       guidance:
         "Contract-level dust quarantine blocks interaction with a known scam contract; human participants are never permanently exiled and can build cleanly from Band 1.",
+      twoPartScore: qTwoPart.twoPartScore,
+      internalHbsRewards: qTwoPart.internalHbsRewards,
     };
   }
 
@@ -743,75 +1307,65 @@ function deriveBehaviorSummary({
     bandTitle = "Band 2 · steady hands (preview)";
     guidance =
       "Multiple clean settled circles across distinct counterparties unlock Band 2 reach (250 USDC) strictly below verified contribution.";
-  } else if (settled >= 1 || billsTotal >= 1 || multichain.totalVerifiedTxs > 0) {
+  } else if (settled >= 1 || billsTotal >= 1 || multichain.totalVerifiedTxs > 0 || multichain.anyNativeNonzero || multichain.anyStableNonzero) {
     posture = "building_history";
     bandTitle = "Band 1 · first trust (building)";
     guidance =
       settled >= 1
         ? "Verified TandaBill contribution detected on World Chain 480. Additional settled circles with distinct peers unlock Band 2+ reach."
         : multichain.chainsActive > 0
-          ? `Organic activity scanned across ${multichain.chainsActive} chain${multichain.chainsActive === 1 ? "" : "s"}. TandaBill escrow ceilings remain anchored to World Proof-of-Human starting at Band 1.`
+          ? `Organic multi-chain activity scanned across ${multichain.chainsActive} chain${multichain.chainsActive === 1 ? "" : "s"}. TandaBill escrow ceilings remain anchored to World Proof-of-Human starting at Band 1.`
           : "Active wallet history detected. Settled circles and clean confirmations advance standing from Band 1 toward Band 2.";
   }
 
-  // Zero-activity classification
-  if (multichain.totalVerifiedTxs === 0 && billsTotal === 0 && cautionIndicators.length === 0) {
-    return {
-      classification: "new",
-      classificationLabel: "New · Zero Activity",
-      score100: Math.round(profile.base_score),
-      previewBand: "B1",
-      posture: "fresh_start",
-      bandTitle: "Band 1 · first trust (zero history)",
-      guidance,
-    };
-  }
-
-  const worldTxs = multichain.chain480?.tx_count ?? 0;
-  const mcRaw =
-    profile.multichain_tx_log_scale * Math.log1p(multichain.totalVerifiedTxs) +
-    profile.multichain_breadth_weight * multichain.chainsActive +
-    (worldTxs > 0 ? profile.world_poh_tx_weight : 0);
-  const mcBonus = Math.min(profile.multichain_max_bonus, mcRaw);
-  const coopBonus =
-    profile.settlement_log_weight * Math.log1p(settled) +
-    profile.peer_sqrt_weight * Math.sqrt(Math.max(0, distinctCounterparties)) +
-    (refunded > 0 ? profile.self_rescue_bonus : 0);
-  const penalty = cautionIndicators.reduce(
-    (sum, item) => sum + Number(deductions[item.id] ?? 10),
-    0,
-  );
-
-  let rawScore = Math.max(
-    5,
-    Math.min(profile.max_contribution_score, profile.base_score + mcBonus + coopBonus - penalty),
-  );
-
   let classification = "normal_use";
   let classificationLabel = "Normal On-Chain Use";
-
-  if (cautionIndicators.length > 0) {
-    const severe = cautionIndicators.some((c) => c.severity === "high" || c.severity === "elevated");
-    rawScore = Math.min(rawScore, severe ? 48 : 64);
+  if (
+    multichain.totalVerifiedTxs === 0 &&
+    !multichain.anyNativeNonzero &&
+    !multichain.anyStableNonzero &&
+    billsTotal === 0 &&
+    cautionIndicators.length === 0
+  ) {
+    classification = "new";
+    classificationLabel = "New · Zero Activity";
+    posture = "fresh_start";
+    bandTitle = "Band 1 · first trust (zero history)";
+  } else if (cautionIndicators.length > 0) {
     classification = "risky_caution";
     classificationLabel = "Caution · Risk Indicators Detected";
   } else if (settled >= 1) {
     classification = "contribution_use";
     classificationLabel = "Verified Contribution Use";
-  } else {
-    rawScore = Math.min(rawScore, profile.base_score + profile.multichain_max_bonus);
-    classification = "normal_use";
-    classificationLabel = "Normal On-Chain Use";
   }
+
+  const twoPartPack = buildTwoPartAndRewards({
+    lower,
+    isFounder: false,
+    isQuarantined: false,
+    previewBand,
+    classification,
+    settled,
+    refunded,
+    open,
+    distinctCounterparties,
+    billsTotal,
+    worldUsername,
+    multichain,
+    cautionIndicators,
+    profile,
+  });
 
   return {
     classification,
     classificationLabel,
-    score100: Math.round(rawScore),
+    score100: twoPartPack.independentScore,
     previewBand,
     posture,
     bandTitle,
     guidance,
+    twoPartScore: twoPartPack.twoPartScore,
+    internalHbsRewards: twoPartPack.internalHbsRewards,
   };
 }
 
@@ -1122,12 +1676,16 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
     posture,
     bandTitle,
     guidance,
+    twoPartScore,
+    internalHbsRewards,
   } = deriveBehaviorSummary({
     lower,
     settled,
     refunded,
+    open,
     distinctCounterparties,
     billsTotal,
+    worldUsername,
     multichain,
     cautionIndicators,
     profile,
@@ -1287,11 +1845,14 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
   });
 
   const evidencePayload = JSON.stringify({
-    schema: "tandahbs-swarm-evidence/v2",
+    schema: "tandahbs-swarm-evidence/v2.1",
     chain_id: 480,
     address: lower,
     classification,
     score_100: score100,
+    part1_score_100: twoPartScore.part1_wallet_usage.score_100,
+    part2_score_100: twoPartScore.part2_tandabill_usage.score_100,
+    internal_composite_100: internalHbsRewards.composite_score_100,
     chains_active: multichain.chainsActive,
     caution_ids: cautionIndicators.map((c) => c.id),
     is_contract: chain480.has_contract_code,
@@ -1350,6 +1911,7 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
     guidance,
     trust_score: {
       score_100: score100,
+      independent_of_tandabill: true,
       band: previewBand,
       classification,
       classification_label: classificationLabel,
@@ -1359,12 +1921,19 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
       ip_notice:
         "TandaHBS Trust Score formulas & weights are private proprietary IP of TandaHBS / TandaBill / FluxNimbusAi (hosted privately server-side); public outputs preserve full auditability without exposing raw weights.",
     },
+    two_part_score: twoPartScore,
+    internal_hbs_rewards: internalHbsRewards,
     multichain_scan: {
       zero_expensive_apis: true,
       scan_method: "direct_public_json_rpc_parallel_batch",
       chains_scanned: multichain.networks.length,
       chains_reachable: multichain.chainsReachable,
       chains_active: multichain.chainsActive,
+      total_verified_txs: multichain.totalVerifiedTxs,
+      total_usdc_reserve: multichain.totalUsdcReserve,
+      world_wld_reserve: multichain.worldWldReserve,
+      vintage_1y_active: multichain.vintage1yActive,
+      vintage_90d_active: multichain.vintage90dActive,
       classification,
       networks: multichain.networks.map((n) => ({
         chain_id: n.chain_id,
@@ -1374,9 +1943,15 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
         poh_root: n.poh_root,
         reachable: n.ok,
         active: n.active,
+        tx_count: n.tx_count,
         tx_tier: n.tx_tier,
         has_contract_code: n.has_contract_code,
         eip7702_delegated: n.eip7702_delegated,
+        native_balance: n.native_balance,
+        usdc_balance: n.usdc_balance,
+        wld_balance: n.wld_balance,
+        vintage_1y_active: n.vintage_1y_active,
+        vintage_90d_active: n.vintage_90d_active,
       })),
     },
     behavior_indicators: behaviorIndicators,

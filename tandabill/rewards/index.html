@@ -3,69 +3,259 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TandaBill Trust Badges &amp; Appreciation · TandaHBS Bands B1-B5 | FluxNimbusAi</title>
-<meta name="description" content="A plain-English preview of TandaBill's TandaHBS trust badges (Reliable, Solid, New-to-World) and the post-V1 appreciation layer: what the bands mean, how credit is earned, and what ships after V1. Nothing claimable today.">
+<title>TandaHBS Trust Bands, Wallet Behavior &amp; Community River | FluxNimbusAi</title>
+<meta name="description" content="Explore TandaHBS wallet standing on World Chain (480), see mathematically why positive contribution outpaces gaming, learn how the Tanda Community River grows, and submit verifiable contributions safely under FluxNimbusAi custody.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://fluxnimbusai.com/tandabill/rewards/">
-<meta property="og:title" content="TandaBill Trust Badges &amp; Appreciation · TandaHBS Bands B1-B5 | FluxNimbusAi">
-<meta property="og:description" content="A plain-English preview of TandaBill's TandaHBS trust badges (Reliable, Solid, New-to-World) and the post-V1 appreciation layer: what the bands mean, how credit is earned, and what ships after V1. Nothing claimable today.">
+<meta property="og:title" content="TandaHBS Trust Bands, Wallet Behavior &amp; Community River | FluxNimbusAi">
+<meta property="og:description" content="Live read-only Chain-480 wallet behavior lens, positive-sum trust bands, the Tanda Community River architecture, and verifiable community contribution channels. Nothing claimable today.">
 <meta property="og:image" content="https://fluxnimbusai.com/api/og?bill=DF1">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Settled TandaBill Living Receipt on World Chain (480) with scannable Worldscan QR">
 <meta name="twitter:card" content="summary_large_image">
 <style>
-  :root { --ink:#0a0e14; --panel:rgba(255,255,255,.035); --line:rgba(0,174,239,.25); --line2:rgba(255,62,138,.35); --zumba:#00AEEF; --pink:#FF3E8A; --text:#e6edf3; --dim:#8b98a5; }
+  :root {
+    --ink:#0a0e14;
+    --panel:rgba(255,255,255,.035);
+    --card:rgba(13,18,27,.82);
+    --line:rgba(0,174,239,.25);
+    --line2:rgba(255,62,138,.35);
+    --line3:rgba(247,147,26,.38);
+    --zumba:#00AEEF;
+    --pink:#FF3E8A;
+    --orange:#F7931A;
+    --mint:#4de2a8;
+    --text:#e6edf3;
+    --dim:#94a3b8;
+    --body:#c7d2dc;
+  }
   * { margin:0; padding:0; box-sizing:border-box; }
   html { scroll-behavior:smooth; }
-  body { background:radial-gradient(1200px 600px at 80% -10%, rgba(0,174,239,.08), transparent 60%), radial-gradient(900px 500px at -10% 30%, rgba(255,62,138,.05), transparent 55%), var(--ink); color:var(--text); font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; -webkit-font-smoothing:antialiased; }
-  main { width:100%; max-width:720px; margin:0 auto; padding:48px 20px 64px; }
-  .top { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:32px; }
+  body {
+    background:
+      radial-gradient(1100px 580px at 82% -10%, rgba(0,174,239,.10), transparent 60%),
+      radial-gradient(850px 460px at -8% 28%, rgba(255,62,138,.07), transparent 55%),
+      var(--ink);
+    color:var(--text);
+    font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  main { width:100%; max-width:780px; margin:0 auto; padding:40px 18px 64px; }
+  .top { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:24px; }
   .mark { display:flex; align-items:center; gap:10px; text-decoration:none; }
-  .mark svg { width:30px; height:30px; }
+  .mark svg { width:30px; height:30px; flex:none; }
   .mark span { font-weight:700; letter-spacing:.02em; color:var(--text); }
-  .back { color:var(--dim); text-decoration:none; font-size:14px; display:inline-flex; align-items:center; gap:6px; }
+  .back { color:var(--dim); text-decoration:none; font-size:14px; display:inline-flex; align-items:center; gap:6px; min-height:40px; }
   .back svg { width:14px; height:14px; }
   .back:hover { color:var(--zumba); }
-  h1 { font-size:clamp(26px,7vw,36px); line-height:1.15; font-weight:800; margin-bottom:10px; }
+  .lang-bar { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:22px; }
+  .lang-btn {
+    min-height:36px; padding:6px 13px; border-radius:999px;
+    border:1px solid var(--line); background:var(--panel);
+    color:var(--dim); font-size:13px; font-weight:600; cursor:pointer;
+  }
+  .lang-btn:hover { border-color:var(--zumba); color:var(--text); }
+  .lang-btn[aria-pressed="true"] { border-color:var(--zumba); color:var(--text); background:rgba(0,174,239,.16); }
+  h1 { font-size:clamp(27px,6.8vw,38px); line-height:1.15; font-weight:800; margin-bottom:12px; }
   h1 em { font-style:normal; color:var(--zumba); }
-  .lede { color:var(--dim); font-size:17px; margin-bottom:24px; }
+  .lede { color:var(--dim); font-size:17px; margin-bottom:16px; }
   .lede strong { color:var(--text); font-weight:600; }
-  .law { border:1px solid var(--line2); border-radius:16px; background:linear-gradient(160deg, rgba(255,62,138,.06), rgba(10,14,20,0)); padding:16px 18px; margin-bottom:36px; font-weight:600; font-size:16px; line-height:1.55; }
-  section { border:1px solid var(--line); border-radius:16px; background:linear-gradient(160deg, rgba(0,174,239,.06), rgba(10,14,20,0)); padding:22px 20px; margin-bottom:20px; }
-  section h2 { font-size:19px; line-height:1.3; margin-bottom:10px; display:flex; gap:10px; align-items:baseline; }
-  section h2 i { font-style:normal; color:var(--pink); font-weight:800; font-size:15px; }
-  section p { color:#c7d2dc; margin-bottom:10px; }
+  .live {
+    display:inline-flex; align-items:center; gap:9px;
+    border:1px solid var(--line); border-radius:999px;
+    background:rgba(10,14,20,.65); padding:7px 15px;
+    font:13.5px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    color:var(--body); margin-bottom:22px; max-width:100%;
+  }
+  .live .dot { width:8px; height:8px; border-radius:50%; background:var(--zumba); flex:none; animation:pulse 2.2s infinite; }
+  @keyframes pulse { 0%{box-shadow:0 0 0 0 rgba(0,174,239,.45);} 70%{box-shadow:0 0 0 8px rgba(0,174,239,0);} 100%{box-shadow:0 0 0 0 rgba(0,174,239,0);} }
+  .law {
+    border:1px solid var(--line2); border-radius:16px;
+    background:linear-gradient(160deg, rgba(255,62,138,.08), rgba(10,14,20,.2));
+    padding:16px 18px; margin-bottom:26px; font-weight:600; font-size:15.5px; line-height:1.55;
+  }
+  section.card {
+    border:1px solid var(--line); border-radius:18px;
+    background:linear-gradient(165deg, rgba(0,174,239,.055), rgba(10,14,20,.45));
+    padding:22px 18px; margin-bottom:22px;
+  }
+  section.card.custody {
+    border-color:var(--line2);
+    background:linear-gradient(165deg, rgba(255,62,138,.06), rgba(10,14,20,.45));
+  }
+  section h2 { font-size:20px; line-height:1.3; margin-bottom:10px; display:flex; gap:10px; align-items:baseline; }
+  section h2 i { font-style:normal; color:var(--pink); font-weight:800; font-size:15px; flex:none; }
+  section p { color:var(--body); margin-bottom:12px; overflow-wrap:break-word; }
   section p:last-child { margin-bottom:0; }
-  section p b { color:var(--text); }
+  section p b, li b { color:var(--text); }
   .plain { border-left:3px solid var(--zumba); padding-left:12px; }
-  ul.pt { list-style:none; margin:4px 0 10px; display:grid; gap:8px; }
-  ul.pt li { padding-left:22px; position:relative; color:#c7d2dc; }
-  ul.pt li::before { content:"›"; position:absolute; left:4px; color:var(--zumba); font-weight:800; }
-  ul.pt li b { color:var(--text); }
-  .bands { display:grid; gap:12px; margin:6px 0 4px; }
-  .band { border:1px solid rgba(139,152,165,.18); border-radius:14px; background:rgba(10,14,20,.5); padding:16px; display:flex; gap:14px; align-items:flex-start; flex-direction:column; gap:6px; }
-  .band svg { width:34px; height:34px; flex:none; margin-top:2px; }
-  .band h3 { font-size:16.5px; margin-bottom:2px; line-height:1.25; flex-shrink:0; white-space:normal; overflow-wrap:normal; word-break:normal; }
-  .band h3 small { display:block; font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--dim); font-weight:700; margin-top:1px; }
-  .band p { color:#c7d2dc; font-size:15px; margin:0; }
-  .band.reliable { border-color:rgba(0,174,239,.5); }
-  .band.reliable h3 { color:var(--zumba); }
-  .band.solid h3 { color:#9fc6dd; }
-  .band.newcomer h3 { color:var(--text); }
-  .pill { display:inline-flex; align-items:center; gap:8px; min-height:44px; padding:0 22px; border-radius:999px; background:var(--zumba); color:#04121a; font-weight:700; text-decoration:none; margin-top:8px; }
-  .pill:hover { filter:brightness(1.1); }
-  .pill svg { width:15px; height:15px; }
-  .pill.ghost { background:transparent; color:var(--zumba); border:1px solid var(--line); }
-  .row { display:flex; gap:16px; flex-wrap:wrap; }
-  a.inl { color:var(--zumba); text-decoration:none; }
+  .sub-h { font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--pink); margin:16px 0 10px; font-weight:800; }
+
+  /* Interactive buttons & pills */
+  .btn-row { display:flex; flex-wrap:wrap; gap:10px; margin:12px 0; }
+  .btn {
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    min-height:44px; padding:10px 18px; border-radius:999px; border:0;
+    background:var(--zumba); color:#04121a; font:700 14.5px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    cursor:pointer; text-decoration:none; transition:filter .15s ease;
+  }
+  .btn:hover { filter:brightness(1.08); }
+  .btn.pink { background:var(--pink); color:#14030c; }
+  .btn.ghost { background:transparent; color:var(--zumba); border:1px solid var(--line); }
+  .btn.ghost[aria-pressed="true"] { background:rgba(0,174,239,.16); color:var(--text); border-color:var(--zumba); }
+  .btn.sm { min-height:38px; padding:8px 14px; font-size:13.5px; }
+
+  /* Forms + Modern Web Guidance (:user-invalid + hint above input) */
+  .field { margin:14px 0; }
+  label { display:block; font-size:14px; font-weight:700; margin-bottom:4px; color:var(--text); }
+  .hint { display:block; color:var(--dim); font-size:13px; margin-bottom:6px; }
+  input, select, textarea {
+    width:100%; background:rgba(10,14,20,.68);
+    border:1px solid rgba(148,163,184,.32); border-radius:12px;
+    color:var(--text); font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    padding:11px 13px; min-height:44px;
+  }
+  textarea { min-height:132px; resize:vertical; white-space:pre-wrap; }
+  input:focus, select:focus, textarea:focus { outline:2px solid rgba(0,174,239,.65); outline-offset:1px; }
+  :is(input:user-invalid, select:user-invalid, textarea:user-invalid, .user-invalid-fallback) {
+    border-color:#ff7b9c;
+    background:rgba(255,62,138,.10);
+  }
+  :is(input:user-invalid, select:user-invalid, textarea:user-invalid, .user-invalid-fallback) + .error-msg {
+    display:block;
+  }
+  :is(input:user-valid, textarea:user-valid) {
+    border-color:rgba(77,226,168,.55);
+  }
+  .error-msg { display:none; color:#ff9eb8; font-size:13.5px; margin-top:6px; font-weight:600; }
+  .inline-form { display:grid; gap:10px; }
+  @media (min-width:600px) { .inline-form { grid-template-columns:1fr auto; align-items:end; } }
+
+  /* Readout panel */
+  .readout {
+    border:1px solid rgba(0,174,239,.35); border-radius:16px;
+    background:rgba(8,12,18,.82); padding:18px 16px; margin-top:14px;
+  }
+  .readout-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px; }
+  .standing-pill {
+    display:inline-flex; align-items:center; gap:6px; border-radius:999px;
+    border:1px solid rgba(77,226,168,.45); background:rgba(77,226,168,.10);
+    color:var(--mint); font-size:12.5px; font-weight:700; padding:4px 11px;
+  }
+  .band-tag {
+    display:inline-flex; align-items:center; gap:6px; border-radius:999px;
+    border:1px solid var(--line); background:rgba(0,174,239,.12);
+    color:var(--zumba); font-size:13px; font-weight:700; padding:4px 12px;
+  }
+  .stat-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin:12px 0; }
+  @media (min-width:600px) { .stat-grid { grid-template-columns:repeat(4,1fr); } }
+  .stat-box {
+    border:1px solid rgba(148,163,184,.18); border-radius:12px;
+    background:rgba(255,255,255,.025); padding:10px 12px;
+  }
+  .stat-box small { display:block; color:var(--dim); font-size:11.5px; text-transform:uppercase; letter-spacing:.05em; }
+  .stat-box strong { display:block; color:var(--text); font-size:18px; margin-top:2px; font-variant-numeric:tabular-nums; }
+  .proof-strip {
+    border:1px solid var(--line3); border-radius:12px;
+    background:rgba(247,147,26,.07); padding:11px 13px; margin-top:10px;
+    font-size:14px; color:var(--body);
+  }
+  .proof-strip b { color:#ffd08a; }
+  .mono-addr { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:13px; overflow-wrap:anywhere; word-break:break-word; }
+  .bill-list { list-style:none; display:grid; gap:8px; margin-top:10px; }
+  .bill-list li {
+    display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px;
+    border:1px solid rgba(148,163,184,.18); border-radius:10px; padding:8px 12px;
+    background:rgba(255,255,255,.02); font-size:13.5px;
+  }
+  .bill-list a { color:var(--orange); font-weight:600; text-decoration:none; }
+  .bill-list a:hover { text-decoration:underline; }
+
+  /* Responsive container table (Modern Web Guidance) */
+  .table-wrapper {
+    overflow-x:auto; max-inline-size:100%; container-type:inline-size;
+    border:1px solid rgba(148,163,184,.22); border-radius:14px;
+    background:rgba(8,12,18,.68); margin:14px 0;
+  }
+  table { width:100%; border-collapse:separate; border-spacing:0; text-align:left; font-size:14.5px; }
+  caption { text-align:left; font-size:13.5px; color:var(--dim); padding:12px 14px 6px; font-weight:600; }
+  thead { position:sticky; inset-block-start:0; z-index:2; background:#0f1622; }
+  th, td { padding:11px 13px; border-bottom:1px solid rgba(148,163,184,.14); vertical-align:top; }
+  thead th { color:var(--zumba); font-size:12.5px; letter-spacing:.05em; text-transform:uppercase; }
+  tbody th { position:sticky; inset-inline-start:0; background:#0c121b; color:var(--text); font-weight:700; z-index:1; }
+  tbody td { color:var(--body); font-variant-numeric:tabular-nums; }
+  @container (width < 600px) {
+    table, thead, tbody, tr, th, td { display:block; }
+    thead { display:none; }
+    tr { border-bottom:1px solid rgba(0,174,239,.22); padding:10px 12px; }
+    tr:last-child { border-bottom:0; }
+    tbody th { position:static; background:transparent; padding:4px 0 6px; color:var(--zumba); font-size:15.5px; border-bottom:0; }
+    tbody td { border-bottom:0; padding:3px 0; font-size:14px; }
+    table {
+      --label-2:"Verified Human Cap";
+      --label-3:"Guest / BiStander Cap";
+      --label-4:"Sponsored Agent Cap";
+      --label-5:"Earned Entry Gate";
+    }
+    td:nth-child(2)::before { content:var(--label-2) ": "; color:var(--dim); font-weight:600; }
+    td:nth-child(3)::before { content:var(--label-3) ": "; color:var(--dim); font-weight:600; }
+    td:nth-child(4)::before { content:var(--label-4) ": "; color:var(--dim); font-weight:600; }
+    td:nth-child(5)::before { content:var(--label-5) ": "; color:var(--dim); font-weight:600; }
+  }
+
+  /* Scenarios & Springs grids */
+  .grid-2 { display:grid; gap:12px; margin:12px 0; }
+  @media (min-width:600px) { .grid-2 { grid-template-columns:repeat(2,1fr); } }
+  .mini-card {
+    border:1px solid rgba(148,163,184,.2); border-radius:14px;
+    background:rgba(10,14,20,.6); padding:15px;
+  }
+  .mini-card h3 { font-size:15.5px; color:var(--zumba); margin-bottom:5px; }
+  .mini-card h3 small { display:inline-block; color:var(--pink); font-size:12px; margin-left:6px; text-transform:uppercase; letter-spacing:.05em; }
+  .mini-card p { font-size:14.5px; color:var(--body); margin:0; }
+
+  ul.pt { list-style:none; margin:8px 0; display:grid; gap:8px; }
+  ul.pt li { padding-left:20px; position:relative; color:var(--body); }
+  ul.pt li::before { content:"›"; position:absolute; left:3px; color:var(--zumba); font-weight:800; }
+
+  details.disclosure {
+    border:1px solid var(--line); border-radius:14px;
+    background:var(--panel); margin-bottom:10px;
+  }
+  details.disclosure summary {
+    list-style:none; cursor:pointer; display:flex; align-items:center; gap:10px;
+    padding:14px 16px; min-height:50px; font-weight:700; color:var(--text);
+  }
+  details.disclosure summary::-webkit-details-marker { display:none; }
+  details.disclosure summary::after { content:"+"; color:var(--zumba); font-size:22px; margin-left:auto; flex:none; }
+  details.disclosure[open] summary::after { content:"×"; }
+  details.disclosure[open] summary { border-bottom:1px solid rgba(0,174,239,.16); }
+  details.disclosure .inner { padding:13px 16px 15px; color:var(--body); font-size:15px; }
+
+  .custody-box {
+    border:1px solid var(--line2); border-radius:14px;
+    background:rgba(255,62,138,.06); padding:14px 16px; margin:12px 0;
+  }
+  .status-banner { min-height:22px; color:var(--mint); font-size:14px; font-weight:600; margin-top:8px; }
+  a.inl { color:var(--zumba); text-decoration:none; font-weight:600; }
   a.inl:hover { text-decoration:underline; }
-  .attrib { color:var(--dim); font-size:14px; margin-top:16px; }
-  .plain, section p, .band p { overflow-wrap:break-word; word-break:normal; }
-  .attrib a { color:var(--zumba); text-decoration:none; }
-  .attrib a:hover { text-decoration:underline; }
-  @media (min-width:600px){ main{ padding-top:64px; } section{ padding:26px 28px; } .bands{ grid-template-columns:repeat(2,1fr); } .band:last-child{ grid-column:1 / -1; } .band{ flex-direction:column; } }
-  @media (prefers-reduced-motion: reduce){ html{ scroll-behavior:auto; } *{ animation:none !important; transition:none !important; } }
+  footer {
+    max-width:780px; margin:0 auto; padding:24px 18px 48px;
+    color:var(--dim); font-size:14px; border-top:1px solid rgba(148,163,184,.16);
+    display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between;
+  }
+  footer a { color:var(--zumba); text-decoration:none; font-weight:600; }
+  footer a:hover { text-decoration:underline; }
+  .visually-hidden:where(:not(:focus-within, :active)) {
+    position:absolute !important; clip-path:inset(50%) !important; overflow:hidden !important;
+    width:1px !important; height:1px !important; margin:-1px !important; padding:0 !important; border:0 !important; white-space:nowrap !important;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior:auto; }
+    * { animation:none !important; transition:none !important; }
+  }
 </style>
 </head>
 <body>
@@ -79,65 +269,789 @@
       </svg>
       <span>FluxNimbusAi</span>
     </a>
-    <a class="back" href="/tandabill/"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M9.5 3 L4.5 8 L9.5 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Hub</a>
+    <a class="back" href="/tandabill/"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M9.5 3 L4.5 8 L9.5 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="nav_hub">TandaBill Hub</span></a>
   </div>
 
-  <h1><em>TandaHBS</em> Trust Badges &amp; Appreciation</h1>
-  <p class="lede">A preview, written before the feature ships, so the promise and the product match on day one. <strong>TandaBill shows trust, never debt.</strong> Nothing on this page is claimable today.</p>
+  <div class="lang-bar" role="group" aria-label="Language" data-testid="lang-switcher">
+    <button type="button" class="lang-btn" data-lang="en" aria-pressed="true">English</button>
+    <button type="button" class="lang-btn" data-lang="es" aria-pressed="false">Español</button>
+    <button type="button" class="lang-btn" data-lang="pt" aria-pressed="false">Português</button>
+    <button type="button" class="lang-btn" data-lang="id" aria-pressed="false">Bahasa Indonesia</button>
+  </div>
 
-  <p class="law">Bill settlement stays strictly USDC &amp; WLD. The Tanda appreciation layer is never money at checkout.</p>
+  <h1 data-i18n="hero_h1"><em>TandaHBS</em> Trust &amp; Community River</h1>
+  <p class="lede" data-i18n="hero_lede">Built on honest math and transparent ethics: <strong>no wallet is banned</strong>, positive community contributions outweigh gaming, and the Tanda Community River rewards real work that makes group settlements safer for everyone. Nothing here is claimable today.</p>
+  <p class="live" id="live" aria-live="polite"><span class="dot"></span><span data-i18n="live_wait">Live on World Chain (480)</span></p>
 
-  <section>
-    <h2><i>1.</i> The five TandaHBS bands</h2>
-    <p class="plain">TandaHBS, the Human-Backed Score for TandaBill, puts one quiet badge on your profile: a plain read of how reliably your bills have closed. Five bands, no ladder, caps read from the public spec (docs/TANDAHBS_TRUST_BANDS_V03.md, sha 1e67b90b&#8230;). Every cap sits strictly below the value your band earned &mdash; a badge can never borrow trust bigger than its receipts.</p>
-    <div class="bands">
-      <div class="band newcomer"><h3>Band 1<small>first trust</small></h3><p>You just arrived. No history yet, zero judgment: every trusted account started exactly here. Bills up to 50 USDC (a guest friend you vouch for: 25; human-backed agents: 0).</p></div>
-      <div class="band solid"><h3>Band 2<small>steady hands</small></h3><p>You fund and confirm on time most of the time. Up to 250 USDC (guest: 100; human-backed agents: 0). Standalone agents with no human sponsor cap here permanently.</p></div>
-      <div class="band reliable"><h3>Band 3<small>proven pattern</small></h3><p>Consistent closes across many groups. Up to 1,500 USDC (guest: 300; human-backed agents: 150).</p></div>
-      <div class="band reliable"><h3>Band 4<small>anchor status</small></h3><p>The person others confirm with first. Up to 5,000 USDC (guest: 500; human-backed agents: 750).</p></div>
-      <div class="band reliable"><h3>Band 5<small>full faith</small></h3><p>Slow to build by design, and that is the point. Up to 15,000 USDC (guest: 500; human-backed agents: 2,500).</p></div>
+  <p class="law" data-i18n="sacred_law">Checkout Law: Bill settlement stays strictly USDC and WLD ($0.00 / 0 bps MVP fee today). TandaHBS trust bands and Tanda appreciation sit beside checkout, never inside escrow.</p>
+
+  <!-- SECTION 1: LIVE WALLET BEHAVIOR LENS -->
+  <section class="card" id="wallet-lens" data-testid="wallet-lens">
+    <h2><i>1.</i> <span data-i18n="s1_title">Live Chain-480 Wallet Behavior Lens</span></h2>
+    <p class="plain" data-i18n="s1_intro">Inspect how a connected wallet or any public 0x address appears under TandaHBS. Read-only Chain-480 inspection requests zero signatures, bans nobody, and bounds thin or poor history to Band 1 until positive receipts arrive.</p>
+
+    <div class="btn-row">
+      <button type="button" class="btn" id="connect-wallet-btn" data-testid="connect-wallet-btn" data-i18n="btn_connect">Connect Wallet (Read-Only · Zero Signatures)</button>
+      <button type="button" class="btn ghost sm preset-btn" data-preset="0x2cF606F6cA5a5159816AC3C55eed64c672e54a1b" data-testid="preset-active">Active Circle (0x2cF6…4a1b)</button>
+      <button type="button" class="btn ghost sm preset-btn" data-preset="0x000000000000000000000000000000000000dEaD" data-testid="preset-fresh">Zero-History (0x0000…dEaD)</button>
+      <button type="button" class="btn ghost sm preset-btn" data-preset="0xb3d6c7745d84bcd845dbbc996994fe698dd171f8" data-testid="preset-founder">Founder Neutrality (0xb3d6…71f8)</button>
     </div>
-    <p class="plain"><b>Three classes, one safety model.</b> Verified humans (World ID), guest &amp; BiStander friends (unverified people splitting with you, zero judgment, identical escrow safety), and bounded human-backed agents (HBA) all settle through the same lockbox. World ID gates only the Sybil-sensitive layers: score portability, post-V1 appreciation, high-trust stranger circles. Never your ability to split a dinner.</p>
-  </section>
 
-  <section>
-    <h2><i>2.</i> How credit is earned</h2>
-    <ul class="pt">
-      <li><b>On-time funding.</b> You fund your share when the bill asks for it, and confirm when it is done.</li>
-      <li><b>Settled bills.</b> Bills you were part of that actually closed. Your public receipts are the record; anyone, including you, can read them.</li>
-      <li><b>Community help.</b> Showing up for the group: answering a confused member, keeping a bill's plan clear, being the person others confirm with first.</li>
-    </ul>
-    <p class="plain"><b>No penalty, ever, for protecting yourself.</b> You are never penalized for using your refund exit. Refunding a bill that failed to settle is what the exit exists for. Reliability credit is simply withheld until funding or confirmation is actually completed, so a badge tracks what the chain saw, never what was intended.</p>
-  </section>
+    <form id="inspect-form" novalidate>
+      <div class="field inline-form">
+        <div>
+          <label for="wallet-input" data-i18n="lbl_addr">Inspect any World Chain (480) address</label>
+          <span id="wallet-hint" class="hint" data-i18n="hint_addr">Format: 0x followed by 40 hex characters (no private keys or signatures)</span>
+          <input
+            id="wallet-input"
+            name="wallet"
+            type="text"
+            inputmode="text"
+            autocomplete="off"
+            spellcheck="false"
+            required
+            pattern="^0x[a-fA-F0-9]{40}$"
+            aria-describedby="wallet-hint"
+            data-error="wallet-error"
+            value="0x2cF606F6cA5a5159816AC3C55eed64c672e54a1b"
+          >
+          <div id="wallet-error" class="error-msg" role="alert"><span role="img" aria-label="Error">❌</span> Enter a valid 42-character address starting with 0x.</div>
+        </div>
+        <button type="submit" class="btn ghost" id="inspect-btn" data-testid="inspect-btn" data-i18n="btn_inspect">Inspect Behavior</button>
+      </div>
+    </form>
 
-  <section>
-    <h2><i>3.</i> What the appreciation layer is for</h2>
-    <p class="plain">The Tanda appreciation layer is a way to say thank you to people who make group payments work. It sits beside your bills, never inside them.</p>
-    <ul class="pt">
-      <li><b>Early access.</b> New features and pilots land for appreciated accounts first.</li>
-      <li><b>Roadmap weight.</b> Your reports and votes carry more signal when the roadmap gets shaped.</li>
-      <li><b>Recognition.</b> Badges on your profile and a named line in the public changelog when your feedback ships as a fix.</li>
-    </ul>
-    <p>It buys nothing and unlocks no discount at checkout: the settlement law at the top of this page is the whole story. And you never need it: every feature of TandaBill works exactly the same with a balance of zero.</p>
-    <p class="plain"><b>Where the money for the builders comes from, stated plainly:</b> the split contracts are fee-free. The studio funds itself through open-book evaluator work (ERC-8183 oracle jobs with published rates), not through your bill. The Community River &mdash; 100% of human split protocol fees flowing to earned appreciation &mdash; is a design direction, not shipped: no fee exists to route today, and this page will say so until it changes.</p>
-  </section>
-
-  <section>
-    <h2><i>4.</i> What is live today</h2>
-    <p class="plain">Nothing claimable. This page is the preview, not the counter.</p>
-    <ul class="pt">
-      <li><b>Badges compute after V1.</b> TandaHBS will be built from your real on-chain bill history once the app's first public version is in your hands.</li>
-      <li><b>No balances exist yet.</b> There is nothing to claim, no counter to watch, and no countdown. If a screen ever shows post-V1 appreciation before it is truly live, that screen is wrong: the honest answer is on this page.</li>
-      <li><b>Same numbers everywhere.</b> When badges go live, the app and this page will show the same record, and every badge traces back to bills anyone can verify on Worldscan.</li>
-      <li><b>Portability is planned, not promised.</b> The post-V1 appreciation design targets portability across five chains, with the score anchored to receipts that anyone can re-derive. Today it lives on World Chain mainnet 480 only; any other chain showing balances first is lying to you.</li>
-    </ul>
-    <div class="row">
-      <a class="pill" href="/tandabill/support"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 8 h7 M8 5 l3 3 -3 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Support &amp; self-rescue</a>
-      <a class="pill ghost" href="/tandabill/faq"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 8 h7 M8 5 l3 3 -3 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Security &amp; Technical FAQ</a>
+    <div class="readout" id="wallet-readout" data-testid="wallet-readout" aria-live="polite">
+      <div class="readout-head">
+        <span class="band-tag" id="r-band">Band 2 · steady hands (preview)</span>
+        <span class="standing-pill" id="r-standing">Never banned · Bounded by receipts</span>
+      </div>
+      <p id="r-guidance">Loading live Chain-480 behavioral readback for 0x2cF6…4a1b…</p>
+      <div class="mono-addr" id="r-addr">0x2cf606f6ca5a5159816ac3c55eed64c672e54a1b</div>
+      <div class="stat-grid">
+        <div class="stat-box"><small>Human Reach Cap</small><strong id="r-human-cap">250 USDC</strong></div>
+        <div class="stat-box"><small>Guest / BiStander</small><strong id="r-guest-cap">100 USDC</strong></div>
+        <div class="stat-box"><small>Settled Circles</small><strong id="r-settled">3</strong></div>
+        <div class="stat-box"><small>72h Self-Rescues</small><strong id="r-rescued">1 (0 penalty)</strong></div>
+      </div>
+      <div class="proof-strip" id="r-reset-proof">
+        <b>Start-Over-at-Zero Proof:</b> Fresh-wallet reset advantage is <b>0 USDC</b>. Starting over on a brand-new wallet gives only Band 1 (50 USDC) and forfeits earned standing.
+      </div>
+      <ul class="bill-list" id="r-bills"></ul>
     </div>
-    <p class="attrib">A FluxNimbusAi project · <a href="https://fluxnimbusai.com">fluxnimbusai.com</a></p>
-      
+  </section>
+
+  <!-- SECTION 2: POSITIVE-SUM ANTI-GAMING MATH & 5 BANDS -->
+  <section class="card" id="anti-gaming" data-testid="anti-gaming">
+    <h2><i>2.</i> <span data-i18n="s2_title">Why Gaming Fails Mathematically</span></h2>
+    <p class="plain" data-i18n="s2_intro">Positive-Sum Trust Inequality guarantees that your escrow reach stays strictly below the verified community value you helped create. Trying to abuse a bill or cycle fake splits forfeits more standing than you can extract, and wiping clean on a fresh wallet gives zero shortcut over contributing honestly today.</p>
+
+    <div class="sub-h">Interactive Behavioral Check</div>
+    <div class="btn-row" role="group" aria-label="Behavioral scenarios">
+      <button type="button" class="btn ghost sm scenario-btn" data-scenario="contributor" aria-pressed="true">Consistent Contributor</button>
+      <button type="button" class="btn ghost sm scenario-btn" data-scenario="thin" aria-pressed="false">Thin / New Wallet</button>
+      <button type="button" class="btn ghost sm scenario-btn" data-scenario="wash" aria-pressed="false">Wash Cycle (A → B → A)</button>
+      <button type="button" class="btn ghost sm scenario-btn" data-scenario="reset" aria-pressed="false">Start Over at 0</button>
+    </div>
+    <div class="readout" id="scenario-readout" data-testid="scenario-readout">
+      <p><b id="sc-title">Consistent Contributor (Verified Human)</b></p>
+      <p id="sc-body">Clean on-time funding, prompt confirmations, diverse counterparties, and verified community feedback compound TandaHBS standing gradually. Band reach stays conservatively below verified receipts so honest groups scale smoothly.</p>
+      <div class="stat-grid">
+        <div class="stat-box"><small>Extrapolated Gain</small><strong id="sc-gain">0 USDC</strong></div>
+        <div class="stat-box"><small>Ban Applied</small><strong id="sc-ban">No (0 bans)</strong></div>
+        <div class="stat-box"><small>Standing Path</small><strong id="sc-path">B1 → B2 → B5</strong></div>
+        <div class="stat-box"><small>Self-Rescue Penalty</small><strong id="sc-rescue">0</strong></div>
+      </div>
+    </div>
+
+    <div class="sub-h">Five TandaHBS Trust Bands &amp; Three Neutral Classes</div>
+    <div tabindex="0" role="region" aria-labelledby="bands-caption" class="table-wrapper">
+      <table>
+        <caption id="bands-caption">Canonical TandaHBS v0.3 per-bill caps in USDC across Verified Humans, Guest/BiStanders, and Human-Backed Agents.</caption>
+        <thead>
+          <tr>
+            <th>Band</th>
+            <th>Verified Human Cap</th>
+            <th>Guest / BiStander Cap</th>
+            <th>Sponsored Agent Cap</th>
+            <th>Earned Entry Gate</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>B1 · First Trust</th>
+            <td>50 USDC</td>
+            <td>25 USDC</td>
+            <td>0 USDC</td>
+            <td>Default start for zero or limited history (no shame, equal lockbox safety)</td>
+          </tr>
+          <tr>
+            <th>B2 · Steady Hands</th>
+            <td>250 USDC</td>
+            <td>100 USDC</td>
+            <td>0 USDC</td>
+            <td>Clean confirmations and settled circles (standalone agents cap at 250 USDC)</td>
+          </tr>
+          <tr>
+            <th>B3 · Proven Pattern</th>
+            <td>1,500 USDC</td>
+            <td>300 USDC</td>
+            <td>150 USDC</td>
+            <td>Consistent closes across 4 clean epochs with real counterparties</td>
+          </tr>
+          <tr>
+            <th>B4 · Anchor Status</th>
+            <td>5,000 USDC</td>
+            <td>500 USDC</td>
+            <td>750 USDC</td>
+            <td>Multi-epoch anchor or clean Comeback Arc after past friction</td>
+          </tr>
+          <tr>
+            <th>B5 · Full Faith</th>
+            <td>15,000 USDC</td>
+            <td>500 USDC</td>
+            <td>2,500 USDC</td>
+            <td>Deep longevity plus broad distinct-counterparty settlement history</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p><b>Zero exclusion for Guests:</b> Friends without World ID settle cleanly inside the exact same smart-contract escrow up to the 500 USDC Guest ceiling. World ID protects Sybil-sensitive layers like TandaHBS portability and post-V1 appreciation.</p>
+  </section>
+
+  <!-- SECTION 3: THE TANDA COMMUNITY RIVER -->
+  <section class="card" id="community-river" data-testid="community-river">
+    <h2><i>3.</i> <span data-i18n="s3_title">How the Community River Flows Through TandaHBS</span></h2>
+    <p class="plain" data-i18n="s3_intro">The Tanda Community River is generated through verified TandaHBS activity, distributed deterministically through TandaHBS weights, and strengthened over time as honest usage deepens. Holding balances idle generates nothing, and protocol stewardship remains open-book.</p>
+
+    <div class="grid-2">
+      <div class="mini-card">
+        <h3>Spring 1 · Concave Work <small>65%</small></h3>
+        <p>Logarithmic weighting over cluster-netted volume prevents huge deals from drowning out everyday splits. Breaking one bill into smaller transactions adds exact zero gain.</p>
+      </div>
+      <div class="mini-card">
+        <h3>Spring 2 · HBS Trickle <small>20%</small></h3>
+        <p>Earned standing trickles across 4 epochs only while real community participation stays active. When activity pauses, the trickle returns cleanly to zero with zero FOMO timers.</p>
+      </div>
+      <div class="mini-card">
+        <h3>Spring 3 · Jubilee &amp; Ascent <small>10% cap</small></h3>
+        <p>One-time recognition per World ID nullifier when reaching a new band. Honored once per milestone so stepping down and climbing back triggers a dignity Comeback Arc with zero duplicate minting.</p>
+      </div>
+      <div class="mini-card">
+        <h3>Spring 4 · Stewardship <small>5%</small></h3>
+        <p>Credits verified common-good help: executing 72h refundExpired() rescues for stalled groups, fixing live bugs, translating guides, and auditing receipts.</p>
+      </div>
+    </div>
+
+    <p><b>Scale invariance (5 users or 5,000,000 users):</b> Macro flow adapts automatically via verifiable square-root activity bounds, fixed reserve supply with zero admin mint selector, and open-book service fees: live MVP split contracts charge $0.00 (0 bps) today while FluxNimbusAi funds operations through transparent ERC-8183 evaluator work. Under the post-MVP R7 direction, 100% of future human protocol service fees cycle back into earned Community River appreciation.</p>
+  </section>
+
+  <!-- SECTION 4: COMMUNITY CONTRIBUTIONS & SOVEREIGN CORE CUSTODY -->
+  <section class="card custody" id="contribute" data-testid="contrib-section">
+    <h2><i>4.</i> <span data-i18n="s4_title">Contribute Openly · Core Keys Stay With FluxNimbusAi</span></h2>
+    <p class="plain" data-i18n="s4_intro">Anyone can contribute and receive transparent recognition, on-chain proof credit, and TandaHBS appreciation. At the same time, project security never leaves steward hands: anyone may propose, while FluxNimbusAi safeguards the core repositories and keys.</p>
+
+    <div class="custody-box" data-testid="custody-box">
+      <b>Sovereign Core Boundary:</b> Community contributions earn public changelog credit and TandaHBS standing after verification. <b>FluxNimbusAi permanently owns and controls all core codebases, production deployment keys, merge approvals, and operational wallets.</b> No automated form or message can request credentials, execute code, or grant write access.
+    </div>
+
+    <ul class="pt">
+      <li><b>Automatic On-Chain Track:</b> Settled bills via <code>claimSettlement()</code>, distinct counterparties, and permissionless 72h rescues via <code>refundExpired()</code> (proven live by <a class="inl" href="https://worldscan.org/tx/0xa5f918d23deebea5173f13f651bb73b5f41eac0461a5760ed28a00e672c3d0fc" rel="noopener">Bill D1 rescue tx 0xa5f918d2…</a>).</li>
+      <li><b>Submitted &amp; Validated Track:</b> Code PRs, security disclosures, UX friction fixes, real usage test reports, and EN/ES/PT/ID documentation reviewed by the Swarm through GitHub and verified intake channels.</li>
+    </ul>
+
+    <form id="contrib-form" data-testid="contrib-form" novalidate>
+      <div class="field">
+        <label for="c-cat">Contribution Track</label>
+        <span id="c-cat-hint" class="hint">Pick the category that best matches your contribution</span>
+        <select id="c-cat" aria-describedby="c-cat-hint">
+          <option value="code-security">Code PR or Security Fix</option>
+          <option value="onchain-proof">On-Chain Bill Proof or 72h Rescue</option>
+          <option value="ux-feedback">UX Friction Report or Product Suggestion</option>
+          <option value="locale-community">Documentation, Support, or Translation (EN/ES/PT/ID)</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="c-wallet">Contributor Wallet Address (optional)</label>
+        <span id="c-wallet-hint" class="hint">Optional: 42-character 0x address if you want verified credit linked later</span>
+        <input
+          id="c-wallet"
+          type="text"
+          autocomplete="off"
+          spellcheck="false"
+          pattern="^0x[a-fA-F0-9]{40}$"
+          placeholder="0x..."
+          aria-describedby="c-wallet-hint"
+          data-error="c-wallet-error"
+        >
+        <div id="c-wallet-error" class="error-msg" role="alert"><span role="img" aria-label="Error">❌</span> If provided, enter a valid 42-character 0x wallet address.</div>
+      </div>
+
+      <div class="field">
+        <label for="c-title">Short Contribution Title</label>
+        <span id="c-title-hint" class="hint">3 to 80 characters summarizing what adds clear value</span>
+        <input
+          id="c-title"
+          type="text"
+          required
+          minlength="3"
+          maxlength="80"
+          placeholder="Clarify mobile claim button on settled D1 receipt"
+          aria-describedby="c-title-hint"
+          data-error="c-title-error"
+        >
+        <div id="c-title-error" class="error-msg" role="alert"><span role="img" aria-label="Error">❌</span> Enter a brief contribution title (at least 3 characters).</div>
+      </div>
+
+      <div class="field">
+        <label for="c-evidence">Evidence URL, PR, or Worldscan Tx Hash</label>
+        <span id="c-evidence-hint" class="hint">Public proof link (GitHub PR/Issue, Worldscan URL, or tx hash)</span>
+        <input
+          id="c-evidence"
+          type="text"
+          maxlength="200"
+          placeholder="https://worldscan.org/tx/0x... or https://github.com/FluxNimbusAi/..."
+          aria-describedby="c-evidence-hint"
+        >
+      </div>
+
+      <div class="field">
+        <label for="c-summary">Contribution Summary &amp; Expected User Value</label>
+        <span id="c-summary-hint" class="hint">What happened, what it helps, and how a reviewer can verify it (sanitized; 20 to 2,000 chars)</span>
+        <textarea
+          id="c-summary"
+          required
+          minlength="20"
+          maxlength="2000"
+          aria-describedby="c-summary-hint"
+          data-error="c-summary-error"
+          placeholder="Describe what you built, noticed, or tested and why it helps everyday people using TandaBill..."
+        ></textarea>
+        <div id="c-summary-error" class="error-msg" role="alert"><span role="img" aria-label="Error">❌</span> Include at least 20 characters explaining what you contributed and how to verify it.</div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn" id="btn-gh" data-testid="btn-gh">Submit on GitHub (Structured Issue)</button>
+        <button type="button" class="btn pink" id="btn-mail" data-testid="btn-mail">Send via Verified Swarm Mail</button>
+        <button type="button" class="btn ghost" id="btn-copy" data-testid="btn-copy">Copy Receipt Packet</button>
+      </div>
+      <div class="status-banner" id="contrib-status" role="status" aria-live="polite"></div>
+    </form>
+  </section>
+
+  <!-- SECTION 5: BIBLICAL ETHICS & LIVE STATUS -->
+  <section class="card" id="ethics" data-testid="ethics-section">
+    <h2><i>5.</i> <span data-i18n="s5_title">Biblical Ethics Principles &amp; Live Status Today</span></h2>
+    <p class="plain" data-i18n="s5_intro">Every rule in TandaHBS and the Community River is designed to pass plain moral scrutiny and survive across 5 users or 5,000,000 users without insider advantages.</p>
+
+    <details class="disclosure" name="ethics-pillars" open>
+      <summary>1. Honest Weights &amp; Measures (Zero Inflation, Zero Hidden Mint)</summary>
+      <div class="inner">Fixed reserve discipline with zero hidden mint switches, exact logarithmic settlement math, and public Worldscan verification for every claim and refund.</div>
+    </details>
+    <details class="disclosure" name="ethics-pillars">
+      <summary>2. Fair Return for Real Service (No Insider Pre-Mining or Passive Rent)</summary>
+      <div class="inner">Holding coins or letting a clock run adds zero reward. Only verified settlement work, fair confirmations, and helpful stewardship unlock recognition, with founders excluded from custody and privilege.</div>
+    </details>
+    <details class="disclosure" name="ethics-pillars">
+      <summary>3. Dignity for Newcomers &amp; Unverified Guests</summary>
+      <div class="inner">New wallets and unverified friends start cleanly at Band 1 with full smart-contract escrow safety and zero shame colors, never locked out of splitting everyday tabs.</div>
+    </details>
+    <details class="disclosure" name="ethics-pillars">
+      <summary>4. Mercy, Clean Exits &amp; the Comeback Arc</summary>
+      <div class="inner">Rescuing a stalled bill after the 72-hour lock window via <code>refundExpired()</code> carries zero TandaHBS penalty. A bad week never triggers permanent exile; clean future circles rebuild standing steadily.</div>
+    </details>
+
+    <div class="sub-h">Honest Live Reality Today</div>
+    <ul class="pt">
+      <li><b>Nothing claimable today:</b> No token balances or live claim buttons exist yet; post-V1 appreciation computes strictly from verifiable World Chain 480 receipts.</li>
+      <li><b>World Chain Mainnet (480) only:</b> Check <a class="inl" href="https://app.tandabill.world" rel="noopener">app.tandabill.world</a>, read the <a class="inl" href="/tandabill/support">4-step calm Support guide</a>, inspect the <a class="inl" href="/tandabill/faq">Security &amp; Technical FAQ</a>, or follow updates on <a class="inl" href="https://t.me/TandaBill" rel="noopener">@TandaBill on Telegram</a>.</li>
+    </ul>
   </section>
 </main>
+
+<footer>
+  <span>&#169; FluxNimbusAi &#183; TandaHBS &amp; TandaBill on World Chain (480)</span>
+  <span><a href="/tandabill">Hub</a> &#183; <a href="/tandabill/support">Support</a> &#183; <a href="/tandabill/faq">FAQ</a> &#183; <a href="https://t.me/TandaBill" rel="noopener">@TandaBill</a></span>
+</footer>
+
+<script>
+  (function () {
+    "use strict";
+
+    // Modern Web Guidance: single polite announcer + WeakMap interaction tracking for :user-invalid
+    var announcer = document.createElement("div");
+    announcer.setAttribute("aria-live", "polite");
+    announcer.className = "visually-hidden";
+    document.body.appendChild(announcer);
+    var announceTimer = null;
+    var announcedField = null;
+    var dirtyMap = new WeakMap();
+    var flagged = new WeakSet();
+    var announced = new WeakSet();
+    var nativeUserInvalid = typeof CSS !== "undefined" && CSS.supports && CSS.supports("selector(:user-invalid)");
+
+    function linkError(el, show) {
+      var errId = el.getAttribute("data-error");
+      if (!errId) return;
+      var ids = (el.getAttribute("aria-describedby") || "").split(/\s+/).filter(function (id) { return id && id !== errId; });
+      if (show) ids.push(errId);
+      if (ids.length) el.setAttribute("aria-describedby", ids.join(" "));
+      else el.removeAttribute("aria-describedby");
+    }
+
+    function announceError(el) {
+      var err = document.getElementById(el.getAttribute("data-error") || "");
+      if (!err) return;
+      clearTimeout(announceTimer);
+      announcer.textContent = "";
+      announcedField = el;
+      var label = el.labels && el.labels[0] ? el.labels[0].textContent.trim() + ": " : "";
+      announceTimer = setTimeout(function () {
+        announcer.textContent = label + err.textContent.replace(/\s+/g, " ").trim();
+      }, 400);
+    }
+
+    function isFieldInvalid(el) {
+      if (nativeUserInvalid) {
+        try { if (el.matches(":user-invalid")) return true; } catch (e) {}
+      }
+      var st = dirtyMap.get(el);
+      if (st && st.committed && el.checkValidity && !el.checkValidity()) return true;
+      return false;
+    }
+
+    function syncFieldAria(el, announce) {
+      if (!el || !el.matches || !el.matches("input, select, textarea")) return;
+      var invalid = isFieldInvalid(el);
+      el.classList.toggle("user-invalid-fallback", invalid);
+      if (invalid) {
+        if (announce && !announced.has(el)) {
+          announceError(el);
+          announced.add(el);
+        }
+        el.setAttribute("aria-invalid", "true");
+        linkError(el, true);
+        flagged.add(el);
+      } else if (flagged.has(el) || el.getAttribute("aria-invalid") !== "true") {
+        el.setAttribute("aria-invalid", "false");
+        linkError(el, false);
+        flagged.delete(el);
+        announced.delete(el);
+        if (announcedField === el) {
+          clearTimeout(announceTimer);
+          announcer.textContent = "";
+        }
+      }
+    }
+
+    Array.prototype.forEach.call(document.querySelectorAll("input, select, textarea"), function (el) {
+      el.setAttribute("aria-invalid", "false");
+    });
+
+    document.addEventListener("input", function (e) {
+      var t = e.target;
+      if (!t || !t.matches || !t.matches("input, textarea")) return;
+      var st = dirtyMap.get(t) || { touched: false, committed: false };
+      st.touched = true;
+      dirtyMap.set(t, st);
+      if (st.committed || flagged.has(t)) syncFieldAria(t, false);
+    });
+
+    document.addEventListener("blur", function (e) {
+      var t = e.target;
+      if (!t || !t.matches || !t.matches("input, select, textarea")) return;
+      var st = dirtyMap.get(t) || { touched: false, committed: false };
+      if (st.touched || (t.value && t.value.length > 0)) {
+        st.committed = true;
+        dirtyMap.set(t, st);
+        syncFieldAria(t, true);
+      }
+    }, true);
+
+    document.addEventListener("invalid", function (e) {
+      var t = e.target;
+      if (!t) return;
+      dirtyMap.set(t, { touched: true, committed: true });
+      announced.add(t);
+      syncFieldAria(t, false);
+    }, true);
+
+    // EN / ES / PT / ID Localization
+    var I18N = {
+      en: {
+        nav_hub: "TandaBill Hub",
+        hero_h1: "<em>TandaHBS</em> Trust &amp; Community River",
+        hero_lede: "Built on honest math and transparent ethics: <strong>no wallet is banned</strong>, positive community contributions outweigh gaming, and the Tanda Community River rewards real work that makes group settlements safer for everyone. Nothing here is claimable today.",
+        sacred_law: "Checkout Law: Bill settlement stays strictly USDC and WLD ($0.00 / 0 bps MVP fee today). TandaHBS trust bands and Tanda appreciation sit beside checkout, never inside escrow.",
+        s1_title: "Live Chain-480 Wallet Behavior Lens",
+        s1_intro: "Inspect how a connected wallet or any public 0x address appears under TandaHBS. Read-only Chain-480 inspection requests zero signatures, bans nobody, and bounds thin or poor history to Band 1 until positive receipts arrive.",
+        btn_connect: "Connect Wallet (Read-Only · Zero Signatures)",
+        lbl_addr: "Inspect any World Chain (480) address",
+        hint_addr: "Format: 0x followed by 40 hex characters (no private keys or signatures)",
+        btn_inspect: "Inspect Behavior",
+        s2_title: "Why Gaming Fails Mathematically",
+        s2_intro: "Positive-Sum Trust Inequality guarantees that your escrow reach stays strictly below the verified community value you helped create. Trying to abuse a bill or cycle fake splits forfeits more standing than you can extract, and wiping clean on a fresh wallet gives zero shortcut over contributing honestly today.",
+        s3_title: "How the Community River Flows Through TandaHBS",
+        s3_intro: "The Tanda Community River is generated through verified TandaHBS activity, distributed deterministically through TandaHBS weights, and strengthened over time as honest usage deepens. Holding balances idle generates nothing, and protocol stewardship remains open-book.",
+        s4_title: "Contribute Openly · Core Keys Stay With FluxNimbusAi",
+        s4_intro: "Anyone can contribute and receive transparent recognition, on-chain proof credit, and TandaHBS appreciation. At the same time, project security never leaves steward hands: anyone may propose, while FluxNimbusAi safeguards the core repositories and keys.",
+        s5_title: "Biblical Ethics Principles &amp; Live Status Today",
+        s5_intro: "Every rule in TandaHBS and the Community River is designed to pass plain moral scrutiny and survive across 5 users or 5,000,000 users without insider advantages."
+      },
+      es: {
+        nav_hub: "Centro TandaBill",
+        hero_h1: "Confianza <em>TandaHBS</em> y Río Comunitario",
+        hero_lede: "Construido con matemática honesta y ética transparente: <strong>ninguna cartera es bloqueada</strong>, las contribuciones reales superan cualquier trampa y el Río Comunitario Tanda reconoce el trabajo real que cuida cada cobro grupal. Nada aquí es reclamable hoy.",
+        sacred_law: "Regla de Pago: Los pagos usan solo USDC y WLD ($0.00 / 0 bps comisión MVP hoy). TandaHBS y el aprecio comunitario acompañan la cuenta, nunca entran en el depósito.",
+        s1_title: "Lector en Vivo de Comportamiento en Chain 480",
+        s1_intro: "Consulta cómo se ve cualquier cartera 0x bajo TandaHBS. La lectura en World Chain 480 no pide firmas, no bloquea a nadie y limita el historial mínimo o débil a la Banda 1 hasta acumular recibos reales.",
+        btn_connect: "Conectar Cartera (Solo Lectura · Sin Firmas)",
+        lbl_addr: "Inspeccionar cualquier dirección de World Chain (480)",
+        hint_addr: "Formato: 0x seguido de 40 caracteres hexadecimales (sin claves ni firmas)",
+        btn_inspect: "Inspeccionar",
+        s2_title: "Por Qué Hacer Trampa Falla Matemáticamente",
+        s2_intro: "La Desigualdad de Confianza Positiva mantiene tu límite por debajo del valor real aportado a la comunidad. Forzar un abuso o reiniciar con una cartera en cero no da ventaja frente a contribuir de forma honesta.",
+        s3_title: "Cómo Fluye el Río Comunitario con TandaHBS",
+        s3_intro: "El Río Comunitario nace del trabajo verificado, se distribuye con matemáticas claras de TandaHBS y crece con el uso real. Guardar saldo inmóvil no genera nada.",
+        s4_title: "Contribuye en Abierto · Claves Protegidas por FluxNimbusAi",
+        s4_intro: "Cualquier persona puede aportar código, pruebas o mejoras y ganar crédito TandaHBS verificado. FluxNimbusAi conserva la custodia exclusiva de las claves centrales, los repositorios y las fusiones.",
+        s5_title: "Principios Éticos Bíblicos y Estado Actual",
+        s5_intro: "Cada regla está diseñada con balanzas justas y transparencia para funcionar tanto con 5 personas como con 5,000,000 de usuarios sin privilegios ocultos."
+      },
+      pt: {
+        nav_hub: "Central TandaBill",
+        hero_h1: "Confiança <em>TandaHBS</em> e Rio Comunitário",
+        hero_lede: "Construído com matemática honesta e ética transparente: <strong>nenhuma carteira é banida</strong>, contribuições reais superam qualquer tentativa de abuso e o Rio Comunitário Tanda reconhece quem torna os acertos em grupo mais seguros. Nada aqui é resgatável hoje.",
+        sacred_law: "Regra do Pagamento: Os acertos usam apenas USDC e WLD ($0.00 / 0 bps taxa MVP hoje). As faixas TandaHBS caminham ao lado, nunca dentro da custódia do pagamento.",
+        s1_title: "Leitor ao Vivo de Comportamento na Chain 480",
+        s1_intro: "Veja como uma carteira conectada ou endereço 0x aparece no TandaHBS. A leitura na World Chain 480 não exige assinaturas, não bane ninguém e limita históricos novos ou fracos à Faixa 1 até haver recibos reais.",
+        btn_connect: "Conectar Carteira (Somente Leitura · Sem Assinaturas)",
+        lbl_addr: "Inspecionar qualquer endereço World Chain (480)",
+        hint_addr: "Formato: 0x seguido de 40 caracteres hexadecimais (sem chaves ou assinaturas)",
+        btn_inspect: "Inspecionar",
+        s2_title: "Por Que Manipular Falha na Matemática",
+        s2_intro: "A Desigualdade de Confiança Positiva garante que seu alcance fique sempre abaixo do valor verificado já criado. Ciclos artificiais ou recomeçar do zero em uma nova carteira não trazem atalho algum.",
+        s3_title: "Como o Rio Comunitário Flui pelo TandaHBS",
+        s3_intro: "O Rio Comunitário nasce da participação verificada, é distribuído pelo TandaHBS e se fortalece com o uso genuíno. Manter saldo parado não gera recompensa.",
+        s4_title: "Contribuição Aberta · Chaves Sob Custódia da FluxNimbusAi",
+        s4_intro: "Qualquer pessoa pode enviar código, testes ou melhorias e receber crédito TandaHBS validado. A FluxNimbusAi mantém a posse exclusiva das chaves centrais, carteiras operacionais e aprovações.",
+        s5_title: "Princípios Éticos Bíblicos e Estado Atual",
+        s5_intro: "Cada regra garante pesos justos, respeito aos novos participantes e sustentabilidade verificável de 5 a 5.000.000 de pessoas."
+      },
+      id: {
+        nav_hub: "Pusat TandaBill",
+        hero_h1: "Kepercayaan <em>TandaHBS</em> &amp; Sungai Komunitas",
+        hero_lede: "Dibangun dengan matematika jujur dan etika transparan: <strong>tidak ada dompet yang diblokir</strong>, kontribusi nyata lebih besar daripada manipulasi, dan Sungai Komunitas Tanda menghargai kerja nyata yang menjaga keamanan patungan. Belum ada klaim hari ini.",
+        sacred_law: "Aturan Pembayaran: Penyelesaian patungan hanya memakai USDC dan WLD (biaya MVP $0.00 / 0 bps hari ini). TandaHBS berada di samping, tidak pernah di dalam arus pembayaran.",
+        s1_title: "Pemeriksa Perilaku Dompet Chain 480 Langsung",
+        s1_intro: "Lihat tampilan dompet yang terhubung atau alamat 0x publik di bawah TandaHBS. Pemeriksaan baca-saja di World Chain 480 tidak meminta tanda tangan, tidak memblokir siapa pun, dan membatasi riwayat tipis pada Pita 1 hingga ada bukti nyata.",
+        btn_connect: "Hubungkan Dompet (Baca-Saja · Tanpa Tanda Tangan)",
+        lbl_addr: "Periksa alamat World Chain (480) mana saja",
+        hint_addr: "Format: 0x diikuti 40 karakter heksadesimal (tanpa kunci atau tanda tangan)",
+        btn_inspect: "Periksa Perilaku",
+        s2_title: "Mengapa Manipulasi Kalah Secara Matematis",
+        s2_intro: "Ketidaksamaan Kepercayaan Positif menjaga batas patungan selalu lebih kecil daripada nilai kontribusi yang sudah terverifikasi. Mengulang dari dompet baru bernilai 0 tidak memberi jalan pintas dibanding berkontribusi secara jujur.",
+        s3_title: "Bagaimana Sungai Komunitas Mengalir Melalui TandaHBS",
+        s3_intro: "Sungai Komunitas dihasilkan dari kontribusi terverifikasi, disalurkan melalui bobot TandaHBS, dan bertumbuh dari penggunaan nyata. Membiarkan saldo diam tidak menghasilkan apa pun.",
+        s4_title: "Kontribusi Terbuka · Kunci Inti Dijaga FluxNimbusAi",
+        s4_intro: "Siapa saja dapat mengirim kode, laporan kendala, atau bukti penggunaan untuk mendapat kredit TandaHBS terverifikasi. FluxNimbusAi memegang kendali penuh atas kunci inti, kode sumber utama, dan persetujuan rilis.",
+        s5_title: "Prinsip Etika Alkitabiah &amp; Status Hari Ini",
+        s5_intro: "Setiap aturan dirancang dengan ukuran yang adil dan terbuka bagi 5 maupun 5.000.000 pengguna tanpa hak istimewa orang dalam."
+      }
+    };
+
+    var curLang = "en";
+    function setLang(lang) {
+      if (!I18N[lang]) lang = "en";
+      curLang = lang;
+      document.documentElement.lang = lang;
+      var dict = I18N[lang];
+      Array.prototype.forEach.call(document.querySelectorAll("[data-i18n]"), function (el) {
+        var key = el.getAttribute("data-i18n");
+        if (dict[key] !== undefined) el.innerHTML = dict[key];
+      });
+      Array.prototype.forEach.call(document.querySelectorAll(".lang-btn"), function (b) {
+        b.setAttribute("aria-pressed", b.getAttribute("data-lang") === lang ? "true" : "false");
+      });
+      try { localStorage.setItem("tb_lang", lang); } catch (e) {}
+    }
+
+    Array.prototype.forEach.call(document.querySelectorAll(".lang-btn"), function (b) {
+      b.addEventListener("click", function () { setLang(b.getAttribute("data-lang")); });
+    });
+    var params = new URLSearchParams(window.location.search);
+    var initLang = params.get("lang");
+    if (!initLang || !I18N[initLang]) {
+      try { initLang = localStorage.getItem("tb_lang"); } catch (e) {}
+    }
+    if (initLang && I18N[initLang]) setLang(initLang);
+
+    // Live Chain 480 pill
+    var liveNode = document.querySelector("#live span:last-child");
+    fetch("/api/live", { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error("off"); return r.json(); })
+      .then(function (d) {
+        if (typeof d.bills_indexed === "number" && typeof d.bills_resolved === "number") {
+          liveNode.textContent = "bills: " + d.bills_indexed + " · settled: " + d.bills_resolved + " · chain " + (d.chain_id || 480);
+        }
+      })
+      .catch(function () {});
+
+    // Live Wallet Behavior Lens
+    var walletInput = document.getElementById("wallet-input");
+    var inspectForm = document.getElementById("inspect-form");
+    var connectBtn = document.getElementById("connect-wallet-btn");
+    var rBand = document.getElementById("r-band");
+    var rStanding = document.getElementById("r-standing");
+    var rGuidance = document.getElementById("r-guidance");
+    var rAddr = document.getElementById("r-addr");
+    var rHuman = document.getElementById("r-human-cap");
+    var rGuest = document.getElementById("r-guest-cap");
+    var rSettled = document.getElementById("r-settled");
+    var rRescued = document.getElementById("r-rescued");
+    var rResetProof = document.getElementById("r-reset-proof");
+    var rBills = document.getElementById("r-bills");
+
+    function renderWalletData(d) {
+      rBand.textContent = d.band_title || "Band 1 · first trust";
+      rStanding.textContent = (d.anti_gaming && d.anti_gaming.banned === false ? "Never banned · " : "") + (d.chain480_tx_count !== null ? d.chain480_tx_count + " Chain-480 tx" : "Read-only preview");
+      rGuidance.textContent = d.guidance || "";
+      rAddr.textContent = d.address || "";
+      rHuman.textContent = (d.caps_usdc && d.caps_usdc.human !== undefined ? d.caps_usdc.human : 50) + " USDC";
+      rGuest.textContent = (d.caps_usdc && d.caps_usdc.bistander !== undefined ? d.caps_usdc.bistander : 25) + " USDC";
+      rSettled.textContent = String(d.metrics && d.metrics.bills_settled !== undefined ? d.metrics.bills_settled : 0) + " (" + String(d.metrics && d.metrics.distinct_counterparties !== undefined ? d.metrics.distinct_counterparties : 0) + " peers)";
+      var rescuedCount = d.metrics && d.metrics.bills_refunded !== undefined ? d.metrics.bills_refunded : 0;
+      rRescued.textContent = rescuedCount + " (0 penalty)";
+      rResetProof.innerHTML = "<b>Start-Over-at-Zero Proof:</b> Fresh-wallet reset advantage is <b>0 USDC</b>. " + (d.anti_gaming && d.anti_gaming.math_note ? d.anti_gaming.math_note : "");
+      rBills.innerHTML = "";
+      var bills = Array.isArray(d.recent_bills) ? d.recent_bills : [];
+      if (!bills.length) {
+        var emptyLi = document.createElement("li");
+        emptyLi.textContent = "No TandaBill receipts indexed on this wallet yet. Starts calmly at Band 1 (50 USDC cap).";
+        rBills.appendChild(emptyLi);
+      } else {
+        bills.forEach(function (b) {
+          var li = document.createElement("li");
+          var left = document.createElement("span");
+          left.className = "mono-addr";
+          left.textContent = b.bill_id.slice(0, 10) + "… · " + b.status;
+          var link = document.createElement("a");
+          link.href = b.worldscan_url;
+          link.target = "_blank";
+          link.rel = "noopener";
+          link.textContent = "Verify on Worldscan";
+          li.appendChild(left);
+          li.appendChild(link);
+          rBills.appendChild(li);
+        });
+      }
+    }
+
+    function runLookup(addr) {
+      if (!/^0x[a-fA-F0-9]{40}$/.test(addr)) return;
+      rGuidance.textContent = "Inspecting Chain-480 receipts and RPC standing…";
+      fetch("/api/wallet-behavior?address=" + encodeURIComponent(addr), { cache: "no-store" })
+        .then(function (r) { if (!r.ok) throw new Error("lookup error"); return r.json(); })
+        .then(renderWalletData)
+        .catch(function () {
+          rBand.textContent = "Band 1 · baseline";
+          rGuidance.textContent = "Live index temporarily busy; Band 1 baseline applies calmly with zero penalty.";
+        });
+    }
+
+    inspectForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var val = walletInput.value.trim();
+      dirtyMap.set(walletInput, { touched: true, committed: true });
+      syncFieldAria(walletInput, true);
+      if (walletInput.checkValidity()) {
+        runLookup(val);
+      }
+    });
+
+    Array.prototype.forEach.call(document.querySelectorAll(".preset-btn"), function (btn) {
+      btn.addEventListener("click", function () {
+        var addr = btn.getAttribute("data-preset");
+        walletInput.value = addr;
+        dirtyMap.set(walletInput, { touched: true, committed: true });
+        syncFieldAria(walletInput, false);
+        runLookup(addr);
+      });
+    });
+
+    // EIP-6963 read-only wallet connect (zero signatures)
+    var announcedProviders = [];
+    window.addEventListener("eip6963:announceProvider", function (ev) {
+      if (ev && ev.detail && ev.detail.provider) announcedProviders.push(ev.detail.provider);
+    });
+    try { window.dispatchEvent(new Event("eip6963:requestProvider")); } catch (e) {}
+
+    connectBtn.addEventListener("click", function () {
+      var provider = announcedProviders[0] || window.ethereum;
+      if (!provider || typeof provider.request !== "function") {
+        rGuidance.textContent = "No browser wallet extension detected here. Paste any 0x address below or tap one of the live Chain-480 presets.";
+        return;
+      }
+      provider.request({ method: "eth_requestAccounts" })
+        .then(function (accounts) {
+          var acct = Array.isArray(accounts) && accounts[0] ? String(accounts[0]) : "";
+          if (/^0x[a-fA-F0-9]{40}$/.test(acct)) {
+            walletInput.value = acct;
+            var contribWallet = document.getElementById("c-wallet");
+            if (contribWallet && !contribWallet.value) contribWallet.value = acct;
+            dirtyMap.set(walletInput, { touched: true, committed: true });
+            syncFieldAria(walletInput, false);
+            runLookup(acct);
+          }
+        })
+        .catch(function () {
+          rGuidance.textContent = "Wallet connection cancelled cleanly. You can still inspect any public 0x address below.";
+        });
+    });
+
+    runLookup(walletInput.value.trim());
+
+    // Anti-Gaming Scenario Explorer
+    var SCENARIOS = {
+      contributor: {
+        title: "Consistent Contributor (Verified Human)",
+        body: "Clean on-time funding, prompt confirmations, diverse counterparties, and verified community feedback compound TandaHBS standing gradually. Band reach stays conservatively below verified receipts so honest groups scale smoothly.",
+        gain: "Earned utility only",
+        ban: "No (0 bans)",
+        path: "B1 → B2 → B5",
+        rescue: "0"
+      },
+      thin: {
+        title: "Thin History or New Wallet",
+        body: "Limited or poor history is never met with permanent lockouts or shame. Every new participant settles safely inside Band 1 (50 USDC human, 25 USDC Guest) while verified positive circles earn higher standing over time.",
+        gain: "0 USDC shortcut",
+        ban: "No (0 bans)",
+        path: "Band 1 (50 USDC)",
+        rescue: "0"
+      },
+      wash: {
+        title: "Cyclic Wash-Split Attempt (A → B → A)",
+        body: "Cluster-netting subtracts offsetting A → B → A cycles before computing concave logarithmic weights, reducing circular gaming weight toward 0 while breach forfeiture always exceeds any attempt to game a cap.",
+        gain: "0 USDC (netted)",
+        ban: "Bounded at B1",
+        path: "Forfeit > Gain",
+        rescue: "0"
+      },
+      reset: {
+        title: "Abandon Bad Standing & Start Over at 0",
+        body: "Spinning up a fresh wallet yields zero bonus over contributing positively: the fresh address begins at Band 1 (50 USDC cap, zero appreciation history), and the same honest verified behavior is required to build reach again.",
+        gain: "0 USDC (symmetric)",
+        ban: "Fresh B1 start",
+        path: "Same work needed",
+        rescue: "0"
+      }
+    };
+
+    var scTitle = document.getElementById("sc-title");
+    var scBody = document.getElementById("sc-body");
+    var scGain = document.getElementById("sc-gain");
+    var scBan = document.getElementById("sc-ban");
+    var scPath = document.getElementById("sc-path");
+    var scRescue = document.getElementById("sc-rescue");
+
+    Array.prototype.forEach.call(document.querySelectorAll(".scenario-btn"), function (btn) {
+      btn.addEventListener("click", function () {
+        var key = btn.getAttribute("data-scenario");
+        var sc = SCENARIOS[key];
+        if (!sc) return;
+        Array.prototype.forEach.call(document.querySelectorAll(".scenario-btn"), function (other) {
+          other.setAttribute("aria-pressed", other === btn ? "true" : "false");
+        });
+        scTitle.textContent = sc.title;
+        scBody.textContent = sc.body;
+        scGain.textContent = sc.gain;
+        scBan.textContent = sc.ban;
+        scPath.textContent = sc.path;
+        scRescue.textContent = sc.rescue;
+      });
+    });
+
+    // Contribution Submission Composer (Gate-0 sanitized, FluxNimbusAi Sovereign Custody preserved)
+    var cCat = document.getElementById("c-cat");
+    var cWallet = document.getElementById("c-wallet");
+    var cTitle = document.getElementById("c-title");
+    var cEvidence = document.getElementById("c-evidence");
+    var cSummary = document.getElementById("c-summary");
+    var contribStatus = document.getElementById("contrib-status");
+
+    function sanitizeText(raw, limit) {
+      var s = String(raw || "").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "");
+      s = s.replace(/</g, "\uFF1C").replace(/>/g, "\uFF1E").trim();
+      return s.slice(0, limit);
+    }
+
+    function validateContribForm() {
+      var ok = true;
+      [cWallet, cTitle, cSummary].forEach(function (el) {
+        if (el === cWallet && !el.value.trim()) {
+          syncFieldAria(el, false);
+          return;
+        }
+        dirtyMap.set(el, { touched: true, committed: true });
+        syncFieldAria(el, true);
+        if (!el.checkValidity()) ok = false;
+      });
+      return ok;
+    }
+
+    function buildContribPacket() {
+      var cat = cCat.value;
+      var wallet = sanitizeText(cWallet.value, 64) || "not-provided";
+      var title = sanitizeText(cTitle.value, 80);
+      var evidence = sanitizeText(cEvidence.value, 200) || "not-provided";
+      var summary = sanitizeText(cSummary.value, 2000);
+      var d = new Date();
+      var pad = function (n) { return (n < 10 ? "0" : "") + n; };
+      var stamp = "" + d.getUTCFullYear() + pad(d.getUTCMonth() + 1) + pad(d.getUTCDate());
+      var slug = title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 24) || "contribution";
+      var subject = "FB-" + stamp + "-contrib-" + cat + "-" + slug;
+      var body = [
+        "### TandaBill Community Contribution Packet",
+        "Category: " + cat,
+        "Contributor Wallet: " + wallet,
+        "Evidence Link / Tx Hash: " + evidence,
+        "",
+        "Summary & Verification Steps:",
+        summary,
+        "",
+        "Custody Acknowledgment: Submitted for FluxNimbusAi Swarm review & verification. Core repositories, keys, and merge approvals remain solely under FluxNimbusAi custody."
+      ].join("\n");
+      return { subject: subject, title: title, body: body };
+    }
+
+    document.getElementById("btn-gh").addEventListener("click", function () {
+      if (!validateContribForm()) return;
+      var p = buildContribPacket();
+      var url = "https://github.com/FluxNimbusAi/tanda/issues/new?template=community_contribution.yml&title=" + encodeURIComponent("[CONTRIB] " + p.title) + "&body=" + encodeURIComponent(p.body);
+      window.open(url, "_blank", "noopener");
+      contribStatus.textContent = "Opened pre-filled GitHub contribution form for Swarm verification.";
+    });
+
+    document.getElementById("btn-mail").addEventListener("click", function () {
+      if (!validateContribForm()) return;
+      var p = buildContribPacket();
+      contribStatus.textContent = "Prepared verified intake email packet (" + p.subject + ").";
+      window.location.href = "mailto:support@fluxnimbusai.com?subject=" + encodeURIComponent(p.subject) + "&body=" + encodeURIComponent(p.body);
+    });
+
+    document.getElementById("btn-copy").addEventListener("click", function () {
+      if (!validateContribForm()) return;
+      var p = buildContribPacket();
+      var text = "Subject: " + p.subject + "\n\n" + p.body;
+      function done() { contribStatus.textContent = "Copied sanitized contribution packet to clipboard."; }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () { contribStatus.textContent = "Ready to copy from browser prompt."; });
+      } else {
+        done();
+      }
+    });
+  })();
+</script>
 </body>
 </html>

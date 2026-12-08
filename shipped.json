@@ -2,6 +2,27 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 54,
+   "title": "feat(trust): launch TandaHBS Wallet Trust Bureau, KBB guidelines & HBS quota",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/54",
+   "mergedAt": "2026-12-08T06:37:09Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 310,
+   "title": "fix(explorer): surface settled + 72h refunded bills when created_at is null and add show-all toggle",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/310",
+   "mergedAt": "2026-12-08T06:13:56Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 308,
+   "title": "fix(ux+rpc): preserve D1 refunded status, guide funded/expired BillScreen, and hydrate live HBS standing",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/308",
+   "mergedAt": "2026-12-08T06:02:46Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 52,
    "title": "feat(support): add EN/ES/PT/ID i18n switcher and preserve live pulse dot",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/52",
@@ -62,28 +83,7 @@
    "title": "feat(rewards+api): upgrade TandaHBS Personal Standing Report & wallet auto-load",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/50",
    "mergedAt": "2026-12-08T04:29:00Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 53,
-   "title": "fix(portal): repin live app_d3f03e8b and add Telegram link to footer",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/53",
-   "mergedAt": "2026-12-08T03:52:28Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 306,
-   "title": "feat(portal+router+receipt): repin app_d3f03e8b, unblock factory verbs, polish GuardianVision & add Night Ledger QR",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/306",
-   "mergedAt": "2026-12-08T03:52:13Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 355,
-   "title": "fix(gate0): contribution_tracker injection regex  4-token classic quarantine (t_9c16b003 step 2)",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/355",
-   "mergedAt": "2026-12-08T03:32:54Z"
   }
  ],
- "generatedAt": "2026-12-08T05:56:11.186501+00:00"
+ "generatedAt": "2026-12-08T06:37:16.486566+00:00"
 }

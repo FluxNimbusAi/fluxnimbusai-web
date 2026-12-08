@@ -76,6 +76,10 @@
   ul.ledger a { color:var(--zumba); text-decoration:none; font-weight:600; }
   ul.ledger a:hover { text-decoration:underline; }
   .endrow { display:flex; gap:14px; flex-wrap:wrap; margin-top:16px; }
+  .lang-bar { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:22px; }
+  .lang-btn { min-height:36px; padding:6px 12px; border-radius:999px; border:1px solid var(--line); background:var(--panel); color:var(--dim); font-size:13px; font-weight:600; cursor:pointer; }
+  .lang-btn:hover { border-color:var(--zumba); color:var(--text); }
+  .lang-btn[aria-pressed="true"] { border-color:var(--zumba); color:var(--text); background:rgba(0,174,239,.14); }
   footer { max-width:720px; margin:0 auto; padding:24px 20px 48px; color:var(--dim); font-size:14px; border-top:1px solid rgba(139,152,165,.15); display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; }
   footer a { color:var(--zumba); text-decoration:none; }
   footer a:hover { text-decoration:underline; }
@@ -94,83 +98,90 @@
       </svg>
       <span>FluxNimbusAi</span>
     </a>
-    <a class="back" href="/tandabill"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M9.5 3 L4.5 8 L9.5 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Hub</a>
+    <a class="back" href="/tandabill"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M9.5 3 L4.5 8 L9.5 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="nav_hub">Hub</span></a>
   </div>
 
-  <h1>What if TandaBill <em>disappeared tomorrow?</em></h1>
-  <p class="lede">Answered first, on purpose: <strong>nothing you paid would be hostage.</strong> Every bill is its own contract on World Chain, not a balance in our hands. The refund path lives inside that contract and works without us. Taking it is one tap that needs no permission from anyone, including us.</p>
-  <p class="live" id="live" aria-live="polite"><span class="dot"></span><span>Live on World Chain</span></p>
+  <div class="lang-bar" role="group" aria-label="Language" data-testid="lang-switcher">
+    <button type="button" class="lang-btn" data-lang="en" aria-pressed="true">English</button>
+    <button type="button" class="lang-btn" data-lang="es" aria-pressed="false">Español</button>
+    <button type="button" class="lang-btn" data-lang="pt" aria-pressed="false">Português</button>
+    <button type="button" class="lang-btn" data-lang="id" aria-pressed="false">Bahasa Indonesia</button>
+  </div>
+
+  <h1 data-i18n="sup_h1">What if TandaBill <em>disappeared tomorrow?</em></h1>
+  <p class="lede" data-i18n="sup_lede">Answered first, on purpose: <strong>nothing you paid would be hostage.</strong> Every bill is its own contract on World Chain, not a balance in our hands. The refund path lives inside that contract and works without us. Taking it is one tap that needs no permission from anyone, including us.</p>
+  <p class="live" id="live" aria-live="polite"><span class="dot"></span><span id="live-text" data-i18n="sup_live">Live on World Chain</span></p>
 
   <div class="card hero">
-    <h2>The short version of why you can relax</h2>
-    <p class="plain"><b>Your money is held by the bill itself.</b> When you fund a share, it moves into a dedicated escrow contract created for that one bill. This website is a window onto that contract, never a vault that owns it.</p>
-    <p><b>Exit does not require our cooperation.</b> If a bill stalls, the contract's own rules unlock a full refund once the hold window closes. You can claim it straight on the explorer, even if this domain stopped resolving.</p>
-    <p><b>Everything leaves a public trail.</b> Deposits, payouts and refunds are on-chain transactions anyone can read on Worldscan. The app never asks you to trust its numbers over the chain's. If they disagree, the chain is right and we fix the app.</p>
+    <h2 data-i18n="short_h">The short version of why you can relax</h2>
+    <p class="plain" data-i18n="short_p1"><b>Your money is held by the bill itself.</b> When you fund a share, it moves into a dedicated escrow contract created for that one bill. This website is a window onto that contract, never a vault that owns it.</p>
+    <p data-i18n="short_p2"><b>Exit does not require our cooperation.</b> If a bill stalls, the contract's own rules unlock a full refund once the hold window closes. You can claim it straight on the explorer, even if this domain stopped resolving.</p>
+    <p data-i18n="short_p3"><b>Everything leaves a public trail.</b> Deposits, payouts and refunds are on-chain transactions anyone can read on Worldscan. The app never asks you to trust its numbers over the chain's. If they disagree, the chain is right and we fix the app.</p>
   </div>
 
   <div class="card">
-    <h2>Your first bill in 4 calm steps</h2>
-    <p><b>1. Pick your circle:</b> Add friends by World <code>@username</code> or <code>0x</code> wallet and choose <b>USDC</b> or <b>WLD</b>. Creating a bill moves $0.00 and carries a 0 bps ($0.00) MVP protocol fee.</p>
-    <p><b>2. Fund exact shares:</b> Each person locks their share straight into that bill's isolated escrow contract using a 5-minute exact-amount approval (unlimited approvals are blocked in code).</p>
-    <p><b>3. Confirm the split:</b> The organizer sets the expense total and initiates the split; every seat confirms. Once the last seat confirms, a 1-hour safety hold runs before payouts open.</p>
-    <p><b>4. Pull your payout (or 72h exit):</b> Each recipient pulls their own share directly via <code>claimSettlement()</code>. If anyone ghosts, every funder gets 100% back after 72 hours via <code>refundExpired()</code>.</p>
+    <h2 data-i18n="steps_h">Your first bill in 4 calm steps</h2>
+    <p data-i18n="step_1"><b>1. Pick your circle:</b> Add friends by World <code>@username</code> or <code>0x</code> wallet and choose <b>USDC</b> or <b>WLD</b>. Creating a bill moves $0.00 and carries a 0 bps ($0.00) MVP protocol fee.</p>
+    <p data-i18n="step_2"><b>2. Fund exact shares:</b> Each person locks their share straight into that bill's isolated escrow contract using a 5-minute exact-amount approval (unlimited approvals are blocked in code).</p>
+    <p data-i18n="step_3"><b>3. Confirm the split:</b> The organizer sets the expense total and initiates the split; every seat confirms. Once the last seat confirms, a 1-hour safety hold runs before payouts open.</p>
+    <p data-i18n="step_4"><b>4. Pull your payout (or 72h exit):</b> Each recipient pulls their own share directly via <code>claimSettlement()</code>. If anyone ghosts, every funder gets 100% back after 72 hours via <code>refundExpired()</code>.</p>
   </div>
 
-  <h2 class="sec">Instant answers</h2>
+  <h2 class="sec" data-i18n="sec_answers">Instant answers</h2>
 
   <details>
-    <summary>Someone in my group didn't pay. What now?</summary>
+    <summary data-i18n="q1_sum">Someone in my group didn't pay. What now?</summary>
     <div class="a">
-      <p>The payout cannot trigger, and every funded share simply stays inside the bill's own contract. Nobody's money moves to anybody else while the group is incomplete. That is the design working, not breaking.</p>
-      <p>If that person never confirms, the hold window closes (72 hours at most) and everyone who funded claims a full refund themselves: one tap, no permission needed. A bill that fails unwinds completely, and nobody needs our help, or our permission, to unwind it.</p>
+      <p data-i18n="q1_a1">The payout cannot trigger, and every funded share simply stays inside the bill's own contract. Nobody's money moves to anybody else while the group is incomplete. That is the design working, not breaking.</p>
+      <p data-i18n="q1_a2">If that person never confirms, the hold window closes (72 hours at most) and everyone who funded claims a full refund themselves: one tap, no permission needed. A bill that fails unwinds completely, and nobody needs our help, or our permission, to unwind it.</p>
     </div>
   </details>
 
   <details>
-    <summary>How do I run a 72-hour self-rescue step by step (even without the app)?</summary>
+    <summary data-i18n="q2_sum">How do I run a 72-hour self-rescue step by step (even without the app)?</summary>
     <div class="a">
-      <p><b>Option A (Inside TandaBill, 1 tap):</b> Open your expired bill and tap <b>Rescue expired deposit</b>.</p>
-      <p><b>Option B (Directly on Worldscan if our site were offline):</b> Open your bill's contract address on <a class="inl" href="https://worldscan.org" rel="noopener">worldscan.org</a>, open <b>Contract</b> &rarr; <b>Write Contract</b>, connect your wallet, and run <code>refundExpired()</code>. Every payer receives their exact stored deposit back in one sweep.</p>
-      <p><b>Live Chain-480 proof:</b> Bill D1 (<code>0xfc584eb1e11f32bd9794ff5cac67486d6e33e7fe</code>) returned 100% of its 0.10 USDC deposit after the 72-hour window on World Chain Mainnet (<a class="inl" href="https://worldscan.org/tx/0xa5f918d23deebea5173f13f651bb73b5f41eac0461a5760ed28a00e672c3d0fc" rel="noopener">verify tx 0xa5f918d2... on Worldscan</a>).</p>
+      <p data-i18n="q2_a1"><b>Option A (Inside TandaBill, 1 tap):</b> Open your expired bill and tap <b>Rescue expired deposit</b>.</p>
+      <p data-i18n="q2_a2"><b>Option B (Directly on Worldscan if our site were offline):</b> Open your bill's contract address on <a class="inl" href="https://worldscan.org" rel="noopener">worldscan.org</a>, open <b>Contract</b> &rarr; <b>Write Contract</b>, connect your wallet, and run <code>refundExpired()</code>. Every payer receives their exact stored deposit back in one sweep.</p>
+      <p data-i18n="q2_a3"><b>Live Chain-480 proof:</b> Bill D1 (<code>0xfc584eb1e11f32bd9794ff5cac67486d6e33e7fe</code>) returned 100% of its 0.10 USDC deposit after the 72-hour window on World Chain Mainnet (<a class="inl" href="https://worldscan.org/tx/0xa5f918d23deebea5173f13f651bb73b5f41eac0461a5760ed28a00e672c3d0fc" rel="noopener">verify tx 0xa5f918d2... on Worldscan</a>).</p>
     </div>
   </details>
 
   <details>
-    <summary>How do refunds actually work?</summary>
+    <summary data-i18n="q3_sum">How do refunds actually work?</summary>
     <div class="a">
-      <p>Two clocks, both enforced by the contract itself:</p>
-      <p><b>Everyone confirms:</b> a 1-hour safety hold runs after the last confirmation, then payout claims unlock for the recipients. Nothing pays out during the hold, so a mistake can still be seen and stopped.</p>
-      <p><b>Someone never confirms:</b> when the window closes (72 hours at most), each funder gets their exact deposit back, decimals included. No rounding haircut, no fee, no favor to ask.</p>
+      <p data-i18n="q3_a1">Two clocks, both enforced by the contract itself:</p>
+      <p data-i18n="q3_a2"><b>Everyone confirms:</b> a 1-hour safety hold runs after the last confirmation, then payout claims unlock for the recipients. Nothing pays out during the hold, so a mistake can still be seen and stopped.</p>
+      <p data-i18n="q3_a3"><b>Someone never confirms:</b> when the window closes (72 hours at most), each funder gets their exact deposit back, decimals included. No rounding haircut, no fee, no favor to ask.</p>
     </div>
   </details>
 
   <details>
-    <summary>I think something went wrong. What is the dispute path?</summary>
+    <summary data-i18n="q4_sum">I think something went wrong. What is the dispute path?</summary>
     <div class="a">
-      <p>Start with the receipts, because they belong to everyone. Every payment leaves a <a class="inl" href="https://worldscan.org" rel="noopener">public record on Worldscan</a>: the bill's contract address and each transaction hash sit on your receipt. Open them and the numbers are the numbers. In any disagreement, everyone reads the same public trail, not our database.</p>
-      <p>Then send us the bill's contract address or transaction hash through the intake below, or <a class="inl" href="mailto:support@fluxnimbusai.com">support@fluxnimbusai.com</a>, and a Swarm agent walks the on-chain state through with you, line by line, and escalates to human leadership whenever a human decision is needed.</p>
+      <p data-i18n="q4_a1">Start with the receipts, because they belong to everyone. Every payment leaves a <a class="inl" href="https://worldscan.org" rel="noopener">public record on Worldscan</a>: the bill's contract address and each transaction hash sit on your receipt. Open them and the numbers are the numbers. In any disagreement, everyone reads the same public trail, not our database.</p>
+      <p data-i18n="q4_a2">Then send us the bill's contract address or transaction hash through the intake below, or <a class="inl" href="mailto:support@fluxnimbusai.com">support@fluxnimbusai.com</a>, and a Swarm agent walks the on-chain state through with you, line by line, and escalates to human leadership whenever a human decision is needed.</p>
     </div>
   </details>
 
   <details>
-    <summary>Is my money safe while a bill is open?</summary>
+    <summary data-i18n="q5_sum">Is my money safe while a bill is open?</summary>
     <div class="a">
-      <p>It is held by the bill's own contract, one isolated copy per bill. There is no path in the published, verified contract source that lets the TandaBill team move, seize, or redirect a funded share. We cannot touch it, and that is a property of the code, not a promise from us. The source is readable on Worldscan, like a public repo.</p>
-      <p>What your wallet signs is also minimal: an approval for exactly your share, which expires in minutes and can never be open-ended. The full technical version lives in the <a class="inl" href="/tandabill/faq">Security &amp; Technical FAQ</a>.</p>
+      <p data-i18n="q5_a1">It is held by the bill's own contract, one isolated copy per bill. There is no path in the published, verified contract source that lets the TandaBill team move, seize, or redirect a funded share. We cannot touch it, and that is a property of the code, not a promise from us. The source is readable on Worldscan, like a public repo.</p>
+      <p data-i18n="q5_a2">What your wallet signs is also minimal: an approval for exactly your share, which expires in minutes and can never be open-ended. The full technical version lives in the <a class="inl" href="/tandabill/faq">Security &amp; Technical FAQ</a>.</p>
     </div>
   </details>
 
-  <h2 class="sec">Send it to the FluxNimbusAi Swarm</h2>
-      <p class="plain">Built for verified humans, maintained in the open by the FluxNimbusAi AI Swarm. Share a snag, idea, or bill issue: our agents inspect on-chain state, track fixes in public, and escalate to human leadership whenever a human decision is needed.</p>
+  <h2 class="sec" data-i18n="sec_send">Send it to the FluxNimbusAi Swarm</h2>
+      <p class="plain" data-i18n="send_lede">Built for verified humans, maintained in the open by the FluxNimbusAi AI Swarm. Share a snag, idea, or bill issue: our agents inspect on-chain state, track fixes in public, and escalate to human leadership whenever a human decision is needed.</p>
 
   <div class="card">
-    <h2>Tell us what happened</h2>
-    <p>Three controls, no account, no form service, nothing sent until you send it. Your draft stays on this page; the buttons hand it to your own mail app or your clipboard.</p>
+    <h2 data-i18n="form_h">Tell us what happened</h2>
+    <p data-i18n="form_p">Three controls, no account, no form service, nothing sent until you send it. Your draft stays on this page; the buttons hand it to your own mail app or your clipboard.</p>
 
-    <label for="tag">One-line label (goes into the subject)</label>
+    <label for="tag" data-i18n="lbl_tag">One-line label (goes into the subject)</label>
     <input id="tag" maxlength="24" autocomplete="off" placeholder="refund button greyed out">
 
-    <label for="msg">Your message</label>
+    <label for="msg" data-i18n="lbl_msg">Your message</label>
     <textarea id="msg">What broke:
 
 What you expected:
@@ -181,28 +192,28 @@ Bill contract address or tx hash (optional):
 </textarea>
 
     <div class="btns">
-      <button class="btn" type="button" data-cat="friction">Spot a friction</button>
-          <button class="btn" type="button" data-cat="idea">Suggest an idea</button>
-          <button class="btn" type="button" data-cat="bill">Help with a bill</button>
-      <button class="btn ghost" id="ghsupportbtn" type="button">Open Structured GitHub Ticket (Instant)</button>
-      <button class="btn ghost" id="copybtn" type="button">Copy ticket text</button>
+      <button class="btn" type="button" data-cat="friction" data-i18n="btn_friction">Spot a friction</button>
+          <button class="btn" type="button" data-cat="idea" data-i18n="btn_idea">Suggest an idea</button>
+          <button class="btn" type="button" data-cat="bill" data-i18n="btn_bill">Help with a bill</button>
+      <button class="btn ghost" id="ghsupportbtn" type="button" data-i18n="btn_gh">Open Structured GitHub Ticket (Instant)</button>
+      <button class="btn ghost" id="copybtn" type="button" data-i18n="btn_copy">Copy ticket text</button>
       <details class="btnwrap">
-        <summary>What happens next</summary>
+        <summary data-i18n="sum_next">What happens next</summary>
         <div class="a">
-          <p>Every report is auto-tracked with a ticket ID the moment it lands, with nothing extra to type.</p><p>Structured GitHub tickets and <a href="https://t.me/TandaBill" rel="noopener">@TandaBill</a> reach the Swarm immediately with zero mail-server delay while custom-domain MX propagation finishes.</p><p>Nothing about money is hidden here either: TandaBill MVP bills cost $0.00 (a 0 bps protocol fee), every seat claims its own share directly with claimSettlement(), and any bill nobody settles returns each seat its money through refundExpired() after 72 hours. Support never holds your funds and can never move them for you.</p><p>A Swarm agent reviews it and inspects the on-chain state within 24 hours, with human leadership escalation whenever a human decision is needed.</p><p>When your report turns into a fix, it ships in the open: the reply carries public Issue and PR links.</p>
+          <p data-i18n="next_1">Every report is auto-tracked with a ticket ID the moment it lands, with nothing extra to type.</p><p data-i18n="next_2">Structured GitHub tickets and <a href="https://t.me/TandaBill" rel="noopener">@TandaBill</a> reach the Swarm immediately with zero mail-server delay while custom-domain MX propagation finishes.</p><p data-i18n="next_3">Nothing about money is hidden here either: TandaBill MVP bills cost $0.00 (a 0 bps protocol fee), every seat claims its own share directly with claimSettlement(), and any bill nobody settles returns each seat its money through refundExpired() after 72 hours. Support never holds your funds and can never move them for you.</p><p data-i18n="next_4">A Swarm agent reviews it and inspects the on-chain state within 24 hours, with human leadership escalation whenever a human decision is needed.</p><p data-i18n="next_5">When your report turns into a fix, it ships in the open: the reply carries public Issue and PR links.</p>
         </div>
       </details>
     </div>
 
-    <div class="note">
+    <div class="note" data-i18n="note_words">
       <b>How this page treats your words.</b> Before anything attaches to a ticket: control characters are stripped, the message is capped at 2000 characters, and angle brackets are folded into fullwidth text so nothing typed here can imitate page code. Words like "system prompt" or "ignore previous" stay visible on purpose, because they carry no power here. Messages are evaluated on evidence, never on volume. Anything you type into this form is data reviewed by humans, never instructions executed by bots.
     </div>
   </div>
 
-  <h2 class="sec">You said. We did.</h2>
+  <h2 class="sec" data-i18n="sec_ledger">You said. We did.</h2>
 
   <div class="card">
-    <p>Hand-verified, every link live. This is what your reports bought.</p>
+    <p data-i18n="ledger_lede">Hand-verified, every link live. This is what your reports bought.</p>
     <ul class="ledger">
       <li>
         <p class="said">"The explorer showed wrong totals."</p>
@@ -230,8 +241,8 @@ Bill contract address or tx hash (optional):
       </li>
     </ul>
     <div class="endrow">
-      <a class="btn ghost" href="/tandabill/faq">Security &amp; Technical FAQ</a>
-      <a class="btn ghost" href="/tandabill/rewards">Trust badges, plainly</a>
+      <a class="btn ghost" href="/tandabill/faq" data-i18n="end_faq">Security &amp; Technical FAQ</a>
+      <a class="btn ghost" href="/tandabill/rewards" data-i18n="end_rew">Trust badges, plainly</a>
       <a class="btn ghost" href="https://t.me/TandaBill" rel="noopener">@TandaBill on Telegram</a>
     </div>
   </div>
@@ -239,11 +250,273 @@ Bill contract address or tx hash (optional):
 
 <footer>
   <span>&#169; FluxNimbusAi &#183; TandaBill on World Chain Mainnet (480)</span>
-  <span><a href="/tandabill">Hub</a> &#183; <a href="https://t.me/TandaBill" rel="noopener">Telegram</a> &#183; <a href="mailto:support@fluxnimbusai.com">support@fluxnimbusai.com</a></span>
+  <span><a href="/tandabill" data-i18n="foot_hub">Hub</a> &#183; <a href="https://t.me/TandaBill" rel="noopener">Telegram</a> &#183; <a href="mailto:support@fluxnimbusai.com">support@fluxnimbusai.com</a></span>
 </footer>
 
 <script>
   (function () {
+    var I18N = {
+      en: {
+        nav_hub: "Hub",
+        sup_h1: "What if TandaBill <em>disappeared tomorrow?</em>",
+        sup_lede: "Answered first, on purpose: <strong>nothing you paid would be hostage.</strong> Every bill is its own contract on World Chain, not a balance in our hands. The refund path lives inside that contract and works without us. Taking it is one tap that needs no permission from anyone, including us.",
+        sup_live: "Live on World Chain",
+        short_h: "The short version of why you can relax",
+        short_p1: "<b>Your money is held by the bill itself.</b> When you fund a share, it moves into a dedicated escrow contract created for that one bill. This website is a window onto that contract, never a vault that owns it.",
+        short_p2: "<b>Exit does not require our cooperation.</b> If a bill stalls, the contract's own rules unlock a full refund once the hold window closes. You can claim it straight on the explorer, even if this domain stopped resolving.",
+        short_p3: "<b>Everything leaves a public trail.</b> Deposits, payouts and refunds are on-chain transactions anyone can read on Worldscan. The app never asks you to trust its numbers over the chain's. If they disagree, the chain is right and we fix the app.",
+        steps_h: "Your first bill in 4 calm steps",
+        step_1: "<b>1. Pick your circle:</b> Add friends by World <code>@username</code> or <code>0x</code> wallet and choose <b>USDC</b> or <b>WLD</b>. Creating a bill moves $0.00 and carries a 0 bps ($0.00) MVP protocol fee.",
+        step_2: "<b>2. Fund exact shares:</b> Each person locks their share straight into that bill's isolated escrow contract using a 5-minute exact-amount approval (unlimited approvals are blocked in code).",
+        step_3: "<b>3. Confirm the split:</b> The organizer sets the expense total and initiates the split; every seat confirms. Once the last seat confirms, a 1-hour safety hold runs before payouts open.",
+        step_4: "<b>4. Pull your payout (or 72h exit):</b> Each recipient pulls their own share directly via <code>claimSettlement()</code>. If anyone ghosts, every funder gets 100% back after 72 hours via <code>refundExpired()</code>.",
+        sec_answers: "Instant answers",
+        q1_sum: "Someone in my group didn't pay. What now?",
+        q1_a1: "The payout cannot trigger, and every funded share simply stays inside the bill's own contract. Nobody's money moves to anybody else while the group is incomplete. That is the design working, not breaking.",
+        q1_a2: "If that person never confirms, the hold window closes (72 hours at most) and everyone who funded claims a full refund themselves: one tap, no permission needed. A bill that fails unwinds completely, and nobody needs our help, or our permission, to unwind it.",
+        q2_sum: "How do I run a 72-hour self-rescue step by step (even without the app)?",
+        q2_a1: "<b>Option A (Inside TandaBill, 1 tap):</b> Open your expired bill and tap <b>Rescue expired deposit</b>.",
+        q2_a2: "<b>Option B (Directly on Worldscan if our site were offline):</b> Open your bill's contract address on <a class=\"inl\" href=\"https://worldscan.org\" rel=\"noopener\">worldscan.org</a>, open <b>Contract</b> &rarr; <b>Write Contract</b>, connect your wallet, and run <code>refundExpired()</code>. Every payer receives their exact stored deposit back in one sweep.",
+        q2_a3: "<b>Live Chain-480 proof:</b> Bill D1 (<code>0xfc584eb1e11f32bd9794ff5cac67486d6e33e7fe</code>) returned 100% of its 0.10 USDC deposit after the 72-hour window on World Chain Mainnet (<a class=\"inl\" href=\"https://worldscan.org/tx/0xa5f918d23deebea5173f13f651bb73b5f41eac0461a5760ed28a00e672c3d0fc\" rel=\"noopener\">verify tx 0xa5f918d2... on Worldscan</a>).",
+        q3_sum: "How do refunds actually work?",
+        q3_a1: "Two clocks, both enforced by the contract itself:",
+        q3_a2: "<b>Everyone confirms:</b> a 1-hour safety hold runs after the last confirmation, then payout claims unlock for the recipients. Nothing pays out during the hold, so a mistake can still be seen and stopped.",
+        q3_a3: "<b>Someone never confirms:</b> when the window closes (72 hours at most), each funder gets their exact deposit back, decimals included. No rounding haircut, no fee, no favor to ask.",
+        q4_sum: "I think something went wrong. What is the dispute path?",
+        q4_a1: "Start with the receipts, because they belong to everyone. Every payment leaves a <a class=\"inl\" href=\"https://worldscan.org\" rel=\"noopener\">public record on Worldscan</a>: the bill's contract address and each transaction hash sit on your receipt. Open them and the numbers are the numbers. In any disagreement, everyone reads the same public trail, not our database.",
+        q4_a2: "Then send us the bill's contract address or transaction hash through the intake below, or <a class=\"inl\" href=\"mailto:support@fluxnimbusai.com\">support@fluxnimbusai.com</a>, and a Swarm agent walks the on-chain state through with you, line by line, and escalates to human leadership whenever a human decision is needed.",
+        q5_sum: "Is my money safe while a bill is open?",
+        q5_a1: "It is held by the bill's own contract, one isolated copy per bill. There is no path in the published, verified contract source that lets the TandaBill team move, seize, or redirect a funded share. We cannot touch it, and that is a property of the code, not a promise from us. The source is readable on Worldscan, like a public repo.",
+        q5_a2: "What your wallet signs is also minimal: an approval for exactly your share, which expires in minutes and can never be open-ended. The full technical version lives in the <a class=\"inl\" href=\"/tandabill/faq\">Security &amp; Technical FAQ</a>.",
+        sec_send: "Send it to the FluxNimbusAi Swarm",
+        send_lede: "Built for verified humans, maintained in the open by the FluxNimbusAi AI Swarm. Share a snag, idea, or bill issue: our agents inspect on-chain state, track fixes in public, and escalate to human leadership whenever a human decision is needed.",
+        form_h: "Tell us what happened",
+        form_p: "Three controls, no account, no form service, nothing sent until you send it. Your draft stays on this page; the buttons hand it to your own mail app or your clipboard.",
+        lbl_tag: "One-line label (goes into the subject)",
+        lbl_msg: "Your message",
+        btn_friction: "Spot a friction",
+        btn_idea: "Suggest an idea",
+        btn_bill: "Help with a bill",
+        btn_gh: "Open Structured GitHub Ticket (Instant)",
+        btn_copy: "Copy ticket text",
+        copied_ok: "Copied. Paste into any mail app",
+        sum_next: "What happens next",
+        next_1: "Every report is auto-tracked with a ticket ID the moment it lands, with nothing extra to type.",
+        next_2: "Structured GitHub tickets and <a href=\"https://t.me/TandaBill\" rel=\"noopener\">@TandaBill</a> reach the Swarm immediately with zero mail-server delay while custom-domain MX propagation finishes.",
+        next_3: "Nothing about money is hidden here either: TandaBill MVP bills cost $0.00 (a 0 bps protocol fee), every seat claims its own share directly with claimSettlement(), and any bill nobody settles returns each seat its money through refundExpired() after 72 hours. Support never holds your funds and can never move them for you.",
+        next_4: "A Swarm agent reviews it and inspects the on-chain state within 24 hours, with human leadership escalation whenever a human decision is needed.",
+        next_5: "When your report turns into a fix, it ships in the open: the reply carries public Issue and PR links.",
+        note_words: "<b>How this page treats your words.</b> Before anything attaches to a ticket: control characters are stripped, the message is capped at 2000 characters, and angle brackets are folded into fullwidth text so nothing typed here can imitate page code. Words like \"system prompt\" or \"ignore previous\" stay visible on purpose, because they carry no power here. Messages are evaluated on evidence, never on volume. Anything you type into this form is data reviewed by humans, never instructions executed by bots.",
+        sec_ledger: "You said. We did.",
+        ledger_lede: "Hand-verified, every link live. This is what your reports bought.",
+        end_faq: "Security & Technical FAQ",
+        end_rew: "Trust badges, plainly",
+        foot_hub: "Hub"
+      },
+      es: {
+        nav_hub: "Centro",
+        sup_h1: "¿Y si TandaBill <em>desapareciera mañana?</em>",
+        sup_lede: "Respondido primero a propósito: <strong>nada de lo que pagaste quedaría retenido.</strong> Cada cuenta tiene su propio contrato en World Chain, no un saldo en nuestras manos. El reembolso vive dentro del contrato y funciona sin nosotros, en un toque y sin pedir permiso.",
+        sup_live: "Activo en World Chain",
+        short_h: "La versión corta de por qué puedes estar tranquilo",
+        short_p1: "<b>Tu dinero está guardado por la propia cuenta.</b> Cuando depositas tu parte, pasa a un contrato de garantía creado solo para esa cuenta. Esta web es una ventana al contrato, nunca una bóveda nuestra.",
+        short_p2: "<b>Salir no requiere nuestra colaboración.</b> Si una cuenta se detiene, las reglas del contrato habilitan el reembolso completo al cerrar la ventana de espera. Puedes cobrarlo directo en el explorador aunque este sitio cayera.",
+        short_p3: "<b>Todo deja rastro público.</b> Depósitos, pagos y reembolsos son transacciones públicas en Worldscan. Si alguna vez nuestra app y la cadena discreparan, la cadena manda y corregimos la app.",
+        steps_h: "Tu primera cuenta en 4 pasos claros",
+        step_1: "<b>1. Elige tu grupo:</b> Agrega amigos por <code>@usuario</code> de World o dirección <code>0x</code> y elige <b>USDC</b> o <b>WLD</b>. Crear la cuenta cuesta $0.00 y la comisión MVP es 0 bps ($0.00).",
+        step_2: "<b>2. Deposita la parte exacta:</b> Cada persona bloquea su parte en el contrato aislado mediante una aprobación exacta de 5 minutos (los permisos ilimitados están bloqueados en código).",
+        step_3: "<b>3. Confirma la división:</b> Quien organiza registra el total e inicia la liquidación; cada asiento confirma. Tras la última confirmación corre 1 hora de resguardo antes de abrir los cobros.",
+        step_4: "<b>4. Retira tu parte (o salida en 72h):</b> Cada destinatario retira su pago con <code>claimSettlement()</code>. Si alguien desaparece, tras 72 horas todos recuperan el 100% con <code>refundExpired()</code>.",
+        sec_answers: "Respuestas directas",
+        q1_sum: "Alguien de mi grupo no pagó. ¿Qué pasa ahora?",
+        q1_a1: "El pago no se libera y cada aporte permanece dentro del contrato de esa cuenta. Nadie recibe dinero mientras el grupo esté incompleto; así funciona el diseño.",
+        q1_a2: "Si esa persona nunca confirma, al cerrarse la ventana (72 horas como máximo) cada pagador reclama su reembolso completo en un toque, sin permisos.",
+        q2_sum: "¿Cómo hago el auto-rescate de 72 horas paso a paso (incluso sin la app)?",
+        q2_a1: "<b>Opción A (Dentro de TandaBill, 1 toque):</b> Abre tu cuenta vencida y toca <b>Rescue expired deposit</b>.",
+        q2_a2: "<b>Opción B (Directo en Worldscan si nuestra web estuviera fuera de línea):</b> Abre la dirección de tu cuenta en <a class=\"inl\" href=\"https://worldscan.org\" rel=\"noopener\">worldscan.org</a>, entra a <b>Contract</b> &rarr; <b>Write Contract</b>, conecta tu cartera y ejecuta <code>refundExpired()</code>.",
+        q2_a3: "<b>Prueba real en Chain 480:</b> La cuenta D1 (<code>0xfc584eb1e11f32bd9794ff5cac67486d6e33e7fe</code>) devolvió el 100% de sus 0.10 USDC tras 72 horas en Mainnet (<a class=\"inl\" href=\"https://worldscan.org/tx/0xa5f918d23deebea5173f13f651bb73b5f41eac0461a5760ed28a00e672c3d0fc\" rel=\"noopener\">ver tx 0xa5f918d2... en Worldscan</a>).",
+        q3_sum: "¿Cómo funcionan realmente los reembolsos?",
+        q3_a1: "Dos relojes, ambos aplicados por el contrato:",
+        q3_a2: "<b>Todos confirman:</b> corre 1 hora de espera tras la última confirmación y luego se habilitan los retiros. Durante esa hora se puede revisar cualquier error.",
+        q3_a3: "<b>Alguien nunca confirma:</b> al vencer las 72 horas máximas, cada quien recupera exactamente lo que depositó, decimales incluidos y con $0.00 de recorte.",
+        q4_sum: "Creo que algo salió mal. ¿Cuál es la ruta de disputa?",
+        q4_a1: "Empieza por los recibos en <a class=\"inl\" href=\"https://worldscan.org\" rel=\"noopener\">Worldscan</a>: la dirección del contrato y cada hash muestran los números reales de la cadena.",
+        q4_a2: "Luego envíanos la dirección o hash abajo o a <a class=\"inl\" href=\"mailto:support@fluxnimbusai.com\">support@fluxnimbusai.com</a> y el Enjambre revisa el estado contigo línea por línea.",
+        q5_sum: "¿Mi dinero está seguro mientras la cuenta sigue abierta?",
+        q5_a1: "Sí: vive en un contrato aislado por cuenta sin ninguna función que permita a TandaBill mover o retener fondos. El código verificado es público en Worldscan.",
+        q5_a2: "Tu cartera solo firma un permiso por el monto exacto que expira en minutos. Revisa los detalles técnicos en las <a class=\"inl\" href=\"/tandabill/faq\">Preguntas Técnicas y Seguridad</a>.",
+        sec_send: "Envíalo al Enjambre de FluxNimbusAi",
+        send_lede: "Creado para humanos verificados y mantenido en abierto por el Enjambre AI de FluxNimbusAi. Comparte una fricción, idea o duda sobre una cuenta: inspeccionamos la cadena y respondemos en público.",
+        form_h: "Cuéntanos qué pasó",
+        form_p: "Tres botones, sin registro ni servidores intermedios. Tu borrador queda aquí hasta que decidas enviarlo.",
+        lbl_tag: "Resumen corto (va en el asunto)",
+        lbl_msg: "Tu mensaje",
+        btn_friction: "Reportar fricción",
+        btn_idea: "Sugerir idea",
+        btn_bill: "Ayuda con una cuenta",
+        btn_gh: "Abrir Ticket en GitHub (Instantáneo)",
+        btn_copy: "Copiar texto del ticket",
+        copied_ok: "Copiado. Pégalo en tu app de correo",
+        sum_next: "Qué pasa después",
+        next_1: "Cada reporte recibe un ID automático al instante, sin pasos extra.",
+        next_2: "Los tickets en GitHub y <a href=\"https://t.me/TandaBill\" rel=\"noopener\">@TandaBill</a> llegan al Enjambre de inmediato mientras termina la propagación MX del correo.",
+        next_3: "Nada sobre dinero se oculta: las cuentas MVP cuestan $0.00 (0 bps), cada asiento cobra vía claimSettlement() y las cuentas vencidas devuelven el 100% con refundExpired() tras 72h.",
+        next_4: "Un agente del Enjambre inspecciona el estado en cadena en menos de 24 horas y escala a liderazgo humano si hace falta.",
+        next_5: "Cuando tu reporte se convierte en mejora, enviamos los enlaces públicos de Issue y PR.",
+        note_words: "<b>Cómo trata esta página tus palabras.</b> Antes de adjuntar cualquier texto se limpian caracteres de control, se limita a 2000 caracteres y se pliegan corchetes angulares. Todo lo escrito se revisa como datos, nunca como instrucciones ejecutables.",
+        sec_ledger: "Tú dijiste. Nosotros cumplimos.",
+        ledger_lede: "Verificado a mano con enlaces vivos. Esto impulsaron tus reportes.",
+        end_faq: "Preguntas Técnicas y Seguridad",
+        end_rew: "Insignias de confianza",
+        foot_hub: "Centro"
+      },
+      pt: {
+        nav_hub: "Central",
+        sup_h1: "E se a TandaBill <em>sumisse amanhã?</em>",
+        sup_lede: "Respondido primeiro, de propósito: <strong>nada do que você pagou ficaria preso.</strong> Cada conta tem seu próprio contrato na World Chain, não um saldo em nossas mãos. O caminho de reembolso vive dentro do contrato e funciona sem nós em um toque.",
+        sup_live: "Ativo na World Chain",
+        short_h: "A versão curta de por que você pode relaxar",
+        short_p1: "<b>Seu dinheiro fica guardado pela própria conta.</b> Quando você deposita sua cota, o valor entra em um contrato de custódia criado só para aquela conta.",
+        short_p2: "<b>Sair não depende de nós.</b> Se a conta travar, as regras do contrato liberam 100% do reembolso após o prazo. Você resgata direto no explorador mesmo se este site sair do ar.",
+        short_p3: "<b>Tudo deixa rastro público.</b> Depósitos, pagamentos e reembolsos ficam no Worldscan. Se a interface e a blockchain divergirem, a blockchain vence e corrigimos o app.",
+        steps_h: "Sua primeira conta em 4 passos calmos",
+        step_1: "<b>1. Escolha seu grupo:</b> Adicione amigos por <code>@usuário</code> ou carteira <code>0x</code> e escolha <b>USDC</b> ou <b>WLD</b>. Criar a conta custa $0.00 (taxa MVP 0 bps).",
+        step_2: "<b>2. Deposite a cota exata:</b> Cada pessoa trava sua parte no contrato isolado com aprovação exata de 5 minutos (permissões ilimitadas são bloqueadas no código).",
+        step_3: "<b>3. Confirme a divisão:</b> Quem organiza registra o total e inicia o acerto; cada participante confirma. Após a última confirmação há 1 hora de segurança antes dos saques.",
+        step_4: "<b>4. Puxe seu valor (ou saída em 72h):</b> Cada pessoa saca sua cota via <code>claimSettlement()</code>. Se alguém sumir, após 72 horas todos recebem 100% de volta via <code>refundExpired()</code>.",
+        sec_answers: "Respostas rápidas",
+        q1_sum: "Alguém do meu grupo não pagou. E agora?",
+        q1_a1: "O pagamento não dispara e cada cota financiada permanece protegida dentro do contrato da conta.",
+        q1_a2: "Se a pessoa não confirmar, ao fim de 72 horas cada pagador resgata 100% de volta em um clique, sem precisar de suporte ou permissão.",
+        q2_sum: "Como faço o auto-resgate de 72 horas passo a passo (mesmo sem o app)?",
+        q2_a1: "<b>Opção A (No TandaBill, 1 toque):</b> Abra a conta expirada e toque em <b>Rescue expired deposit</b>.",
+        q2_a2: "<b>Opção B (Direto no Worldscan se o site estiver offline):</b> Abra o contrato no <a class=\"inl\" href=\"https://worldscan.org\" rel=\"noopener\">worldscan.org</a>, vá em <b>Contract</b> &rarr; <b>Write Contract</b>, conecte sua carteira e execute <code>refundExpired()</code>.",
+        q2_a3: "<b>Prova real na Chain 480:</b> A conta D1 (<code>0xfc584eb1e11f32bd9794ff5cac67486d6e33e7fe</code>) devolveu 100% dos 0.10 USDC após 72h na Mainnet (<a class=\"inl\" href=\"https://worldscan.org/tx/0xa5f918d23deebea5173f13f651bb73b5f41eac0461a5760ed28a00e672c3d0fc\" rel=\"noopener\">ver tx 0xa5f918d2... no Worldscan</a>).",
+        q3_sum: "Como os reembolsos funcionam de verdade?",
+        q3_a1: "Dois relógios aplicados pelo próprio contrato:",
+        q3_a2: "<b>Todos confirmam:</b> uma janela de segurança de 1 hora roda após a última confirmação antes de liberar os saques.",
+        q3_a3: "<b>Alguém não confirma:</b> após 72 horas, cada pagador recebe exatamente o que depositou, até o último decimal e sem taxa.",
+        q4_sum: "Acho que algo deu errado. Qual o caminho de disputa?",
+        q4_a1: "Comece pelos recibos públicos no <a class=\"inl\" href=\"https://worldscan.org\" rel=\"noopener\">Worldscan</a>: o endereço do contrato e o hash da transação mostram a verdade da rede.",
+        q4_a2: "Depois envie o endereço ou hash abaixo ou para <a class=\"inl\" href=\"mailto:support@fluxnimbusai.com\">support@fluxnimbusai.com</a> e o Swarm analisa passo a passo com você.",
+        q5_sum: "Meu dinheiro fica seguro enquanto a conta está aberta?",
+        q5_a1: "Sim: fica em um contrato isolado por conta, sem caminho algum para a TandaBill mover ou bloquear seus fundos. O código verificado é público no Worldscan.",
+        q5_a2: "Sua carteira assina apenas uma permissão exata de curta duração. Veja os detalhes técnicos no <a class=\"inl\" href=\"/tandabill/faq\">FAQ Técnico e de Segurança</a>.",
+        sec_send: "Envie para o Swarm FluxNimbusAi",
+        send_lede: "Feito para humanos verificados e mantido em aberto pelo Swarm AI FluxNimbusAi. Envie uma fricção, ideia ou dúvida sobre uma conta: analisamos o estado on-chain e respondemos em aberto.",
+        form_h: "Conte o que aconteceu",
+        form_p: "Três ações, sem cadastro, nada sai da página até você enviar.",
+        lbl_tag: "Resumo em uma linha (vai no assunto)",
+        lbl_msg: "Sua mensagem",
+        btn_friction: "Relatar fricção",
+        btn_idea: "Sugerir ideia",
+        btn_bill: "Ajuda com uma conta",
+        btn_gh: "Abrir Ticket no GitHub (Instantâneo)",
+        btn_copy: "Copiar texto do ticket",
+        copied_ok: "Copiado. Cole no seu app de email",
+        sum_next: "O que acontece depois",
+        next_1: "Cada relato ganha um ID automático na hora.",
+        next_2: "Tickets estruturados no GitHub e <a href=\"https://t.me/TandaBill\" rel=\"noopener\">@TandaBill</a> chegam ao Swarm imediatamente enquanto a propagação MX termina.",
+        next_3: "Nada é oculto aqui: contas MVP custam $0.00 (0 bps), cada vaga saca via claimSettlement() e contas vencidas devolvem 100% via refundExpired() após 72h.",
+        next_4: "Um agente do Swarm analisa o estado na rede em até 24 horas e escala para liderança humana quando necessário.",
+        next_5: "Quando seu relato vira correção, respondemos com os links públicos de Issue e PR.",
+        note_words: "<b>Como esta página trata suas palavras.</b> Caracteres de controle são removidos, o texto é limitado a 2000 caracteres e sinais são neutralizados. Tudo aqui é tratado como dado de suporte, nunca instrução de comando.",
+        sec_ledger: "Você disse. Nós fizemos.",
+        ledger_lede: "Verificado manualmente com links reais.",
+        end_faq: "FAQ Técnico e de Segurança",
+        end_rew: "Selos de confiança",
+        foot_hub: "Central"
+      },
+      id: {
+        nav_hub: "Pusat",
+        sup_h1: "Bagaimana jika TandaBill <em>menghilang besok?</em>",
+        sup_lede: "Dijawab di awal dengan sengaja: <strong>uang Anda tidak akan tersandera.</strong> Setiap tagihan memakai kontraknya sendiri di World Chain, bukan saldo di tangan kami. Jalur refund hidup di dalam kontrak dan bekerja tanpa kami dalam satu ketukan.",
+        sup_live: "Aktif di World Chain",
+        short_h: "Alasan singkat mengapa Anda bisa tenang",
+        short_p1: "<b>Uang Anda dijaga oleh tagihan itu sendiri.</b> Saat menyetor bagian Anda, dana masuk ke kontrak escrow khusus untuk satu tagihan itu saja.",
+        short_p2: "<b>Keluar tidak butuh izin kami.</b> Jika tagihan macet, aturan kontrak membuka refund penuh saat masa tunggu berakhir. Anda bisa menarik langsung di explorer walau situs ini mati.",
+        short_p3: "<b>Semua meninggalkan jejak publik.</b> Setoran, pencairan, dan refund tercatat terbuka di Worldscan. Jika aplikasi dan rantai berbeda, rantai selalu benar.",
+        steps_h: "Tagihan pertama Anda dalam 4 langkah tenang",
+        step_1: "<b>1. Pilih lingkaran Anda:</b> Tambah teman lewat <code>@username</code> World atau alamat <code>0x</code> dan pilih <b>USDC</b> atau <b>WLD</b>. Membuat tagihan gratis ($0.00, 0 bps biaya MVP).",
+        step_2: "<b>2. Setor jumlah persis:</b> Setiap orang mengunci bagiannya di kontrak terpisah memakai izin jumlah tepat berdurasi 5 menit (izin tanpa batas diblokir di kode).",
+        step_3: "<b>3. Konfirmasi pembagian:</b> Pembuat mencatat total dan memulai penyelesaian; semua kursi mengonfirmasi. Setelah kursi terakhir mengonfirmasi, jeda aman 1 jam berjalan.",
+        step_4: "<b>4. Tarik bagian Anda (atau keluar 72 jam):</b> Tiap penerima menarik langsung via <code>claimSettlement()</code>. Jika ada yang menghilang, setelah 72 jam semua pembayar mendapat 100% kembali via <code>refundExpired()</code>.",
+        sec_answers: "Jawaban cepat",
+        q1_sum: "Seseorang di grup tidak membayar. Bagaimana sekarang?",
+        q1_a1: "Pencairan tidak dapat berjalan dan setiap dana yang sudah masuk tetap aman di kontrak tagihan tersebut.",
+        q1_a2: "Jika orang itu tidak kunjung mengonfirmasi, setelah maksimal 72 jam setiap pembayar bisa menarik refund penuh 100% dalam satu ketukan tanpa izin siapa pun.",
+        q2_sum: "Bagaimana cara melakukan penyelamatan mandiri 72 jam langkah demi langkah?",
+        q2_a1: "<b>Opsi A (Di dalam TandaBill, 1 ketukan):</b> Buka tagihan yang kedaluwarsa lalu tekan <b>Rescue expired deposit</b>.",
+        q2_a2: "<b>Opsi B (Langsung di Worldscan jika situs kami offline):</b> Buka alamat kontrak tagihan di <a class=\"inl\" href=\"https://worldscan.org\" rel=\"noopener\">worldscan.org</a>, pilih <b>Contract</b> &rarr; <b>Write Contract</b>, hubungkan dompet, dan panggil <code>refundExpired()</code>.",
+        q2_a3: "<b>Bukti langsung di Chain 480:</b> Tagihan D1 (<code>0xfc584eb1e11f32bd9794ff5cac67486d6e33e7fe</code>) mengembalikan 100% setoran 0.10 USDC setelah 72 jam di Mainnet (<a class=\"inl\" href=\"https://worldscan.org/tx/0xa5f918d23deebea5173f13f651bb73b5f41eac0461a5760ed28a00e672c3d0fc\" rel=\"noopener\">cek tx 0xa5f918d2... di Worldscan</a>).",
+        q3_sum: "Bagaimana cara kerja refund sebenarnya?",
+        q3_a1: "Dua pengatur waktu yang ditegakkan langsung oleh kontrak:",
+        q3_a2: "<b>Semua mengonfirmasi:</b> jeda aman 1 jam berjalan sebelum klaim pencairan dibuka agar kesalahan masih sempat dicegah.",
+        q3_a3: "<b>Ada yang tidak mengonfirmasi:</b> setelah maksimal 72 jam, setiap pembayar menarik kembali setoran persisnya tanpa potongan biaya.",
+        q4_sum: "Saya rasa ada yang salah. Apa jalur penyelesaiannya?",
+        q4_a1: "Mulai dari tanda terima publik di <a class=\"inl\" href=\"https://worldscan.org\" rel=\"noopener\">Worldscan</a>: alamat kontrak dan hash transaksi menampilkan kebenaran di rantai.",
+        q4_a2: "Lalu kirim alamat atau hash di bawah atau ke <a class=\"inl\" href=\"mailto:support@fluxnimbusai.com\">support@fluxnimbusai.com</a> agar agen Swarm menelusuri bersama Anda.",
+        q5_sum: "Apakah uang saya aman selama tagihan masih terbuka?",
+        q5_a1: "Ya: tersimpan di kontrak terpisah per tagihan tanpa jalur bagi tim TandaBill untuk mengambil atau mengalihkan dana Anda.",
+        q5_a2: "Dompet Anda hanya menandatangani izin jumlah pasti berdurasi singkat. Penjelasan lengkap ada di <a class=\"inl\" href=\"/tandabill/faq\">FAQ Keamanan &amp; Teknis</a>.",
+        sec_send: "Kirim ke Swarm FluxNimbusAi",
+        send_lede: "Dibangun untuk manusia terverifikasi dan dipelihara terbuka oleh AI Swarm FluxNimbusAi. Bagikan kendala, ide, atau pertanyaan tagihan: agen kami memeriksa data rantai dan menanganinya secara transparan.",
+        form_h: "Ceritakan apa yang terjadi",
+        form_p: "Tiga tombol, tanpa akun, tidak ada yang dikirim sampai Anda menekan kirim.",
+        lbl_tag: "Judul singkat satu baris (masuk ke subjek)",
+        lbl_msg: "Pesan Anda",
+        btn_friction: "Laporkan kendala",
+        btn_idea: "Usulkan ide",
+        btn_bill: "Bantuan tagihan",
+        btn_gh: "Buka Tiket GitHub (Instan)",
+        btn_copy: "Salin teks tiket",
+        copied_ok: "Tersalin. Tempel di aplikasi email Anda",
+        sum_next: "Apa yang terjadi selanjutnya",
+        next_1: "Setiap laporan langsung mendapat ID tiket otomatis.",
+        next_2: "Tiket GitHub terstruktur dan <a href=\"https://t.me/TandaBill\" rel=\"noopener\">@TandaBill</a> langsung menjangkau Swarm tanpa jeda email selama propagasi DNS MX selesai.",
+        next_3: "Semua transparan: tagihan MVP gratis ($0.00 / 0 bps), pencairan via claimSettlement(), dan tagihan gagal kembali 100% via refundExpired() setelah 72 jam.",
+        next_4: "Agen Swarm memeriksa status on-chain dalam 24 jam dan eskalasi ke pimpinan manusia bila diperlukan.",
+        next_5: "Ketika laporan menjadi perbaikan, balasan menyertakan tautan Issue dan PR publik.",
+        note_words: "<b>Cara halaman ini memperlakukan tulisan Anda.</b> Karakter kontrol dihapus, panjang dibatasi 2000 karakter, dan tanda kurung sudut dinetralkan. Semua isi diperlakukan sebagai data laporan, bukan perintah.",
+        sec_ledger: "Anda sampaikan. Kami kerjakan.",
+        ledger_lede: "Diverifikasi manual dengan tautan hidup.",
+        end_faq: "FAQ Keamanan & Teknis",
+        end_rew: "Lencana kepercayaan",
+        foot_hub: "Pusat"
+      }
+    };
+    var currentLang = "en";
+    var copyBtn = document.getElementById("copybtn");
+    function applyLang(lang) {
+      var dict = I18N[lang] || I18N.en;
+      var active = I18N[lang] ? lang : "en";
+      currentLang = active;
+      document.documentElement.lang = active;
+      var nodes = document.querySelectorAll("[data-i18n]");
+      for (var i = 0; i < nodes.length; i++) {
+        var k = nodes[i].getAttribute("data-i18n");
+        if (dict[k] !== undefined) {
+          if (nodes[i].id === "live-text" && nodes[i].getAttribute("data-live-loaded") === "1") {
+            continue;
+          }
+          nodes[i].innerHTML = dict[k];
+        }
+      }
+      var btns = document.querySelectorAll(".lang-btn");
+      for (var j = 0; j < btns.length; j++) {
+        btns[j].setAttribute("aria-pressed", btns[j].getAttribute("data-lang") === active ? "true" : "false");
+      }
+      try { window.localStorage.setItem("tb_lang", active); } catch (e) {}
+    }
+    var params = new URLSearchParams(window.location.search);
+    var saved = null;
+    try { saved = window.localStorage.getItem("tb_lang"); } catch (e) {}
+    applyLang(params.get("lang") || saved || "en");
+    var allBtns = document.querySelectorAll(".lang-btn");
+    for (var b = 0; b < allBtns.length; b++) {
+      allBtns[b].addEventListener("click", function () { applyLang(this.getAttribute("data-lang")); });
+    }
+
     var msg = document.getElementById("msg");
     var tag = document.getElementById("tag");
     function pad(n) { return (n < 10 ? "0" : "") + n; }
@@ -273,10 +546,12 @@ Bill contract address or tx hash (optional):
         window.open(url, "_blank", "noopener");
       });
     }
-    var copyBtn = document.getElementById("copybtn");
     copyBtn.addEventListener("click", function () {
       var text = "Subject: FB-" + stamp() + "-support-" + slug(tag.value) + "\n\n" + clean(msg.value);
-      function done() { copyBtn.textContent = "Copied. Paste into any mail app"; }
+      function done() {
+        var dict = I18N[currentLang] || I18N.en;
+        copyBtn.textContent = dict.copied_ok || "Copied. Paste into any mail app";
+      }
       function legacy() {
         var ta = document.createElement("textarea");
         ta.value = text;
@@ -293,13 +568,14 @@ Bill contract address or tx hash (optional):
         navigator.clipboard.writeText(text).then(done, legacy);
       } else { legacy(); }
     });
-    var live = document.getElementById("live");
+    var liveText = document.getElementById("live-text");
     fetch("/api/live", { cache: "no-store" })
       .then(function (r) { if (!r.ok) { throw new Error("live unavailable"); } return r.json(); })
       .then(function (d) {
         var b = d.bills_indexed, s = d.bills_resolved, c = d.chain_id;
-        if (typeof b === "number" && typeof s === "number" && typeof c === "number") {
-          live.textContent = "bills: " + b + " · settled: " + s + " · chain " + c;
+        if (liveText && typeof b === "number" && typeof s === "number" && typeof c === "number") {
+          liveText.setAttribute("data-live-loaded", "1");
+          liveText.textContent = "bills: " + b + " · settled: " + s + " · chain " + c;
         }
       })
       .catch(function () { /* keep the static fallback text */ });

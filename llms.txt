@@ -14,7 +14,7 @@
 
 ## Agent-First Interfaces (0 API Keys · $0 Paywall)
 - **Streamable HTTP MCP Server:** https://fluxnimbusai.com/mcp
-  - `tandahbs_check_wallet`: Kelley Blue Book Fair Escrow Comfort Guideline, 5-pillar report, background check, SHA-256 proof
+  - `tandahbs_check_wallet`: 6-chain TandaHBS Trust Score, behavioral classification (`new`, `normal_use`, `contribution_use`, `risky_caution`), Fair Escrow Comfort caps, 5-pillar report, SHA-256 proof
   - `tandahbs_compare_wallets`: Side-by-side counterparty comparison
   - `tandabill_prepare_escrow_split`: Fair single-escrow or comfort-capped tranche sizing
   - `tandabill_code_is_code_facts`: Machine-verifiable governance and contract facts

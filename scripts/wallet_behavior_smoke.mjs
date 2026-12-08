@@ -25,7 +25,7 @@ await assert.rejects(
   (err) => err?.statusCode === 400
 );
 
-// 2. Fresh zero-history wallet -> B1 baseline, never banned, reset_advantage = 0, KBB + Background + SHA-256
+// 2. Fresh zero-history wallet -> B1 baseline, never banned, reset_advantage = 0, Fair Comfort + Background + SHA-256
 {
   const res = await inspectWalletBehavior("0x0000000000000000000000000000000000000001", {
     fetch: async (url) => {
@@ -34,11 +34,14 @@ await assert.rejects(
       return jsonResp([
         { jsonrpc: "2.0", id: 1, result: "0x0" },
         { jsonrpc: "2.0", id: 2, result: "0x" },
+        { jsonrpc: "2.0", id: 3, result: "0x0" },
       ]);
     },
   });
   assert.equal(res.posture, "fresh_start");
   assert.equal(res.preview_band, "B1");
+  assert.equal(res.trust_score.classification, "new");
+  assert.equal(res.multichain_scan.chains_scanned, 6);
   assert.equal(res.caps_usdc.human, 50);
   assert.equal(res.anti_gaming.banned, false);
   assert.equal(res.anti_gaming.reset_advantage_usdc, 0);
@@ -81,6 +84,7 @@ await assert.rejects(
   assert.equal(res.world_username, "builder");
   assert.equal(res.world_handle, "@builder");
   assert.equal(res.posture, "consistent_contributor");
+  assert.equal(res.trust_score.classification, "contribution_use");
   assert.equal(res.preview_band, "B2");
   assert.equal(res.caps_usdc.human, 250);
   assert.equal(res.metrics.bills_settled, 3);
@@ -245,8 +249,17 @@ await assert.rejects(
   assert.match(trustHtml, /progress-ring/);
   assert.match(trustHtml, /@property --value/);
   assert.match(trustHtml, /quota-bar/);
-  assert.match(trustHtml, /kbb-verdict/);
+  assert.match(trustHtml, /comfort-verdict/);
   assert.equal(/0000dead|0x0+dead|0000…dead/i.test(trustHtml), false);
+
+  const homeHtml = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  assert.match(homeHtml, /home-trust-cornerstone/);
+  assert.match(homeHtml, /\/api\/wallet-behavior/);
+  assert.match(homeHtml, /\/tandabill\/trust\//);
+  const bannedBrandRe = /kelley|kelly|blue book|\bkbb\b/i;
+  assert.equal(bannedBrandRe.test(homeHtml), false);
+  assert.equal(bannedBrandRe.test(trustHtml), false);
+  assert.equal(bannedBrandRe.test(rewardsHtml), false);
 
   const png = await renderTrustOgPng("0x2cF606F6cA5a5159816AC3C55eed64c672e54a1b", {
     fetch: async (url) => {
@@ -255,6 +268,7 @@ await assert.rejects(
       return jsonResp([
         { jsonrpc: "2.0", id: 1, result: "0x5" },
         { jsonrpc: "2.0", id: 2, result: "0x" },
+        { jsonrpc: "2.0", id: 3, result: "0x10" },
       ]);
     },
   });
@@ -263,12 +277,100 @@ await assert.rejects(
   assert.equal(png.readUInt32BE(20), 630);
 }
 
+// 6b. Multi-Chain Normal Use (PoH B1 invariant), Risky Caution Signals, & Zero IP Weight Leak
+{
+  const normalRes = await inspectWalletBehavior("0x3333333333333333333333333333333333333333", {
+    fetch: async (url) => {
+      const s = String(url);
+      if (s.includes("usernames.worldcoin.org")) return jsonResp([]);
+      if (s.includes("bills-for")) return jsonResp({ bills: [] });
+      if (s.includes("worldchain")) {
+        return jsonResp([
+          { jsonrpc: "2.0", id: 1, result: "0x0" },
+          { jsonrpc: "2.0", id: 2, result: "0x" },
+          { jsonrpc: "2.0", id: 3, result: "0x0" },
+          { jsonrpc: "2.0", id: 4, result: "0x0" },
+          { jsonrpc: "2.0", id: 5, result: "0x0" },
+        ]);
+      }
+      return jsonResp([
+        { jsonrpc: "2.0", id: 1, result: "0x5" },
+        { jsonrpc: "2.0", id: 2, result: "0x" },
+        { jsonrpc: "2.0", id: 3, result: "0x1000" },
+      ]);
+    },
+  });
+  assert.equal(normalRes.trust_score.classification, "normal_use");
+  assert.equal(normalRes.preview_band, "B1");
+  assert.equal(normalRes.caps_usdc.human, 50);
+  assert.equal(normalRes.multichain_scan.chains_scanned, 6);
+  assert.equal(normalRes.multichain_scan.chains_active, 5);
+
+  const dustRes = await inspectWalletBehavior("0x07fbbf42c9ab4c400932ff46ae6565f3d92f2142", {
+    fetch: async (url) => {
+      if (String(url).includes("usernames.worldcoin.org")) return jsonResp([]);
+      if (String(url).includes("bills-for")) return jsonResp({ bills: [] });
+      return jsonResp([
+        { jsonrpc: "2.0", id: 1, result: "0x1" },
+        { jsonrpc: "2.0", id: 2, result: "0x60806040" },
+        { jsonrpc: "2.0", id: 3, result: "0x0" },
+      ]);
+    },
+  });
+  assert.equal(dustRes.trust_score.classification, "risky_caution");
+  assert.equal(dustRes.caution_indicators.some((c) => c.id === "quarantined_dust_contract"), true);
+
+  const eip7702Res = await inspectWalletBehavior("0x4444444444444444444444444444444444444444", {
+    fetch: async (url) => {
+      if (String(url).includes("usernames.worldcoin.org")) return jsonResp([]);
+      if (String(url).includes("bills-for")) return jsonResp({ bills: [] });
+      return jsonResp([
+        { jsonrpc: "2.0", id: 1, result: "0x5" },
+        { jsonrpc: "2.0", id: 2, result: "0xef01001111111111111111111111111111111111111111" },
+        { jsonrpc: "2.0", id: 3, result: "0x100" },
+      ]);
+    },
+  });
+  assert.equal(eip7702Res.trust_score.classification, "risky_caution");
+  assert.equal(eip7702Res.caution_indicators.some((c) => c.id === "eip7702_delegation_caution"), true);
+
+  const burnerRes = await inspectWalletBehavior("0x6666666666666666666666666666666666666666", {
+    fetch: async (url) => {
+      if (String(url).includes("usernames.worldcoin.org")) return jsonResp([]);
+      if (String(url).includes("bills-for")) return jsonResp({ bills: [] });
+      return jsonResp([
+        { jsonrpc: "2.0", id: 1, result: "0x40" },
+        { jsonrpc: "2.0", id: 2, result: "0x" },
+        { jsonrpc: "2.0", id: 3, result: "0x0" },
+        { jsonrpc: "2.0", id: 4, result: "0x0" },
+        { jsonrpc: "2.0", id: 5, result: "0x0" },
+      ]);
+    },
+  });
+  assert.equal(burnerRes.trust_score.classification, "risky_caution");
+  assert.equal(burnerRes.caution_indicators.some((c) => c.id === "swept_burner_posture"), true);
+
+  for (const sample of [normalRes, dustRes, eip7702Res, burnerRes]) {
+    const serialized = JSON.stringify(sample);
+    for (const secretKey of [
+      "risk_deductions",
+      "thresholds",
+      "multichain_tx_log_scale",
+      "settlement_log_weight",
+      "TANDAHBS_PROPRIETARY_PROFILE",
+    ]) {
+      assert.equal(serialized.includes(secretKey), false, `IP parameter leaked: ${secretKey}`);
+    }
+  }
+}
+
 // 7. Live Chain 480 + World Username integration probe (skip only if OFFLINE=1)
 if (process.env.OFFLINE !== "1") {
   const live = await inspectWalletBehavior("0x2cF606F6cA5a5159816AC3C55eed64c672e54a1b");
   assert.equal(live.chain_id, 480);
   assert.equal(live.anti_gaming.banned, false);
   assert.equal(live.degraded, false);
+  assert.equal(live.multichain_scan.chains_scanned, 6);
   assert.ok(live.metrics.bills_settled >= 3, `expected >=3 settled bills, got ${live.metrics.bills_settled}`);
   assert.equal(live.metrics.bills_refunded >= 1, true, "expected D1 normalized to refunded");
 
@@ -279,5 +381,5 @@ if (process.env.OFFLINE !== "1") {
 
   console.log(`WALLET BEHAVIOR SMOKE GREEN (live B${live.preview_band === "B2" ? "2" : "1"} · settled=${live.metrics.bills_settled} · refunded=${live.metrics.bills_refunded} · d3b0m3n->${byName.address.slice(0, 10)}...)`);
 } else {
-  console.log("WALLET BEHAVIOR SMOKE GREEN (offline unit suite 7/7)");
+  console.log("WALLET BEHAVIOR SMOKE GREEN (offline unit suite + 6-chain classification/risk/zero-leak green)");
 }

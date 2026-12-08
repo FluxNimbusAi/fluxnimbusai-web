@@ -16,7 +16,7 @@
       "get": {
         "operationId": "getWalletBehavior",
         "summary": "Inspect World @username or Chain-480 0x wallet behavior",
-        "description": "Returns TandaHBS standing band (B1-B5), Kelley Blue Book Fair Escrow Comfort caps, 5-pillar report, on-chain background check, deterministic SHA-256 evidence receipt, and zero-paywall HBS Give-and-Take daily quota status.",
+        "description": "Returns TandaHBS Trust Score (0-100), standing band (B1-B5), Fair Escrow Comfort caps, 6-chain zero-API behavioral classification (new, normal_use, contribution_use, risky_caution), 5-pillar report, deterministic SHA-256 evidence receipt, and zero-paywall HBS Give-and-Take daily quota status.",
         "parameters": [
           {
             "name": "address",

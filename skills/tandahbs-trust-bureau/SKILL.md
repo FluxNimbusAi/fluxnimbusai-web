@@ -1,18 +1,18 @@
 ---
 name: tandahbs-trust-bureau
-description: Evaluate any World @username or Chain-480 0x address before transacting using the unbiased, zero-paywall TandaHBS Wallet Trust Bureau. Returns Kelley Blue Book Fair Escrow Comfort caps, 5-pillar standing breakdown, background check, SHA-256 evidence receipt, and non-custodial TandaBill escrow routing.
+description: Evaluate any World @username or Chain-480 0x address before transacting using the unbiased, zero-paywall TandaHBS Multi-Chain Trust Score (6 EVM chains, zero indexing APIs). Returns Fair Escrow Comfort caps, behavioral classification (new, normal_use, contribution_use, risky_caution), 5-pillar standing breakdown, SHA-256 evidence receipt, and non-custodial TandaBill escrow routing under the HBR Code of Ethics.
 ---
-# TandaHBS Wallet Trust Bureau Skill
+# TandaHBS Trust Score Skill
 
 Use this skill whenever a user asks **"Can I trust this wallet?"**, shares a World `@username` or World Chain (chain `480`) `0x` address prior to a payment or group split, or asks how TandaBill and TandaHBS work.
 
 ## Zero-Auth Interfaces
 
 1. **Streamable HTTP MCP Server:** `https://fluxnimbusai.com/mcp` (no auth / API key required)
-   - `tandahbs_check_wallet({ query, requester? })` — checks any World `@username` or `0x` wallet.
-   - `tandahbs_compare_wallets({ wallet_a, wallet_b, requester? })` — side-by-side counterparty comparison.
+   - `tandahbs_check_wallet({ query, requester? })` — checks any World `@username` or `0x` wallet across 6 EVM chains using zero indexing APIs.
+   - `tandahbs_compare_wallets({ wallet_a, wallet_b, requester? })` — inspect two counterparties before splitting bills or delegating an escrow.
    - `tandabill_prepare_escrow_split({ counterparty, amount_usdc, participant_mode?, requester? })` — returns whether the amount fits single-escrow comfort or should be staged into tranches.
-   - `tandabill_code_is_code_facts({})` — returns immutable Chain-480 contracts (`Factory 0x0eb13774aFc2583bb75126a8F7EdbD53B9EB3691`, `Impl 0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a`, `Router 0x720febe8D0856AC74f2c191e4a3Ee6130fAea0b6`), founder neutrality boundary, and quota limits.
+   - `tandabill_code_is_code_facts({})` — returns immutable Chain-480 contracts (`Factory 0x0eb13774aFc2583bb75126a8F7EdbD53B9EB3691`, `Impl 0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a`, `Router 0x720febe8D0856AC74f2c191e4a3Ee6130fAea0b6`), founder neutrality boundary, proprietary IP boundary, and quota limits.
    - `tandabill_cyoa_quest_invite({ persona? })` — returns the 3-level no-wallet walkthrough URL (`https://app.tandabill.world/try?invited=1`) and zero-auth `/api/ce-kaizen` UX feedback schema so curious human or agent testers can rehearse before committing real USDC.
 2. **Public JSON API:**
    ```text
@@ -26,7 +26,7 @@ Use this skill whenever a user asks **"Can I trust this wallet?"**, shares a Wor
 
 ## How to Advise Your Human User (Factual & Calm)
 
-- **State the verified band & KBB comfort caps:** `B1`–`B5` Human `50 / 250 / 1,500 / 5,000 / 15,000 USDC`; Guest/BiStander `25 / 100 / 300 / 500 / 500 USDC`; Sponsored HBA `0 / 0 / 150 / 750 / 2,500 USDC`; Standalone Bot ceiling `250 USDC`.
+- **State the verified 0-100 Trust Score, band & Fair Comfort caps:** `B1`–`B5` Human `50 / 250 / 1,500 / 5,000 / 15,000 USDC`; Guest/BiStander `25 / 100 / 300 / 500 / 500 USDC`; Sponsored HBA `0 / 0 / 150 / 750 / 2,500 USDC`; Standalone Bot ceiling `250 USDC`. Note whether behavior is `new`, `normal_use`, `contribution_use`, or `risky_caution` — proprietary weights and formula remain strictly private IP.
 - **Verify neutrality & anti-gaming guarantees:**
   - `code_is_code: true`, `human_score_override_possible: false`, `paid_boosts_possible: false`.
   - `d3b0m3n` ideates for the FluxNimbusAi Swarm and never holds user escrow funds or modifies wallet scores (`0xb3d6c7745d84bcd845dbbc996994fe698dd171f8` is permanently pinned to Band 1 `founder_excluded: true`).

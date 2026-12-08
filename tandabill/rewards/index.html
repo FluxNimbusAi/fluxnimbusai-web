@@ -504,7 +504,10 @@
       </svg>
       <span>FluxNimbusAi</span>
     </a>
-    <a class="back" href="/tandabill/"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M9.5 3 L4.5 8 L9.5 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="nav_hub">TandaBill Hub</span></a>
+    <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;">
+      <a class="back" href="/tandabill/trust/" style="color:var(--mint);border-color:rgba(0,229,180,.3);">TandaHBS Trust Score</a>
+      <a class="back" href="/tandabill/"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M9.5 3 L4.5 8 L9.5 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="nav_hub">TandaBill Hub</span></a>
+    </div>
   </div>
 
   <div class="lang-bar" role="group" aria-label="Language" data-testid="lang-switcher">
@@ -542,7 +545,7 @@
 
     <div class="quota-strip" id="r-quota-strip" data-testid="rewards-quota-strip">
       <span><strong id="r-quota-badge">15 / 15 daily checks left</strong> · <span id="r-quota-tier" data-i18n="quota_note">Open Guest 15/day · Connected B1–B5 unlocks 40–2,500/day · Own-wallet checks unlimited ($0 paywall)</span></span>
-      <a class="inl" href="/tandabill/trust/" data-i18n="quota_bureau_link">Compare 2 Wallets →</a>
+      <a class="inl" href="/tandabill/trust/" data-i18n="quota_bureau_link">Open Full 6-Chain Scan →</a>
     </div>
 
     <div class="btn-row">
@@ -621,7 +624,7 @@
             <button type="button" class="btn ghost sm copy-btn" command="--copy" commandfor="r-mcp-url-src" aria-label="Copy zero-auth agent MCP endpoint">Copy Agent MCP URL</button>
             <span class="copy-tip" role="status"></span>
           </span>
-          <a class="btn ghost sm" id="open-trust-bureau-link" data-testid="open-trust-bureau-link" href="/tandabill/trust/">Open Full AI Trust Bureau &amp; Compare →</a>
+          <a class="btn ghost sm" id="open-trust-bureau-link" data-testid="open-trust-bureau-link" href="/tandabill/trust/">Open Full 6-Chain Trust Score →</a>
           <a class="btn sm" href="https://app.tandabill.world/create" target="_blank" rel="noopener">Split Safely in TandaBill →</a>
         </div>
         <div class="og-preview">
@@ -647,7 +650,7 @@
     <h2><i>2.</i> <span data-i18n="s2_title">One Wallet at the Table · Why Contributing Outpaces Gaming</span></h2>
     <p class="plain" data-i18n="s2_intro">Positive-Sum Trust Inequality guarantees that your escrow reach stays strictly below verified community value created. You get one seat at the table judged by present verified action: trying to split across 5 wallets, wash-cycle A → B → A, or reset to 0 gives zero shortcut over contributing honestly today.</p>
 
-    <div class="sub-h" data-i18n="sim_subh">Interactive Positive-Sum &amp; Comeback Arc Simulator</div>
+    <div class="sub-h" data-i18n="sim_subh">Interactive Positive-Sum &amp; Comeback Arc Simulator (Illustrative Sandbox — Live Production Weights Remain Private IP)</div>
     <div class="sim-panel" id="positive-sum-sim" data-testid="positive-sum-sim">
       <div class="btn-row" role="group" aria-label="Trust strategy mode">
         <button type="button" class="btn ghost sm sim-mode-btn" data-sim-mode="honest" aria-pressed="true" data-i18n="sim_mode_honest">1 Wallet · Honest Momentum</button>
@@ -789,7 +792,7 @@
     </div>
 
     <div class="proof-strip" data-testid="trade-in-trust-callout">
-      <b data-i18n="river_trade_t">Trade in Trust (Value Out &lt; Value In · One PoH Root):</b> <span data-i18n="river_trade_b">Whether splitting dinner or multi-signing milestone tranches, trust is verified peer-to-peer before checkout through World Chain 480 receipts and AI Swarm KBB caps. Future multi-chain escrow integrations remain anchored to World Proof-of-Human so everyone gets one honest seat where contributing always outperforms withdrawing.</span>
+      <b data-i18n="river_trade_t">Trade in Trust (Value Out &lt; Value In · One PoH Root):</b> <span data-i18n="river_trade_b">Whether splitting dinner or multi-signing milestone tranches, trust is verified peer-to-peer before checkout through World Chain 480 receipts and sovereign AI Swarm comfort caps. Future multi-chain escrow integrations remain anchored to World Proof-of-Human so everyone gets one honest seat where contributing always outperforms withdrawing.</span>
     </div>
 
     <p style="margin-top:12px;"><b>Scale invariance (5 users or 5,000,000 users):</b> Macro flow adapts automatically via verifiable square-root activity bounds, fixed reserve supply with zero admin mint selector, and open-book service fees: live MVP split contracts charge $0.00 (0 bps) today while FluxNimbusAi funds operations through transparent ERC-8183 evaluator work. Under the post-MVP R7 direction, 100% of future human protocol service fees cycle back into earned Community River appreciation.</p>
@@ -1105,7 +1108,7 @@
         s1_title: "Live Chain-480 Wallet Trust Lookup (AI-Unbiased)",
         s1_intro: "Inspect any connected wallet, World @username, or public 0x address under TandaHBS. Read-only Chain-480 evaluation asks zero signatures, carries $0 paywall, bans nobody, and pairs blockchain facts with sovereign AI Swarm standing.",
         quota_note: "Open Guest 15/day · Connected B1–B5 unlocks 40–2,500/day · Own-wallet checks unlimited ($0 paywall)",
-        quota_bureau_link: "Compare 2 Wallets →",
+        quota_bureau_link: "Open Full 6-Chain Scan →",
         btn_connect: "Connect Wallet (Read-Only · Zero Signatures)",
         lbl_addr: "Inspect any World @username or World Chain (480) address",
         hint_addr: "Enter a World @username (e.g. @d3b0m3n) or a 0x address (no private keys or signatures)",
@@ -1116,7 +1119,7 @@
         adv_epic: "Epic Journey &amp; 0.01 USDC Practice",
         s2_title: "One Wallet at the Table · Why Contributing Outpaces Gaming",
         s2_intro: "Positive-Sum Trust Inequality guarantees that your escrow reach stays strictly below verified community value created. You get one seat at the table judged by present verified action: trying to split across 5 wallets, wash-cycle A → B → A, or reset to 0 gives zero shortcut over contributing honestly today.",
-        sim_subh: "Interactive Positive-Sum &amp; Comeback Arc Simulator",
+        sim_subh: "Interactive Positive-Sum &amp; Comeback Arc Simulator (Illustrative Sandbox — Live Production Weights Remain Private IP)",
         sim_mode_honest: "1 Wallet · Honest Momentum",
         sim_mode_comeback: "Comeback Arc · Present &gt; Past",
         sim_mode_split5: "5-Wallet Sybil Split",
@@ -1131,7 +1134,7 @@
         s3_title: "How the Community River Flows · Build &amp; Trade in Trust",
         s3_intro: "The Tanda Community River is generated strictly through verified TandaHBS activity, distributed deterministically by mathematical weights, and strengthened over time as honest usage deepens. Holding balances idle generates zero appreciation, and protocol stewardship stays open-book.",
         river_trade_t: "Trade in Trust (Value Out &lt; Value In · One PoH Root):",
-        river_trade_b: "Whether splitting dinner or multi-signing milestone tranches, trust is verified peer-to-peer before checkout through World Chain 480 receipts and AI Swarm KBB caps. Future multi-chain escrow integrations remain anchored to World Proof-of-Human so everyone gets one honest seat where contributing always outperforms withdrawing.",
+        river_trade_b: "Whether splitting dinner or multi-signing milestone tranches, trust is verified peer-to-peer before checkout through World Chain 480 receipts and sovereign AI Swarm comfort caps. Future multi-chain escrow integrations remain anchored to World Proof-of-Human so everyone gets one honest seat where contributing always outperforms withdrawing.",
         s4_title: "Sovereign Swarm Defense · Contribute &amp; Fuel Kaizen Loops",
         s4_intro: "Attackers and Sybil farmers will test any open trust system — so our 6-node FluxNimbusAi Swarm defends core keys, scoring integrity, and customer experience together as one team while keeping open contribution accessible in 1 tap without requiring a GitHub login.",
         swarm_subh: "6-Node FluxNimbusAi Sovereign Swarm Team",
@@ -1155,7 +1158,7 @@
         s1_title: "Consulta de Confianza Chain 480 (IA Imparcial)",
         s1_intro: "Consulta cualquier cartera conectada, @usuario de World o dirección 0x bajo TandaHBS. La lectura en World Chain 480 no pide firmas, tiene $0 muro de pago, no bloquea a nadie y une datos blockchain con la evaluación IA del Swarm.",
         quota_note: "Invitado 15/día · Cartera B1–B5 desbloquea 40–2,500/día · Consultas propias ilimitadas ($0 pago)",
-        quota_bureau_link: "Comparar 2 Carteras →",
+        quota_bureau_link: "Abrir Escaneo 6 Redes →",
         btn_connect: "Conectar Cartera (Solo Lectura · Sin Firmas)",
         lbl_addr: "Inspeccionar cualquier @usuario de World o dirección Chain 480",
         hint_addr: "Escribe un @usuario de World (ej. @d3b0m3n) o dirección 0x (sin claves ni firmas)",
@@ -1166,7 +1169,7 @@
         adv_epic: "Viaje Épico y Práctica de 0.01 USDC",
         s2_title: "Una Cartera en la Mesa · Por Qué Contribuir Gana Siempre",
         s2_intro: "La Desigualdad de Confianza Positiva mantiene tu alcance por debajo del valor real aportado. Tu único asiento se mide por tus acciones presentes: dividir en 5 carteras, hacer ciclos A → B → A o reiniciar a 0 no da ventaja sobre contribuir honestamente hoy.",
-        sim_subh: "Simulador Interactivo Suma Positiva y Arco de Regreso",
+        sim_subh: "Simulador Interactivo Suma Positiva y Arco de Regreso (Sandbox Ilustrativo — Pesos Reales Son IP Privada)",
         sim_mode_honest: "1 Cartera · Impulso Honesto",
         sim_mode_comeback: "Arco de Regreso · Hoy &gt; Ayer",
         sim_mode_split5: "División Sybil (5 Carteras)",
@@ -1181,7 +1184,7 @@
         s3_title: "Cómo Fluye el Río Comunitario · Comercia en Confianza",
         s3_intro: "El Río Comunitario nace únicamente del trabajo verificado en TandaHBS, se distribuye con matemáticas claras y crece con el uso real. Dejar saldo inmóvil genera cero aprecio.",
         river_trade_t: "Comerciar en Confianza (Valor Saliente &lt; Valor Entrante · 1 Raíz PoH):",
-        river_trade_b: "Ya sea dividir una cena o firmar tramos de proyecto, la confianza se verifica antes del pago con recibos de World Chain 480 y límites KBB del Swarm. Futuras redes multicadena seguirán ancladas a World PoH para un solo asiento humano justo.",
+        river_trade_b: "Ya sea dividir una cena o firmar tramos de proyecto, la confianza se verifica antes del pago con recibos de World Chain 480 y límites justos del Swarm. Futuras redes multicadena seguirán ancladas a World PoH para un solo asiento humano justo.",
         s4_title: "Defensa Soberana del Swarm · Contribuye al Ciclo Kaizen",
         s4_intro: "Los atacantes pondrán a prueba cualquier red abierta, por eso nuestros 6 nodos FluxNimbusAi protegen las claves y la puntuación en equipo mientras abren envíos directos en 1 toque sin requerir cuenta en GitHub.",
         swarm_subh: "Equipo Swarm Soberano de 6 Nodos FluxNimbusAi",
@@ -1205,7 +1208,7 @@
         s1_title: "Consulta de Confiança Chain 480 (IA Imparcial)",
         s1_intro: "Consulte qualquer carteira conectada, @usuário World ou endereço 0x no TandaHBS. A leitura na World Chain 480 não exige assinaturas, tem $0 paywall, não bane ninguém e une dados blockchain à avaliação do Swarm.",
         quota_note: "Convidado 15/dia · B1–B5 conectado libera 40–2.500/dia · Consulta própria ilimitada ($0 paywall)",
-        quota_bureau_link: "Comparar 2 Carteiras →",
+        quota_bureau_link: "Abrir Varredura 6 Redes →",
         btn_connect: "Conectar Carteira (Somente Leitura · Sem Assinaturas)",
         lbl_addr: "Inspecionar qualquer @usuário World ou endereço Chain 480",
         hint_addr: "Digite um @usuário World (ex: @d3b0m3n) ou endereço 0x (sem chaves ou assinaturas)",
@@ -1216,7 +1219,7 @@
         adv_epic: "Jornada Épica e Prática de 0.01 USDC",
         s2_title: "Uma Carteira à Mesa · Por Que Contribuir Supera Manipular",
         s2_intro: "A Desigualdade de Confiança Positiva mantém seu limite abaixo do valor real criado. Seu assento único mede o momento presente: dividir em 5 carteiras, girar A → B → A ou zerar não gera vantagem sobre contribuir hoje.",
-        sim_subh: "Simulador Interativo Soma Positiva e Arco de Retorno",
+        sim_subh: "Simulador Interativo Soma Positiva e Arco de Retorno (Sandbox Ilustrativo — Pesos Reais São IP Privada)",
         sim_mode_honest: "1 Carteira · Momento Honesto",
         sim_mode_comeback: "Arco de Retorno · Hoje &gt; Ontem",
         sim_mode_split5: "Divisão Sybil (5 Carteiras)",
@@ -1231,7 +1234,7 @@
         s3_title: "Como o Rio Comunitário Flui · Construa e Negocie em Confiança",
         s3_intro: "O Rio Comunitário nasce exclusivamente da participação verificada no TandaHBS, flui com pesos matemáticos claros e se fortalece com o uso real. Deixar saldo parado gera zero aprecio.",
         river_trade_t: "Negociar em Confiança (Valor Retirado &lt; Valor Criado · 1 Raiz PoH):",
-        river_trade_b: "Do racha do jantar a aportes com múltiplas assinaturas, a confiança é verificada antes do checkout com recibos na World Chain 480 e limites KBB do Swarm. Futuras redes continuam ancoradas no World PoH garantindo um único assento justo.",
+        river_trade_b: "Do racha do jantar a aportes com múltiplas assinaturas, a confiança é verificada antes do checkout com recibos na World Chain 480 e limites justos do Swarm. Futuras redes continuam ancoradas no World PoH garantindo um único assento justo.",
         s4_title: "Defesa Soberana do Swarm · Contribua e Alimente o Kaizen",
         s4_intro: "Hackers testarão qualquer rede aberta — por isso nossos 6 nós FluxNimbusAi protegem chaves e pontuação em equipe enquanto liberam envio em 1 toque sem exigir conta no GitHub.",
         swarm_subh: "Equipe Swarm Soberana de 6 Nós FluxNimbusAi",
@@ -1255,7 +1258,7 @@
         s1_title: "Pemeriksa Kepercayaan Dompet Chain 480 (AI Netral)",
         s1_intro: "Periksa dompet terhubung, @username World, atau alamat 0x publik di bawah TandaHBS. Evaluasi baca-saja World Chain 480 tanpa tanda tangan, $0 biaya akses, bebas blokir, dan memadukan data blockchain dengan AI Swarm.",
         quota_note: "Tamu 15/hari · B1–B5 terhubung 40–2.500/hari · Cek dompet sendiri tanpa batas ($0 biaya)",
-        quota_bureau_link: "Bandingkan 2 Dompet →",
+        quota_bureau_link: "Buka Pindai 6 Rantai →",
         btn_connect: "Hubungkan Dompet (Baca-Saja · Tanpa Tanda Tangan)",
         lbl_addr: "Periksa @username World atau alamat World Chain (480)",
         hint_addr: "Masukkan @username World (mis. @d3b0m3n) atau alamat 0x (tanpa kunci atau tanda tangan)",
@@ -1266,7 +1269,7 @@
         adv_epic: "Perjalanan Epik &amp; Latihan 0.01 USDC",
         s2_title: "Satu Dompet di Meja · Mengapa Kontribusi Menang Atas Manipulasi",
         s2_intro: "Ketidaksamaan Kepercayaan Positif menjaga batas patungan di bawah nilai kontribusi nyata. Satu kursi manusia diukur dari kontribusi kini: memecah ke 5 dompet, memutar A → B → A, atau reset ke 0 kalah dibanding berkontribusi jujur hari ini.",
-        sim_subh: "Simulator Interaktif Jumlah-Positif &amp; Lengkung Bangkit",
+        sim_subh: "Simulator Interaktif Jumlah-Positif &amp; Lengkung Bangkit (Sandbox Ilustratif — Bobot Asli Adalah IP Privat)",
         sim_mode_honest: "1 Dompet · Momentum Jujur",
         sim_mode_comeback: "Lengkung Bangkit · Kini &gt; Lalu",
         sim_mode_split5: "Pecah Sybil (5 Dompet)",
@@ -1281,7 +1284,7 @@
         s3_title: "Aliran Sungai Komunitas · Bangun &amp; Bertukar Kepercayaan",
         s3_intro: "Sungai Komunitas lahir semata dari aktivitas TandaHBS terverifikasi, disalurkan secara deterministik, dan menguat dari penggunaan jujur. Membiarkan saldo diam menghasilkan nol apresiasi.",
         river_trade_t: "Bertukar Dalam Kepercayaan (Nilai Keluar &lt; Nilai Masuk · 1 Akar PoH):",
-        river_trade_b: "Baik membagi makan malam maupun putaran pendanaan proyek, kepercayaan diverifikasi sebelum bayar lewat bukti World Chain 480 dan batas KBB Swarm. Jaringan lintas rantai kelak tetap bertumpu pada World PoH untuk satu kursi manusia yang adil.",
+        river_trade_b: "Baik membagi makan malam maupun putaran pendanaan proyek, kepercayaan diverifikasi sebelum bayar lewat bukti World Chain 480 dan batas nyaman Swarm. Jaringan lintas rantai kelak tetap bertumpu pada World PoH untuk satu kursi manusia yang adil.",
         s4_title: "Pertahanan Swarm Berdaulat · Kontribusi &amp; Putaran Kaizen",
         s4_intro: "Peretas akan menguji sistem terbuka mana pun — karena itu 6 node FluxNimbusAi Swarm menjaga kunci inti dan integritas skor bersama sebagai tim sembari membuka kirim 1-ketuk tanpa login GitHub.",
         swarm_subh: "Tim Swarm Berdaulat 6 Node FluxNimbusAi",
@@ -1502,7 +1505,7 @@
         rEvidenceSha.textContent = (d.swarm_evaluation && d.swarm_evaluation.evidence_sha256) || "verified";
       }
 
-      rGuidance.textContent = (d.fair_escrow_guideline_usdc && d.fair_escrow_guideline_usdc.kbb_verdict) ? d.fair_escrow_guideline_usdc.kbb_verdict : (d.guidance || "");
+      rGuidance.textContent = (d.fair_escrow_guideline_usdc && (d.fair_escrow_guideline_usdc.comfort_verdict || d.fair_escrow_guideline_usdc.verdict)) ? (d.fair_escrow_guideline_usdc.comfort_verdict || d.fair_escrow_guideline_usdc.verdict) : (d.guidance || "");
       rAddr.textContent = (d.world_handle ? d.world_handle + " · " : "") + (d.address || "");
       rHuman.textContent = (d.caps_usdc && d.caps_usdc.human !== undefined ? d.caps_usdc.human : 50) + " USDC";
       rGuest.textContent = (d.caps_usdc && d.caps_usdc.bistander !== undefined ? d.caps_usdc.bistander : 25) + " USDC";

@@ -6,10 +6,10 @@ name: OG runtime smoke
 # unknown ids must 404. Fails fast, no cloud dependency, honest green.
 on:
   pull_request:
-    paths: ["api/og.js", "api/trust-og.js", "api/wallet-behavior.js", "api/mcp.js", "api/contributions.js", "tandabill/rewards/index.html", "lib/qrSvg.js", "well-known/**", "skills/**", "openapi.json", "vercel.json", "scripts/og_smoke.mjs", "scripts/mcp_discovery_smoke.mjs", "scripts/contributions_smoke.mjs", "package.json", "package-lock.json"]
+    paths: ["api/og.js", "api/trust-og.js", "api/wallet-behavior.js", "api/mcp.js", "api/contributions.js", "index.html", "tandabill/trust/index.html", "tandabill/rewards/index.html", "lib/qrSvg.js", "well-known/**", "skills/**", "openapi.json", "vercel.json", "scripts/og_smoke.mjs", "scripts/mcp_discovery_smoke.mjs", "scripts/contributions_smoke.mjs", "scripts/wallet_behavior_smoke.mjs", "scripts/ssot.json", "package.json", "package-lock.json"]
   push:
     branches: [main]
-    paths: ["api/og.js", "api/trust-og.js", "api/wallet-behavior.js", "api/mcp.js", "api/contributions.js", "tandabill/rewards/index.html", "lib/qrSvg.js", "well-known/**", "skills/**", "openapi.json", "vercel.json", "scripts/og_smoke.mjs", "scripts/mcp_discovery_smoke.mjs", "scripts/contributions_smoke.mjs"]
+    paths: ["api/og.js", "api/trust-og.js", "api/wallet-behavior.js", "api/mcp.js", "api/contributions.js", "index.html", "tandabill/trust/index.html", "tandabill/rewards/index.html", "lib/qrSvg.js", "well-known/**", "skills/**", "openapi.json", "vercel.json", "scripts/og_smoke.mjs", "scripts/mcp_discovery_smoke.mjs", "scripts/contributions_smoke.mjs", "scripts/wallet_behavior_smoke.mjs", "scripts/ssot.json"]
 jobs:
   smoke:
     runs-on: ubuntu-latest
@@ -21,3 +21,4 @@ jobs:
       - run: npm run test:og
       - run: npm run test:mcp
       - run: npm run test:contrib
+      - run: npm run test:trust

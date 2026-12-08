@@ -2,6 +2,20 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 51,
+   "title": "fix(rewards+support): purge 0x0000...dEaD sample, persist wallet & add instant GitHub support ticket",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/51",
+   "mergedAt": "2026-12-08T04:59:24Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 307,
+   "title": "fix(settlement+hbs): fix factory-era clone routing, escrow/action gating & Personal Standing Report",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/307",
+   "mergedAt": "2026-12-08T04:36:53Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 50,
    "title": "feat(rewards+api): upgrade TandaHBS Personal Standing Report & wallet auto-load",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/50",
@@ -69,21 +83,7 @@
    "title": "fix(og+ux): support D1 /api/og, fix --cyan hero border, mobile .rc-verify & ghost proof",
    "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/52",
    "mergedAt": "2026-12-08T01:50:41Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 47,
-   "title": "feat(og+showcase): add D1 72h self-rescue receipt PNG & V3Guru role parity",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/47",
-   "mergedAt": "2026-12-08T01:50:37Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 304,
-   "title": "fold(walker): refund-marker decode on main lineage [t_4b5ba03d]",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/304",
-   "mergedAt": "2026-12-08T01:20:31Z"
   }
  ],
- "generatedAt": "2026-12-08T04:29:10.132334+00:00"
+ "generatedAt": "2026-12-08T04:59:33.180698+00:00"
 }

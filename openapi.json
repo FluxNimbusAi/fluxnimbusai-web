@@ -109,7 +109,7 @@
       "post": {
         "operationId": "mcpJsonRpc",
         "summary": "Stateless Streamable HTTP Model Context Protocol (MCP) JSON-RPC 2.0 endpoint",
-        "description": "Exposes tools: tandahbs_check_wallet, tandahbs_compare_wallets, tandabill_prepare_escrow_split, tandabill_code_is_code_facts. Zero auth.",
+        "description": "Exposes tools: tandahbs_check_wallet, tandahbs_compare_wallets, tandabill_prepare_escrow_split, tandabill_code_is_code_facts, tandabill_cyoa_quest_invite. Zero auth.",
         "requestBody": {
           "required": true,
           "content": { "application/json": { "schema": { "type": "object" } } }

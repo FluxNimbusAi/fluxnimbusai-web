@@ -18,6 +18,7 @@
   - `tandahbs_compare_wallets`: Side-by-side counterparty comparison
   - `tandabill_prepare_escrow_split`: Fair single-escrow or comfort-capped tranche sizing
   - `tandabill_code_is_code_facts`: Machine-verifiable governance and contract facts
+  - `tandabill_cyoa_quest_invite`: 3-level no-wallet CYOA walkthrough invite + `/api/ce-kaizen` feedback schema
 - **MCP Server Card:** https://fluxnimbusai.com/.well-known/mcp/server-card.json
 - **A2A Agent Card:** https://fluxnimbusai.com/.well-known/agent.json
 - **Agent Skill:** https://fluxnimbusai.com/skills/tandahbs-trust-bureau/SKILL.md
@@ -28,6 +29,7 @@
 
 ## Human Pages
 - **Wallet Trust Bureau UI:** https://fluxnimbusai.com/tandabill/trust/
+- **3-Level CYOA Quest Walkthrough (Friendly Testers & Agents):** https://app.tandabill.world/try?invited=1
 - **TandaBill Escrow App:** https://app.tandabill.world/create
 - **Rewards & Community River Guide:** https://fluxnimbusai.com/tandabill/rewards/
 - **Technical FAQ:** https://fluxnimbusai.com/tandabill/faq/

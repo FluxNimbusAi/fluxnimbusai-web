@@ -253,6 +253,26 @@ resetQuotaForTests();
     params: { name: "check_counterparty_before_escrow", arguments: { counterparty: "@harry", amount_usdc: 50 } },
   });
   assert.match(promptGet.response.result.messages[0].content.text, /@harry/);
+
+  const cyoaRes = await handleMcpRpc({
+    jsonrpc: "2.0",
+    id: 12,
+    method: "tools/call",
+    params: { name: "tandabill_cyoa_quest_invite", arguments: { persona: "agent" } },
+  });
+  assert.equal(
+    cyoaRes.response.result.structuredContent.quest_url,
+    "https://app.tandabill.world/try?invited=1&persona=agent",
+  );
+  assert.equal(cyoaRes.response.result.structuredContent.wallet_required, false);
+
+  const cyoaPrompt = await handleMcpRpc({
+    jsonrpc: "2.0",
+    id: 13,
+    method: "prompts/get",
+    params: { name: "try_cyoa_quest_and_feedback", arguments: { persona: "venture" } },
+  });
+  assert.match(cyoaPrompt.response.result.messages[0].content.text, /tandabill_cyoa_quest_invite/);
 }
 
 console.log("MCP & DISCOVERY SMOKE GREEN");

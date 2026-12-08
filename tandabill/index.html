@@ -51,6 +51,10 @@
   footer { max-width:720px; margin:0 auto; padding:24px 20px 48px; border-top:1px solid rgba(139,152,165,.15); text-align:center; font-size:14px; }
   footer a { color:var(--zumba); text-decoration:none; font-weight:600; letter-spacing:.02em; }
   footer a:hover { text-decoration:underline; }
+  .lang-bar { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:22px; }
+  .lang-btn { min-height:36px; padding:6px 12px; border-radius:999px; border:1px solid var(--line); background:var(--panel); color:var(--dim); font-size:13px; font-weight:600; cursor:pointer; }
+  .lang-btn:hover { border-color:var(--zumba); color:var(--text); }
+  .lang-btn[aria-pressed="true"] { border-color:var(--zumba); color:var(--text); background:rgba(0,174,239,.14); }
   @media (min-width:600px) { main { padding-top:64px; } .cards { grid-template-columns:repeat(2,1fr); } .card p { min-height:66px; } }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } * { animation:none !important; transition:none !important; } }
 </style>
@@ -66,59 +70,198 @@
       </svg>
       <span>FluxNimbusAi</span>
     </a>
-    <a class="back" href="/"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M9.5 3 L4.5 8 L9.5 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Home</a>
+    <a class="back" href="/"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M9.5 3 L4.5 8 L9.5 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="nav_home">Home</span></a>
+  </div>
+
+  <div class="lang-bar" role="group" aria-label="Language" data-testid="lang-switcher">
+    <button type="button" class="lang-btn" data-lang="en" aria-pressed="true">English</button>
+    <button type="button" class="lang-btn" data-lang="es" aria-pressed="false">Español</button>
+    <button type="button" class="lang-btn" data-lang="pt" aria-pressed="false">Português</button>
+    <button type="button" class="lang-btn" data-lang="id" aria-pressed="false">Bahasa Indonesia</button>
   </div>
 
   <h1>TandaBill</h1>
-  <p class="lede">Split bills with anyone. Every share sits in its own contract on World Chain until the group confirms.</p>
+  <p class="lede" data-i18n="hub_lede">Split bills with anyone. Every share sits in its own contract on World Chain until the group confirms.</p>
 
-  <p class="live" id="live" aria-live="polite">Live on World Chain</p>
+  <p class="live" id="live" aria-live="polite" data-i18n="hub_live">Live on World Chain</p>
 
   <p class="actions">
-    <a class="pill" href="https://world.org/mini-app?app_id=app_e691f66620f3537878f639160a0e31f7" rel="noopener">Open in World App <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 8 h7 M8 5 l3 3 -3 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-    <a class="link2" href="https://app.tandabill.world" rel="noopener">On a computer? Open the web app</a>
+    <a class="pill" href="https://world.org/mini-app?app_id=app_d3f03e8bce15b7c4580069bf4ea882c2" rel="noopener"><span data-i18n="cta_wa">Open in World App</span> <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 8 h7 M8 5 l3 3 -3 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    <a class="link2" href="https://app.tandabill.world" rel="noopener" data-i18n="cta_web">On a computer? Open the web app</a>
   </p>
 
   <nav class="cards" aria-label="TandaBill pages">
     <a class="card" href="faq/">
-      <h2>Security & Technical FAQ</h2>
-      <p>How the money is held, what your wallet signs, and what happens if someone ghosts.</p>
-      <span class="go">Read the FAQ <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 8 h7 M8 5 l3 3 -3 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <h2 data-i18n="card_faq_h">Security &amp; Technical FAQ</h2>
+      <p data-i18n="card_faq_p">How the money is held, what your wallet signs, and what happens if someone ghosts.</p>
+      <span class="go"><span data-i18n="card_faq_go">Read the FAQ</span> <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 8 h7 M8 5 l3 3 -3 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     </a>
     <a class="card" href="rewards/">
-      <h2>Trust Badges &amp; Appreciation</h2>
-      <p>A preview of the TandaHBS bands and the $TANDA appreciation layer. Nothing is claimable until after V1, and we say so here first.</p>
-      <span class="go">See the badges <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 8 h7 M8 5 l3 3 -3 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <h2 data-i18n="card_rew_h">Trust Badges &amp; Appreciation</h2>
+      <p data-i18n="card_rew_p">A preview of the TandaHBS bands and the $TANDA appreciation layer. Nothing is claimable until after V1, and we say so here first.</p>
+      <span class="go"><span data-i18n="card_rew_go">See the badges</span> <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 8 h7 M8 5 l3 3 -3 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     </a>
     <a class="card" href="support/">
-      <h2>Support & zero-panic answers</h2>
-      <p>What happens to your money if we vanished tomorrow, how refunds unlock without us, and a direct line to the Swarm.</p>
-      <span class="go">Get answers <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 8 h7 M8 5 l3 3 -3 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <h2 data-i18n="card_sup_h">Support &amp; zero-panic answers</h2>
+      <p data-i18n="card_sup_p">What happens to your money if we vanished tomorrow, how refunds unlock without us, and a direct line to the Swarm.</p>
+      <span class="go"><span data-i18n="card_sup_go">Get answers</span> <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 8 h7 M8 5 l3 3 -3 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     </a>
     <a class="card" href="https://app.tandabill.world" rel="noopener">
-      <h2>Open the app</h2>
-      <p>Create a bill, add your people, fund your share. It takes under a minute.</p>
-      <span class="go">Launch TandaBill <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 4 H12 V10 M12 4 L6.5 9.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <h2 data-i18n="card_app_h">Open the app</h2>
+      <p data-i18n="card_app_p">Create a bill, add your people, fund your share. It takes under a minute.</p>
+      <span class="go"><span data-i18n="card_app_go">Launch TandaBill</span> <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 4 H12 V10 M12 4 L6.5 9.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     </a>
   </nav>
 
-  <h2 class="sec">Promises we keep in the app</h2>
+  <h2 class="sec" data-i18n="sec_promises">Promises we keep in the app</h2>
   <ul class="trust">
-    <li><b>Zero custody.</b> Your money never sits in our hands. Each share moves straight from your wallet into your bill's own contract.</li>
-    <li><b>Exact-amount approvals.</b> You approve the precise amount of your share, never an open-ended one. If any figure doesn't match to the last decimal, nothing moves.</li>
-    <li><b>World ID humans.</b> Every seat is filled by one verified real person, and we never learn who they are.</li>
-    <li><b>72-hour self-service exit.</b> No bill can keep anyone's money locked past 72 hours. After that, you can refund yourself right on the explorer, no support ticket needed.</li>
+    <li data-i18n="p1"><b>Zero custody.</b> Your money never sits in our hands. Each share moves straight from your wallet into your bill's own contract.</li>
+    <li data-i18n="p2"><b>Exact-amount approvals.</b> You approve the precise amount of your share, never an open-ended one. If any figure doesn't match to the last decimal, nothing moves.</li>
+    <li data-i18n="p3"><b>World ID humans.</b> Every seat is filled by one verified real person, and we never learn who they are.</li>
+    <li data-i18n="p4"><b>72-hour self-service exit.</b> No bill can keep anyone's money locked past 72 hours. After that, you can refund yourself right on the explorer, no support ticket needed.</li>
   </ul>
 
-  <p class="law">Bill settlement stays strictly USDC & WLD. $TANDA is appreciation, never money at checkout.</p>
+  <p class="law" data-i18n="law_line">Bill settlement stays strictly USDC &amp; WLD ($0.00 MVP fee, 0 bps). $TANDA is appreciation, never money at checkout.</p>
 </main>
 
 <footer>
-  <a href="https://fluxnimbusai.com">FluxNimbusAi</a>
+  <a href="https://fluxnimbusai.com">FluxNimbusAi</a> &middot; <a href="support/" data-i18n="foot_support">Support Center</a> &middot; <a href="https://t.me/TandaBill" rel="noopener">Telegram (@TandaBill)</a>
 </footer>
 
 <script>
   (function () {
+    var I18N = {
+      en: {
+        nav_home: "Home",
+        hub_lede: "Split bills with anyone. Every share sits in its own contract on World Chain until the group confirms.",
+        hub_live: "Live on World Chain",
+        cta_wa: "Open in World App",
+        cta_web: "On a computer? Open the web app",
+        card_faq_h: "Security & Technical FAQ",
+        card_faq_p: "How the money is held, what your wallet signs, and what happens if someone ghosts.",
+        card_faq_go: "Read the FAQ",
+        card_rew_h: "Trust Badges & Appreciation",
+        card_rew_p: "A preview of the TandaHBS bands and the appreciation layer. Nothing is claimable until after V1, and we say so here first.",
+        card_rew_go: "See the badges",
+        card_sup_h: "Support & zero-panic answers",
+        card_sup_p: "What happens to your money if we vanished tomorrow, how refunds unlock without us, and a direct line to the Swarm.",
+        card_sup_go: "Get answers",
+        card_app_h: "Open the app",
+        card_app_p: "Create a bill, add your people, fund your share. It takes under a minute.",
+        card_app_go: "Launch TandaBill",
+        sec_promises: "Promises we keep in the app",
+        p1: "<b>Zero custody.</b> Your money never sits in our hands. Each share moves straight from your wallet into your bill's own contract.",
+        p2: "<b>Exact-amount approvals.</b> You approve the precise amount of your share, never an open-ended one. If any figure doesn't match to the last decimal, nothing moves.",
+        p3: "<b>World ID humans.</b> Every seat is filled by one verified real person, and we never learn who they are.",
+        p4: "<b>72-hour self-service exit.</b> No bill can keep anyone's money locked past 72 hours. After that, you can refund yourself right on the explorer, no support ticket needed.",
+        law_line: "Bill settlement stays strictly USDC & WLD ($0.00 MVP fee, 0 bps). $TANDA is appreciation, never money at checkout.",
+        foot_support: "Support Center"
+      },
+      es: {
+        nav_home: "Inicio",
+        hub_lede: "Divide cuentas con quien quieras. Cada parte queda en su propio contrato en World Chain hasta que el grupo confirma.",
+        hub_live: "Activo en World Chain",
+        cta_wa: "Abrir en World App",
+        cta_web: "En computadora? Abre la app web",
+        card_faq_h: "Preguntas tecnicas y de seguridad",
+        card_faq_p: "Como se guarda el dinero, que firma tu billetera y que pasa si alguien desaparece.",
+        card_faq_go: "Leer preguntas frecuentes",
+        card_rew_h: "Insignias de confianza y reconocimiento",
+        card_rew_p: "Vista previa de las bandas TandaHBS y la capa de reconocimiento. Nada es reclamable hasta despues de la V1, y lo decimos aqui primero.",
+        card_rew_go: "Ver insignias",
+        card_sup_h: "Soporte y respuestas sin panico",
+        card_sup_p: "Que pasa con tu dinero si desaparecieramos manana, como se desbloquean los reembolsos sin nosotros y contacto directo con el Enjambre.",
+        card_sup_go: "Ver respuestas",
+        card_app_h: "Abrir la app",
+        card_app_p: "Crea una cuenta, agrega a tu grupo y deposita tu parte en menos de un minuto.",
+        card_app_go: "Iniciar TandaBill",
+        sec_promises: "Promesas que cumplimos en la app",
+        p1: "<b>Cero custodia.</b> Tu dinero nunca pasa por nuestras manos. Cada parte va directo de tu billetera al contrato propio de la cuenta.",
+        p2: "<b>Aprobaciones de monto exacto.</b> Apruebas solo el importe exacto de tu parte, nunca un permiso abierto. Si algo no coincide hasta el ultimo decimal, nada se mueve.",
+        p3: "<b>Humanos con World ID.</b> Cada asiento pertenece a una persona real verificada y nunca sabemos quien eres.",
+        p4: "<b>Salida propia en 72 horas.</b> Ninguna cuenta retiene fondos mas de 72 horas. Despues puedes reembolsarte directo en el explorador sin pedir permiso.",
+        law_line: "Los pagos usan solo USDC y WLD ($0.00 comision MVP, 0 bps). $TANDA es reconocimiento comunitario, nunca dinero al pagar.",
+        foot_support: "Centro de Soporte"
+      },
+      pt: {
+        nav_home: "Inicio",
+        hub_lede: "Divida contas com qualquer pessoa. Cada parte fica no seu proprio contrato na World Chain ate o grupo confirmar.",
+        hub_live: "Ativo na World Chain",
+        cta_wa: "Abrir no World App",
+        cta_web: "No computador? Abra o app web",
+        card_faq_h: "FAQ Tecnico e de Seguranca",
+        card_faq_p: "Como o dinheiro fica protegido, o que sua carteira assina e o que acontece se alguem sumir.",
+        card_faq_go: "Ler o FAQ",
+        card_rew_h: "Selos de confianca e reconhecimento",
+        card_rew_p: "Previa das faixas TandaHBS e da camada de reconhecimento. Nada e resgatavel antes da V1, e deixamos isso claro aqui.",
+        card_rew_go: "Ver os selos",
+        card_sup_h: "Suporte e respostas sem panico",
+        card_sup_p: "O que acontece com seu dinheiro se desaparecessemos amanha, como reembolsos liberam sem nos e linha direta com o Swarm.",
+        card_sup_go: "Ver respostas",
+        card_app_h: "Abrir o app",
+        card_app_p: "Crie uma conta, adicione seu grupo e deposite sua parte em menos de um minuto.",
+        card_app_go: "Abrir TandaBill",
+        sec_promises: "Promessas cumpridas no app",
+        p1: "<b>Custodia zero.</b> Seu dinheiro nunca fica em nossas maos. Cada parte vai direto da sua carteira para o contrato isolado da conta.",
+        p2: "<b>Aprovacoes de valor exato.</b> Voce aprova exatamente o valor da sua cota, nunca uma permissao ilimitada. Sem correspondencia exata ate o ultimo decimal, nada sai.",
+        p3: "<b>Humanos via World ID.</b> Cada lugar pertence a uma pessoa real verificada e nunca sabemos quem voce e.",
+        p4: "<b>Saida propria em 72 horas.</b> Nenhuma conta trava valores alem de 72 horas. Depois disso, voce resgata seu reembolso direto no explorador sem ticket de suporte.",
+        law_line: "A liquidacao usa apenas USDC e WLD (taxa MVP $0.00, 0 bps). $TANDA e reconhecimento, nunca dinheiro no pagamento.",
+        foot_support: "Central de Suporte"
+      },
+      id: {
+        nav_home: "Beranda",
+        hub_lede: "Bagi tagihan dengan siapa saja. Setiap bagian tersimpan di kontrak mandirinya sendiri di World Chain hingga grup mengonfirmasi.",
+        hub_live: "Aktif di World Chain",
+        cta_wa: "Buka di World App",
+        cta_web: "Pakai komputer? Buka aplikasi web",
+        card_faq_h: "FAQ Keamanan & Teknis",
+        card_faq_p: "Cara dana dijaga, apa yang ditandatangani dompet Anda, dan apa yang terjadi jika ada yang menghilang.",
+        card_faq_go: "Baca FAQ",
+        card_rew_h: "Lencana Kepercayaan & Apresiasi",
+        card_rew_p: "Pratinjau tingkatan TandaHBS dan lapisan apresiasi. Belum ada yang bisa diklaim sebelum V1 selesai, kami sampaikan jujur di sini.",
+        card_rew_go: "Lihat lencana",
+        card_sup_h: "Dukungan & jawaban tenang",
+        card_sup_p: "Apa yang terjadi pada uang Anda jika kami menghilang besok, cara refund terbuka tanpa kami, dan jalur langsung ke Swarm.",
+        card_sup_go: "Lihat jawaban",
+        card_app_h: "Buka aplikasi",
+        card_app_p: "Buat tagihan, tambahkan teman, dan setor bagian Anda kurang dari satu menit.",
+        card_app_go: "Buka TandaBill",
+        sec_promises: "Janji yang kami tepati di aplikasi",
+        p1: "<b>Tanpa kustodi.</b> Uang Anda tidak pernah berada di tangan kami. Setiap bagian langsung masuk dari dompet Anda ke kontrak tagihan itu sendiri.",
+        p2: "<b>Persetujuan nominal persis.</b> Anda hanya menyetujui jumlah tepat bagian Anda, tidak pernah izin tanpa batas. Jika angka tidak cocok hingga desimal terakhir, transaksi tidak jalan.",
+        p3: "<b>Manusia terverifikasi World ID.</b> Setiap kursi diisi satu manusia asli terverifikasi tanpa membocorkan identitas Anda.",
+        p4: "<b>Keluar mandiri 72 jam.</b> Tidak ada tagihan yang mengunci dana lebih dari 72 jam. Setelah itu Anda bisa menarik refund penuh langsung di explorer tanpa perlu tiket.",
+        law_line: "Pembayaran tagihan hanya memakai USDC & WLD (biaya MVP $0.00, 0 bps). $TANDA adalah apresiasi, bukan uang pembayaran.",
+        foot_support: "Pusat Bantuan"
+      }
+    };
+    function applyLang(lang) {
+      var dict = I18N[lang] || I18N.en;
+      var active = I18N[lang] ? lang : "en";
+      document.documentElement.lang = active;
+      var nodes = document.querySelectorAll("[data-i18n]");
+      for (var i = 0; i < nodes.length; i++) {
+        var k = nodes[i].getAttribute("data-i18n");
+        if (dict[k]) {
+          if (k.charAt(0) === "p" && dict[k].indexOf("<b>") > -1) { nodes[i].innerHTML = dict[k]; }
+          else { nodes[i].textContent = dict[k]; }
+        }
+      }
+      var btns = document.querySelectorAll(".lang-btn");
+      for (var j = 0; j < btns.length; j++) {
+        btns[j].setAttribute("aria-pressed", btns[j].getAttribute("data-lang") === active ? "true" : "false");
+      }
+      try { window.localStorage.setItem("tb_lang", active); } catch (e) {}
+    }
+    var params = new URLSearchParams(window.location.search);
+    var saved = null;
+    try { saved = window.localStorage.getItem("tb_lang"); } catch (e) {}
+    applyLang(params.get("lang") || saved || "en");
+    var allBtns = document.querySelectorAll(".lang-btn");
+    for (var b = 0; b < allBtns.length; b++) {
+      allBtns[b].addEventListener("click", function () { applyLang(this.getAttribute("data-lang")); });
+    }
     var el = document.getElementById("live");
     if (!el) { return; }
     fetch("/api/live", { cache: "no-store" })

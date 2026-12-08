@@ -184,11 +184,12 @@ Bill contract address or tx hash (optional):
       <button class="btn" type="button" data-cat="friction">Spot a friction</button>
           <button class="btn" type="button" data-cat="idea">Suggest an idea</button>
           <button class="btn" type="button" data-cat="bill">Help with a bill</button>
+      <button class="btn ghost" id="ghsupportbtn" type="button">Open Structured GitHub Ticket (Instant)</button>
       <button class="btn ghost" id="copybtn" type="button">Copy ticket text</button>
       <details class="btnwrap">
         <summary>What happens next</summary>
         <div class="a">
-          <p>Every report is auto-tracked with a ticket ID the moment it lands, with nothing extra to type.</p><p>Nothing about money is hidden here either: TandaBill MVP bills cost $0.00 (a 0 bps protocol fee), every seat claims its own share directly with claimSettlement(), and any bill nobody settles returns each seat its money through refundExpired() after 72 hours. Support never holds your funds and can never move them for you.</p><p>A Swarm agent reviews it and inspects the on-chain state within 24 hours, with human leadership escalation whenever a human decision is needed.</p><p>When your report turns into a fix, it ships in the open: the reply carries public Issue and PR links.</p>
+          <p>Every report is auto-tracked with a ticket ID the moment it lands, with nothing extra to type.</p><p>Structured GitHub tickets and <a href="https://t.me/TandaBill" rel="noopener">@TandaBill</a> reach the Swarm immediately with zero mail-server delay while custom-domain MX propagation finishes.</p><p>Nothing about money is hidden here either: TandaBill MVP bills cost $0.00 (a 0 bps protocol fee), every seat claims its own share directly with claimSettlement(), and any bill nobody settles returns each seat its money through refundExpired() after 72 hours. Support never holds your funds and can never move them for you.</p><p>A Swarm agent reviews it and inspects the on-chain state within 24 hours, with human leadership escalation whenever a human decision is needed.</p><p>When your report turns into a fix, it ships in the open: the reply carries public Issue and PR links.</p>
         </div>
       </details>
     </div>
@@ -262,6 +263,16 @@ Bill contract address or tx hash (optional):
       window.location.href = href;
           });
         });
+    var ghBtn = document.getElementById("ghsupportbtn");
+    if (ghBtn) {
+      ghBtn.addEventListener("click", function () {
+        var ticketId = "FB-" + stamp() + "-support-" + slug(tag.value);
+        var title = "[" + ticketId + "] " + (String(tag.value || "").trim() || "TandaBill Support Request");
+        var body = "Ticket: " + ticketId + "\n\n" + clean(msg.value) + "\n\n---\nFiled via fluxnimbusai.com/tandabill/support";
+        var url = "https://github.com/FluxNimbusAi/tanda/issues/new?title=" + encodeURIComponent(title) + "&body=" + encodeURIComponent(body);
+        window.open(url, "_blank", "noopener");
+      });
+    }
     var copyBtn = document.getElementById("copybtn");
     copyBtn.addEventListener("click", function () {
       var text = "Subject: FB-" + stamp() + "-support-" + slug(tag.value) + "\n\n" + clean(msg.value);

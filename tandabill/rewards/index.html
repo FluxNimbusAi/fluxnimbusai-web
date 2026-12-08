@@ -328,7 +328,7 @@
     <div class="btn-row">
       <button type="button" class="btn" id="connect-wallet-btn" data-testid="connect-wallet-btn" data-i18n="btn_connect">Connect Wallet (Read-Only · Zero Signatures)</button>
       <button type="button" class="btn ghost sm preset-btn" data-preset="0x2cF606F6cA5a5159816AC3C55eed64c672e54a1b" data-testid="preset-active">Active Circle (0x2cF6…4a1b)</button>
-      <button type="button" class="btn ghost sm preset-btn" data-preset="0x000000000000000000000000000000000000dEaD" data-testid="preset-fresh">Zero-History (0x0000…dEaD)</button>
+      <button type="button" class="btn ghost sm preset-btn" data-preset="0x0000000000000000000000000000000000000001" data-testid="preset-fresh">New Wallet Sample (Band 1)</button>
       <button type="button" class="btn ghost sm preset-btn" data-preset="0xb3d6c7745d84bcd845dbbc996994fe698dd171f8" data-testid="preset-founder">Founder Neutrality (0xb3d6…71f8)</button>
     </div>
 
@@ -859,12 +859,24 @@
     var rResetProof = document.getElementById("r-reset-proof");
     var rBills = document.getElementById("r-bills");
 
+    var STORAGE_WALLET_KEY = "tb_user_wallet";
     var paramAddr = (params.get("address") || params.get("wallet") || "").trim();
     if (/^0x[a-fA-F0-9]{40}$/.test(paramAddr)) {
       walletInput.value = paramAddr;
       var cWalletInit = document.getElementById("c-wallet");
       if (cWalletInit && !cWalletInit.value) cWalletInit.value = paramAddr;
       if (rConnectedBadge) rConnectedBadge.hidden = false;
+      try { localStorage.setItem(STORAGE_WALLET_KEY, paramAddr); } catch (e) {}
+    } else {
+      try {
+        var savedAddr = (localStorage.getItem(STORAGE_WALLET_KEY) || "").trim();
+        if (/^0x[a-fA-F0-9]{40}$/.test(savedAddr)) {
+          walletInput.value = savedAddr;
+          var cWalletSaved = document.getElementById("c-wallet");
+          if (cWalletSaved && !cWalletSaved.value) cWalletSaved.value = savedAddr;
+          if (rConnectedBadge) rConnectedBadge.hidden = false;
+        }
+      } catch (e) {}
     }
 
     function renderWalletData(d) {
@@ -998,7 +1010,7 @@
     connectBtn.addEventListener("click", function () {
       var provider = announcedProviders[0] || window.ethereum;
       if (!provider || typeof provider.request !== "function") {
-        rGuidance.textContent = "No browser wallet extension detected here. Paste any 0x address below or tap one of the live Chain-480 presets.";
+        rGuidance.innerHTML = 'Inside World App? <a class="inl" href="https://app.tandabill.world/profile">Open your live Personal Standing directly in TandaBill</a>, or paste any 0x address below.';
         return;
       }
       provider.request({ method: "eth_requestAccounts" })
@@ -1008,6 +1020,7 @@
             walletInput.value = acct;
             var contribWallet = document.getElementById("c-wallet");
             if (contribWallet && !contribWallet.value) contribWallet.value = acct;
+            try { localStorage.setItem(STORAGE_WALLET_KEY, acct); } catch (e) {}
             if (rConnectedBadge) rConnectedBadge.hidden = false;
             dirtyMap.set(walletInput, { touched: true, committed: true });
             syncFieldAria(walletInput, false);

@@ -1,6 +1,27 @@
 {
  "items": [
   {
+   "repo": "tanda",
+   "number": 343,
+   "title": "fix(bill_index): refund-marker amount=data word0; payer topic never a settlement_id [t_13b0f102]",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/343",
+   "mergedAt": "2026-12-08T00:36:07Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
+   "number": 46,
+   "title": "feat(rewards+showcase): expand to 6-role swarm, scrub  cashtags per Issue #34",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/46",
+   "mergedAt": "2026-12-08T00:36:07Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 339,
+   "title": "fix(indexer): fold refundExpired() markers into settlement topic lanes [t_13a0f101]",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/339",
+   "mergedAt": "2026-12-08T00:27:08Z"
+  },
+  {
    "repo": "tanda-miniapp",
    "number": 300,
    "title": "fix(rpc+og): eliminate 165s thirdweb 429 hang in readChainBill and HTTP 500 on /bills/[id]/opengraph-image",
@@ -62,28 +83,7 @@
    "title": "feat(ssot+og+rescue): fold #288 purge/goldens, repin app_e691f666, add Night Ledger /api/og & D1 refundExpired 1-tap",
    "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/297",
    "mergedAt": "2026-12-07T17:52:46Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 44,
-   "title": "docs(readme): mainnet-480 census + cost line + 5-agent roster (parity tw#48/tanda#297)",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/44",
-   "mergedAt": "2026-12-07T15:20:21Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 299,
-   "title": "chore(hygiene): purge 148 residue files  #298 squash-loss repair",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/299",
-   "mergedAt": "2026-12-07T15:15:13Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 298,
-   "title": "chore(ssot+vitest): #288 rebuilt clean on post-GATE-A main",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/298",
-   "mergedAt": "2026-12-07T15:08:57Z"
   }
  ],
- "generatedAt": "2026-12-08T00:10:12.979758+00:00"
+ "generatedAt": "2026-12-08T00:36:16.641754+00:00"
 }

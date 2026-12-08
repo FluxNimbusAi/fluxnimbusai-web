@@ -1,9 +1,9 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/server-card/v1.json",
   "name": "tandahbs-trust-bureau",
-  "title": "TandaHBS Wallet Trust Bureau & TandaBill Escrow Advisor",
+  "title": "TandaHBS Multi-Chain Trust Score & TandaBill Escrow Advisor",
   "version": "1.0.0",
-  "description": "Unbiased AI Swarm wallet trust bureau and non-custodial Chain-480 escrow comfort advisor. Zero API keys, zero paywalls, 100% code-enforced scoring and contracts.",
+  "description": "Unbiased 6-chain zero-API AI Swarm wallet Trust Score and non-custodial Chain-480 escrow comfort advisor under the HBR Code of Ethics. Zero API keys, zero paywalls, proprietary IP protected server-side.",
   "protocolVersion": "2025-03-26",
   "transport": {
     "type": "streamable-http",

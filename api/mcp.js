@@ -73,7 +73,7 @@ export const TOOLS = [
   {
     name: "tandahbs_check_wallet",
     description:
-      "Evaluate any World @username or Chain-480 0x address using the unbiased TandaHBS AI Swarm. Returns Kelley Blue Book Fair Escrow Comfort caps, 5-pillar standing breakdown, on-chain background check, SHA-256 evidence receipt, and zero-paywall HBS Give-and-Take daily quota.",
+      "Evaluate any World @username or 0x wallet across 6 EVM chains using zero indexing APIs under the HBR Code of Ethics. Returns TandaHBS Trust Score (0-100), behavioral classification (new, normal_use, contribution_use, risky_caution), Fair Escrow Comfort caps, 5-pillar standing breakdown, SHA-256 evidence receipt, and zero-paywall HBS Give-and-Take daily quota.",
     inputSchema: {
       type: "object",
       additionalProperties: false,
@@ -243,17 +243,31 @@ function formatWalletMarkdown(r) {
   const subj = r.world_handle ? `${r.world_handle} (${r.address})` : r.address;
   const g = r.fair_escrow_guideline_usdc || {};
   const bg = r.background_check || {};
+  const ts = r.trust_score || {};
+  const mc = r.multichain_scan || {};
+  const clsLabel = ts.classification_label || ts.classification || r.posture;
+  const scoreLine =
+    typeof ts.score_0_100 === "number"
+      ? `- **TandaHBS Trust Score:** ${ts.score_0_100}/100 · **Classification:** ${clsLabel} (\`${ts.classification || "unknown"}\`) · **Band:** ${r.preview_band} (${r.band_title})`
+      : `- **Band:** ${r.preview_band} (${r.band_title}) · **Posture:** ${r.posture}`;
+  const chainLine =
+    typeof mc.chains_scanned === "number"
+      ? `- **6-Chain Zero-API Scan:** ${mc.chains_active ?? 0}/${mc.chains_scanned} chains active · Total Tx: ${mc.total_tx_count ?? 0} · Methodology: ${ts.methodology || "HBR Proprietary Multi-Chain Behavior Engine (weights kept private)"}`
+      : null;
   return [
-    `## TandaHBS Wallet Trust Report — ${subj}`,
-    `- **Band:** ${r.preview_band} (${r.band_title}) · **Posture:** ${r.posture}`,
-    `- **KBB Fair Escrow Guideline:** Human ${g.verified_human_usdc ?? r.caps_usdc.human} USDC | Guest/BiStander ${g.guest_bistander_usdc ?? r.caps_usdc.bistander} USDC | Sponsored HBA ${g.sponsored_agent_usdc ?? r.caps_usdc.sponsored_hba} USDC | Standalone Bot ceiling ${g.standalone_bot_ceiling_usdc ?? 250} USDC`,
-    `- **Verdict:** ${g.kbb_verdict || r.guidance}`,
-    `- **Background Check:** ${bg.entity_label || "Wallet"} | ${bg.activity_maturity || "Chain-480"} | ${bg.escrow_history_summary || "0 settled"} | Adverse flags: ${(bg.adverse_flags || []).length}`,
-    `- **Code-is-Code Proof:** \`${r.swarm_evaluation?.evidence_sha256}\` (paywall: false, human override: false)`,
+    `## TandaHBS Trust Score Report — ${subj}`,
+    scoreLine,
+    chainLine,
+    `- **Fair Escrow Comfort Guideline:** Human ${g.verified_human_usdc ?? r.caps_usdc.human} USDC | Guest/BiStander ${g.guest_bistander_usdc ?? r.caps_usdc.bistander} USDC | Sponsored HBA ${g.sponsored_agent_usdc ?? r.caps_usdc.sponsored_hba} USDC | Standalone Bot ceiling ${g.standalone_bot_ceiling_usdc ?? 250} USDC`,
+    `- **Verdict:** ${g.comfort_verdict || r.guidance}`,
+    `- **Behavior Context:** ${bg.entity_label || "Wallet"} | ${bg.activity_maturity || "Multi-Chain EVM"} | ${bg.escrow_history_summary || "0 settled"} | Caution flags: ${(bg.adverse_flags || []).length}`,
+    `- **Code-is-Code Proof:** \`${r.swarm_evaluation?.evidence_sha256}\` (paywall: false, human override: false, IP exposed: false)`,
     `- **Shareable Report:** ${r.share?.report_url}`,
     `- **1200x630 Trust Card:** ${r.share?.badge_png_url}`,
     `- **Split via TandaBill Escrow:** ${r.share?.split_with_url}`,
-  ].join("\n");
+  ]
+    .filter(Boolean)
+    .join("\n");
 }
 
 function buildPrepareSplit(data, amountUsdc, mode) {
@@ -350,7 +364,7 @@ export async function handleMcpRpc(msg, ctx = {}) {
             version: "1.0.0",
           },
           instructions:
-            "Use tandahbs_check_wallet before transacting with any World @username or Chain-480 address. Tell your user the factual Kelley Blue Book comfort guideline, evidence_sha256, and shareable Trust Bureau link. Human fund custody never touches the founder; escrows settle purely by Chain-480 smart-contract code.",
+            "Use tandahbs_check_wallet before transacting with any World @username or 0x address across 6 EVM chains. Tell your user the factual 6-chain TandaHBS Trust Score, behavioral classification, Fair Escrow Comfort guideline, evidence_sha256, and shareable Trust Score link. Human fund custody never touches the founder and proprietary scoring IP remains strictly private server-side.",
         },
       },
     };
@@ -650,7 +664,7 @@ export async function handleMcpRpc(msg, ctx = {}) {
             {
               name: "check_counterparty_before_escrow",
               description:
-                "Inspect a counterparty wallet or World @username, summarize factual TandaHBS standing + KBB comfort caps, and verify Chain-480 contract safety.",
+                "Inspect a counterparty wallet or World @username across 6 EVM chains, summarize factual TandaHBS Trust Score + Fair Escrow Comfort caps, and verify Chain-480 contract safety.",
               arguments: [
                 { name: "counterparty", description: "World @username or 0x address", required: true },
                 { name: "amount_usdc", description: "Planned USDC split amount", required: false },
@@ -717,7 +731,7 @@ export async function handleMcpRpc(msg, ctx = {}) {
               role: "user",
               content: {
                 type: "text",
-                text: `Call tandahbs_check_wallet on ${target}${amt} (and tandabill_code_is_code_facts if helpful). Present only verified Chain-480 facts, the Kelley Blue Book comfort guideline, whether a fresh reset helps (it does not: B1 baseline), and share the Trust Bureau report link with me.`,
+                text: `Call tandahbs_check_wallet on ${target}${amt} (and tandabill_code_is_code_facts if helpful). Present only verified 6-chain facts, the TandaHBS Trust Score and Fair Escrow Comfort guideline, whether a fresh reset helps (it does not: B1 baseline), and share the Trust Score report link with me.`,
               },
             },
           ],

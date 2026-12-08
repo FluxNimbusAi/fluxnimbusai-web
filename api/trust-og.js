@@ -15,15 +15,19 @@ function shortAddr(addr) {
 }
 
 function postureBadge(data) {
-  if (data.posture === "quarantined_contract") return `${data.preview_band} · QUARANTINED`;
-  if (data.posture === "founder_excluded") return "B1 · FOUNDER NEUTRAL";
-  if (data.preview_band !== "B1") return `${data.preview_band} · VERIFIED CLOSER`;
-  if (data.metrics.bills_settled > 0) return `${data.preview_band} · BUILDING`;
-  return `${data.preview_band} · BASELINE`;
+  const score = data?.trust_score?.score_100;
+  const tag = typeof score === "number" ? ` · ${score}/100` : "";
+  if (data.posture === "quarantined_contract") return `${data.preview_band} · CAUTION${tag}`;
+  if (data.posture === "founder_excluded") return `B1 · FOUNDER NEUTRAL${tag}`;
+  if (data?.trust_score?.classification === "risky_caution") return `${data.preview_band} · CAUTION${tag}`;
+  if (data.preview_band !== "B1") return `${data.preview_band} · CONTRIBUTION${tag}`;
+  if (data.metrics.bills_settled > 0) return `${data.preview_band} · BUILDING${tag}`;
+  if (data?.trust_score?.classification === "normal_use") return `${data.preview_band} · NORMAL USE${tag}`;
+  return `${data.preview_band} · NEW${tag}`;
 }
 
 function cardTree(data) {
-  const isQuarantined = data.posture === "quarantined_contract";
+  const isQuarantined = data.posture === "quarantined_contract" || data?.trust_score?.classification === "risky_caution";
   const badgeColor = isQuarantined ? "#ff7b9c" : data.preview_band !== "B1" ? "#7ee2a8" : "#38bdf8";
   const badgeBorder = isQuarantined ? "#5c2233" : data.preview_band !== "B1" ? "#1f4733" : "#1f3a52";
   const col = (c) => ({
@@ -43,11 +47,14 @@ function cardTree(data) {
     ? `${data.world_handle}  (${shortAddr(data.address)})`
     : shortAddr(data.address);
 
+  const clsLabel = data?.trust_score?.classification_label || "Sovereign AI Trust";
+  const chainsActive = data?.multichain_scan?.chains_active ?? 0;
+  const chainsScanned = data?.multichain_scan?.chains_scanned ?? 6;
   const comfortHeadline = `Fair Escrow Comfort: up to ${data.caps_usdc.human.toLocaleString("en-US")} USDC`;
-  const subLine = `Guest / BiStander cap: ${data.caps_usdc.bistander.toLocaleString("en-US")} USDC  ·  Suggested first split: ${data.fair_escrow_guideline_usdc.first_split_suggestion_usdc} USDC`;
-  const metricsLine = `${data.metrics.bills_settled} settled  ·  ${data.metrics.distinct_counterparties} distinct peers  ·  ${data.metrics.bills_refunded} 72h rescue (0 penalty)  ·  ${data.chain480_tx_count ?? 0} Chain-480 txs`;
-  const evidenceLine = `Zero paywalls  ·  Swarm SHA-256 ${data.swarm_evaluation.evidence_sha256.slice(0, 12)}...`;
-  const footerLine = "fluxnimbusai.com/tandabill/trust  ·  scan the code, inspect live on Chain 480";
+  const subLine = `${clsLabel}  ·  ${chainsActive}/${chainsScanned} chains active  ·  Guest cap: ${data.caps_usdc.bistander.toLocaleString("en-US")} USDC`;
+  const metricsLine = `${data.metrics.bills_settled} settled  ·  ${data.metrics.distinct_counterparties} distinct peers  ·  ${data.metrics.bills_refunded} 72h rescue (0 penalty)`;
+  const evidenceLine = `HBR Ethics · Private IP Formula · Zero Paywalls · SHA-256 ${data.swarm_evaluation.evidence_sha256.slice(0, 12)}...`;
+  const footerLine = "fluxnimbusai.com/tandabill/trust  ·  scan across 6 blockchains";
 
   return {
     type: "div",
@@ -107,7 +114,7 @@ function cardTree(data) {
                   ],
                 },
               },
-              col({ t: "TandaHBS Trust Bureau  ·  Unbiased AI Swarm", s: 26, c: "#c7d2dc" }),
+              col({ t: "TandaHBS Trust Score  ·  Sovereign AI Swarm", s: 26, c: "#c7d2dc" }),
               {
                 type: "div",
                 props: {

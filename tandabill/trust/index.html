@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TandaHBS Wallet Trust Bureau · Unbiased AI Swarm Report | FluxNimbusAi</title>
-<meta name="description" content="Open, zero-paywall Chain-480 Wallet Trust Bureau evaluated by the unbiased FluxNimbusAi AI Swarm: Kelley Blue Book Fair Escrow Comfort Guideline, 5-Pillar Credit Report, Chain-480 Background Check, and HBS Give-and-Take daily allowance.">
+<title>TandaHBS Trust Score · Sovereign Multi-Chain Wallet Intelligence | FluxNimbusAi</title>
+<meta name="description" content="Open, zero-paywall TandaHBS Trust Score scanned across 6 blockchains under the HBR Code of Ethics: 4-state behavioral classification, observable caution indicators, Fair Escrow Comfort guidelines, and Chain-480 self-custody proofs.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://fluxnimbusai.com/tandabill/trust/">
-<meta property="og:title" content="TandaHBS Wallet Trust Bureau · Unbiased AI Swarm Report">
-<meta property="og:description" content="Look up any World @username or Chain-480 wallet for an unbiased AI Swarm Fair Escrow Comfort Guideline, 5-Pillar Behavioral Credit Report, and On-Chain Background Check — zero paywalls.">
+<meta property="og:title" content="TandaHBS Trust Score · Sovereign Multi-Chain Wallet Intelligence">
+<meta property="og:description" content="Scan any World @username or 0x wallet across 6 blockchains with zero expensive APIs: New, Normal Use, Contribution Use, or Caution risk indicators under sovereign HBR Ethics.">
 <meta property="og:image" content="https://fluxnimbusai.com/api/trust-og">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -131,8 +131,8 @@
   input {
     width:100%; background:rgba(10,14,20,.72);
     border:1px solid rgba(148,163,184,.34); border-radius:12px;
-    color:var(--text); font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-    padding:11px 13px; min-height:44px;
+    color:var(--text); font:inherit; font-size:max(1rem,1em); line-height:1.5;
+    padding:11px 13px; min-height:48px;
   }
   input:focus { outline:2px solid rgba(0,174,239,.65); outline-offset:1px; }
   :is(input:user-invalid, .user-invalid-fallback) { border-color:#ff7b9c; background:rgba(255,62,138,.10); }
@@ -311,6 +311,31 @@
   footer a { color:var(--zumba); text-decoration:none; font-weight:600; }
   footer a:hover { text-decoration:underline; }
 
+  .chain-grid { display:grid; gap:8px; margin:10px 0; grid-template-columns:repeat(2,1fr); }
+  @media (min-width:600px) { .chain-grid { grid-template-columns:repeat(3,1fr); } }
+  .chain-card {
+    border:1px solid rgba(148,163,184,.2); border-radius:12px;
+    background:rgba(255,255,255,.025); padding:10px 12px; font-size:13px;
+  }
+  .chain-card.active { border-color:rgba(77,226,168,.45); background:rgba(77,226,168,.06); }
+  .chain-card.caution { border-color:rgba(255,62,138,.55); background:rgba(255,62,138,.08); }
+  .chain-card small { display:block; font-size:11px; color:var(--dim); }
+  .chain-card strong { display:block; font-size:14px; color:var(--text); margin:2px 0; }
+  .chain-card span { font-size:12px; color:var(--zumba); font-weight:600; }
+  .caution-box {
+    border:1px solid rgba(255,62,138,.45); border-radius:12px;
+    background:rgba(255,62,138,.08); padding:12px 14px; margin:10px 0;
+  }
+  .caution-box.clean {
+    border-color:rgba(77,226,168,.35); background:rgba(77,226,168,.06);
+  }
+  .ind-list { list-style:none; margin:8px 0 0; display:grid; gap:6px; font-size:13.5px; }
+  .ind-list li { color:var(--body); line-height:1.45; }
+  .kaizen-box {
+    border:1px solid rgba(0,174,239,.28); border-radius:14px;
+    background:rgba(0,174,239,.05); padding:14px; margin-top:14px;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior:auto; }
     * { animation:none !important; transition:none !important; }
@@ -329,8 +354,10 @@
       <span>FluxNimbusAi</span>
     </a>
     <div class="top-links">
+      <a class="back" href="/" data-i18n="nav_home">Home</a>
       <a class="back" href="/tandabill/" data-i18n="nav_hub">TandaBill Hub</a>
       <a class="back" href="/tandabill/rewards/" data-i18n="nav_rewards">Rewards &amp; River</a>
+      <a class="back" href="https://app.tandabill.world" rel="noopener" data-i18n="nav_app">Launch TandaBill</a>
     </div>
   </div>
 
@@ -341,18 +368,18 @@
     <button type="button" class="lang-btn" data-lang="id" aria-pressed="false">Bahasa Indonesia</button>
   </div>
 
-  <h1 data-i18n="hero_h1"><em>TandaHBS</em> Wallet Trust Bureau</h1>
-  <p class="lede" data-i18n="hero_lede">An unbiased 6-Node AI Swarm trust bureau — Kelley Blue Book fair escrow guidelines, 5-pillar behavioral credit report, and Chain-480 counterparty background check for any World <strong>@username</strong> or <strong>0x</strong> wallet. Zero paywalls, zero paid boosts.</p>
+  <h1 data-i18n="hero_h1"><em>TandaHBS</em> Trust Score</h1>
+  <p class="lede" data-i18n="hero_lede">Cornerstone AI-evaluated multi-chain behavioral intelligence for any World <strong>@username</strong> or <strong>0x</strong> wallet — scanning 6 blockchains directly with zero expensive APIs, classifying <strong>New</strong>, <strong>Normal Use</strong>, <strong>Contribution Use</strong>, or <strong>Caution</strong> risk indicators under sovereign HBR Ethics.</p>
 
   <div class="pill-bar">
-    <span class="live" id="live" aria-live="polite"><span class="dot"></span><span>Live on World Chain (480)</span></span>
-    <span class="tag mint" data-i18n="tag_zero_paywall">0 Paywalls · 0 Bans</span>
+    <span class="live" id="live" aria-live="polite"><span class="dot"></span><span data-i18n="ui_live_chain">Live on World Chain (480)</span></span>
+    <span class="tag mint" data-i18n="tag_zero_paywall">6 Chains · 0 Paywalls · 0 Bans</span>
   </div>
 
-  <p class="law" data-i18n="sacred_law">Unbiased AI Swarm Promise: Scores come strictly from verifiable Chain-480 receipts and community contributions. Nobody can buy a higher band, and starting over on a fresh wallet yields Band 1 (0 shortcut). Checkout uses USDC &amp; WLD ($0.00 / 0 bps MVP fee).</p>
+  <p class="law" data-i18n="sacred_law">HBR Code of Ethics &amp; Proprietary IP Shield: Internal TandaHBS algorithms and weighting formulas remain strictly private IP under sovereign AI governance to prevent gaming. Nobody can buy a higher band; fresh zero-activity starts calmly at Band 1; settlement stays non-custodial in USDC &amp; WLD ($0.00 / 0 bps MVP fee).</p>
 
   <section class="card" id="bureau-search">
-    <h2><i>1.</i> <span data-i18n="s1_title">Check Any Wallet or World @username</span></h2>
+    <h2><i>1.</i> <span data-i18n="s1_title">Scan Any Wallet or World @username Across 6 Chains</span></h2>
 
     <div class="quota-strip" id="quota-bar" data-testid="quota-bar">
       <div class="quota-top">
@@ -360,14 +387,14 @@
           Remaining daily checks: <strong>15 / 15</strong> (Open Guest · $0 paywall)
         </div>
         <div class="btn-row" style="margin:0;">
-          <button type="button" class="btn sm ghost" id="quota-connect-btn" data-testid="quota-connect-btn">Connect Wallet (Unlock 40–2,500/day · 0 Signatures)</button>
+          <button type="button" class="btn sm ghost" id="quota-connect-btn" data-testid="quota-connect-btn" data-i18n="ui_connect_wallet_btn">Connect Wallet (Unlock 40–2,500/day · 0 Signatures)</button>
           <button type="button" class="btn sm ghost" id="quota-disconnect-btn" hidden>Disconnect</button>
         </div>
       </div>
       <details class="disclosure" style="margin-top:0;">
         <summary>How HBS Give-and-Take Daily Metering Works ($0 Paywall)</summary>
         <div class="inner">
-          <p style="margin-bottom:8px;">No subscriptions or API paywalls: anyone can inspect up to 15 counterparties per day as an Open Guest. Connecting a wallet unlocks higher daily throughput based strictly on your earned TandaHBS band — and checking your own wallet is always unlimited.</p>
+          <p style="margin-bottom:8px;">No subscriptions or API paywalls: anyone can scan up to 15 wallets per day as an Open Guest. Connecting a wallet unlocks higher daily throughput based strictly on your earned TandaHBS band — and checking your own wallet is always unlimited.</p>
           <div class="table-wrapper">
             <table>
               <thead>
@@ -389,53 +416,58 @@
     </div>
 
     <div class="btn-row">
-      <button type="button" class="btn ghost sm preset-btn" data-preset="0x2cF606F6cA5a5159816AC3C55eed64c672e54a1b">Active Closer (0x2cF6…4a1b)</button>
+      <button type="button" class="btn ghost sm preset-btn" data-preset="0x2cF606F6cA5a5159816AC3C55eed64c672e54a1b">Contribution Use (0x2cF6…4a1b)</button>
       <button type="button" class="btn ghost sm preset-btn" data-preset="@d3b0m3n">Founder Neutral (@d3b0m3n)</button>
-      <button type="button" class="btn ghost sm preset-btn" data-preset="0x0000000000000000000000000000000000000001">Fresh Wallet (Band 1)</button>
-      <button type="button" class="btn ghost sm preset-btn" data-preset="0x07fbbf42c9ab4c400932ff46ae6565f3d92f2142">Quarantined Contract</button>
+      <button type="button" class="btn ghost sm preset-btn" data-preset="0x0000000000000000000000000000000000000001">New · Zero Activity (B1)</button>
+      <button type="button" class="btn ghost sm preset-btn" data-preset="0x07fbbf42c9ab4c400932ff46ae6565f3d92f2142">Caution · Risk Sample</button>
     </div>
 
-    <form id="trust-form" novalidate>
-      <div class="field inline-form">
-        <div>
-          <label for="trust-input">World @username or Chain-480 0x address</label>
-          <span id="trust-hint" class="hint">Try any World handle (e.g. @harry or @d3b0m3n) or 42-char 0x address</span>
-          <input
-            id="trust-input"
-            name="q"
-            type="text"
-            autocomplete="off"
-            spellcheck="false"
-            required
-            placeholder="@username or 0x..."
-            pattern="^(0x[a-fA-F0-9]{40}|@?[a-zA-Z0-9][a-zA-Z0-9_.\-]{0,31})$"
-            aria-describedby="trust-hint"
-            value="0x2cF606F6cA5a5159816AC3C55eed64c672e54a1b"
-          >
-          <div class="error-msg" id="trust-error" role="alert">Enter a valid World @username or 42-character 0x address.</div>
+    <search>
+      <form id="trust-form" novalidate>
+        <div class="field inline-form">
+          <div>
+            <label for="trust-input">World @username or EVM 0x wallet address</label>
+            <span id="trust-hint" class="hint">Try any World handle (e.g. @harry or @d3b0m3n) or 42-char 0x address</span>
+            <input
+              id="trust-input"
+              name="q"
+              type="text"
+              autocomplete="off"
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+              enterkeyhint="search"
+              required
+              placeholder="@username or 0x..."
+              pattern="^(0x[a-fA-F0-9]{40}|@?[a-zA-Z0-9][a-zA-Z0-9_.\-]{0,31})$"
+              aria-describedby="trust-hint"
+              value="0x2cF606F6cA5a5159816AC3C55eed64c672e54a1b"
+            >
+            <div class="error-msg" id="trust-error" role="alert">Enter a valid World @username or 42-character 0x address.</div>
+          </div>
+          <button type="submit" class="btn" id="trust-submit-btn" data-testid="trust-submit-btn">Run 6-Chain Scan</button>
         </div>
-        <button type="submit" class="btn" id="trust-submit-btn" data-testid="trust-submit-btn">Run Swarm Check</button>
-      </div>
-    </form>
+      </form>
+    </search>
 
     <div class="quota-err" id="quota-429-box" hidden>
       <strong>Fair-use daily allowance reached ($0 paywall):</strong> Connect your wallet above or contribute to strengthen TandaHBS standing for 40–2,500 daily checks. <a href="/tandabill/rewards/#contribute" style="color:var(--zumba);font-weight:700;">Open Community Contribution Guide →</a>
     </div>
 
     <details class="disclosure" id="compare-drawer">
-      <summary>Compare Against a Second Counterparty (Optional Side-by-Side)</summary>
+      <summary>Check Another Seat for Multi-Seat Escrow Readiness (Optional)</summary>
       <div class="inner">
         <form id="compare-form" class="inline-form" novalidate>
           <div>
             <label for="compare-input">Second World @username or 0x address</label>
-            <input id="compare-input" type="text" placeholder="@username or 0x..." pattern="^(0x[a-fA-F0-9]{40}|@?[a-zA-Z0-9][a-zA-Z0-9_.\-]{0,31})$">
+            <input id="compare-input" type="text" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="@username or 0x..." pattern="^(0x[a-fA-F0-9]{40}|@?[a-zA-Z0-9][a-zA-Z0-9_.\-]{0,31})$">
           </div>
-          <button type="submit" class="btn sm ghost" id="compare-btn">Compare Side-by-Side</button>
+          <button type="submit" class="btn sm ghost" id="compare-btn">Inspect Second Seat</button>
         </form>
         <div class="table-wrapper" id="compare-table-wrap" hidden>
           <table>
             <thead>
-              <tr><th>Metric</th><th id="cmp-col-a">Primary</th><th id="cmp-col-b">Counterparty B</th></tr>
+              <tr><th>Metric</th><th id="cmp-col-a">Seat 1</th><th id="cmp-col-b">Seat 2</th></tr>
             </thead>
             <tbody id="cmp-tbody"></tbody>
           </table>
@@ -447,49 +479,71 @@
   <section class="card" id="trust-report" data-testid="trust-report" aria-live="polite">
     <div class="report-hero">
       <div class="progress-ring-wrapper">
-        <progress class="progress-ring" id="ring-prog" value="25" max="100" aria-label="TandaHBS Trust Band Standing" aria-valuetext="Band 1 of 5"></progress>
-        <div class="progress-ring-content" aria-hidden="true" id="ring-label">B1</div>
+        <progress class="progress-ring" id="ring-prog" value="25" max="100" aria-label="TandaHBS Trust Score Standing" aria-valuetext="Band 1 of 5"></progress>
+        <div class="progress-ring-content" aria-hidden="true" id="ring-label">50</div>
       </div>
       <div class="hero-meta">
         <div class="badges">
           <span class="tag" id="rep-band-tag">Band 1 · first trust</span>
-          <span class="tag mint" id="subject-context-badge" data-testid="subject-context-badge">Public Counterparty Check</span>
-          <span class="tag pink" id="rep-tx-badge">Chain-480 Verified</span>
+          <span class="tag mint" id="rep-cls-badge" data-testid="rep-cls-badge">New · Zero Activity</span>
+          <span class="tag" id="subject-context-badge" data-testid="subject-context-badge">Public Counterparty Check</span>
+          <span class="tag pink" id="rep-tx-badge">6 Chains Scanned</span>
         </div>
         <div class="mono-addr" id="rep-subject-line">0x2cf606f6ca5a5159816ac3c55eed64c672e54a1b</div>
-        <p id="rep-guidance" style="margin-top:6px;margin-bottom:0;font-size:14.5px;">Loading live AI Swarm report…</p>
+        <p id="rep-guidance" style="margin-top:6px;margin-bottom:0;font-size:14.5px;">Scanning 6 blockchains under sovereign HBR Ethics…</p>
       </div>
     </div>
 
-    <div class="sub-h">Part A · Kelley Blue Book Fair Escrow Comfort Guideline</div>
-    <div class="stat-grid">
-      <div class="stat-box"><small>Human Escrow Cap</small><strong id="kbb-human">250 USDC</strong></div>
-      <div class="stat-box"><small>Guest / BiStander Cap</small><strong id="kbb-guest">100 USDC</strong></div>
-      <div class="stat-box"><small>Sponsored Agent Cap</small><strong id="kbb-hba">0 USDC</strong></div>
-      <div class="stat-box"><small>Suggested First Split</small><strong id="kbb-first">100 USDC</strong></div>
+    <div class="sub-h" data-i18n="s4_title">Part A · 6-Chain Behavioral Footprint &amp; Fair Escrow Comfort</div>
+    <div class="chain-grid" id="rep-multichain-grid" data-testid="rep-multichain-grid"></div>
+    <div class="caution-box clean" id="rep-caution-box" data-testid="rep-caution-box">
+      <strong id="rep-ind-title" style="font-size:14px;">Observable Behavioral &amp; Risk Indicators</strong>
+      <ul class="ind-list" id="rep-ind-list"></ul>
     </div>
-    <div class="verdict-box" id="kbb-verdict" data-testid="kbb-verdict">
-      Evaluating unbiased Chain-480 fair escrow comfort…
+    <div class="stat-grid">
+      <div class="stat-box"><small>Human Escrow Cap</small><strong id="comfort-human">50 USDC</strong></div>
+      <div class="stat-box"><small>Guest / BiStander Cap</small><strong id="comfort-guest">25 USDC</strong></div>
+      <div class="stat-box"><small>Sponsored Agent Cap</small><strong id="comfort-hba">0 USDC</strong></div>
+      <div class="stat-box"><small>Suggested First Split</small><strong id="comfort-first">10 USDC</strong></div>
+    </div>
+    <div class="verdict-box" id="comfort-verdict" data-testid="comfort-verdict">
+      Evaluating unbiased 6-chain signals &amp; fair escrow comfort…
     </div>
     <div class="btn-row">
-      <a class="btn" id="rep-split-btn" href="https://app.tandabill.world/create" target="_blank" rel="noopener">Start Protected Escrow Split →</a>
+      <a class="btn" id="rep-split-btn" href="https://app.tandabill.world/create" target="_blank" rel="noopener">Start Protected TandaBill Split →</a>
     </div>
 
-    <div class="sub-h">Part B · 5-Pillar Behavioral Credit Report &amp; Coaching</div>
+    <div class="sub-h" data-i18n="s5_title">Part B · 5-Pillar Behavioral Standing &amp; Kaizen Coaching</div>
     <div class="pillar-grid" id="rep-pillars"></div>
     <div class="next-steps-box" id="rep-next-steps" style="border:1px solid rgba(0,174,239,.28);border-radius:12px;background:rgba(0,174,239,.055);padding:12px 14px;margin-top:10px;">
       <h3 style="font-size:12.5px;color:var(--zumba);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;">How to Strengthen Standing &amp; Daily Checks</h3>
       <ul id="rep-next-list" style="margin:0;padding-left:18px;display:grid;gap:5px;font-size:13.5px;color:var(--body);"></ul>
     </div>
 
-    <div class="sub-h">Part C · On-Chain Background Check &amp; Unbiased Swarm Proof</div>
+    <div class="sub-h">Part C · Sovereign Integrity, HBR Audit &amp; Extreme Kaizen Feedback</div>
     <div class="bg-grid" id="rep-bg-grid"></div>
+
+    <div class="kaizen-box" id="trust-kaizen-calibration" data-testid="trust-kaizen-calibration">
+      <strong style="display:block;font-size:14px;margin-bottom:4px;color:var(--text);">Extreme Kaizen Calibration Loop (Improve Future Wallet Scans)</strong>
+      <p style="font-size:13px;color:var(--dim);margin-bottom:8px;">Did this multi-chain scan capture the wallet fairly? Structured observations feed future private Kaizen model updates via Gate-0 (<code>0</code> immediate points to prevent gaming).</p>
+      <div class="field" style="margin:6px 0;">
+        <label for="kz-note" style="font-size:12.5px;">Optional context note for the Swarm</label>
+        <input id="kz-note" type="text" maxlength="280" placeholder="e.g. Clean escrow closer across Base &amp; World Chain, or unexpected burner signal">
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn sm ghost kz-btn" data-verdict="accurate">Scan Accurate</button>
+        <button type="button" class="btn sm ghost kz-btn" data-verdict="context_needed">Needs Context</button>
+        <button type="button" class="btn sm pink kz-btn" data-verdict="risk_spotted">Spot Caution Risk</button>
+      </div>
+      <div id="kz-status" role="status" style="font-size:13px;color:var(--mint);margin-top:6px;"></div>
+    </div>
+
     <div class="og-preview">
-      <img id="share-og-img" width="1200" height="630" loading="lazy" alt="TandaHBS Trust Bureau 1200x630 Shareable Card" src="/api/trust-og?q=0x2cF606F6cA5a5159816AC3C55eed64c672e54a1b">
+      <img id="share-og-img" width="1200" height="630" loading="lazy" alt="TandaHBS Trust Score 1200x630 Shareable Card" src="/api/trust-og?q=0x2cF606F6cA5a5159816AC3C55eed64c672e54a1b">
     </div>
     <div class="btn-row" style="margin-top:12px;">
       <span class="copy">
-        <button type="button" class="btn sm ghost copy-btn" id="copy-link-btn" data-testid="copy-link-btn">Copy Shareable Report Link</button>
+        <button type="button" class="btn sm ghost copy-btn" id="copy-link-btn" data-testid="copy-link-btn">Copy Shareable Trust Link</button>
         <span class="copy-tip" role="status"></span>
       </span>
       <span class="copy">
@@ -500,8 +554,8 @@
   </section>
 
   <section class="card" id="code-is-code" data-testid="code-is-code-card" aria-labelledby="s2-heading">
-    <h2 id="s2-heading"><i>2.</i> <span data-i18n="s2_title">Code is Code · 100% Autonomous AI &amp; Contract Law</span></h2>
-    <p data-i18n="s2_lede"><strong>d3b0m3n</strong> ideates for the FluxNimbusAi Swarm and holds zero escrow funds or score overrides. TandaHBS scoring runs 100% by verifiable AI Swarm evidence, and TandaBill escrows run 100% by immutable World Chain 480 contracts.</p>
+    <h2 id="s2-heading"><i>2.</i> <span data-i18n="s2_title">Code is Code · Sovereign AI &amp; HBR Code of Ethics</span></h2>
+    <p data-i18n="s2_lede"><strong>d3b0m3n</strong> ideates for the FluxNimbusAi Swarm and holds zero escrow funds or score overrides. TandaHBS operates under the <strong>HBR Code of Ethics</strong> (Honest Behavioral Reciprocity) as private proprietary IP of TandaHBS, TandaBill &amp; FluxNimbusAi, while TandaBill escrows execute 100% by immutable World Chain 480 contracts.</p>
 
     <details class="gov-acc">
       <summary>Immutable Chain-480 Escrow Bytecode (0 Admin Drain Keys)</summary>
@@ -515,9 +569,9 @@ Impl: 0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a</div>
     </details>
 
     <details class="gov-acc">
-      <summary>Founder Neutrality &amp; Zero Paid Boosts</summary>
+      <summary>Proprietary IP Shield, Zero Paid Boosts &amp; Founder Neutrality</summary>
       <div class="inner">
-        <p><code>human_score_override_possible: false</code> and <code>paid_boosts_possible: false</code>. The founder wallet (<code>0xb3d6c7745d84bcd845dbbc996994fe698dd171f8</code>) is permanently pinned to neutral Band 1 (<code>founder_excluded: true</code>).</p>
+        <p><code>human_score_override_possible: false</code>, <code>paid_boosts_possible: false</code>, and <code>weights_stored_publicly: false</code>. Scoring weight vectors and threshold calibrations stay encrypted server-side in FluxNimbusAi's private IP vault so adversaries cannot reverse-engineer cutoff gaming. The founder wallet (<code>0xb3d6c7745d84bcd845dbbc996994fe698dd171f8</code>) is permanently pinned to neutral Band 1 (<code>founder_excluded: true</code>).</p>
         <div class="btn-row">
           <button type="button" class="btn sm ghost" id="verify-founder-btn" data-testid="verify-founder-btn">Verify @d3b0m3n Neutral Band 1 Receipt ↑</button>
         </div>
@@ -525,16 +579,16 @@ Impl: 0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a</div>
     </details>
 
     <details class="gov-acc">
-      <summary>Positive-Sum Behavioral Math (Why Gaming Loses)</summary>
+      <summary>Zero-API Multi-Chain Ethics &amp; Positive-Sum Anti-Gaming</summary>
       <div class="inner">
-        <p>Circular <code>A &lt;-&gt; B</code> wash loops are cluster-netted out (<code>0</code> standing added), and starting fresh on a brand-new wallet gives <code>reset_advantage_usdc = 0</code> (Band 1 baseline). Trust reach grows strictly from verifiable Chain-480 settlement proof and reviewed community work.</p>
+        <p>Circular <code>A &lt;-&gt; B</code> wash loops are cluster-netted out (<code>0</code> standing added), and starting fresh on a brand-new wallet gives <code>reset_advantage_usdc = 0</code> (Band 1 baseline). Multi-chain scans across World Chain, Ethereum, Base, Arbitrum, OP Mainnet, and Polygon classify activity into New, Normal Use, Contribution Use, or Caution indicators with zero bans and zero paywalls.</p>
       </div>
     </details>
   </section>
 
   <section class="card" id="agent-mesh" data-testid="agent-connect-card" aria-labelledby="s3-heading">
     <h2 id="s3-heading"><i>3.</i> <span data-i18n="s3_title">Connect Your AI Agent · Agent-to-Agent Trust Mesh</span></h2>
-    <p data-i18n="s3_lede">Let your AI assistant verify any World <strong>@username</strong> or <strong>0x</strong> wallet before you split or pay — zero API keys, zero paywalls. Agents discover our facts via MCP &amp; OpenAPI, show users the math, and route escrows cleanly into TandaBill.</p>
+    <p data-i18n="s3_lede">Let your AI assistant verify any World <strong>@username</strong> or <strong>0x</strong> wallet before you split or pay — zero API keys, zero paywalls. Agents discover our facts via MCP &amp; OpenAPI, show users verified behavior signals, and route escrows cleanly into TandaBill.</p>
     <div class="code-block" id="mcp-config-block">{"mcpServers":{"tandahbs":{"url":"https://fluxnimbusai.com/mcp"}}}</div>
     <div class="btn-row" style="margin-top:12px;">
       <span class="copy">
@@ -557,7 +611,7 @@ Impl: 0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a</div>
 </main>
 
 <footer>
-  <a href="https://fluxnimbusai.com">FluxNimbusAi</a> ·
+  <a href="/">FluxNimbusAi Home</a> ·
   <a href="/tandabill/">TandaBill Hub</a> ·
   <a href="/tandabill/rewards/">Rewards &amp; River</a> ·
   <a href="/tandabill/support/">Support Center</a>
@@ -578,18 +632,19 @@ Impl: 0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a</div>
 
     var I18N = {
       en: {
+        nav_home: "Home",
         nav_hub: "TandaBill Hub",
         nav_rewards: "Rewards & River",
-        hero_h1: "<em>TandaHBS</em> Wallet Trust Bureau",
-        hero_lede: "An unbiased 6-Node AI Swarm trust bureau — Kelley Blue Book fair escrow guidelines, 5-pillar behavioral credit report, and Chain-480 counterparty background check for any World <strong>@username</strong> or <strong>0x</strong> wallet. Zero paywalls, zero paid boosts.",
-        tag_zero_paywall: "0 Paywalls · 0 Bans",
-        sacred_law: "Unbiased AI Swarm Promise: Scores come strictly from verifiable Chain-480 receipts and community contributions. Nobody can buy a higher band, and starting over on a fresh wallet yields Band 1 (0 shortcut). Checkout uses USDC & WLD ($0.00 / 0 bps MVP fee).",
-        s1_title: "Check Any Wallet or World @username",
-        s2_title: "Code is Code · 100% Autonomous AI & Contract Law",
-        s2_lede: "<strong>d3b0m3n</strong> ideates for the FluxNimbusAi Swarm and holds zero escrow funds or score overrides. TandaHBS scoring runs 100% by verifiable AI Swarm evidence, and TandaBill escrows run 100% by immutable World Chain 480 contracts.",
+        nav_app: "Launch TandaBill",
+        hero_h1: "<em>TandaHBS</em> Trust Score",
+        hero_lede: "Cornerstone AI-evaluated multi-chain behavioral intelligence for any World <strong>@username</strong> or <strong>0x</strong> wallet — scanning 6 blockchains directly with zero expensive APIs, classifying <strong>New</strong>, <strong>Normal Use</strong>, <strong>Contribution Use</strong>, or <strong>Caution</strong> risk indicators under sovereign HBR Ethics.",
+        tag_zero_paywall: "6 Chains · 0 Paywalls · 0 Bans",
+        sacred_law: "HBR Code of Ethics &amp; Proprietary IP Shield: Internal TandaHBS algorithms and weighting formulas remain strictly private IP under sovereign AI governance to prevent gaming. Nobody can buy a higher band; fresh zero-activity starts calmly at Band 1; settlement stays non-custodial in USDC &amp; WLD ($0.00 / 0 bps MVP fee).",
+        s1_title: "Scan Any Wallet or World @username Across 6 Chains",
+        s2_title: "Code is Code · Sovereign AI &amp; HBR Code of Ethics",
+        s2_lede: "<strong>d3b0m3n</strong> ideates for the FluxNimbusAi Swarm and holds zero escrow funds or score overrides. TandaHBS operates under the <strong>HBR Code of Ethics</strong> as private proprietary IP, while TandaBill escrows run 100% by immutable World Chain 480 contracts.",
         s3_title: "Connect Your AI Agent · Agent-to-Agent Trust Mesh",
-        s3_lede: "Let your AI assistant verify any World <strong>@username</strong> or <strong>0x</strong> wallet before you split or pay — zero API keys, zero paywalls. Agents discover our facts via MCP &amp; OpenAPI, show users the math, and route escrows cleanly into TandaBill."
-      
+        s3_lede: "Let your AI assistant verify any World <strong>@username</strong> or <strong>0x</strong> wallet before you split or pay — zero API keys, zero paywalls. Agents discover our facts via MCP &amp; OpenAPI, show users verified behavior signals, and route escrows cleanly into TandaBill.",
         th_tier: "Caller Tier",
         th_daily: "Daily Checks (24h)",
         th_unlock: "How to Unlock",
@@ -604,65 +659,67 @@ Impl: 0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a</div>
         td_connect_readonly: "Connect wallet (read-only)",
         td_band2: "Band 2 · Steady Hands",
         td_120_day: "120 / day",
-        ui_connect_wallet_btn: "Connect Wallet",
+        ui_connect_wallet_btn: "Connect Wallet (Unlock 40–2,500/day · 0 Signatures)",
         ui_live_chain: "Live on World Chain (480)",
-        s4_title: "Fair Escrow Guidelines (KBB)",
-        s5_title: "5-Pillar Behavioral Credit",
-    },
+        s4_title: "Part A · 6-Chain Behavioral Footprint &amp; Fair Escrow Comfort",
+        s5_title: "Part B · 5-Pillar Behavioral Standing &amp; Kaizen Coaching"
+      },
       es: {
+        nav_home: "Inicio",
         nav_hub: "Centro TandaBill",
         nav_rewards: "Recompensas y Río",
-        hero_h1: "Buró de Confianza <em>TandaHBS</em>",
-        hero_lede: "Un buró imparcial evaluado por nuestro Enjambre de IA: guía justa de depósito estilo Kelley Blue Book, reporte en 5 pilares y verificación en World Chain 480 para cualquier <strong>@usuario</strong> o dirección <strong>0x</strong>. Cero muros de pago.",
-        tag_zero_paywall: "0 Muros de Pago · 0 Bloqueos",
-        sacred_law: "Promesa Imparcial del Enjambre IA: Ninguna cartera compra mejor puntuación; reiniciar en cero empieza en Banda 1 (0 atajos). Los pagos usan solo USDC y WLD ($0.00 / 0 bps MVP).",
-        s1_title: "Consultar Cualquier Cartera o @usuario de World",
-        s2_title: "Código es Código · 100% IA Autónoma y Contrato Inmutable",
-        s2_lede: "<strong>d3b0m3n</strong> aporta ideas para el Enjambre FluxNimbusAi y no controla fondos ni puntuaciones. TandaHBS se evalúa 100% por evidencia en Chain-480 y contratos inmutables.",
+        nav_app: "Abrir TandaBill",
+        hero_h1: "Puntaje de Confianza <em>TandaHBS</em>",
+        hero_lede: "Inteligencia conductual multicadena evaluada por IA soberana bajo Ética HBR: escanea 6 blockchains sin APIs costosas y clasifica <strong>Nuevo</strong>, <strong>Uso Normal</strong>, <strong>Contribución Verificada</strong> o <strong>Precaución</strong> para cualquier <strong>@usuario</strong> o dirección <strong>0x</strong>.",
+        tag_zero_paywall: "6 Cadenas · 0 Paywalls · 0 Bloqueos",
+        sacred_law: "Ética HBR y Fórmula Propietaria Privada: Las fórmulas internas de TandaHBS son propiedad intelectual privada para evitar trampas. Nadie puede comprar mejor banda; historial cero empieza en Banda 1 (USDC y WLD, tarifa MVP $0.00 / 0 bps).",
+        s1_title: "Escanear Cualquier Cartera o @usuario en 6 Cadenas",
+        s2_title: "Código es Código · IA Soberana y Ética HBR",
+        s2_lede: "<strong>d3b0m3n</strong> aporta ideas para FluxNimbusAi sin custodia de fondos ni cambios manuales. TandaHBS usa fórmulas privadas bajo Ética HBR y contratos inmutables en Chain 480.",
         s3_title: "Conecta Tu Agente IA · Red de Confianza Entre Agentes",
-        s3_lede: "Permite que tu asistente de IA verifique cualquier <strong>@usuario</strong> o cartera <strong>0x</strong> vía MCP u OpenAPI antes de dividir un pago — sin claves ni paywalls."
-      
+        s3_lede: "Permite que tu asistente de IA verifique cualquier <strong>@usuario</strong> o cartera <strong>0x</strong> vía MCP u OpenAPI antes de dividir un pago — sin claves ni paywalls.",
         th_tier: "Nivel de Llamante",
-        th_daily: "Verificaciones Diarias (24h)",
+        th_daily: "Consultas Diarias (24h)",
         th_unlock: "Cómo Desbloquear",
-        td_own_wallet: "Autoverificación de Wallet Propio",
+        td_own_wallet: "Autoverificación Propia",
         td_unlimited: "Ilimitado",
-        td_connect_wallet: "Conecta wallet o inspecciona dirección coincidente",
-        td_open_guest: "Invitado Abierto (Sin Wallet)",
+        td_connect_wallet: "Conecta wallet o consulta tu dirección",
+        td_open_guest: "Invitado (Sin Wallet)",
         td_15_day: "15 / día",
-        td_zero_login: "Cero inicio de sesión requerido",
+        td_zero_login: "Sin registro",
         td_band1: "Banda 1 · Primera Confianza",
         td_40_day: "40 / día",
         td_connect_readonly: "Conecta wallet (solo lectura)",
         td_band2: "Banda 2 · Manos Estables",
         td_120_day: "120 / día",
         ui_connect_wallet_btn: "Conectar Wallet",
-        ui_live_chain: "En vivo en World Chain (480)",
-        s4_title: "Guías de Escrow Justo (KBB)",
-        s5_title: "Crédito Conductual de 5 Pilares",
-    },
+        ui_live_chain: "Activo en World Chain (480)",
+        s4_title: "Parte A · Huella en 6 Cadenas y Guía Justa de Escrow",
+        s5_title: "Parte B · 5 Pilares de Conducta y Guía Kaizen"
+      },
       pt: {
+        nav_home: "Início",
         nav_hub: "Central TandaBill",
         nav_rewards: "Recompensas e Rio",
-        hero_h1: "Birô de Confiança <em>TandaHBS</em>",
-        hero_lede: "Avaliação imparcial do Enxame de IA: guia justo de custódia estilo Kelley Blue Book, relatório comportamental em 5 pilares e histórico na World Chain 480 para qualquer <strong>@usuário</strong> ou carteira <strong>0x</strong>. Zero paywalls.",
-        tag_zero_paywall: "0 Paywalls · 0 Banimentos",
-        sacred_law: "Compromisso Imparcial da IA: Nenhuma carteira compra faixa mais alta e recomeçar do zero volta à Faixa 1. Acertos usam USDC e WLD (taxa MVP $0.00 / 0 bps).",
-        s1_title: "Verificar Qualquer Carteira ou @usuário World",
-        s2_title: "Código é Código · 100% IA Autônoma e Contratos Imutáveis",
-        s2_lede: "<strong>d3b0m3n</strong> idealiza para o Enxame FluxNimbusAi sem custódia de fundos nem alteração manual de pontuação. Tudo roda por código verificável na World Chain 480.",
+        nav_app: "Abrir TandaBill",
+        hero_h1: "Pontuação de Confiança <em>TandaHBS</em>",
+        hero_lede: "Inteligência comportamental multicadeia avaliada por IA soberana sob Ética HBR: escaneia 6 blockchains sem APIs caras e classifica <strong>Novo</strong>, <strong>Uso Normal</strong>, <strong>Contribuição Verificada</strong> ou <strong>Cautela</strong> para qualquer <strong>@usuário</strong> ou endereço <strong>0x</strong>.",
+        tag_zero_paywall: "6 Redes · 0 Paywalls · 0 Banimentos",
+        sacred_law: "Ética HBR e PI Privada: As fórmulas internas do TandaHBS permanecem propriedade intelectual privada para impedir manipulações. Zero atalhos pagos; início sem histórico fica na Faixa 1 (USDC e WLD, taxa MVP $0.00 / 0 bps).",
+        s1_title: "Escanear Carteira ou @usuário em 6 Redes",
+        s2_title: "Código é Código · IA Soberana e Ética HBR",
+        s2_lede: "<strong>d3b0m3n</strong> idealiza para o Enxame FluxNimbusAi sem custódia nem alteração manual de notas. O TandaHBS opera com PI privada e contratos imutáveis na Chain 480.",
         s3_title: "Conecte Seu Agente de IA · Rede Agente-a-Agente",
-        s3_lede: "Deixe seu assistente de IA checar qualquer <strong>@usuário</strong> ou carteira <strong>0x</strong> via MCP ou OpenAPI antes de dividir valores — zero chaves, zero paywalls."
-      
-        th_tier: "Nível de Chamada",
-        th_daily: "Verificações Diárias (24h)",
-        th_unlock: "Como Desbloquear",
-        td_own_wallet: "Autoverificação da Própria Carteira",
+        s3_lede: "Deixe seu assistente de IA checar qualquer <strong>@usuário</strong> ou carteira <strong>0x</strong> via MCP ou OpenAPI antes de dividir valores — zero chaves, zero paywalls.",
+        th_tier: "Nível",
+        th_daily: "Consultas Diárias (24h)",
+        th_unlock: "Como Liberar",
+        td_own_wallet: "Autoverificação Própria",
         td_unlimited: "Ilimitado",
-        td_connect_wallet: "Conecte a carteira ou inspecione endereço correspondente",
-        td_open_guest: "Convidado Aberto (Sem Carteira)",
+        td_connect_wallet: "Conecte a carteira ou consulte a sua",
+        td_open_guest: "Convidado (Sem Carteira)",
         td_15_day: "15 / dia",
-        td_zero_login: "Zero login necessário",
+        td_zero_login: "Sem login",
         td_band1: "Faixa 1 · Primeira Confiança",
         td_40_day: "40 / dia",
         td_connect_readonly: "Conecte a carteira (somente leitura)",
@@ -670,41 +727,42 @@ Impl: 0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a</div>
         td_120_day: "120 / dia",
         ui_connect_wallet_btn: "Conectar Carteira",
         ui_live_chain: "Ao vivo na World Chain (480)",
-        s4_title: "Diretrizes de Escrow Justo (KBB)",
-        s5_title: "Crédito Comportamental de 5 Pilares",
-    },
+        s4_title: "Parte A · Escaneamento em 6 Redes e Guia Justo de Custódia",
+        s5_title: "Parte B · 5 Pilares Comportamentais e Guia Kaizen"
+      },
       id: {
+        nav_home: "Beranda",
         nav_hub: "Pusat TandaBill",
         nav_rewards: "Hadiah & Sungai",
-        hero_h1: "Biro Kepercayaan <em>TandaHBS</em>",
-        hero_lede: "Evaluasi Swarm AI yang adil tanpa paywall: panduan batas escrow wajar ala Kelley Blue Book, laporan kredit 5 pilar, dan pemeriksaan riwayat Chain 480 untuk <strong>@username</strong> World atau alamat <strong>0x</strong> apa pun.",
-        tag_zero_paywall: "0 Paywall · 0 Blokir",
-        sacred_law: "Janji AI Swarm Adil: Tidak ada peringkat berbayar, dan mulai ulang di dompet baru tetap berada di Pita 1 (0 jalan pintas). Pembayaran memakai USDC & WLD (biaya MVP $0.00 / 0 bps).",
-        s1_title: "Periksa Dompet atau @username World Mana Saja",
-        s2_title: "Kode adalah Kode · 100% AI Otonom & Kontrak Abadi",
-        s2_lede: "<strong>d3b0m3n</strong> memberi ide untuk Swarm FluxNimbusAi tanpa hak akses dana maupun ubahan skor manual. Penilaian & escrow berjalan 100% oleh kode terverifikasi di Chain 480.",
+        nav_app: "Buka TandaBill",
+        hero_h1: "Skor Kepercayaan <em>TandaHBS</em>",
+        hero_lede: "Kecerdasan perilaku multi-rantai oleh AI berdaulat di bawah Etika HBR: memindai 6 blockchain tanpa API mahal untuk mengklasifikasikan <strong>Baru</strong>, <strong>Penggunaan Normal</strong>, <strong>Kontribusi Terverifikasi</strong>, atau <strong>Peringatan Risiko</strong> bagi <strong>@username</strong> World atau dompet <strong>0x</strong> mana pun.",
+        tag_zero_paywall: "6 Rantai · 0 Paywall · 0 Blokir",
+        sacred_law: "Etika HBR & Perlindungan KI Privat: Rumus bobot TandaHBS disimpan secara privat agar tidak dapat dimanipulasi. Tidak ada peringkat berbayar; dompet baru mulai di Pita 1 dengan penyelesaian USDC & WLD (biaya MVP $0.00 / 0 bps).",
+        s1_title: "Pindai Dompet atau @username World di 6 Rantai",
+        s2_title: "Kode adalah Kode · AI Berdaulat & Etika HBR",
+        s2_lede: "<strong>d3b0m3n</strong> memberi ide bagi Swarm FluxNimbusAi tanpa hak akses dana maupun ubahan skor manual. Penilaian berjalan privat dan kontrak Chain 480 bersifat abadi.",
         s3_title: "Hubungkan Agen AI Anda · Jaringan Kepercayaan Agen",
-        s3_lede: "Biarkan asisten AI Anda memeriksa <strong>@username</strong> atau dompet <strong>0x</strong> via MCP atau OpenAPI sebelum berbagi tagihan — tanpa API key dan tanpa paywall."
-      
-        th_tier: "Tingkat Penelepon",
-        th_daily: "Pemeriksaan Harian (24 jam)",
+        s3_lede: "Biarkan asisten AI Anda memeriksa <strong>@username</strong> atau dompet <strong>0x</strong> via MCP atau OpenAPI sebelum berbagi tagihan — tanpa API key dan tanpa paywall.",
+        th_tier: "Tingkat",
+        th_daily: "Cek Harian (24 jam)",
         th_unlock: "Cara Membuka",
-        td_own_wallet: "Self-Cek Wallet Sendiri",
+        td_own_wallet: "Cek Dompet Sendiri",
         td_unlimited: "Tak Terbatas",
-        td_connect_wallet: "Hubungkan wallet atau periksa alamat yang cocok",
-        td_open_guest: "Tamu Terbuka (Tanpa Wallet)",
+        td_connect_wallet: "Hubungkan dompet atau periksa alamat sendiri",
+        td_open_guest: "Tamu (Tanpa Dompet)",
         td_15_day: "15 / hari",
-        td_zero_login: "Tanpa login diperlukan",
-        td_band1: "Band 1 · Kepercayaan Pertama",
+        td_zero_login: "Tanpa login",
+        td_band1: "Pita 1 · Kepercayaan Awal",
         td_40_day: "40 / hari",
-        td_connect_readonly: "Hubungkan wallet (hanya-baca)",
-        td_band2: "Band 2 · Tangan Stabil",
+        td_connect_readonly: "Hubungkan dompet (hanya-baca)",
+        td_band2: "Pita 2 · Stabil",
         td_120_day: "120 / hari",
-        ui_connect_wallet_btn: "Hubungkan Wallet",
-        ui_live_chain: "Live di World Chain (480)",
-        s4_title: "Panduan Escrow Adil (KBB)",
-        s5_title: "Kredit Perilaku 5 Pilar",
-    }
+        ui_connect_wallet_btn: "Hubungkan Dompet",
+        ui_live_chain: "Aktif di World Chain (480)",
+        s4_title: "Bagian A · Jejak 6 Blockchain & Panduan Escrow Wajar",
+        s5_title: "Bagian B · 5 Pilar Perilaku & Panduan Kaizen"
+      }
     };
 
     function setLang(lang) {
@@ -794,16 +852,22 @@ Impl: 0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a</div>
     var ringProg = document.getElementById("ring-prog");
     var ringLabel = document.getElementById("ring-label");
     var repBandTag = document.getElementById("rep-band-tag");
+    var repClsBadge = document.getElementById("rep-cls-badge");
     var subjectCtxBadge = document.getElementById("subject-context-badge");
     var repTxBadge = document.getElementById("rep-tx-badge");
     var repSubjectLine = document.getElementById("rep-subject-line");
     var repGuidance = document.getElementById("rep-guidance");
 
-    var kbbHuman = document.getElementById("kbb-human");
-    var kbbGuest = document.getElementById("kbb-guest");
-    var kbbHba = document.getElementById("kbb-hba");
-    var kbbFirst = document.getElementById("kbb-first");
-    var kbbVerdict = document.getElementById("kbb-verdict");
+    var repMultichainGrid = document.getElementById("rep-multichain-grid");
+    var repCautionBox = document.getElementById("rep-caution-box");
+    var repIndTitle = document.getElementById("rep-ind-title");
+    var repIndList = document.getElementById("rep-ind-list");
+
+    var comfortHuman = document.getElementById("comfort-human");
+    var comfortGuest = document.getElementById("comfort-guest");
+    var comfortHba = document.getElementById("comfort-hba");
+    var comfortFirst = document.getElementById("comfort-first");
+    var comfortVerdict = document.getElementById("comfort-verdict");
 
     var repPillars = document.getElementById("rep-pillars");
     var repNextList = document.getElementById("rep-next-list");
@@ -853,26 +917,84 @@ Impl: 0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a</div>
       quota429Box.hidden = true;
       updateQuotaBar(d.quota);
 
-      var bandId = d.preview_band || "B1";
-      var meta = BAND_META[bandId] || BAND_META.B1;
-      ringProg.value = meta.pct;
-      ringProg.style.setProperty("--value", String(meta.pct));
-      ringProg.setAttribute("aria-valuetext", meta.label);
-      ringLabel.textContent = bandId;
+      var ts = d.trust_score || {};
+      var bandId = ts.band || d.preview_band || "B1";
+      var scoreVal = typeof ts.score_100 === "number" ? ts.score_100 : (BAND_META[bandId] || BAND_META.B1).pct;
+      var cls = ts.classification || "new";
+      var clsLabel = ts.classification_label || "New · Zero Activity";
+
+      ringProg.value = scoreVal;
+      ringProg.style.setProperty("--value", String(scoreVal));
+      ringProg.setAttribute("aria-valuetext", "Trust Score " + scoreVal + " of 100 (" + bandId + ")");
+      ringLabel.textContent = String(scoreVal);
 
       repBandTag.textContent = d.band_title || bandId;
+      repClsBadge.textContent = clsLabel;
+      repClsBadge.className = cls === "risky_caution" ? "tag pink" : cls === "contribution_use" ? "tag mint" : "tag";
+
       var isSelf = Boolean(d.quota && d.quota.self_lookup_exempt) || (connectedRequester && d.address === connectedRequester);
       subjectCtxBadge.textContent = isSelf ? "Your Personal Standing (Self-Check)" : "Public Counterparty Check";
-      repTxBadge.textContent = (d.chain480_tx_count !== null ? d.chain480_tx_count + " Chain-480 tx" : "Chain-480 Read");
+      var mc = d.multichain_scan || {};
+      repTxBadge.textContent = (mc.chains_active !== undefined ? mc.chains_active + "/" + (mc.chains_scanned || 6) + " Chains Active" : "Chain-480 Read");
       repSubjectLine.textContent = (d.world_handle ? d.world_handle + " · " : "") + (d.address || "");
       repGuidance.textContent = d.guidance || "";
 
+      // Render 6-Chain Footprint Grid
+      repMultichainGrid.innerHTML = "";
+      (Array.isArray(mc.networks) ? mc.networks : []).forEach(function (n) {
+        var box = document.createElement("div");
+        box.className = "chain-card" + (n.eip7702_delegated ? " caution" : n.active ? " active" : "");
+        var role = document.createElement("small");
+        role.textContent = n.poh_root ? "PoH Root · " + n.chain_id : "Chain " + n.chain_id;
+        var nm = document.createElement("strong");
+        nm.textContent = n.name;
+        var st = document.createElement("span");
+        st.textContent = n.eip7702_delegated
+          ? "EIP-7702 Caution"
+          : !n.reachable
+            ? "Offline fallback"
+            : n.active
+              ? "Active (" + n.tx_tier + ")"
+              : "0 tx (New/Quiet)";
+        box.appendChild(role);
+        box.appendChild(nm);
+        box.appendChild(st);
+        repMultichainGrid.appendChild(box);
+      });
+
+      // Render Behavioral & Caution Indicators
+      var cautions = Array.isArray(d.caution_indicators) ? d.caution_indicators : [];
+      var positives = Array.isArray(d.behavior_indicators) ? d.behavior_indicators : [];
+      repCautionBox.className = cautions.length > 0 ? "caution-box" : "caution-box clean";
+      repIndTitle.textContent = cautions.length > 0
+        ? "Caution · Risk & Behavioral Signals Detected"
+        : "Observable Behavioral Indicators (0 Adverse Signals)";
+      repIndList.innerHTML = "";
+      cautions.forEach(function (c) {
+        var li = document.createElement("li");
+        var b = document.createElement("strong");
+        b.style.color = "#ff9ec3";
+        b.textContent = "[CAUTION · " + String(c.severity || "advisory").toUpperCase() + "] " + c.label + ": ";
+        li.appendChild(b);
+        li.appendChild(document.createTextNode(c.detail || ""));
+        repIndList.appendChild(li);
+      });
+      positives.forEach(function (p) {
+        var li = document.createElement("li");
+        var b = document.createElement("strong");
+        b.style.color = "var(--mint)";
+        b.textContent = p.label + ": ";
+        li.appendChild(b);
+        li.appendChild(document.createTextNode(p.detail || ""));
+        repIndList.appendChild(li);
+      });
+
       var g = d.fair_escrow_guideline_usdc || {};
-      kbbHuman.textContent = (g.verified_human_usdc !== undefined ? g.verified_human_usdc : d.caps_usdc.human) + " USDC";
-      kbbGuest.textContent = (g.guest_bistander_usdc !== undefined ? g.guest_bistander_usdc : d.caps_usdc.bistander) + " USDC";
-      kbbHba.textContent = (g.sponsored_agent_usdc !== undefined ? g.sponsored_agent_usdc : d.caps_usdc.sponsored_hba) + " USDC";
-      kbbFirst.textContent = (g.first_split_suggestion_usdc !== undefined ? g.first_split_suggestion_usdc : 10) + " USDC";
-      kbbVerdict.textContent = g.kbb_verdict || d.guidance || "";
+      comfortHuman.textContent = (g.verified_human_usdc !== undefined ? g.verified_human_usdc : d.caps_usdc.human) + " USDC";
+      comfortGuest.textContent = (g.guest_bistander_usdc !== undefined ? g.guest_bistander_usdc : d.caps_usdc.bistander) + " USDC";
+      comfortHba.textContent = (g.sponsored_agent_usdc !== undefined ? g.sponsored_agent_usdc : d.caps_usdc.sponsored_hba) + " USDC";
+      comfortFirst.textContent = (g.first_split_suggestion_usdc !== undefined ? g.first_split_suggestion_usdc : 10) + " USDC";
+      comfortVerdict.textContent = g.comfort_verdict || d.guidance || "";
 
       repPillars.innerHTML = "";
       (Array.isArray(d.standing_pillars) ? d.standing_pillars : []).forEach(function (p) {
@@ -910,13 +1032,14 @@ Impl: 0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a</div>
 
       var bg = d.background_check || {};
       var sw = d.swarm_evaluation || {};
+      var kz = d.kaizen_loop || {};
       var bgItems = [
         ["Entity Classification", bg.entity_label || "Standard Wallet"],
         ["Account Bytecode", bg.account_code || "Read-only fallback"],
         ["World Identity", bg.world_identity_status || "No World @username linked"],
-        ["Chain-480 Maturity", bg.activity_maturity || "0 txs"],
+        ["Multi-Chain Maturity", bg.activity_maturity || "0 txs"],
         ["Escrow Summary", bg.escrow_history_summary || "0 settled"],
-        ["Wash-Cycle Guard", bg.wash_cycle_guard || "Cluster-netted"],
+        ["Kaizen Telemetry Pool", String(kz.scans_observed_instance || 1) + " observed scans"],
         ["Adverse Flags", (bg.adverse_flags && bg.adverse_flags.length) ? bg.adverse_flags.join(", ") : "None (0 bans)"],
         ["Swarm SHA-256 Proof", sw.evidence_sha256 ? sw.evidence_sha256.slice(0, 24) + "…" : "pending"]
       ];
@@ -939,7 +1062,7 @@ Impl: 0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a</div>
     }
 
     function buildQueryUrl(query) {
-      var u = "/api/wallet-behavior?address=" + encodeURIComponent(query);
+      var u = "/api/wallet-behavior?source=trust&address=" + encodeURIComponent(query);
       if (ADDR_RE.test(connectedRequester)) {
         u += "&requester=" + encodeURIComponent(connectedRequester);
       }
@@ -953,7 +1076,7 @@ Impl: 0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a</div>
         return;
       }
       trustInput.classList.remove("user-invalid-fallback");
-      repGuidance.textContent = "Querying unbiased 6-Node AI Swarm across World Chain 480…";
+      repGuidance.textContent = "Scanning 6 blockchains via sovereign AI Swarm…";
       fetch(buildQueryUrl(q), { cache: "no-store" })
         .then(function (r) {
           return r.json().catch(function () { return {}; }).then(function (body) {
@@ -989,6 +1112,39 @@ Impl: 0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a</div>
         var val = btn.getAttribute("data-preset") || "";
         trustInput.value = val;
         runCheck(val);
+      });
+    });
+
+    // Kaizen Calibration Feedback Loop (Gate-0 airlock, 0 immediate HBS points)
+    Array.prototype.forEach.call(document.querySelectorAll(".kz-btn"), function (btn) {
+      btn.addEventListener("click", function () {
+        var verdict = btn.getAttribute("data-verdict") || "accurate";
+        var kzStatus = document.getElementById("kz-status");
+        var noteEl = document.getElementById("kz-note");
+        var subject = (currentData && (currentData.world_handle || currentData.address)) || trustInput.value.trim();
+        var noteText = (noteEl && noteEl.value.trim()) || ("TandaHBS multi-chain scan verdict: " + verdict);
+        kzStatus.textContent = "Submitting calibration observation to Gate-0…";
+        fetch("/api/contributions", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            category: "onchain-proof",
+            handle: connectedRequester || subject,
+            title: "TandaHBS Scan Calibration (" + verdict + ")",
+            evidence: "https://fluxnimbusai.com/tandabill/trust/?q=" + encodeURIComponent(subject),
+            summary: "Wallet " + subject + " calibrated as '" + verdict + "'. " + noteText
+          })
+        })
+          .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, body: j }; }); })
+          .then(function (res) {
+            if (res.ok && res.body && res.body.receipt) {
+              kzStatus.textContent = "Calibration logged (" + res.body.receipt.receipt_id + ") — 0 immediate points; feeds future private Kaizen epochs.";
+              if (noteEl) noteEl.value = "";
+            } else {
+              kzStatus.textContent = (res.body && res.body.error) || "Unable to submit right now.";
+            }
+          })
+          .catch(function () { kzStatus.textContent = "Network unreachable — retry later."; });
       });
     });
 
@@ -1059,7 +1215,7 @@ Impl: 0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a</div>
           encodeURIComponent(token) +
           ") and evaluate " +
           token +
-          ". Tell me its Kelley Blue Book Fair Escrow Comfort Guideline, 5-pillar standing, SHA-256 evidence hash, Code-is-Code contract guarantees, and share the Trust Bureau report link.";
+          ". Summarize its TandaHBS Trust Score, 6-chain behavioral classification, caution flags, Fair Escrow Comfort Guideline, SHA-256 evidence hash, Code-is-Code guarantees, and share the Trust Score link.";
         copyValue(copyPromptBtn, promptText);
       });
     }
@@ -1077,19 +1233,21 @@ Impl: 0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a</div>
       var bVal = document.getElementById("compare-input").value.trim();
       if (!QUERY_RE.test(bVal) || !currentData) return;
       fetch(buildQueryUrl(bVal), { cache: "no-store" })
-        .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || "Compare failed"); return j; }); })
+        .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || "Readiness check failed"); return j; }); })
         .then(function (bData) {
           updateQuotaBar(bData.quota);
           document.getElementById("compare-table-wrap").hidden = false;
           document.getElementById("cmp-col-a").textContent = currentData.world_handle || (currentData.address.slice(0, 8) + "…");
           document.getElementById("cmp-col-b").textContent = bData.world_handle || (bData.address.slice(0, 8) + "…");
+          var bTs = bData.trust_score || {};
+          var aTs = currentData.trust_score || {};
           var rows = [
-            ["Trust Band", currentData.preview_band, bData.preview_band],
+            ["Trust Score / Band", String(aTs.score_100 || 50) + "/100 (" + currentData.preview_band + ")", String(bTs.score_100 || 50) + "/100 (" + bData.preview_band + ")"],
+            ["Behavioral Class", aTs.classification_label || "Baseline", bTs.classification_label || "Baseline"],
             ["Human Escrow Comfort", currentData.caps_usdc.human + " USDC", bData.caps_usdc.human + " USDC"],
             ["Guest / BiStander Cap", currentData.caps_usdc.bistander + " USDC", bData.caps_usdc.bistander + " USDC"],
             ["Settled Circles", String(currentData.metrics.bills_settled), String(bData.metrics.bills_settled)],
-            ["72h Self-Rescues", String(currentData.metrics.bills_refunded) + " (0 pen.)", String(bData.metrics.bills_refunded) + " (0 pen.)"],
-            ["Entity Type", (currentData.background_check && currentData.background_check.entity_label) || "Wallet", (bData.background_check && bData.background_check.entity_label) || "Wallet"]
+            ["72h Self-Rescues", String(currentData.metrics.bills_refunded) + " (0 pen.)", String(bData.metrics.bills_refunded) + " (0 pen.)"]
           ];
           var tbody = document.getElementById("cmp-tbody");
           tbody.innerHTML = "";

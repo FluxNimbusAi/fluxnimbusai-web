@@ -1,7 +1,7 @@
 # FluxNimbusAi & TandaHBS Wallet Trust Bureau — Full Technical Reference
 
 ## 1. Mission: Fact-Driven Trust Between Humans and Agents
-TandaBill settles group bills and milestone splits in `USDC` and `WLD` inside non-custodial World Chain (`chainId: 480`) escrow contracts. Alongside escrow settlement, **TandaHBS** functions as an open, zero-paywall **Kelley Blue Book Fair Escrow Comfort Guideline + 5-Pillar Behavioral Credit Report + Chain-480 Counterparty Background Check** maintained by an unbiased multi-agent AI Swarm.
+TandaBill settles group bills and milestone splits in `USDC` and `WLD` inside non-custodial World Chain (`chainId: 480`) escrow contracts. Alongside escrow settlement, **TandaHBS** functions as an open, zero-paywall **Multi-Chain On-Chain Behavior Trust Score (6 EVM Chains, Zero Indexing APIs) + Fair Escrow Comfort Guideline + 5-Pillar Behavioral Standing Report** governed by the HBR Code of Ethics inside private FluxNimbusAi IP.
 
 Neither humans nor agents have to take anyone on faith:
 1. An external AI assistant discovers `https://fluxnimbusai.com/mcp` or `GET /api/wallet-behavior`.

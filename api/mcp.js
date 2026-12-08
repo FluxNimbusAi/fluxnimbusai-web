@@ -246,13 +246,14 @@ function formatWalletMarkdown(r) {
   const ts = r.trust_score || {};
   const mc = r.multichain_scan || {};
   const clsLabel = ts.classification_label || ts.classification || r.posture;
+  const scoreVal = ts.score_100 ?? ts.score_0_100;
   const scoreLine =
-    typeof ts.score_0_100 === "number"
-      ? `- **TandaHBS Trust Score:** ${ts.score_0_100}/100 · **Classification:** ${clsLabel} (\`${ts.classification || "unknown"}\`) · **Band:** ${r.preview_band} (${r.band_title})`
+    typeof scoreVal === "number"
+      ? `- **TandaHBS Trust Score:** ${scoreVal}/100 · **Classification:** ${clsLabel} (\`${ts.classification || "unknown"}\`) · **Band:** ${r.preview_band} (${r.band_title})`
       : `- **Band:** ${r.preview_band} (${r.band_title}) · **Posture:** ${r.posture}`;
   const chainLine =
     typeof mc.chains_scanned === "number"
-      ? `- **6-Chain Zero-API Scan:** ${mc.chains_active ?? 0}/${mc.chains_scanned} chains active · Total Tx: ${mc.total_tx_count ?? 0} · Methodology: ${ts.methodology || "HBR Proprietary Multi-Chain Behavior Engine (weights kept private)"}`
+      ? `- **6-Chain Zero-API Scan:** ${mc.chains_active ?? 0}/${mc.chains_scanned} chains active (${mc.chains_reachable ?? mc.chains_scanned}/${mc.chains_scanned} reachable) · Framework: ${ts.ethics_framework || "HBR Code of Ethics (Private IP weights)"}`
       : null;
   return [
     `## TandaHBS Trust Score Report — ${subj}`,

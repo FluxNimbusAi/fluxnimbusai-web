@@ -178,6 +178,8 @@ resetQuotaForTests();
     { fetch: mockFetch, ipKey: "mcp-smoke-ip" },
   );
   const checked = checkRes.response.result.structuredContent;
+  assert.match(checkRes.response.result.content[0].text, /\*\*TandaHBS Trust Score:\*\* \d+\/100/);
+  assert.match(checkRes.response.result.content[0].text, /\*\*6-Chain Zero-API Scan:\*\*/);
   assert.equal(checked.address, HARRY_ADDR);
   assert.equal(checked.governance.code_is_code, true);
   assert.equal(checked.governance.human_score_override_possible, false);

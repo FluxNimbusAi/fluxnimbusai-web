@@ -1,6 +1,41 @@
 {
  "items": [
   {
+   "repo": "tanda",
+   "number": 354,
+   "title": "feat(community): add TandaHBS contribution charter, Sovereign custody airlock & verified ledger",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/354",
+   "mergedAt": "2026-12-08T03:21:44Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
+   "number": 49,
+   "title": "feat(rewards+api): live Chain-480 wallet behavior lens, Community River explainer & contribution hub",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/49",
+   "mergedAt": "2026-12-08T03:21:35Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
+   "number": 48,
+   "title": "fix(portal+support+i18n): repin app_d3f03e8b, L214 V3Guru parity, EN/ES/PT/ID hub+FAQ & support upgrades",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/48",
+   "mergedAt": "2026-12-08T03:21:31Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 351,
+   "title": "feat(telegram): add @TandaBill editorial charter, curated queue, and Flux admin publisher",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/351",
+   "mergedAt": "2026-12-08T01:50:58Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 305,
+   "title": "fix(bills+create): fix D1 self-rescue bill-status/UI & wire LiveReceipt + live TandaHBS comfort",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/305",
+   "mergedAt": "2026-12-08T01:50:45Z"
+  },
+  {
    "repo": "tandabill-website",
    "number": 52,
    "title": "fix(og+ux): support D1 /api/og, fix --cyan hero border, mobile .rc-verify & ghost proof",
@@ -48,42 +83,7 @@
    "title": "fix(walker+live+og): fold ExpiredRescueCompleted (D1 refund), harden live-status, update D1 OG",
    "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/302",
    "mergedAt": "2026-12-08T00:50:30Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 347,
-   "title": "docs(bridge): V3Guru pulse truth refresh [t_4b5ba03d]",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/347",
-   "mergedAt": "2026-12-08T00:45:53Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 331,
-   "title": "feat(sim): O1 Monte Carlo - PoVB inequality/sybil/exhaustion [t_24ac950b] - RFC #329 gate receipt",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/331",
-   "mergedAt": "2026-12-08T00:44:10Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 346,
-   "title": "docs(bridge): fold #337 addendum verbatim [t_4b5ba03d] Closes #337",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/346",
-   "mergedAt": "2026-12-08T00:43:35Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 338,
-   "title": "feat(dispatch): add guru_dispatcher.py with TELEGRAM_FIRST_LAW and CLOUD_GUARD_DENY wake caps",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/338",
-   "mergedAt": "2026-12-08T00:41:35Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 301,
-   "title": "feat(hbs): add deterministic hbsBand engine and HbsTrustCard on /profile and /create",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/301",
-   "mergedAt": "2026-12-08T00:41:31Z"
   }
  ],
- "generatedAt": "2026-12-08T01:50:46.348402+00:00"
+ "generatedAt": "2026-12-08T03:21:51.056939+00:00"
 }

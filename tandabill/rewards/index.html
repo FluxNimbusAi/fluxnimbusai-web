@@ -1406,7 +1406,7 @@
       .then(function (r) { if (!r.ok) throw new Error("off"); return r.json(); })
       .then(function (d) {
         if (typeof d.bills_indexed === "number" && typeof d.bills_resolved === "number") {
-          liveNode.textContent = "bills: " + d.bills_indexed + " · settled: " + d.bills_resolved + " · chain " + (d.chain_id || 480);
+          liveNode.textContent = "bills: " + d.bills_indexed + " · resolved: " + d.bills_resolved + " · chain " + (d.chain_id || 480);
         }
       })
       .catch(function () {});

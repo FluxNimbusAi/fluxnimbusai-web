@@ -308,7 +308,7 @@
         var s = d.bills_resolved;
         var c = (typeof d.chainId === "number") ? d.chainId : d.chain_id;
         if (typeof b !== "number" || typeof s !== "number" || typeof c !== "number") { return; }
-        el.textContent = "bills: " + b + " · settled: " + s + " · chain " + c;
+        el.textContent = "bills: " + b + " · resolved: " + s + " · chain " + c;
       })
       .catch(function () { /* keep the static fallback text */ });
   })();

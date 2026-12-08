@@ -615,7 +615,7 @@ Bill contract address or tx hash (optional):
         var b = d.bills_indexed, s = d.bills_resolved, c = d.chain_id;
         if (liveText && typeof b === "number" && typeof s === "number" && typeof c === "number") {
           liveText.setAttribute("data-live-loaded", "1");
-          liveText.textContent = "bills: " + b + " · settled: " + s + " · chain " + c;
+          liveText.textContent = "bills: " + b + " · resolved: " + s + " · chain " + c;
         }
       })
       .catch(function () { /* keep the static fallback text */ });

@@ -1915,7 +1915,7 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
     query_token: queryToken,
     report_url: `https://fluxnimbusai.com/tandabill/trust/?q=${encodeURIComponent(queryToken)}`,
     badge_png_url: `https://fluxnimbusai.com/api/trust-og?q=${encodeURIComponent(queryToken)}`,
-    split_with_url: "https://app.tandabill.world/create",
+    split_with_url: `https://app.tandabill.world/create?to=${encodeURIComponent(queryToken)}`,
   };
 
   const cacheableResult = {

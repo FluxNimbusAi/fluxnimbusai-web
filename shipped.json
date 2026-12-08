@@ -2,6 +2,13 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 53,
+   "title": "feat(rewards): bidirectional World username + 0x lookup & adventure onboarding links",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/53",
+   "mergedAt": "2026-12-08T05:32:06Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 51,
    "title": "fix(rewards+support): purge 0x0000...dEaD sample, persist wallet & add instant GitHub support ticket",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/51",
@@ -76,14 +83,7 @@
    "title": "fix(bills+create): fix D1 self-rescue bill-status/UI & wire LiveReceipt + live TandaHBS comfort",
    "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/305",
    "mergedAt": "2026-12-08T01:50:45Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 52,
-   "title": "fix(og+ux): support D1 /api/og, fix --cyan hero border, mobile .rc-verify & ghost proof",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/52",
-   "mergedAt": "2026-12-08T01:50:41Z"
   }
  ],
- "generatedAt": "2026-12-08T04:59:33.180698+00:00"
+ "generatedAt": "2026-12-08T05:32:14.466904+00:00"
 }

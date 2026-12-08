@@ -170,10 +170,10 @@
 
     <div class="scan-presets">
       <button type="button" class="scan-chip home-preset" data-q="0x2cF606F6cA5a5159816AC3C55eed64c672e54a1b">Active Contributor</button>
-      <button type="button" class="scan-chip home-preset" data-q="0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045">Multi-Chain Veteran</button>
+      <button type="button" class="scan-chip home-preset" data-q="@samaltman">World Handle (@samaltman)</button>
+      <button type="button" class="scan-chip home-preset" data-q="0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045">Caution · vitalik.eth</button>
       <button type="button" class="scan-chip home-preset" data-q="0x0000000000000000000000000000000000000001">New · Zero Activity</button>
       <button type="button" class="scan-chip home-preset" data-q="@d3b0m3n">Founder Neutral (@d3b0m3n)</button>
-      <button type="button" class="scan-chip home-preset" data-q="0x07fbbf42c9ab4c400932ff46ae6565f3d92f2142">Caution Sample</button>
     </div>
 
     <search>
@@ -184,7 +184,7 @@
             id="home-trust-q"
             name="q"
             type="text"
-            value="0x2cF606F6cA5a5159816AC3C55eed64c672e54a1b"
+            value=""
             placeholder="@username or 0x..."
             autocomplete="off"
             autocorrect="off"
@@ -360,6 +360,7 @@
   if (!form || !input || !scoreEl || !clsEl || !verdictEl || !chainsEl || !fullLink) { return; }
 
   var Q_RE = /^(0x[a-fA-F0-9]{40}|@?[a-zA-Z0-9][a-zA-Z0-9_.-]{0,31})$/;
+  var DEFAULT_SHOWCASE = "0x2cF606F6cA5a5159816AC3C55eed64c672e54a1b";
 
   function renderScan(d) {
     var ts = d.trust_score || {};
@@ -394,7 +395,7 @@
 
     var reportHref = (d.share && d.share.report_url)
       ? d.share.report_url
-      : "/tandabill/trust/?q=" + encodeURIComponent(input.value.trim());
+      : "/tandabill/trust/?q=" + encodeURIComponent(input.value.trim() || d.world_handle || d.address || DEFAULT_SHOWCASE);
     fullLink.setAttribute("href", reportHref);
   }
 
@@ -441,7 +442,7 @@
     });
   });
 
-  scanWallet(input.value);
+  scanWallet(input.value.trim() || DEFAULT_SHOWCASE);
 })();
 
 /* Shipped feed progressive enhancement: /shipped.json (deploy-time workflow, weekly + on-merge

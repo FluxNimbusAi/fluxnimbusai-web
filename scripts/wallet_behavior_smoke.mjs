@@ -250,12 +250,20 @@ await assert.rejects(
   assert.match(trustHtml, /@property --value/);
   assert.match(trustHtml, /quota-bar/);
   assert.match(trustHtml, /comfort-verdict/);
+  assert.match(trustHtml, /id="trust-input"[\s\S]*value=""/);
+  assert.match(trustHtml, /data-preset="@samaltman"/);
+  assert.match(trustHtml, /data-preset="0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045"/);
+  assert.equal(/@harry/i.test(trustHtml), false);
   assert.equal(/0000dead|0x0+dead|0000…dead/i.test(trustHtml), false);
 
   const homeHtml = fs.readFileSync(new URL("../index.html", import.meta.url), "utf8");
   assert.match(homeHtml, /home-trust-cornerstone/);
   assert.match(homeHtml, /\/api\/wallet-behavior/);
   assert.match(homeHtml, /\/tandabill\/trust\//);
+  assert.match(homeHtml, /id="home-trust-q"[\s\S]*value=""/);
+  assert.match(homeHtml, /data-q="@samaltman"/);
+  assert.match(homeHtml, /data-q="0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045"/);
+  assert.equal(/@harry/i.test(homeHtml), false);
   const bannedBrandRe = /kelley|kelly|blue book|\bkbb\b/i;
   assert.equal(bannedBrandRe.test(homeHtml), false);
   assert.equal(bannedBrandRe.test(trustHtml), false);
@@ -390,7 +398,32 @@ await assert.rejects(
   assert.equal(vetRes.preview_band, "B1");
   assert.equal(vetRes.internal_hbs_rewards.poh_non_bypass_enforced, true);
 
-  for (const sample of [normalRes, vetRes, dustRes, eip7702Res, burnerRes]) {
+  const sinkRes = await inspectWalletBehavior("0x9999999999999999999999999999999999999999", {
+    fetch: async (url) => {
+      const s = String(url);
+      if (s.includes("usernames.worldcoin.org")) return jsonResp([]);
+      if (s.includes("bills-for")) return jsonResp({ bills: [] });
+      if (s.includes("worldchain")) {
+        return jsonResp([
+          { jsonrpc: "2.0", id: 1, result: "0x0" },
+          { jsonrpc: "2.0", id: 2, result: "0x" },
+          { jsonrpc: "2.0", id: 3, result: "0x0" },
+          { jsonrpc: "2.0", id: 4, result: "0x5f5e100" },
+          { jsonrpc: "2.0", id: 5, result: "0xde0b6b3a7640000" },
+        ]);
+      }
+      return jsonResp([
+        { jsonrpc: "2.0", id: 1, result: "0x258" },
+        { jsonrpc: "2.0", id: 2, result: "0x" },
+        { jsonrpc: "2.0", id: 3, result: "0xde0b6b3a7640000" },
+        { jsonrpc: "2.0", id: 4, result: "0x5f5e100" },
+      ]);
+    },
+  });
+  assert.equal(sinkRes.trust_score.classification, "risky_caution");
+  assert.equal(sinkRes.caution_indicators.some((c) => c.id === "public_sink_low_poh_usage"), true);
+
+  for (const sample of [normalRes, vetRes, dustRes, eip7702Res, burnerRes, sinkRes]) {
     const serialized = JSON.stringify(sample);
     for (const secretKey of [
       "risk_deductions",
@@ -420,12 +453,20 @@ if (process.env.OFFLINE !== "1") {
   assert.ok(live.metrics.bills_settled >= 3, `expected >=3 settled bills, got ${live.metrics.bills_settled}`);
   assert.equal(live.metrics.bills_refunded >= 1, true, "expected D1 normalized to refunded");
 
+  const sam = await inspectWalletBehavior("@samaltman");
+  assert.equal(sam.address, "0x7ea61cafc89b90b70d99380153037ce21b8fb20c");
+  assert.equal(sam.trust_score.classification, "normal_use");
+
+  const vitalik = await inspectWalletBehavior("0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045");
+  assert.equal(vitalik.trust_score.classification, "risky_caution");
+  assert.equal(vitalik.caution_indicators.some((c) => c.id === "public_sink_low_poh_usage"), true);
+
   const byName = await inspectWalletBehavior("d3b0m3n");
   assert.equal(byName.address, "0xb3d6c7745d84bcd845dbbc996994fe698dd171f8");
   assert.equal(byName.world_username, "d3b0m3n");
   assert.equal(byName.posture, "founder_excluded");
 
-  console.log(`WALLET BEHAVIOR SMOKE GREEN (live B${live.preview_band === "B2" ? "2" : "1"} · settled=${live.metrics.bills_settled} · refunded=${live.metrics.bills_refunded} · d3b0m3n->${byName.address.slice(0, 10)}...)`);
+  console.log(`WALLET BEHAVIOR SMOKE GREEN (live B${live.preview_band === "B2" ? "2" : "1"} · @samaltman=${sam.trust_score.score_100}/100 · vitalik=${vitalik.trust_score.score_100}/100)`);
 } else {
   console.log("WALLET BEHAVIOR SMOKE GREEN (offline unit suite + 6-chain classification/risk/zero-leak green)");
 }

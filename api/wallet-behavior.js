@@ -167,6 +167,7 @@ const _CI_STUB_PROFILE = {
     extreme_automation_velocity: 14,
     unfunded_draft_abandonment: 12,
     single_peer_loop_pattern: 16,
+    public_sink_low_poh_usage: 8,
   },
   thresholds: {
     swept_burner_min_tx: 50,
@@ -174,6 +175,7 @@ const _CI_STUB_PROFILE = {
     abandoned_drafts_min: 5,
     single_peer_loop_bills: 4,
     single_peer_loop_settled: 2,
+    public_sink_min_external_tx: 500,
   },
   quarantined_addresses: [QUARANTINED_DUST],
 };
@@ -773,6 +775,26 @@ function evaluateCautionSignals({ lower, multichain, settled, open, billsTotal, 
     });
   }
 
+  const world480Txs = multichain.chain480?.tx_count ?? 0;
+  const world480PassiveAssets = Boolean(
+    multichain.chain480?.stable_nonzero || multichain.chain480?.balance_nonzero,
+  );
+  if (
+    !quarantinedSet.has(lower) &&
+    multichain.totalVerifiedTxs >= (thresholds.public_sink_min_external_tx ?? 500) &&
+    world480Txs === 0 &&
+    world480PassiveAssets &&
+    settled === 0
+  ) {
+    flags.push({
+      id: "public_sink_low_poh_usage",
+      severity: "advisory",
+      label: "Public Token Sink · Zero Personal PoH Usage",
+      detail:
+        "High external chain history paired with 0 personal outbound World Chain transactions while holding passive inbound tokens — typical of public/archive wallets receiving unsolicited token drops rather than active personal bill-splitting usage.",
+    });
+  }
+
   if (open >= thresholds.abandoned_drafts_min && settled === 0) {
     flags.push({
       id: "unfunded_draft_abandonment",
@@ -986,6 +1008,7 @@ function buildTwoPartAndRewards({
     "eip7702_delegation_caution",
     "swept_burner_posture",
     "extreme_automation_velocity",
+    "public_sink_low_poh_usage",
   ]);
   const walletCautionPenalty = cautionIndicators
     .filter((c) => walletCautionIds.has(c.id))

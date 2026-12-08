@@ -551,6 +551,8 @@
     <div class="btn-row">
       <button type="button" class="btn" id="connect-wallet-btn" data-testid="connect-wallet-btn" data-i18n="btn_connect">Connect Wallet (Read-Only · Zero Signatures)</button>
       <button type="button" class="btn ghost sm preset-btn" data-preset="0x2cF606F6cA5a5159816AC3C55eed64c672e54a1b" data-testid="preset-active">Active Circle (0x2cF6…4a1b)</button>
+      <button type="button" class="btn ghost sm preset-btn" data-preset="@samaltman" data-testid="preset-samaltman">World Handle (@samaltman)</button>
+      <button type="button" class="btn ghost sm preset-btn" data-preset="0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045" data-testid="preset-vitalik">Caution · vitalik.eth</button>
       <button type="button" class="btn ghost sm preset-btn" data-preset="0x0000000000000000000000000000000000000001" data-testid="preset-fresh">New Wallet Sample (Band 1)</button>
       <button type="button" class="btn ghost sm preset-btn" data-preset="@d3b0m3n" data-testid="preset-founder">Founder Neutrality (@d3b0m3n)</button>
     </div>
@@ -559,7 +561,7 @@
       <div class="field inline-form">
         <div>
           <label for="wallet-input" data-i18n="lbl_addr">Inspect any World @username or World Chain (480) address</label>
-          <span id="wallet-hint" class="hint" data-i18n="hint_addr">Enter a World @username (e.g. @d3b0m3n) or a 0x address (no private keys or signatures)</span>
+          <span id="wallet-hint" class="hint" data-i18n="hint_addr">Enter a World @username (e.g. @samaltman or @d3b0m3n) or a 0x address (no private keys or signatures)</span>
           <input
             id="wallet-input"
             name="wallet"
@@ -572,7 +574,7 @@
             pattern="^(0x[a-fA-F0-9]{40}|@?[a-zA-Z0-9][a-zA-Z0-9_.\-]{0,31})$"
             aria-describedby="wallet-hint"
             data-error="wallet-error"
-            value="0x2cF606F6cA5a5159816AC3C55eed64c672e54a1b"
+            value=""
           >
           <div id="wallet-error" class="error-msg" role="alert"><span role="img" aria-label="Error">❌</span> Enter a World @username (like @d3b0m3n) or a 42-character 0x address.</div>
         </div>
@@ -1685,7 +1687,7 @@
         });
     });
 
-    runLookup(walletInput.value.trim());
+    runLookup(walletInput.value.trim() || "0x2cF606F6cA5a5159816AC3C55eed64c672e54a1b");
 
     // Interactive Positive-Sum & Present-Momentum Simulator
     var simMode = "honest";

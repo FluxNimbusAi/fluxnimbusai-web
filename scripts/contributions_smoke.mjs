@@ -241,6 +241,15 @@ resetContributionsForTests();
   ]) {
     assert.equal(html.includes(token), true, `Missing expected rewards/index.html token: ${token}`);
   }
+
+  for (const rel of ["tandabill/rewards/index.html", "tandabill/trust/index.html"]) {
+    const src = fs.readFileSync(path.join(ROOT, rel), "utf8");
+    const patterns = [...src.matchAll(/pattern="([^"]+)"/g)].map((m) => m[1]);
+    assert.equal(patterns.length > 0, true, `Expected pattern attributes in ${rel}`);
+    for (const pat of patterns) {
+      assert.doesNotThrow(() => new RegExp(pat, "v"), `Invalid /v-flag HTML pattern in ${rel}: ${pat}`);
+    }
+  }
 }
 
 console.log("CONTRIBUTIONS & REWARDS FLAGSHIP SMOKE GREEN");

@@ -408,7 +408,7 @@
             spellcheck="false"
             required
             placeholder="@username or 0x..."
-            pattern="^(0x[a-fA-F0-9]{40}|@?[a-zA-Z0-9][a-zA-Z0-9_.-]{0,31})$"
+            pattern="^(0x[a-fA-F0-9]{40}|@?[a-zA-Z0-9][a-zA-Z0-9_.\-]{0,31})$"
             aria-describedby="trust-hint"
             value="0x2cF606F6cA5a5159816AC3C55eed64c672e54a1b"
           >
@@ -428,7 +428,7 @@
         <form id="compare-form" class="inline-form" novalidate>
           <div>
             <label for="compare-input">Second World @username or 0x address</label>
-            <input id="compare-input" type="text" placeholder="@username or 0x..." pattern="^(0x[a-fA-F0-9]{40}|@?[a-zA-Z0-9][a-zA-Z0-9_.-]{0,31})$">
+            <input id="compare-input" type="text" placeholder="@username or 0x..." pattern="^(0x[a-fA-F0-9]{40}|@?[a-zA-Z0-9][a-zA-Z0-9_.\-]{0,31})$">
           </div>
           <button type="submit" class="btn sm ghost" id="compare-btn">Compare Side-by-Side</button>
         </form>

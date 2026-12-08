@@ -1,0 +1,50 @@
+name: Inline JS Syntax Gate
+on:
+  pull_request:
+    paths: ["**/*.html", ".github/workflows/html-js-check.yml"]
+  push:
+    branches: [main]
+    paths: ["**/*.html", ".github/workflows/html-js-check.yml"]
+
+jobs:
+  html-inline-js:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Parse every inline script across all HTML pages
+        run: |
+          node - <<'EOF'
+          const fs = require("fs");
+          const path = require("path");
+          function walk(dir) {
+            const out = [];
+            for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+              if (entry.name === ".git" || entry.name === "node_modules") continue;
+              const full = path.join(dir, entry.name);
+              if (entry.isDirectory()) out.push(...walk(full));
+              else if (entry.name.endsWith(".html")) out.push(full);
+            }
+            return out;
+          }
+          let checked = 0;
+          const failures = [];
+          for (const file of walk(".")) {
+            const html = fs.readFileSync(file, "utf8");
+            const scripts = [...html.matchAll(/<script\b(?![^>]*\btype=["'](?:application\/ld\+json|importmap)["'])(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => m[1]);
+            scripts.forEach((body, idx) => {
+              checked++;
+              try {
+                new Function(body);
+              } catch (err) {
+                failures.push(`${file} [script #${idx}]: ${err.message}`);
+              }
+            });
+          }
+          if (failures.length > 0) {
+            console.error("HTML inline JS syntax failures:\n" + failures.join("\n"));
+            process.exit(1);
+          }
+          console.log(`Inline JS syntax check OK (${checked} scripts parsed across all HTML files)`);
+          EOF

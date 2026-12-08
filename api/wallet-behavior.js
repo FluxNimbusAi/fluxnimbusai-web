@@ -15,8 +15,11 @@ const FOUNDER_EXCLUDED = "0xb3d6c7745d84bcd845dbbc996994fe698dd171f8";
 const QUARANTINED_DUST = "0x07fbbf42c9ab4c400932ff46ae6565f3d92f2142";
 
 const BAND_CAPS = {
-  B1: { human: 50, bistander: 25, sponsored_hba: 0 },
-  B2: { human: 250, bistander: 100, sponsored_hba: 0 },
+  B1: { human: 50, bistander: 25, sponsored_hba: 0, standalone_agent: 50 },
+  B2: { human: 250, bistander: 100, sponsored_hba: 0, standalone_agent: 250 },
+  B3: { human: 1500, bistander: 300, sponsored_hba: 150, standalone_agent: 250 },
+  B4: { human: 5000, bistander: 500, sponsored_hba: 750, standalone_agent: 250 },
+  B5: { human: 15000, bistander: 500, sponsored_hba: 2500, standalone_agent: 250 },
 };
 
 const _cache = new Map();
@@ -216,6 +219,61 @@ export async function inspectWalletBehavior(rawAddress, deps = {}) {
   const resetDelta = caps.human - BAND_CAPS.B1.human;
   const degraded = !billsRes.ok && !rpcRes.ok;
 
+  const isFounder = lower === FOUNDER_EXCLUDED;
+  const standingPillars = [
+    {
+      id: "reliability",
+      label: "Settlement Reliability",
+      tier: settled >= 10 ? "Exemplary" : settled >= 3 ? "Established" : settled >= 1 ? "Building" : "Baseline",
+      fill_pct: isFounder ? 15 : Math.min(100, Math.max(12, settled * 18)),
+      detail: settled > 0
+        ? `${settled} completed settlement${settled === 1 ? "" : "s"} pulled via claimSettlement().`
+        : "Starts cleanly at Band 1; complete real circle payouts to advance.",
+    },
+    {
+      id: "diversity",
+      label: "Circle Diversity",
+      tier: distinctCounterparties >= 5 ? "Exemplary" : distinctCounterparties >= 2 ? "Established" : distinctCounterparties >= 1 ? "Building" : "Baseline",
+      fill_pct: isFounder ? 15 : Math.min(100, Math.max(12, distinctCounterparties * 24)),
+      detail: distinctCounterparties >= 2
+        ? `${distinctCounterparties} unique counterparties (offsetting A -> B -> A cycles net to zero).`
+        : "Distinct counterparties strengthen standing faster than repeating one wallet.",
+    },
+    {
+      id: "stewardship",
+      label: "Escrow Integrity & A4 Protection",
+      tier: refunded > 0 || settled >= 1 ? "Exemplary" : "Established",
+      fill_pct: 92,
+      detail: refunded > 0
+        ? `${refunded} 72h refundExpired() self-rescue recorded with strictly zero TandaHBS penalty.`
+        : "Zero adverse defaults; 72h refundExpired() exits incur zero TandaHBS penalty.",
+    },
+    {
+      id: "access",
+      label: "Access & Mandate Class",
+      tier: "Established",
+      fill_pct: previewBand === "B2" ? 80 : 60,
+      detail: "Open usability for all users inside safety bands; World ID unlocks Verified Human tiers & $TANDA River weight.",
+    },
+    {
+      id: "contributions",
+      label: "Community Contributions",
+      tier: settled >= 3 || (chainTxCount !== null && chainTxCount >= 10) ? "Building" : "Baseline",
+      fill_pct: isFounder ? 15 : Math.min(100, Math.max(15, (chainTxCount || 0) * 3 + settled * 10)),
+      detail: "Compounds with verified code PRs, UX suggestions, bug reports, and honest protocol usage.",
+    },
+  ];
+
+  const nextSteps = isFounder
+    ? ["Founder wallets stay permanently pinned at neutral Band 1 with zero score advantage."]
+    : [
+        settled < 3
+          ? `Settle ${Math.max(1, 3 - settled)} more clean bill circle${3 - settled === 1 ? "" : "s"} with real peers to advance toward Band 2 (250 USDC Human / 100 USDC Guest).`
+          : "Maintain clean circle settlements across distinct peers to climb toward Band 3 (1,500 USDC Human / 300 USDC Guest).",
+        "Keep settlement exits clean — never lose standing when rescuing stalled bills after 72h via refundExpired().",
+        "Submit helpful feedback, bug catches, PRs, or usage reports below for verified Community River appreciation.",
+      ];
+
   const result = {
     schema: "tanda-wallet-behavior/v1",
     address: lower,
@@ -233,6 +291,14 @@ export async function inspectWalletBehavior(rawAddress, deps = {}) {
       bills_refunded: refunded,
       bills_open: open,
       distinct_counterparties: distinctCounterparties,
+    },
+    standing_pillars: standingPillars,
+    next_steps: nextSteps,
+    governance: {
+      proprietary_weights: true,
+      adjudicator: "FluxNimbusAi Swarm AI (100%)",
+      kaizen_fairness_pledge:
+        "Internal weights remain proprietary to defeat gaming and unwarranted disputes; surgical Kaizen refinements protect earned honest standing with zero bait-and-switch.",
     },
     anti_gaming: {
       banned: false,

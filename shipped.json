@@ -2,6 +2,13 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 61,
+   "title": "fix(mcp): align formatWalletMarkdown keys with Trust Score v2 payload",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/61",
+   "mergedAt": "2026-12-08T20:59:31Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 60,
    "title": "feat(trust): elevate TandaHBS 6-chain Trust Score cornerstone & private IP",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/60",
@@ -76,14 +83,7 @@
    "title": "fix(billscreen): #321 settled-vs-paid-out receipt truth  settled  claimed",
    "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/323",
    "mergedAt": "2026-12-08T16:00:14Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 370,
-   "title": "fix(indexer): #366 chain-overlay composes refunded state for event-less Router self-rescues (Guru rank-1)",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/370",
-   "mergedAt": "2026-12-08T14:54:31Z"
   }
  ],
- "generatedAt": "2026-12-08T20:55:43.913702+00:00"
+ "generatedAt": "2026-12-08T20:59:40.198486+00:00"
 }

@@ -29,13 +29,6 @@
    "mergedAt": "2026-12-08T21:21:15Z"
   },
   {
-   "repo": "tanda-miniapp",
-   "number": 328,
-   "title": "chore(trust): remove comparative Kelley Blue Book / KBB phrasing in HbsTrustCard",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/328",
-   "mergedAt": "2026-12-08T21:00:32Z"
-  },
-  {
    "repo": "fluxnimbusai-web",
    "number": 61,
    "title": "fix(mcp): align formatWalletMarkdown keys with Trust Score v2 payload",

@@ -17,6 +17,8 @@
 <meta name="is-agentic-site-type" content="app">
 <link rel="alternate" type="text/markdown" href="/llms.txt" title="Agent &amp; LLM Reference">
 <link rel="service-desc" href="/openapi.json">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" href="/favicon.ico" sizes="32x32">
 <style>
   :root {
     --ink:#0a0e14;
@@ -39,6 +41,7 @@
     initial-value:0;
   }
   * { margin:0; padding:0; box-sizing:border-box; }
+  [hidden] { display:none !important; }
   html { scroll-behavior:smooth; color-scheme:dark; }
   body {
     background:
@@ -619,11 +622,11 @@
         <div class="mono-addr" style="margin:4px 0 8px;"><b>Agent Zero-Auth MCP Endpoint:</b> <code id="r-mcp-url-src">https://fluxnimbusai.com/mcp</code></div>
         <div class="btn-row" style="margin-top:8px;">
           <span class="copy">
-            <button type="button" class="btn ghost sm copy-btn" command="--copy" commandfor="r-share-url-src" aria-label="Copy shareable Trust Card link">Copy Trust Card Link</button>
+            <button type="button" class="btn ghost sm copy-btn" command="--copy" commandfor="r-share-url-src" aria-label="Copy Trust Card Link — shareable URL">Copy Trust Card Link</button>
             <span class="copy-tip" role="status"></span>
           </span>
           <span class="copy">
-            <button type="button" class="btn ghost sm copy-btn" command="--copy" commandfor="r-mcp-url-src" aria-label="Copy zero-auth agent MCP endpoint">Copy Agent MCP URL</button>
+            <button type="button" class="btn ghost sm copy-btn" command="--copy" commandfor="r-mcp-url-src" aria-label="Copy Agent MCP URL — zero-auth endpoint">Copy Agent MCP URL</button>
             <span class="copy-tip" role="status"></span>
           </span>
           <a class="btn ghost sm" id="open-trust-bureau-link" data-testid="open-trust-bureau-link" href="/tandabill/trust/">Open Full 6-Chain Trust Score →</a>
@@ -1516,7 +1519,7 @@
       rRescued.textContent = rescuedCount + " (0 penalty)";
 
       if (rPillars) {
-        rPillars.innerHTML = "";
+        rPillars.replaceChildren();
         var pillars = Array.isArray(d.standing_pillars) ? d.standing_pillars : [];
         pillars.forEach(function (p) {
           var card = document.createElement("div");
@@ -1550,7 +1553,7 @@
         var steps = Array.isArray(d.next_steps) ? d.next_steps : [];
         if (steps.length) {
           rNextSteps.hidden = false;
-          rNextSteps.innerHTML = "";
+          rNextSteps.replaceChildren();
           var h3 = document.createElement("h3");
           h3.textContent = "How to Strengthen Your Standing Next";
           var ul = document.createElement("ul");
@@ -1567,7 +1570,7 @@
       }
 
       rResetProof.innerHTML = "<b>Start-Over-at-Zero Proof:</b> Fresh-wallet reset advantage is <b>0 USDC</b>. " + (d.anti_gaming && d.anti_gaming.math_note ? d.anti_gaming.math_note : "");
-      rBills.innerHTML = "";
+      rBills.replaceChildren();
       var bills = Array.isArray(d.recent_bills) ? d.recent_bills : [];
       if (!bills.length) {
         var emptyLi = document.createElement("li");
@@ -1952,7 +1955,7 @@
       .then(function (r) { if (!r.ok) throw new Error("off"); return r.json(); })
       .then(function (d) {
         if (!shippedListEl || !Array.isArray(d.shipped_kaizen_loops) || !d.shipped_kaizen_loops.length) return;
-        shippedListEl.innerHTML = "";
+        shippedListEl.replaceChildren();
         d.shipped_kaizen_loops.forEach(function (item) {
           var card = document.createElement("div");
           card.className = "kaizen-item";

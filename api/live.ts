@@ -60,9 +60,9 @@ export default async function handler(_req: unknown, res: LiveResponse): Promise
     res.status(200).send(_mem.body);
     return;
   }
-  const first = await Promise.race([grab(UPSTREAM, RACE_MS), grab(FALLBACK, RACE_MS)]
-    .map((p) => p.then((v) => v ?? new Promise<null>((r) => setTimeout(() => r(null), RACE_MS + 50)))));
-  const raw = first && typeof first === "object" ? (first as Record<string, unknown>) : null;
+  const [upstream, fallback] = await Promise.all([grab(UPSTREAM, RACE_MS), grab(FALLBACK, RACE_MS)]);
+  const chosen = upstream ?? fallback;
+  const raw = chosen && typeof chosen === "object" ? chosen : null;
   if (!raw) {
     res.setHeader("Content-Type", "application/json");
     res.status(503).send({ error: "upstream" });

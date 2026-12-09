@@ -17,9 +17,12 @@
 <meta name="is-agentic-site-type" content="business">
 <link rel="alternate" type="text/markdown" href="/llms.txt" title="Agent & LLM Reference">
 <link rel="service-desc" href="/openapi.json">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" href="/favicon.ico" sizes="32x32">
 <style>
   :root { --ink:#0a0e14; --panel:rgba(255,255,255,.035); --line:rgba(0,174,239,.25); --zumba:#00AEEF; --pink:#FF3E8A; --text:#e6edf3; --dim:#8b98a5; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
   * { margin:0; padding:0; box-sizing:border-box; }
+  [hidden] { display:none !important; }
   body { background:radial-gradient(1200px 600px at 80% -10%, rgba(0,174,239,.08), transparent 60%), radial-gradient(900px 500px at -10% 30%, rgba(255,62,138,.05), transparent 55%), var(--ink); color:var(--text); font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; -webkit-font-smoothing:antialiased; }
   header.site-head { width:100%; max-width:760px; margin:0 auto; padding:24px 16px 0; }
   main { width:100%; max-width:760px; margin:0 auto; padding:28px 16px 64px; }
@@ -43,7 +46,7 @@
   @media (prefers-reduced-motion:reduce) { .dot { animation:none; } }
   .pulse-cap { font-size:14px; color:var(--dim); }
   .counters { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
-  .counter b { display:block; font:700 clamp(22px,6vw,30px)/1.2 var(--mono); font-variant-numeric:tabular-nums; color:var(--text); overflow-wrap:anywhere; }
+  .counter b { display:block; font:700 clamp(17px,4.4vw,28px)/1.2 var(--mono); font-variant-numeric:tabular-nums; color:var(--text); white-space:nowrap; }
   .counter span { display:block; font-size:12.5px; color:var(--dim); margin-top:2px; }
 
   .cards { display:grid; gap:14px; }
@@ -148,7 +151,7 @@
     <a class="btn-secondary" href="/tandabill/trust/" data-testid="hero-trust-cta">Check TandaHBS Trust Score &rarr;</a>
     <a class="btn-secondary" href="https://tandabill.world/v3-flagship/" rel="noopener">TandaHBS v0.3 Simulator</a>
   </p>
-  <a class="pulse pulse-link" aria-label="Live ledger status - open the public proofs page" href="https://app.tandabill.world/proofs" rel="noopener">
+  <a class="pulse pulse-link" href="https://app.tandabill.world/proofs" rel="noopener">
     <div class="pulse-head">
       <span class="dot" aria-hidden="true"></span>
       <span class="pulse-cap">Live on World Chain</span>
@@ -383,7 +386,7 @@
     clsEl.textContent = clsLabel;
     verdictEl.textContent = (g.comfort_verdict || d.guidance || "") + (ir.synthesis_note ? " — " + ir.synthesis_note : "");
 
-    chainsEl.innerHTML = "";
+    chainsEl.replaceChildren();
     var nets = Array.isArray(d.multichain_scan && d.multichain_scan.networks) ? d.multichain_scan.networks : [];
     nets.forEach(function (n) {
       var pill = document.createElement("span");
@@ -455,7 +458,7 @@
     .then(function(r){if(!r.ok)throw 0;return r.json();})
     .then(function(j){
       if(!j||!j.items||!j.items.length)return;
-      ul.innerHTML='';
+      ul.replaceChildren();
       j.items.forEach(function(it){
         var li=document.createElement('li');
         var tag=document.createElement('span');tag.className='tag';tag.textContent='merged';

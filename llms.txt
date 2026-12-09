@@ -13,24 +13,24 @@
   - Tokens: `USDC` & `WLD` (`$0.00` / `0 bps` live MVP protocol fee)
 
 ## Agent-First Interfaces (0 API Keys · $0 Paywall)
-- **Streamable HTTP MCP Server:** https://fluxnimbusai.com/mcp
+- **Streamable HTTP MCP Server:** [https://fluxnimbusai.com/mcp](https://fluxnimbusai.com/mcp)
   - `tandahbs_check_wallet`: 6-chain TandaHBS Trust Score, behavioral classification (`new`, `normal_use`, `contribution_use`, `risky_caution`), Fair Escrow Comfort caps, 5-pillar report, SHA-256 proof
   - `tandahbs_compare_wallets`: Side-by-side counterparty comparison
   - `tandabill_prepare_escrow_split`: Fair single-escrow or comfort-capped tranche sizing
   - `tandabill_code_is_code_facts`: Machine-verifiable governance and contract facts
   - `tandabill_cyoa_quest_invite`: 3-level no-wallet CYOA walkthrough invite + `/api/ce-kaizen` feedback schema
-- **MCP Server Card:** https://fluxnimbusai.com/.well-known/mcp/server-card.json
-- **A2A Agent Card:** https://fluxnimbusai.com/.well-known/agent.json
-- **Agent Skill:** https://fluxnimbusai.com/skills/tandahbs-trust-bureau/SKILL.md
-- **OpenAPI 3.1 Spec:** https://fluxnimbusai.com/openapi.json
-- **REST Endpoint:** `GET https://fluxnimbusai.com/api/wallet-behavior?address=<@handle_or_0x>`
-- **Shareable 1200x630 Trust Badge:** `GET https://fluxnimbusai.com/api/trust-og?q=<@handle_or_0x>`
-- **Sovereign Gate-0 Contribution Airlock:** `GET` / `POST https://fluxnimbusai.com/api/contributions` (5/day, `immediate_hbs_points: 0`)
+- **MCP Server Card:** [well-known/mcp/server-card.json](https://fluxnimbusai.com/.well-known/mcp/server-card.json)
+- **A2A Agent Card:** [well-known/agent.json](https://fluxnimbusai.com/.well-known/agent.json)
+- **Agent Skill:** [tandahbs-trust-bureau/SKILL.md](https://fluxnimbusai.com/skills/tandahbs-trust-bureau/SKILL.md)
+- **OpenAPI 3.1 Spec:** [openapi.json](https://fluxnimbusai.com/openapi.json)
+- **REST Endpoint:** [`GET /api/wallet-behavior`](https://fluxnimbusai.com/api/wallet-behavior?address=%40d3b0m3n) (`address=<@handle_or_0x>`)
+- **Shareable 1200x630 Trust Badge:** [`GET /api/trust-og`](https://fluxnimbusai.com/api/trust-og?q=%40d3b0m3n) (`q=<@handle_or_0x>`)
+- **Sovereign Gate-0 Contribution Airlock:** [`GET` / `POST /api/contributions`](https://fluxnimbusai.com/api/contributions) (5/day, `immediate_hbs_points: 0`)
 
 ## Human Pages
-- **Wallet Trust Bureau UI:** https://fluxnimbusai.com/tandabill/trust/
-- **3-Level CYOA Quest Walkthrough (Friendly Testers & Agents):** https://app.tandabill.world/try?invited=1
-- **TandaBill Escrow App:** https://app.tandabill.world/create
-- **Rewards & Community River Guide:** https://fluxnimbusai.com/tandabill/rewards/
-- **Technical FAQ:** https://fluxnimbusai.com/tandabill/faq/
-- **Full Agent & API Spec:** https://fluxnimbusai.com/llms-full.txt
+- **Wallet Trust Bureau UI:** [TandaHBS Trust Score](https://fluxnimbusai.com/tandabill/trust/)
+- **3-Level CYOA Quest Walkthrough (Friendly Testers & Agents):** [Try TandaBill CYOA](https://app.tandabill.world/try?invited=1)
+- **TandaBill Escrow App:** [Create Escrow Bill](https://app.tandabill.world/create)
+- **Rewards & Community River Guide:** [TandaHBS Rewards & River](https://fluxnimbusai.com/tandabill/rewards/)
+- **Technical FAQ:** [TandaBill Security FAQ](https://fluxnimbusai.com/tandabill/faq/)
+- **Full Agent & API Spec:** [llms-full.txt](https://fluxnimbusai.com/llms-full.txt)

@@ -446,6 +446,49 @@ await assert.rejects(
       assert.equal(serialized.includes(secretKey), false, `IP parameter leaked: ${secretKey}`);
     }
   }
+
+  // 6c. Smart Contract / AA entity-aware hygiene & next_steps (FB-20261209-UX-29CCE0) + public stub IP shield
+  const contractRes = await inspectWalletBehavior("0x7777777777777777777777777777777777777777", {
+    fetch: async (url) => {
+      const s = String(url);
+      if (s.includes("usernames.worldcoin.org")) return jsonResp([]);
+      if (s.includes("bills-for")) return jsonResp({ bills: [] });
+      if (s.includes("worldchain")) {
+        return jsonResp([
+          { jsonrpc: "2.0", id: 1, result: "0x2" },
+          { jsonrpc: "2.0", id: 2, result: "0x60806040" },
+          { jsonrpc: "2.0", id: 3, result: "0x0" },
+        ]);
+      }
+      return jsonResp([
+        { jsonrpc: "2.0", id: 1, result: "0x0" },
+        { jsonrpc: "2.0", id: 2, result: "0x" },
+      ]);
+    },
+  });
+  assert.equal(contractRes.is_contract, true);
+  assert.match(
+    contractRes.two_part_score.part1_wallet_usage.subcategories.find((c) => c.id === "hygiene_shield").detail,
+    /Smart Contract \/ AA bytecode verified/
+  );
+  assert.equal(
+    contractRes.next_steps.some((step) => /Smart Contract \/ Account-Abstraction/i.test(step)),
+    true
+  );
+
+  const fs = await import("node:fs");
+  const engineSrc = fs.readFileSync(new URL("../api/wallet-behavior.js", import.meta.url), "utf8");
+  assert.equal(engineSrc.includes("ci-stub-neutral-v2"), true);
+  assert.equal(engineSrc.includes("exact kaizen_calibration"), false);
+  for (const secretSnippet of [
+    "tx_log_coef: 11.2",
+    "settlement_log_coef: 16.5",
+    "chain_breadth: 0.24",
+    "alltime_depth: 0.32",
+    "wallet_hbs: 0.35",
+  ]) {
+    assert.equal(engineSrc.includes(secretSnippet), false, `Public stub leaked proprietary weight: ${secretSnippet}`);
+  }
 }
 
 // 7. Live Chain 480 + World Username integration probe (skip only if OFFLINE=1)

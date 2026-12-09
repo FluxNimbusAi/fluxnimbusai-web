@@ -3327,7 +3327,12 @@ export default async function handler(req, res, deps = {}) {
   let rawCsoTelemetry = "";
   if (req?.query && typeof req.query === "object") {
     rawAddress = String(
-      req.query.address || req.query.wallet || req.query.username || req.query.q || "",
+      req.query.address ||
+        req.query.wallet ||
+        req.query.username ||
+        req.query.handle ||
+        req.query.q ||
+        "",
     );
     rawRequester = String(req.query.requester || "").trim();
     rawSource = String(req.query.source || "api").trim();
@@ -3346,6 +3351,7 @@ export default async function handler(req, res, deps = {}) {
           parsed.searchParams.get("address") ||
           parsed.searchParams.get("wallet") ||
           parsed.searchParams.get("username") ||
+          parsed.searchParams.get("handle") ||
           parsed.searchParams.get("q") ||
           "";
       }

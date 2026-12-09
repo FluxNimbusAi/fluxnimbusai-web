@@ -1,6 +1,20 @@
 {
  "items": [
   {
+   "repo": "tanda",
+   "number": 381,
+   "title": "feat(contracts): add zero-admin TandaRiverVault and deprecate legacy TandaRewards",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/381",
+   "mergedAt": "2026-12-09T02:48:14Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 380,
+   "title": "feat(river): re-pin 98/2 token receipt, add EVM Merkle proofs, 480 adapter & GPO watchdog",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/380",
+   "mergedAt": "2026-12-09T02:48:10Z"
+  },
+  {
    "repo": "tanda-miniapp",
    "number": 336,
    "title": "feat(ssot): align REWARDS_TRUST_SSOT with River v2.1 and lock HBS band vectors",
@@ -69,21 +83,7 @@
    "title": "[Kaizen] fix(river): eliminate float ULP drift in Phase-1 shadow ledger",
    "url": "https://github.com/FluxNimbusAi/tanda/pull/375",
    "mergedAt": "2026-12-08T23:51:40Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 56,
-   "title": "[Kaizen] feat(seo+trust): add robots.txt, sitemap.xml, and TandaHBS Trust Score links",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/56",
-   "mergedAt": "2026-12-08T23:50:17Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 66,
-   "title": "[Kaizen] feat(trust): wire Trust Bureau ?to= handoff into Create Escrow",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/66",
-   "mergedAt": "2026-12-08T23:50:12Z"
   }
  ],
- "generatedAt": "2026-12-09T02:47:55.689479+00:00"
+ "generatedAt": "2026-12-09T03:14:33.884135+00:00"
 }

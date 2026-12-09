@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Welcome to TandaBill &amp; TandaHBS Trust · FluxNimbusAi</title>
+<meta name="description" content="Guided dual-door welcome studio for TandaBill (isolated World Chain 480 group splits at 0.00 fee with claimSettlement() and 72h refundExpired()) and TandaHBS 6-chain behavioral trust checks without connecting a wallet.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://fluxnimbusai.com/tandabill/welcome/">
+<meta property="og:title" content="Welcome to TandaBill &amp; TandaHBS Trust · FluxNimbusAi">
+<meta property="og:description" content="Try a calm split rehearsal, inspect any @username or 0x wallet across 6 chains before connecting yours, explore your 6-stage companion, and reach builders within 24 hours.">
+<meta property="og:image" content="https://fluxnimbusai.com/api/og?bill=DF1">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 3 L34 9 V21 C34 30 28 35 20 38 C12 35 6 30 6 21 V9 Z' fill='%23090B10' stroke='%233EC8FF' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="alternate" type="text/markdown" href="/llms.txt" title="Agent & LLM Reference">
+<style>
+  :root {
+    --nl-canvas: #090B10;
+    --nl-surface: #111520;
+    --nl-surface-2: #171C2B;
+    --nl-line: rgba(255, 255, 255, 0.12);
+    --nl-blue-line: rgba(62, 200, 255, 0.36);
+    --nl-pink-line: rgba(255, 62, 127, 0.42);
+    --nl-blue: #3EC8FF;
+    --nl-pink: #FF3E7F;
+    --nl-mint: #4DE2A8;
+    --nl-ink: #F1F5F9;
+    --nl-muted: #A7ADC0;
+    --nl-dark-ink: #090B10;
+  }
+  [hidden] { display: none !important; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; color-scheme: dark; }
+  body {
+    background:
+      radial-gradient(1100px 540px at 85% -8%, rgba(62, 200, 255, 0.09), transparent 60%),
+      radial-gradient(860px 480px at -10% 28%, rgba(255, 62, 127, 0.07), transparent 55%),
+      var(--nl-canvas);
+    color: var(--nl-ink);
+    font: 15px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+  .skip-link {
+    position: absolute; left: -9999px; top: 8px; z-index: 99;
+    background: var(--nl-blue); color: var(--nl-dark-ink);
+    padding: 10px 16px; border-radius: 999px; font-weight: 700; text-decoration: none;
+  }
+  .skip-link:focus { left: 12px; }
+  main {
+    width: 100%; max-width: 780px; margin: 0 auto;
+    padding: 20px 16px 56px;
+  }
+  .topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; margin-bottom: 14px; flex-wrap: wrap;
+  }
+  .brand {
+    display: inline-flex; align-items: center; gap: 10px;
+    text-decoration: none; color: var(--nl-ink); font-weight: 800; font-size: 16px;
+    min-height: 44px;
+  }
+  .brand svg { width: 28px; height: 28px; flex: none; }
+  .subnav {
+    display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px;
+    border-bottom: 1px solid var(--nl-line);
+  }
+  .subnav a {
+    flex: none; min-height: 40px; display: inline-flex; align-items: center;
+    padding: 0 12px; border-radius: 999px; border: 1px solid transparent;
+    color: var(--nl-muted); text-decoration: none; font-size: 13px; font-weight: 600;
+    white-space: nowrap;
+  }
+  .subnav a:hover { color: var(--nl-ink); border-color: var(--nl-blue-line); }
+  .subnav a[aria-current="page"] {
+    color: var(--nl-ink); border-color: var(--nl-blue-line);
+    border-bottom: 2px solid var(--nl-blue); background: rgba(62, 200, 255, 0.12);
+  }
+  .breadcrumb {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    font-size: 12.5px; color: var(--nl-muted); margin-bottom: 16px;
+  }
+  .breadcrumb a { color: var(--nl-blue); text-decoration: none; font-weight: 600; min-height: 36px; display: inline-flex; align-items: center; }
+  .breadcrumb a:hover { text-decoration: underline; }
+  .breadcrumb span + span::before,
+  .breadcrumb a + a::before,
+  .breadcrumb a + span::before {
+    content: "›"; margin-right: 6px; color: var(--nl-muted); text-decoration: none;
+  }
+  .lang-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+  .lang-btn {
+    min-height: 44px; padding: 0 14px; border-radius: 999px;
+    border: 1px solid var(--nl-line); background: var(--nl-surface);
+    color: var(--nl-muted); font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .lang-btn[aria-pressed="true"] {
+    border-color: var(--nl-blue); color: var(--nl-ink);
+    background: rgba(62, 200, 255, 0.16);
+  }
+  .hero {
+    border: 1px solid var(--nl-pink-line); border-radius: 18px;
+    background: linear-gradient(155deg, rgba(255, 62, 127, 0.08), rgba(17, 21, 32, 0.96) 55%);
+    padding: 20px; margin-bottom: 18px;
+  }
+  .eyebrow {
+    font-size: 12px; font-weight: 800; letter-spacing: 0.07em;
+    text-transform: uppercase; color: var(--nl-blue); margin-bottom: 6px;
+  }
+  h1 {
+    font-size: clamp(24px, 6vw, 34px); line-height: 1.16; font-weight: 800;
+    margin-bottom: 10px;
+  }
+  .lede { color: #d6dde9; font-size: 15px; margin-bottom: 14px; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .cta-pink, .cta-blue, .btn-ghost {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 44px; padding: 8px 16px; border-radius: 12px; font-weight: 800;
+    font-size: 14px; text-decoration: none; cursor: pointer; border: 1px solid transparent;
+    white-space: normal; text-align: center; max-width: 100%;
+  }
+  .cta-pink { background: var(--nl-pink); color: var(--nl-dark-ink); }
+  .cta-pink:hover { filter: brightness(1.08); }
+  .cta-blue { background: var(--nl-blue); color: var(--nl-dark-ink); }
+  .cta-blue:hover { filter: brightness(1.08); }
+  .btn-ghost {
+    background: var(--nl-surface-2); color: var(--nl-ink); border-color: var(--nl-line);
+  }
+  .btn-ghost:hover { border-color: var(--nl-blue-line); }
+  .door-grid { display: grid; gap: 16px; margin-bottom: 18px; }
+  .card {
+    border: 1px solid var(--nl-blue-line); border-radius: 18px;
+    background: var(--nl-surface); padding: 18px; min-width: 0;
+  }
+  .card.active-door { border-color: var(--nl-pink-line); }
+  .card-head {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; flex-wrap: wrap; margin-bottom: 8px;
+  }
+  .card h2 { font-size: 17px; font-weight: 800; line-height: 1.25; }
+  .pill-badge {
+    border-radius: 999px; border: 1px solid rgba(77, 226, 168, 0.4);
+    background: rgba(77, 226, 168, 0.12); color: var(--nl-mint);
+    font-size: 12px; font-weight: 700; padding: 3px 10px;
+  }
+  .pill-badge.blue {
+    border-color: var(--nl-blue-line); background: rgba(62, 200, 255, 0.14);
+    color: var(--nl-blue);
+  }
+  .muted { color: var(--nl-muted); font-size: 13.5px; }
+  .studio-box {
+    margin-top: 12px; border: 1px solid var(--nl-line); border-radius: 14px;
+    background: var(--nl-surface-2); padding: 14px;
+  }
+  .preset-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+  .chip-btn {
+    min-height: 44px; padding: 6px 10px; border-radius: 10px;
+    border: 1px solid var(--nl-line); background: var(--nl-canvas);
+    color: var(--nl-muted); font-size: 13px; font-weight: 700; cursor: pointer;
+    text-align: center;
+  }
+  .chip-btn[aria-pressed="true"] {
+    border-color: var(--nl-blue); background: rgba(62, 200, 255, 0.16);
+    color: var(--nl-ink);
+  }
+  .controls-2 { display: grid; gap: 12px; margin-top: 12px; }
+  @media (min-width: 560px) { .controls-2 { grid-template-columns: 1fr 1fr; } }
+  label.fld { display: block; font-size: 12.5px; font-weight: 700; color: var(--nl-muted); margin-bottom: 4px; }
+  input[type="text"], input[type="number"], textarea, select {
+    width: 100%; min-height: 44px; padding: 8px 12px; border-radius: 10px;
+    border: 1px solid var(--nl-line); background: var(--nl-canvas);
+    color: var(--nl-ink); font-size: 14px; font-family: inherit;
+  }
+  textarea { min-height: 82px; resize: vertical; }
+  input:focus-visible, textarea:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible {
+    outline: 2px solid var(--nl-blue); outline-offset: 2px;
+  }
+  /* Native range slider styling (separate WebKit & Firefox rules per Modern Web Guidance) */
+  input[type="range"].tanda-slider {
+    --slider-progress: 0%;
+    -webkit-appearance: none; appearance: none;
+    width: 100%; height: 44px; background: transparent; cursor: pointer; margin: 0; border: 0;
+  }
+  input[type="range"].tanda-slider::-webkit-slider-runnable-track {
+    height: 8px; border-radius: 999px; border: 0;
+    background: linear-gradient(to right, var(--nl-blue) var(--slider-progress), #232B3E var(--slider-progress));
+  }
+  input[type="range"].tanda-slider::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 22px; height: 22px; border-radius: 50%; margin-top: -7px;
+    background: var(--nl-blue); border: 2px solid var(--nl-canvas);
+  }
+  input[type="range"].tanda-slider::-moz-range-track {
+    height: 8px; border-radius: 999px; border: 0; background: #232B3E;
+  }
+  input[type="range"].tanda-slider::-moz-range-progress {
+    height: 8px; border-radius: 999px; background: var(--nl-blue);
+  }
+  input[type="range"].tanda-slider::-moz-range-thumb {
+    width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--nl-canvas);
+    background: var(--nl-blue);
+  }
+  .kpis {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px; margin-top: 12px; text-align: center;
+  }
+  .kpi {
+    min-width: 0; border-radius: 10px; border: 1px solid var(--nl-line);
+    background: var(--nl-canvas); padding: 8px 6px;
+  }
+  .kpi small { display: block; font-size: 12px; color: var(--nl-muted); }
+  .kpi strong {
+    display: block; font-size: clamp(13px, 3vw, 15px);
+    font-variant-numeric: tabular-nums; white-space: nowrap;
+  }
+  .fit-box {
+    margin-top: 10px; border-radius: 10px; border: 1px solid var(--nl-blue-line);
+    background: rgba(62, 200, 255, 0.1); padding: 10px 12px; font-size: 13px;
+  }
+  .fit-box strong { color: var(--nl-blue); display: block; }
+  .band-scale {
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 6px; margin-top: 10px; text-align: center;
+  }
+  .band-cell {
+    border: 1px solid var(--nl-line); border-radius: 10px;
+    background: var(--nl-canvas); padding: 7px 4px; font-size: 12px; color: var(--nl-muted);
+  }
+  .band-cell.active {
+    border-color: var(--nl-blue); background: rgba(62, 200, 255, 0.18);
+    color: var(--nl-ink); font-weight: 800;
+  }
+  .tablist {
+    display: flex; gap: 6px; overflow-x: auto; border-bottom: 1px solid var(--nl-line);
+    padding-bottom: 6px; margin-top: 12px;
+  }
+  .tab-btn {
+    flex: none; min-height: 44px; padding: 0 12px; border-radius: 10px 10px 0 0;
+    border: 1px solid transparent; background: transparent;
+    color: var(--nl-muted); font-size: 13px; font-weight: 700; cursor: pointer;
+    position: relative; white-space: nowrap;
+  }
+  .tab-btn[aria-selected="true"] {
+    color: var(--nl-blue); background: rgba(62, 200, 255, 0.1);
+  }
+  .tab-btn[aria-selected="true"]::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: -1px;
+    border-bottom: 3px solid var(--nl-blue);
+  }
+  /* Panel wrapper inside zero-padding tabpanel keeps hidden="until-found" clean */
+  .panel-card {
+    margin-top: 12px; border: 1px solid var(--nl-line); border-radius: 14px;
+    background: var(--nl-surface-2); padding: 14px;
+  }
+  .sample-row, .inline-row {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px;
+  }
+  .sample-btn {
+    min-height: 36px; padding: 0 12px; border-radius: 999px;
+    border: 1px solid var(--nl-blue-line); background: rgba(62, 200, 255, 0.1);
+    color: var(--nl-blue); font-size: 12.5px; font-weight: 600; cursor: pointer;
+  }
+  .status-msg { font-size: 13px; color: var(--nl-mint); min-height: 20px; }
+  .err-msg { font-size: 13px; color: var(--nl-pink); margin-top: 4px; }
+  details.proof {
+    margin-top: 12px; border: 1px solid var(--nl-line); border-radius: 12px;
+    background: var(--nl-surface-2); padding: 0 12px;
+  }
+  details.proof summary {
+    min-height: 44px; display: flex; align-items: center; justify-content: space-between;
+    cursor: pointer; list-style: none; font-size: 13.5px; font-weight: 700; color: var(--nl-blue);
+  }
+  details.proof summary::-webkit-details-marker { display: none; }
+  details.proof .inner { padding: 4px 0 12px; font-size: 13px; color: #d6dde9; border-top: 1px solid var(--nl-line); }
+  .receipt-list { list-style: none; display: grid; gap: 8px; margin-top: 10px; }
+  .receipt-list li {
+    border: 1px solid var(--nl-line); border-radius: 10px;
+    background: var(--nl-canvas); padding: 10px 12px; font-size: 13px;
+  }
+  footer {
+    margin-top: 28px; border-top: 1px solid var(--nl-line); padding-top: 18px;
+    display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
+    font-size: 13px; color: var(--nl-muted);
+  }
+  footer a { color: var(--nl-blue); text-decoration: none; font-weight: 600; }
+  footer a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<main id="main">
+  <div class="topbar">
+    <a class="brand" href="/">
+      <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+        <path d="M20 3 L34 9 V21 C34 30 28 35 20 38 C12 35 6 30 6 21 V9 Z" stroke="#3EC8FF" stroke-width="2.4"/>
+        <path d="M20 8 L30 12.5 V21 C30 27.5 25.5 31.5 20 33.8 C14.5 31.5 10 27.5 10 21 V12.5 Z" stroke="#FF3E7F" stroke-width="2"/>
+      </svg>
+      <span>FluxNimbusAi · TandaBill</span>
+    </a>
+    <a class="cta-blue" id="top-app-link" href="https://app.tandabill.world/welcome" rel="noopener">Open Mini App</a>
+  </div>
+
+  <nav class="subnav" aria-label="TandaBill pages">
+    <a href="/" data-lang-link>Home</a>
+    <a href="/tandabill/" data-lang-link>Hub</a>
+    <a href="/tandabill/welcome/" aria-current="page" data-lang-link>Welcome</a>
+    <a href="/tandabill/trust/" data-lang-link>Trust</a>
+    <a href="/tandabill/rewards/" data-lang-link>Appreciation</a>
+    <a href="/tandabill/support/" data-lang-link>Support</a>
+    <a href="/tandabill/faq/" data-lang-link>FAQ</a>
+  </nav>
+
+  <nav class="breadcrumb" aria-label="Breadcrumbs">
+    <a href="/" data-lang-link>Home</a>
+    <a href="/tandabill/" data-lang-link>TandaBill Hub</a>
+    <span aria-current="page" id="bc-current">Welcome Concierge</span>
+  </nav>
+
+  <div class="lang-bar" role="group" aria-label="Language switcher" data-testid="web-lang-bar">
+    <button type="button" class="lang-btn" data-lang="en" aria-pressed="true">English</button>
+    <button type="button" class="lang-btn" data-lang="es" aria-pressed="false">Espanol</button>
+    <button type="button" class="lang-btn" data-lang="pt" aria-pressed="false">Portugues</button>
+    <button type="button" class="lang-btn" data-lang="id" aria-pressed="false">Bahasa Indonesia</button>
+  </div>
+
+  <header class="hero">
+    <p class="eyebrow" id="hero-eyebrow">Two Open Front Doors · World Chain 480</p>
+    <h1 id="hero-title">Welcome to TandaBill &amp; TandaHBS Trust</h1>
+    <p class="lede" id="hero-lede">Split shared bills in an isolated per-bill contract with 0.00 USDC protocol fee, direct claimSettlement() payouts, and 72-hour penalty-free refundExpired() self-rescue. Or inspect any peer across 6 chains before connecting your wallet.</p>
+    <div class="hero-actions">
+      <a class="cta-pink" id="hero-wa-cta" href="https://world.org/mini-app?app_id=app_d3f03e8bce15b7c4580069bf4ea882c2&path=%2Fwelcome" rel="noopener">Open Personalized Welcome in World App</a>
+      <a class="btn-ghost" id="hero-try-cta" href="https://app.tandabill.world/try?invited=1" rel="noopener">Walk 60s Interactive Guide</a>
+    </div>
+  </header>
+
+  <section class="door-grid" aria-label="Dual front doors">
+    <article class="card active-door" id="door-tandabill">
+      <div class="card-head">
+        <h2 id="door1-title">Door 1 · TandaBill Group Split Studio</h2>
+        <span class="pill-badge" id="door1-badge">$0.00 Fee · 72h Self-Rescue</span>
+      </div>
+      <p class="muted" id="door1-copy">Adjust the group bill amount and participant slider below to check fair per-person shares and TandaHBS comfort fit before locking a single cent.</p>
+
+      <div class="studio-box">
+        <div class="preset-row" role="group" aria-label="Split scenarios" id="preset-row">
+          <button type="button" class="chip-btn" data-preset="practice" aria-pressed="true">✓ 0.02 Practice · 2</button>
+          <button type="button" class="chip-btn" data-preset="dinner" aria-pressed="false">24.00 Dinner · 3</button>
+          <button type="button" class="chip-btn" data-preset="circle" aria-pressed="false">120.00 Circle · 4</button>
+          <button type="button" class="chip-btn" data-preset="trip" aria-pressed="false">450.00 House · 5</button>
+        </div>
+
+        <div class="controls-2">
+          <div>
+            <label class="fld" for="split-amount" id="lbl-amount">Total group bill (USDC)</label>
+            <input type="text" inputmode="decimal" id="split-amount" value="0.02">
+            <p class="err-msg" id="amt-err" hidden>Enter an amount between 0.01 and 15,000 USDC.</p>
+          </div>
+          <div>
+            <label class="fld" for="seat-range"><span id="lbl-seats">People splitting</span>: <strong id="seat-val">2</strong></label>
+            <input type="range" class="tanda-slider" id="seat-range" min="2" max="8" step="1" value="2" aria-valuetext="2 people">
+          </div>
+        </div>
+
+        <div class="kpis">
+          <div class="kpi"><small id="kpi-each-lbl">Each pays</small><strong id="kpi-each">0.01 USDC</strong></div>
+          <div class="kpi"><small id="kpi-fee-lbl">Protocol fee</small><strong id="kpi-fee" style="color:var(--nl-mint)">$0.00 (0 bps)</strong></div>
+          <div class="kpi"><small id="kpi-band-lbl">Human Band fit</small><strong id="kpi-band" style="color:var(--nl-blue)">B1</strong></div>
+        </div>
+
+        <div class="fit-box">
+          <strong id="fit-title">Guest B1 Ready · Zero World ID Needed</strong>
+          <span id="fit-detail">Fits Guest / BiStander (25 USDC cap) and Verified Human B1 (50 USDC cap) starter limits equally.</span>
+        </div>
+
+        <div class="inline-row" style="margin-top:12px;">
+          <a class="cta-pink" id="launch-split-btn" href="https://app.tandabill.world/create?preset=micro" rel="noopener">Start 0.02 USDC Practice Split</a>
+        </div>
+      </div>
+
+      <details class="proof">
+        <summary><span>Escrow Invariants (claimSettlement() · refundExpired())</span><span aria-hidden="true">▾</span></summary>
+        <div class="inner">
+          <p>Every split deploys an isolated per-bill escrow contract on World Chain (480) with 5-minute Permit2 exact approvals, 1-hour safety hold, direct claimSettlement() withdrawals, and permissionless refundExpired() after 72 hours with zero TandaHBS penalty.</p>
+        </div>
+      </details>
+    </article>
+
+    <article class="card" id="door-trust">
+      <div class="card-head">
+        <h2 id="door2-title">Door 2 · TandaHBS 6-Chain Standing Check</h2>
+        <span class="pill-badge blue" id="door2-badge">Zero-Wallet Lookup</span>
+      </div>
+      <p class="muted" id="door2-copy">Inspect any World @username or 42-char 0x address across 6 EVM chains before sharing an escrow tab. Fresh wallets always begin equally at Band 1 (reset advantage is 0).</p>
+
+      <div class="sample-row">
+        <span class="muted">Quick samples:</span>
+        <button type="button" class="sample-btn" data-sample="0xc0901cfd785c31dcb7c4f93620f46ead11910222">Settled Proof Wallet</button>
+        <button type="button" class="sample-btn" data-sample="@alice">@alice</button>
+      </div>
+
+      <form id="trust-form" style="margin-top:10px;">
+        <label class="fld" for="trust-query">World @username or 0x wallet</label>
+        <div class="inline-row">
+          <input type="text" id="trust-query" placeholder="@alice or 0x..." style="flex:1; min-width:190px;">
+          <button type="submit" class="cta-blue" id="trust-submit">Check Standing</button>
+        </div>
+        <p class="err-msg" id="trust-err" hidden>Enter a valid World @username or 42-char 0x address.</p>
+      </form>
+
+      <div class="studio-box" id="trust-result" hidden>
+        <div class="card-head">
+          <strong id="tr-handle">Settled Proof</strong>
+          <span class="pill-badge blue" id="tr-band">B1 · First Trust</span>
+        </div>
+        <p class="muted" id="tr-verdict"></p>
+        <div class="band-scale" id="band-scale" aria-label="TandaHBS B1 to B5 comfort scale"></div>
+        <div class="inline-row" style="margin-top:10px;">
+          <a class="cta-blue" id="tr-full-link" href="/tandabill/trust/" data-lang-link>Open Full Trust Bureau</a>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- Interactive 6-Stage Unique-User Lifecycle Explorer (Modern Web Guidance tablist + hidden=until-found) -->
+  <section class="card" aria-labelledby="lifecycle-h">
+    <div class="card-head">
+      <h2 id="lifecycle-h">Unique-User 6-Stage Personal Companion</h2>
+      <span class="pill-badge blue">Privacy-Clean · Calm Pacing</span>
+    </div>
+    <p class="muted">Explore every stage your personal concierge guides without spam, countdown FOMO, or judgment. Use Left/Right arrows or click a stage tab.</p>
+
+    <div class="tablist" role="tablist" aria-label="6 user lifecycle stages" id="stage-tablist">
+      <button type="button" role="tab" id="tab-s1" aria-selected="true" class="tab-btn">1 · Welcome</button>
+      <button type="button" role="tab" id="tab-s2" aria-selected="false" tabindex="-1" class="tab-btn">2 · Practice</button>
+      <button type="button" role="tab" id="tab-s3" aria-selected="false" tabindex="-1" class="tab-btn">3 · Active Circle</button>
+      <button type="button" role="tab" id="tab-s4" aria-selected="false" tabindex="-1" class="tab-btn">4 · Claim / Rescue</button>
+      <button type="button" role="tab" id="tab-s5" aria-selected="false" tabindex="-1" class="tab-btn">5 · Trusted Peer</button>
+      <button type="button" role="tab" id="tab-s6" aria-selected="false" tabindex="-1" class="tab-btn">6 · Co-Builder</button>
+    </div>
+
+    <div id="stage-panels">
+      <div role="tabpanel" aria-labelledby="tab-s1" tabindex="0">
+        <div class="panel-card">
+          <h3>Stage 1 · Welcome &amp; Zero-Commitment Discovery</h3>
+          <p class="muted">Invited newcomers see who invited them (@who), tour TandaBill in 60 seconds, or inspect peer standing across 6 chains before ever connecting a wallet.</p>
+        </div>
+      </div>
+      <div role="tabpanel" aria-labelledby="tab-s2" hidden="until-found">
+        <div class="panel-card">
+          <h3>Stage 2 · Safe 0.02 USDC Practice Split</h3>
+          <p class="muted">Try a real World Chain 480 split at $0.00 (0 bps) protocol fee with 5-minute exact-amount Permit2 approval and zero penalty exit.</p>
+        </div>
+      </div>
+      <div role="tabpanel" aria-labelledby="tab-s3" hidden="until-found">
+        <div class="panel-card">
+          <h3>Stage 3 · Active Circle &amp; Calm Notifications</h3>
+          <p class="muted">Track seat confirmations, the 1-hour safety hold, and strictly functional World App reminders (capped at 2/day per wallet, never spam).</p>
+        </div>
+      </div>
+      <div role="tabpanel" aria-labelledby="tab-s4" hidden="until-found">
+        <div class="panel-card">
+          <h3>Stage 4 · Direct Pull Claim or 72h Self-Rescue</h3>
+          <p class="muted">Your concierge surfaces direct one-tap exits to pull via claimSettlement() or recover expired funds via refundExpired() with 0 TandaHBS penalty.</p>
+        </div>
+      </div>
+      <div role="tabpanel" aria-labelledby="tab-s5" hidden="until-found">
+        <div class="panel-card">
+          <h3>Stage 5 · Trusted Circle Quick-Split Memory</h3>
+          <p class="muted">Repeat groups reuse device-local contact memory for quick prefill while keeping full one-tap device wipe sovereignty on your phone.</p>
+        </div>
+      </div>
+      <div role="tabpanel" aria-labelledby="tab-s6" hidden="until-found">
+        <div class="panel-card">
+          <h3>Stage 6 · Co-Builder Advocate ("You Said, We Shipped")</h3>
+          <p class="muted">Notes pass Gate-0 + Constitutional AI Sentinel (0 immediate HBS points on submit). Merged fixes advance you to Co-Builder with public PR loop closure.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Share Invite + 24h Support Feedback Studio -->
+  <section class="card" style="margin-top:16px;" aria-labelledby="feedback-h">
+    <div class="card-head">
+      <h2 id="feedback-h">We're Right Here · Invite Link &amp; 24h Feedback Loop</h2>
+      <span class="pill-badge">Guard-4 Verified · &lt; 24h SLA</span>
+    </div>
+    <p class="muted">Share your customized dual-door link or send a note directly through Gate-0 Airlock. Real builders and the FluxNimbusAi Swarm reply within 24 hours via support@fluxnimbusai.com or public PR receipts.</p>
+
+    <div class="studio-box">
+      <label class="fld" for="invite-url">Shareable Personalized Welcome URL</label>
+      <div class="inline-row">
+        <input type="text" id="invite-url" readonly value="https://app.tandabill.world/welcome?door=both&amp;lang=en" style="flex:1; min-width:190px; font-family:ui-monospace, monospace; font-size:12.5px;">
+        <button type="button" class="cta-blue" id="copy-invite-btn">Copy Invite Link</button>
+      </div>
+      <p class="status-msg" role="status" id="copy-status" style="margin-top:6px;"></p>
+    </div>
+
+    <form id="feedback-form" class="studio-box" style="margin-top:12px;">
+      <div class="controls-2">
+        <div>
+          <label class="fld" for="fb-category">Topic</label>
+          <select id="fb-category">
+            <option value="ux-feedback">UX Friction or Idea</option>
+            <option value="locale-community">Locale &amp; Circle Copy</option>
+            <option value="onchain-proof">Chain-480 Receipt Check</option>
+            <option value="code-security">Security &amp; Contract Note</option>
+          </select>
+        </div>
+        <div>
+          <label class="fld" for="fb-handle">Optional @username or 0x wallet</label>
+          <input type="text" id="fb-handle" placeholder="@you or anonymous">
+        </div>
+      </div>
+      <div style="margin-top:10px;">
+        <label class="fld" for="fb-title">Short summary (3 to 80 chars)</label>
+        <input type="text" id="fb-title" placeholder="Short title of what helped or felt unclear">
+      </div>
+      <div style="margin-top:10px;">
+        <label class="fld" for="fb-summary">Details for Swarm review (min 20 chars)</label>
+        <textarea id="fb-summary" placeholder="Describe the screen, locale, or step so our team can fix it cleanly..."></textarea>
+        <p class="err-msg" id="fb-err" hidden></p>
+      </div>
+      <div class="inline-row" style="margin-top:10px;">
+        <button type="submit" class="cta-pink" id="fb-submit">Send via Gate-0 Airlock</button>
+        <button type="button" class="btn-ghost" id="wipe-local-btn">Clear Local Memory</button>
+      </div>
+      <p class="status-msg" role="status" id="fb-status" style="margin-top:6px;"></p>
+      <ul class="receipt-list" id="fb-receipts"></ul>
+    </form>
+
+    <div class="studio-box" style="margin-top:12px;">
+      <strong style="font-size:13px; color:var(--nl-mint);">You Said, We Shipped</strong>
+      <ul class="receipt-list">
+        <li><strong>KZ-SHIPPED-01:</strong> Bidirectional @username lookup across /create, /profile, and Trust Bureau (PR #309).</li>
+        <li><strong>KZ-SHIPPED-04:</strong> Calm Band 1 guidance &amp; ?to= smart split prefill on /create (PR #332 + #334).</li>
+        <li><strong>KZ-SHIPPED-05:</strong> Direct Contributions Portal exit &amp; Smart Account AA framing (PR #333 + #67).</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer>
+    <span>Direct help anytime: <a href="mailto:support@fluxnimbusai.com">support@fluxnimbusai.com</a></span>
+    <span><a href="/tandabill/support/" data-lang-link>Zero-Panic Support</a> · <a href="/tandabill/trust/" data-lang-link>Trust Bureau</a></span>
+  </footer>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  var VALID_LANGS = ["en", "es", "pt", "id"];
+  var VALID_DOORS = ["tandabill", "trust", "both"];
+  var MEM_KEY = "flux.welcome.concierge.v1";
+  var PRESETS = {
+    practice: { amount: "0.02", seats: 2 },
+    dinner: { amount: "24.00", seats: 3 },
+    circle: { amount: "120.00", seats: 4 },
+    trip: { amount: "450.00", seats: 5 }
+  };
+  var BANDS = [
+    { id: "B1", human: 50, guest: 25 },
+    { id: "B2", human: 250, guest: 100 },
+    { id: "B3", human: 1500, guest: 300 },
+    { id: "B4", human: 5000, guest: 500 },
+    { id: "B5", human: 15000, guest: 500 }
+  ];
+  var I18N = {
+    en: {
+      bc: "Welcome Concierge",
+      titleBoth: "Welcome to TandaBill & TandaHBS Trust",
+      titleBill: "Split Group Bills Safely on TandaBill",
+      titleTrust: "Check Any Peer on TandaHBS Trust",
+      invitedSuffix: "invited you",
+      eyebrowDefault: "Two Open Front Doors · World Chain 480",
+      people: "people",
+      copyOk: "Invite link copied",
+      copyErr: "Copy blocked by browser",
+      cleared: "Local concierge memory cleared cleanly."
+    },
+    es: {
+      bc: "Concierge de Bienvenida",
+      titleBoth: "Bienvenido a TandaBill y TandaHBS Trust",
+      titleBill: "Divide cuentas y tandas con seguridad",
+      titleTrust: "Consulta el historial en TandaHBS Trust",
+      invitedSuffix: "te invito",
+      eyebrowDefault: "Dos puertas abiertas · World Chain 480",
+      people: "personas",
+      copyOk: "Enlace copiado",
+      copyErr: "Copia bloqueada",
+      cleared: "Memoria local borrada correctamente."
+    },
+    pt: {
+      bc: "Concierge de Boas-vindas",
+      titleBoth: "Boas-vindas ao TandaBill e TandaHBS Trust",
+      titleBill: "Divida vaquinhas com seguranca",
+      titleTrust: "Consulte qualquer par no TandaHBS Trust",
+      invitedSuffix: "convidou voce",
+      eyebrowDefault: "Duas portas abertas · World Chain 480",
+      people: "pessoas",
+      copyOk: "Link copiado",
+      copyErr: "Copia bloqueada",
+      cleared: "Memoria local limpa com sucesso."
+    },
+    id: {
+      bc: "Concierge Selamat Datang",
+      titleBoth: "Selamat Datang di TandaBill & TandaHBS Trust",
+      titleBill: "Patungan Aman di Kontrak TandaBill",
+      titleTrust: "Periksa Rekan di TandaHBS Trust",
+      invitedSuffix: "mengundang Anda",
+      eyebrowDefault: "Dua Pintu Terbuka · World Chain 480",
+      people: "orang",
+      copyOk: "Tautan disalin",
+      copyErr: "Salin diblokir",
+      cleared: "Memori lokal dibersihkan."
+    }
+  };
+
+  var qs = new URLSearchParams(window.location.search);
+  var rawLang = String(qs.get("lang") || "en").toLowerCase().split("-")[0];
+  var lang = VALID_LANGS.indexOf(rawLang) >= 0 ? rawLang : "en";
+  var rawDoor = String(qs.get("door") || "both").toLowerCase();
+  var door = VALID_DOORS.indexOf(rawDoor) >= 0 ? rawDoor : "both";
+  var rawWho = String(qs.get("who") || "").trim().replace(/^@+/, "");
+  var who = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,31}$/.test(rawWho) ? rawWho : "";
+
+  var amtInput = document.getElementById("split-amount");
+  var amtErr = document.getElementById("amt-err");
+  var seatRange = document.getElementById("seat-range");
+  var seatVal = document.getElementById("seat-val");
+  var kpiEach = document.getElementById("kpi-each");
+  var kpiBand = document.getElementById("kpi-band");
+  var fitTitle = document.getElementById("fit-title");
+  var fitDetail = document.getElementById("fit-detail");
+  var launchBtn = document.getElementById("launch-split-btn");
+  var inviteUrlInput = document.getElementById("invite-url");
+
+  function updateLinks() {
+    var dict = I18N[lang];
+    document.documentElement.lang = lang;
+    document.getElementById("bc-current").textContent = dict.bc;
+    document.getElementById("hero-eyebrow").textContent = who ? "@" + who + " " + dict.invitedSuffix : dict.eyebrowDefault;
+    document.getElementById("hero-title").textContent = door === "trust" ? dict.titleTrust : door === "tandabill" ? dict.titleBill : dict.titleBoth;
+
+    var wParams = new URLSearchParams();
+    wParams.set("door", door);
+    wParams.set("lang", lang);
+    if (who) wParams.set("who", "@" + who);
+    var welcomePath = "/welcome?" + wParams.toString();
+    var appWelcome = "https://app.tandabill.world" + welcomePath;
+    inviteUrlInput.value = appWelcome;
+    document.getElementById("top-app-link").href = appWelcome;
+    document.getElementById("hero-wa-cta").href = "https://world.org/mini-app?app_id=app_d3f03e8bce15b7c4580069bf4ea882c2&path=" + encodeURIComponent(welcomePath);
+    document.getElementById("hero-try-cta").href = "https://app.tandabill.world/try?invited=1&lang=" + encodeURIComponent(lang);
+
+    var langLinks = document.querySelectorAll("[data-lang-link]");
+    for (var i = 0; i < langLinks.length; i++) {
+      var a = langLinks[i];
+      var basePath = a.getAttribute("href").split("?")[0];
+      a.setAttribute("href", basePath + "?lang=" + encodeURIComponent(lang));
+    }
+
+    var langBtns = document.querySelectorAll(".lang-btn");
+    for (var j = 0; j < langBtns.length; j++) {
+      langBtns[j].setAttribute("aria-pressed", langBtns[j].getAttribute("data-lang") === lang ? "true" : "false");
+    }
+
+    document.getElementById("door-tandabill").classList.toggle("active-door", door === "tandabill" || door === "both");
+    document.getElementById("door-trust").classList.toggle("active-door", door === "trust" || door === "both");
+  }
+
+  function updateRehearsal() {
+    var seats = Math.max(2, Math.min(8, Number(seatRange.value) || 2));
+    var pct = ((seats - 2) / 6) * 100;
+    seatRange.style.setProperty("--slider-progress", pct + "%");
+    seatRange.setAttribute("aria-valuetext", seats + " " + I18N[lang].people);
+    seatVal.textContent = String(seats);
+
+    var num = Number(String(amtInput.value || "").replace(/[^0-9.]/g, ""));
+    var valid = isFinite(num) && num >= 0.01 && num <= 15000;
+    amtErr.hidden = valid;
+    amtInput.setAttribute("aria-invalid", valid ? "false" : "true");
+
+    if (!valid) {
+      kpiEach.textContent = "0.01 USDC";
+      kpiBand.textContent = "B1";
+      return;
+    }
+
+    var cents = Math.max(1, Math.round(num * 100));
+    var totalFmt = (cents / 100).toFixed(2);
+    var perSeat = (Math.floor(cents / seats) / 100).toFixed(2);
+    kpiEach.textContent = perSeat + " USDC";
+
+    var band = totalFmt <= 50 ? "B1" : num <= 250 ? "B2" : num <= 1500 ? "B3" : num <= 5000 ? "B4" : "B5";
+    kpiBand.textContent = band;
+
+    if (num <= 25) {
+      fitTitle.textContent = "Guest B1 Ready · Zero World ID Needed";
+      fitDetail.textContent = "Fits Guest / BiStander (25 USDC) and Verified Human B1 (50 USDC) starter bounds equally.";
+    } else if (num <= 500) {
+      fitTitle.textContent = "Guest Ceiling Friendly (<= 500 USDC) · Human " + band;
+      fitDetail.textContent = "Guest friends join up to 500 USDC (B4+); Verified Humans unlock " + band + " limits.";
+    } else {
+      fitTitle.textContent = "Verified Human " + band + " Circle (<= 15,000 USDC)";
+      fitDetail.textContent = "Unverified Guest seats cap calmly at 500 USDC per bill; verify World ID for larger splits.";
+    }
+
+    var prefillWho = who ? "&to=" + encodeURIComponent("@" + who) : "";
+    launchBtn.href = totalFmt === "0.02"
+      ? "https://app.tandabill.world/create?preset=micro" + prefillWho
+      : "https://app.tandabill.world/create?amount=" + encodeURIComponent(totalFmt) + prefillWho;
+    launchBtn.textContent = totalFmt === "0.02"
+      ? "Start 0.02 USDC Practice Split"
+      : "Start " + totalFmt + " USDC Split in App";
+  }
+
+  var langButtons = document.querySelectorAll(".lang-btn");
+  for (var lb = 0; lb < langButtons.length; lb++) {
+    langButtons[lb].addEventListener("click", function (ev) {
+      lang = ev.currentTarget.getAttribute("data-lang") || "en";
+      updateLinks();
+      updateRehearsal();
+    });
+  }
+
+  var presetButtons = document.querySelectorAll("[data-preset]");
+  for (var pb = 0; pb < presetButtons.length; pb++) {
+    presetButtons[pb].addEventListener("click", function (ev) {
+      var key = ev.currentTarget.getAttribute("data-preset");
+      var item = PRESETS[key];
+      if (!item) return;
+      amtInput.value = item.amount;
+      seatRange.value = String(item.seats);
+      for (var k = 0; k < presetButtons.length; k++) {
+        presetButtons[k].setAttribute("aria-pressed", presetButtons[k] === ev.currentTarget ? "true" : "false");
+      }
+      updateRehearsal();
+    });
+  }
+
+  amtInput.addEventListener("input", function () {
+    for (var k = 0; k < presetButtons.length; k++) presetButtons[k].setAttribute("aria-pressed", "false");
+    updateRehearsal();
+  });
+  seatRange.addEventListener("input", function () {
+    for (var k = 0; k < presetButtons.length; k++) presetButtons[k].setAttribute("aria-pressed", "false");
+    updateRehearsal();
+  });
+
+  // Door 2: Zero-wallet Trust lookup + 5-band scale
+  var trustForm = document.getElementById("trust-form");
+  var trustQuery = document.getElementById("trust-query");
+  var trustErr = document.getElementById("trust-err");
+  var trustBox = document.getElementById("trust-result");
+  var bandScale = document.getElementById("band-scale");
+  var PEER_RE = /^(0x[a-fA-F0-9]{40}|@?[A-Za-z0-9][A-Za-z0-9_.-]{0,31})$/;
+
+  if (who) trustQuery.value = "@" + who;
+
+  function renderBandScale(activeBand) {
+    var nodes = [];
+    for (var b = 0; b < BANDS.length; b++) {
+      var item = BANDS[b];
+      var cell = document.createElement("div");
+      cell.className = "band-cell" + (item.id === activeBand ? " active" : "");
+      var p1 = document.createElement("div");
+      p1.textContent = (item.id === activeBand ? "● " : "") + item.id;
+      var p2 = document.createElement("div");
+      p2.textContent = item.human + " / " + item.guest;
+      cell.appendChild(p1);
+      cell.appendChild(p2);
+      nodes.push(cell);
+    }
+    bandScale.replaceChildren.apply(bandScale, nodes);
+  }
+
+  function showStandingResult(queryVal, bandId, verdict) {
+    document.getElementById("tr-handle").textContent = queryVal;
+    document.getElementById("tr-band").textContent = bandId;
+    document.getElementById("tr-verdict").textContent = verdict;
+    document.getElementById("tr-full-link").href = "/tandabill/trust/?lang=" + encodeURIComponent(lang) + "&q=" + encodeURIComponent(queryVal);
+    renderBandScale(bandId.slice(0, 2).toUpperCase());
+    trustBox.hidden = false;
+  }
+
+  var sampleBtns = document.querySelectorAll("[data-sample]");
+  for (var sb = 0; sb < sampleBtns.length; sb++) {
+    sampleBtns[sb].addEventListener("click", function (ev) {
+      trustQuery.value = ev.currentTarget.getAttribute("data-sample") || "";
+      trustErr.hidden = true;
+      trustQuery.setAttribute("aria-invalid", "false");
+    });
+  }
+
+  trustForm.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var q = trustQuery.value.trim();
+    if (!PEER_RE.test(q)) {
+      trustErr.hidden = false;
+      trustQuery.setAttribute("aria-invalid", "true");
+      return;
+    }
+    trustErr.hidden = true;
+    trustQuery.setAttribute("aria-invalid", "false");
+    var opts = typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function"
+      ? { signal: AbortSignal.timeout(5500) }
+      : {};
+    fetch("/api/wallet-behavior?address=" + encodeURIComponent(q), opts)
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (data) {
+        if (data && data.band) {
+          showStandingResult(
+            q,
+            String(data.band.id || "B1"),
+            (data.band.label ? data.band.label + " · " : "") + "Human cap " + (data.band.humanCapUsdc || 50) + " USDC · Guest cap " + (data.band.guestCapUsdc || 25) + " USDC"
+          );
+          return;
+        }
+        showStandingResult(q, "B1", "Starter cold-start band: 50 USDC Human / 25 USDC Guest with identical Chain-480 escrow safety.");
+      })
+      .catch(function () {
+        showStandingResult(q, "B1", "Offline sandbox preview: fresh identities start fairly at B1 (50 USDC Human / 25 USDC Guest; reset advantage = 0).");
+      });
+  });
+
+  // 6-Stage Interactive Lifecycle Tabs (Modern Web Guidance tablist + hidden=until-found + beforematch)
+  var tablist = document.getElementById("stage-tablist");
+  var tabs = Array.prototype.slice.call(tablist.querySelectorAll('[role="tab"]'));
+  var panels = Array.prototype.slice.call(document.getElementById("stage-panels").querySelectorAll('[role="tabpanel"]'));
+
+  function selectStageTab(idx) {
+    for (var i = 0; i < tabs.length; i++) {
+      var active = i === idx;
+      tabs[i].setAttribute("aria-selected", active ? "true" : "false");
+      tabs[i].tabIndex = active ? 0 : -1;
+      if (active) {
+        panels[i].removeAttribute("hidden");
+        panels[i].tabIndex = 0;
+      } else {
+        panels[i].setAttribute("hidden", "until-found");
+        panels[i].removeAttribute("tabindex");
+      }
+    }
+  }
+
+  for (var ti = 0; ti < tabs.length; ti++) {
+    (function (idx) {
+      tabs[idx].addEventListener("click", function () { selectStageTab(idx); });
+      panels[idx].addEventListener("beforematch", function () { selectStageTab(idx); });
+    })(ti);
+  }
+
+  tablist.addEventListener("keydown", function (ev) {
+    var currentIdx = tabs.indexOf(document.activeElement);
+    if (currentIdx < 0) return;
+    var nextIdx = currentIdx;
+    if (ev.key === "ArrowRight") nextIdx = (currentIdx + 1) % tabs.length;
+    else if (ev.key === "ArrowLeft") nextIdx = (currentIdx - 1 + tabs.length) % tabs.length;
+    else if (ev.key === "Home") nextIdx = 0;
+    else if (ev.key === "End") nextIdx = tabs.length - 1;
+    else return;
+    ev.preventDefault();
+    selectStageTab(nextIdx);
+    tabs[nextIdx].focus();
+    tabs[nextIdx].scrollIntoView({ block: "nearest", inline: "nearest" });
+  });
+
+  // Accessible Copy Invite Link
+  var lastCopy = "";
+  var copyBtn = document.getElementById("copy-invite-btn");
+  var copyStatus = document.getElementById("copy-status");
+  copyBtn.addEventListener("click", function () {
+    var txt = inviteUrlInput.value;
+    var okMsg = I18N[lang].copyOk;
+    function showCopy(msg) {
+      copyStatus.textContent = lastCopy === msg ? msg + "\u00A0" : msg;
+      lastCopy = msg;
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function () { showCopy(okMsg); }, function () { showCopy(I18N[lang].copyErr); });
+    } else {
+      inviteUrlInput.select();
+      showCopy(okMsg);
+    }
+  });
+
+  // Gate-0 Feedback Form + Local Memory Sovereignty
+  var fbForm = document.getElementById("feedback-form");
+  var fbErr = document.getElementById("fb-err");
+  var fbStatus = document.getElementById("fb-status");
+  var fbReceiptsList = document.getElementById("fb-receipts");
+
+  function renderLocalReceipts() {
+    var items = [];
+    try {
+      var raw = window.localStorage.getItem(MEM_KEY);
+      var parsed = raw ? JSON.parse(raw) : [];
+      if (Array.isArray(parsed)) items = parsed;
+    } catch (e) { items = []; }
+    var lis = [];
+    for (var i = 0; i < items.length; i++) {
+      var li = document.createElement("li");
+      li.textContent = items[i].id + " · " + items[i].title;
+      lis.push(li);
+    }
+    fbReceiptsList.replaceChildren.apply(fbReceiptsList, lis);
+  }
+
+  function saveLocalReceipt(id, title) {
+    try {
+      var raw = window.localStorage.getItem(MEM_KEY);
+      var list = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(list)) list = [];
+      list.unshift({ id: id, title: title });
+      window.localStorage.setItem(MEM_KEY, JSON.stringify(list.slice(0, 6)));
+    } catch (e) {}
+    renderLocalReceipts();
+  }
+
+  fbForm.addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var title = document.getElementById("fb-title").value.trim();
+    var summary = document.getElementById("fb-summary").value.trim();
+    var handle = document.getElementById("fb-handle").value.trim();
+    var category = document.getElementById("fb-category").value;
+    if (title.length < 3 || summary.length < 20) {
+      fbErr.textContent = "Include a 3+ char title and at least 20 chars describing the detail so Swarm reviewers can act.";
+      fbErr.hidden = false;
+      return;
+    }
+    fbErr.hidden = true;
+    fbStatus.textContent = "Submitting through Gate-0 Airlock...";
+    fetch("/api/contributions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        category: category,
+        handle: handle,
+        title: title,
+        evidence: window.location.href,
+        summary: summary
+      })
+    })
+      .then(function (r) { return r.json().catch(function () { return null; }).then(function (d) { return { ok: r.ok, data: d }; }); })
+      .then(function (res) {
+        if (res.ok && res.data && res.data.receipt) {
+          saveLocalReceipt(res.data.receipt.receipt_id, title);
+          fbStatus.textContent = "Logged " + res.data.receipt.receipt_id + " (0 immediate HBS points; Swarm replies within 24h).";
+          document.getElementById("fb-title").value = "";
+          document.getElementById("fb-summary").value = "";
+          return;
+        }
+        fbStatus.textContent = (res.data && res.data.error) || "Unable to submit right now — email support@fluxnimbusai.com.";
+      })
+      .catch(function () {
+        var offlineId = "FB-LOCAL-" + Date.now().toString(36).toUpperCase();
+        saveLocalReceipt(offlineId, title);
+        fbStatus.textContent = "Saved locally (" + offlineId + "); email support@fluxnimbusai.com for direct 24h reply.";
+      });
+  });
+
+  document.getElementById("wipe-local-btn").addEventListener("click", function () {
+    try { window.localStorage.removeItem(MEM_KEY); } catch (e) {}
+    renderLocalReceipts();
+    fbStatus.textContent = I18N[lang].cleared;
+  });
+
+  updateLinks();
+  updateRehearsal();
+  renderLocalReceipts();
+})();
+</script>
+</body>
+</html>

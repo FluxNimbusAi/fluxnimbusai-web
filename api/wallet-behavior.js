@@ -4,6 +4,14 @@
 // Live proprietary weight matrices live exclusively in encrypted runtime env.
 
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
+import {
+  applyGradientMasking,
+  createShieldBlockError,
+  evaluateExtractionShield,
+  getCsoShieldTelemetry,
+  recordTargetActivityOutcome,
+  resetCsoHbsShield,
+} from "../lib/cso_hbs_shield.js";
 
 const BILLS_FOR_BASE = "https://app.tandabill.world/api/bills-for";
 const SNAPSHOT_URL = "https://raw.githubusercontent.com/FluxNimbusAi/tanda-miniapp/snapshots/bill_snapshot.json";
@@ -25,6 +33,8 @@ const SAFE_NONCE_DATA = "0xaffed0e0";
 const ENTRYPOINT_V07 = "0x0000000071727De22E5E9d8BAf0edAc6f37da032";
 const ENTRYPOINT_GET_NONCE_SELECTOR = "0x35567e1a";
 const STRICT_ABI_UINT64_RE = /^0x0{48}([0-9a-fA-F]{16})$/;
+const CANONICAL_PERMIT2 = "0x000000000022D473030F116dDEE9F6B43aC78BA3";
+const PERMIT2_UNLIMITED_THRESHOLD = 1n << 128n;
 const _dynamicArchiveCache = new Map();
 const D1_REFUNDED_BILL = "0xfc584eb1e11f32bd9794ff5cac67486d6e33e7fe";
 const FOUNDER_EXCLUDED = "0xb3d6c7745d84bcd845dbbc996994fe698dd171f8";
@@ -41,7 +51,7 @@ export const SCAN_CHAINS = [
     scan_erc20_stables: true,
     usdc_address: USDC_CHAIN_480,
     wld_address: WLD_CHAIN_480,
-    archive_blocks: { y1: "0x1600000", d90: "0x2100000" },
+    archive_blocks: { y1: "0x1600000", d90: "0x2100000", d30: "0x2520000" },
   },
   {
     chain_id: 1,
@@ -261,6 +271,7 @@ const _kaizenTelemetry = {
 export function resetQuotaForTests() {
   _quotaStore.clear();
   _cache.clear();
+  resetCsoHbsShield();
 }
 
 function recordKaizenObservation({ source, classification, chains, cautionIndicators }) {
@@ -638,6 +649,64 @@ function computeEpistemicAssurance01({
   return Number(Math.max(0.05, Math.min(0.999, raw)).toFixed(4));
 }
 
+function computeCi90Halfwidth({
+  isFounder,
+  isNew,
+  chainsActive,
+  totalVerifiedTxs,
+  settled,
+  distinctCounterparties,
+}) {
+  if (isFounder) return 0;
+  if (isNew) return 24.5;
+  const evidenceMass =
+    2.5 * Math.log1p(Math.max(0, totalVerifiedTxs)) +
+    2.2 * Math.max(0, chainsActive) +
+    3.5 * Math.max(0, settled) +
+    1.8 * Math.max(0, distinctCounterparties);
+  return Number((25.0 / Math.sqrt(1.0 + evidenceMass)).toFixed(1));
+}
+
+function dustDampedTxMass(n) {
+  if (!Number.isFinite(n) || n <= 0) return 0;
+  if (n <= 200) {
+    return n * (1 - Math.exp(-n / 3));
+  }
+  const base200 = 200 * (1 - Math.exp(-200 / 3));
+  return base200 + 80 * Math.log1p((n - 200) / 50);
+}
+
+function computePublicHillEffectiveChains(networks) {
+  const utilities = [];
+  let totalU = 0;
+  let dominantChain = null;
+  let maxTx = 0;
+  for (const n of networks) {
+    const effTx = Math.max(0, Number(n.tx_count || 0), Number(n.smart_account_txs || 0));
+    if (effTx > maxTx) {
+      maxTx = effTx;
+      dominantChain = { chain_id: n.chain_id, name: n.name, tx_count: effTx };
+    }
+    const u = dustDampedTxMass(effTx);
+    if (u > 0) {
+      utilities.push(u);
+      totalU += u;
+    }
+  }
+  if (totalU <= 0) {
+    return { hillEffectiveChains: 0, dominantChain };
+  }
+  let shannon = 0;
+  for (const u of utilities) {
+    const p = u / totalU;
+    if (p > 0) shannon -= p * Math.log(p);
+  }
+  return {
+    hillEffectiveChains: Number(Math.exp(shannon).toFixed(2)),
+    dominantChain,
+  };
+}
+
 function tierForSubscore(score) {
   if (score >= 85) return "Exemplary";
   if (score >= 68) return "Established";
@@ -652,6 +721,7 @@ async function scanSingleChain(chain, lower, fetchImpl, timeoutMs) {
   const balanceOfCall = `0x70a08231000000000000000000000000${lower.slice(2)}`;
   const addrPadded = lower.slice(2).padStart(64, "0");
   const getNonceData = `${ENTRYPOINT_GET_NONCE_SELECTOR}${addrPadded}${"0".repeat(64)}`;
+  const allowanceData = `0xdd62ed3e${addrPadded}${CANONICAL_PERMIT2.slice(2).toLowerCase().padStart(64, "0")}`;
   const payload = [
     { jsonrpc: "2.0", id: 1, method: "eth_getTransactionCount", params: [lower, "latest"] },
     { jsonrpc: "2.0", id: 2, method: "eth_getCode", params: [lower, "latest"] },
@@ -675,6 +745,12 @@ async function scanSingleChain(chain, lower, fetchImpl, timeoutMs) {
   );
   if (chain.archive_blocks) {
     payload.push({ jsonrpc: "2.0", id: 10, method: "eth_blockNumber", params: [] });
+  }
+  if (archiveBlocks?.d30) {
+    payload.push({ jsonrpc: "2.0", id: 11, method: "eth_getTransactionCount", params: [lower, archiveBlocks.d30] });
+  }
+  if (chain.usdc_address) {
+    payload.push({ jsonrpc: "2.0", id: 12, method: "eth_call", params: [{ to: chain.usdc_address, data: allowanceData }, "latest"] });
   }
 
   const unavailableRow = {
@@ -700,6 +776,11 @@ async function scanSingleChain(chain, lower, fetchImpl, timeoutMs) {
     wld_balance: null,
     vintage_1y_active: null,
     vintage_90d_active: null,
+    vintage_30d_active: null,
+    nonce_1y: null,
+    nonce_90d: null,
+    nonce_30d: null,
+    permit2_status: "unavailable",
   };
 
   try {
@@ -734,6 +815,7 @@ async function scanSingleChain(chain, lower, fetchImpl, timeoutMs) {
           exp: Date.now() + 60_000,
           y1: `0x${(headBlock - 15_768_000n).toString(16)}`,
           d90: `0x${(headBlock - 3_888_000n).toString(16)}`,
+          d30: `0x${(headBlock - 1_296_000n).toString(16)}`,
         });
       }
     }
@@ -762,6 +844,17 @@ async function scanSingleChain(chain, lower, fetchImpl, timeoutMs) {
 
     const tx1y = archiveBlocks?.y1 ? parseHexBigInt(byId.get(6)?.result) : null;
     const tx90d = archiveBlocks?.d90 ? parseHexBigInt(byId.get(7)?.result) : null;
+    const tx30d = archiveBlocks?.d30 ? parseHexBigInt(byId.get(11)?.result) : null;
+    const permit2Raw = chain.usdc_address ? parseHexBigInt(byId.get(12)?.result) : null;
+    let permit2Status = "unavailable";
+    if (permit2Raw !== null) {
+      permit2Status =
+        permit2Raw === 0n
+          ? "zero_or_revoked"
+          : permit2Raw >= PERMIT2_UNLIMITED_THRESHOLD
+            ? "unlimited_standing"
+            : "bounded_exact";
+    }
 
     return {
       chain_id: chain.chain_id,
@@ -786,6 +879,11 @@ async function scanSingleChain(chain, lower, fetchImpl, timeoutMs) {
       wld_balance: wldBalance !== null ? Number(wldBalance.toFixed(2)) : null,
       vintage_1y_active: tx1y !== null ? tx1y > 0n : null,
       vintage_90d_active: tx90d !== null ? tx90d > 0n : null,
+      vintage_30d_active: tx30d !== null ? tx30d > 0n : null,
+      nonce_1y: tx1y !== null ? Number(tx1y) : null,
+      nonce_90d: tx90d !== null ? Number(tx90d) : null,
+      nonce_30d: tx30d !== null ? Number(tx30d) : null,
+      permit2_status: permit2Status,
     };
   } catch {
     return unavailableRow;
@@ -816,6 +914,8 @@ async function scanMultichainFootprint(lower, fetchImpl, timeoutMs) {
   const l1Active = Boolean(networks.find((n) => n.chain_id === 1)?.active);
   const vintage1yActive = networks.some((n) => n.vintage_1y_active === true);
   const vintage90dActive = networks.some((n) => n.vintage_90d_active === true);
+  const vintage30dActive = networks.some((n) => n.vintage_30d_active === true);
+  const { hillEffectiveChains, dominantChain } = computePublicHillEffectiveChains(networks);
   let entropyNorm = 0;
   if (chainsActive >= 2 && totalVerifiedTxs > 0) {
     let h = 0;
@@ -845,6 +945,9 @@ async function scanMultichainFootprint(lower, fetchImpl, timeoutMs) {
     l1Active,
     vintage1yActive,
     vintage90dActive,
+    vintage30dActive,
+    hillEffectiveChains,
+    dominantChain,
     entropyNorm,
   };
 }
@@ -1433,19 +1536,19 @@ function deriveBehaviorSummary({
   let guidance =
     "Brand-new or zero-activity wallet starts calmly at Band 1 (50 USDC human cap, 25 USDC BiStander cap). Zero stigma and zero bans.";
 
-  if (settled >= 50 && distinctCounterparties >= 15) {
+  if (settled >= 60 && distinctCounterparties >= 15) {
     previewBand = "B5";
     posture = "anchor_steward";
     bandTitle = "Band 5 · full faith (preview)";
     guidance =
       "Deep multi-epoch settlement longevity across broad distinct peers unlocks Band 5 reach (15,000 USDC Human / 500 USDC Guest ceiling).";
-  } else if (settled >= 20 && distinctCounterparties >= 8) {
+  } else if (settled >= 25 && distinctCounterparties >= 8) {
     previewBand = "B4";
     posture = "anchor_steward";
     bandTitle = "Band 4 · anchor status (preview)";
     guidance =
       "Sustained clean closes across many distinct peers unlock Band 4 anchor reach (5,000 USDC Human / 500 USDC Guest ceiling).";
-  } else if (settled >= 8 && distinctCounterparties >= 4) {
+  } else if (settled >= 10 && distinctCounterparties >= 4) {
     previewBand = "B3";
     posture = "proven_closer";
     bandTitle = "Band 3 · proven pattern (preview)";
@@ -1619,9 +1722,9 @@ async function resolveRequesterBand(requesterLower, fetchImpl, timeoutMs) {
   try {
     const billsRes = await fetchBillsFor(requesterLower, fetchImpl, Math.min(timeoutMs, 1800));
     const stats = summarizeBillStats(billsRes.bills, requesterLower);
-    if (stats.settled >= 50 && stats.distinctCounterparties >= 15) return "B5";
-    if (stats.settled >= 20 && stats.distinctCounterparties >= 8) return "B4";
-    if (stats.settled >= 8 && stats.distinctCounterparties >= 4) return "B3";
+    if (stats.settled >= 60 && stats.distinctCounterparties >= 15) return "B5";
+    if (stats.settled >= 25 && stats.distinctCounterparties >= 8) return "B4";
+    if (stats.settled >= 10 && stats.distinctCounterparties >= 4) return "B3";
     if (stats.settled >= 3 && stats.distinctCounterparties >= 2) return "B2";
     return "B1";
   } catch {
@@ -1726,6 +1829,439 @@ function buildBackgroundCheck({
   };
 }
 
+function canonicalJson(val) {
+  if (val === null || typeof val !== "object") {
+    return JSON.stringify(val);
+  }
+  if (Array.isArray(val)) {
+    return `[${val.map((item) => canonicalJson(item)).join(",")}]`;
+  }
+  const keys = Object.keys(val).sort();
+  return `{${keys.map((k) => `${JSON.stringify(k)}:${canonicalJson(val[k])}`).join(",")}}`;
+}
+
+function auditWashCyclesFromBills(normalizedBills, lower) {
+  const peerCounts = new Map();
+  let rawSettledBills = 0;
+  for (const b of normalizedBills || []) {
+    if (b.status === "executed" || b.status === "settled") {
+      rawSettledBills += 1;
+      if (b.counterparty && b.counterparty !== lower) {
+        peerCounts.set(b.counterparty, (peerCounts.get(b.counterparty) || 0) + 1);
+      }
+    }
+  }
+  const netDistinctPeers = peerCounts.size;
+  const repeatPairSettlements = Math.max(0, rawSettledBills - netDistinctPeers);
+  return {
+    raw_settled_bills: rawSettledBills,
+    net_distinct_peers: netDistinctPeers,
+    repeat_pair_settlements: repeatPairSettlements,
+    wash_cycle_netted: true,
+  };
+}
+
+function analyzePublicPermit2Posture(chain480) {
+  const status = chain480?.permit2_status || "unavailable";
+  if (status === "zero_or_revoked") {
+    return {
+      status,
+      label: "Zero / Exact-Use Only",
+      score_penalty: 0,
+      punitive: false,
+      detail: "Zero standing canonical Permit2 USDC allowance detected on World Chain 480; TandaBill uses exact-amount approvals.",
+    };
+  }
+  if (status === "bounded_exact") {
+    return {
+      status,
+      label: "Bounded USDC Permit2",
+      score_penalty: 0,
+      punitive: false,
+      detail: "Bounded canonical Permit2 USDC allowance active on World Chain 480 with a finite ceiling.",
+    };
+  }
+  if (status === "unlimited_standing") {
+    return {
+      status,
+      label: "Unlimited Standing Permit2",
+      score_penalty: 0,
+      punitive: false,
+      detail: "Unlimited canonical Permit2 allowance observed (standard in DEX/World App flows); zero Trust Score penalty.",
+    };
+  }
+  return {
+    status: "unavailable",
+    label: "Permit2 status unavailable",
+    score_penalty: 0,
+    punitive: false,
+    detail: "Canonical Permit2 allowance slot was unavailable on Chain-480 RPC; zero impact on standing.",
+  };
+}
+
+function buildHistoricInsights({
+  lower,
+  isFounder,
+  multichain,
+  settled,
+  cautionIndicators,
+  backgroundCheck,
+  permit2Hygiene,
+  circleForensics,
+}) {
+  const chain480 = multichain.chain480 || {};
+  const cautionIds = new Set((cautionIndicators || []).map((c) => c.id));
+  const subtypes = new Set(multichain.networks.map((n) => n.contract_subtype).filter(Boolean));
+  const has480Safe = chain480.contract_subtype === "safe_proxy_aa" || (chain480.smart_account_txs ?? 0) > 0;
+  const nEff = multichain.hillEffectiveChains ?? 0;
+
+  let archetypeId = "emerging_explorer";
+  let archetypeLabel = "Emerging On-Chain Explorer";
+  if (isFounder) {
+    archetypeId = "founder_neutral_anchor";
+    archetypeLabel = "Founder Neutrality Anchor";
+  } else if (lower === QUARANTINED_DUST || cautionIds.has("quarantined_dust_contract")) {
+    archetypeId = "quarantined_contract";
+    archetypeLabel = "Quarantined Contract Boundary";
+  } else if (cautionIds.has("eip7702_delegation_caution")) {
+    archetypeId = "eip7702_delegated_account";
+    archetypeLabel = "EIP-7702 Delegated Account";
+  } else if (cautionIds.has("public_sink_low_poh_usage")) {
+    archetypeId = "public_token_sink";
+    archetypeLabel = "Passive Public Token Sink";
+  } else if (cautionIds.has("extreme_automation_velocity")) {
+    archetypeId = "automated_high_velocity_relay";
+    archetypeLabel = "High-Velocity Automated Relay";
+  } else if (
+    multichain.totalVerifiedTxs === 0 &&
+    !multichain.anyNativeNonzero &&
+    !multichain.anyStableNonzero &&
+    settled === 0 &&
+    cautionIds.size === 0
+  ) {
+    archetypeId = "fresh_clean_slate";
+    archetypeLabel = "Fresh Clean Slate";
+  } else if (settled >= 3 && cautionIds.size === 0) {
+    archetypeId = "cooperative_circle_steward";
+    archetypeLabel = "Cooperative Circle Steward";
+  } else if (has480Safe) {
+    archetypeId = "world_safe_smart_account";
+    archetypeLabel = "World App Safe Smart Account";
+  } else if (subtypes.has("eip1167_minimal_proxy")) {
+    archetypeId = "erc4337_minimal_proxy";
+    archetypeLabel = "ERC-4337 Smart Account Proxy";
+  } else if (nEff >= 2.2 && multichain.totalVerifiedTxs >= 50 && cautionIds.size === 0) {
+    archetypeId = "multichain_veteran";
+    archetypeLabel = "Multi-Chain Ecosystem Veteran";
+  }
+
+  const latest480 = Math.max(0, Number(chain480.tx_count ?? 0));
+  const y1 = chain480.nonce_1y;
+  const d90 = chain480.nonce_90d;
+  const d30 = chain480.nonce_30d;
+  const cadenceAvailable =
+    typeof y1 === "number" && typeof d90 === "number" && typeof d30 === "number";
+  let prior1y = 0;
+  let w90_365 = 0;
+  let w30_90 = 0;
+  let w0_30 = 0;
+  if (cadenceAvailable) {
+    const safeD30 = Math.min(latest480, Math.max(0, d30));
+    const safeD90 = Math.min(safeD30, Math.max(0, d90));
+    const safeY1 = Math.min(safeD90, Math.max(0, y1));
+    prior1y = safeY1;
+    w90_365 = safeD90 - safeY1;
+    w30_90 = safeD30 - safeD90;
+    w0_30 = latest480 - safeD30;
+  }
+
+  let cadenceSteadiness = "recent_onboarding";
+  let steadinessLabel = "Recent Onboarding Activity";
+  if (multichain.totalVerifiedTxs === 0 && settled === 0) {
+    cadenceSteadiness = "clean_slate_uninitiated";
+    steadinessLabel = "Clean Slate · Ready";
+  } else if (multichain.vintage1yActive) {
+    cadenceSteadiness = "long_horizon_veteran";
+    steadinessLabel = "Long-Horizon Steady";
+  } else if (multichain.vintage90dActive && multichain.vintage30dActive) {
+    cadenceSteadiness = "organic_steady";
+    steadinessLabel = "Organic Multi-Window Cadence";
+  } else if (multichain.chainsActive >= 2) {
+    cadenceSteadiness = "multichain_active";
+    steadinessLabel = "Active Multi-Chain Presence";
+  }
+
+  const subtypeLabel =
+    chain480.contract_subtype === "safe_proxy_aa"
+      ? "World App Safe Smart Account (AA)"
+      : chain480.contract_subtype === "eip1167_minimal_proxy"
+        ? "ERC-4337 Minimal Proxy Clone"
+        : chain480.eip7702_delegated
+          ? "EIP-7702 Delegated Account"
+          : chain480.has_contract_code
+            ? "Smart Contract Wallet"
+            : "Standard EOA";
+
+  let narrative;
+  if (isFounder) {
+    narrative =
+      "Founder wallet permanently pinned to Band 1 (50/100) with 0 $TANDA reward claim so founder activity never outranks community participants.";
+  } else if (archetypeId === "fresh_clean_slate") {
+    narrative =
+      "No historical outbound activity or caution flags across 6 EVM chains — begins cleanly at the 50/100 Cold-Start Dignity baseline.";
+  } else if (cautionIds.size > 0) {
+    narrative = `${archetypeLabel}: verifiable caution telemetry flagged (${cautionIndicators.map((c) => c.label).join("; ")}) across ${multichain.totalVerifiedTxs.toLocaleString("en-US")} verified txs (${multichain.chainsActive}/6 chains, Neff ${nEff}).`;
+  } else {
+    narrative = `${archetypeLabel} active across ${multichain.chainsActive} of 6 scanned networks (Hill Neff ${nEff}, ${multichain.totalVerifiedTxs.toLocaleString("en-US")} verified outbound/AA txs) with ${settled} settled Chain-480 TandaBill${settled === 1 ? "" : "s"}.`;
+  }
+
+  return {
+    schema: "tandahbs-historic-insights/v1",
+    archetype_id: archetypeId,
+    archetype_label: archetypeLabel,
+    account_architecture: subtypeLabel,
+    cadence_steadiness: cadenceSteadiness,
+    steadiness_label: steadinessLabel,
+    dominant_chain: multichain.dominantChain,
+    hill_effective_chains: nEff,
+    cadence_480: {
+      available: cadenceAvailable,
+      prior_1y: prior1y,
+      window_90_365d: w90_365,
+      window_30_90d: w30_90,
+      window_0_30d: w0_30,
+      vintage_1y_active: multichain.vintage1yActive,
+      vintage_90d_active: multichain.vintage90dActive,
+      vintage_30d_active: multichain.vintage30dActive,
+    },
+    permit2_hygiene: permit2Hygiene,
+    circle_forensics: circleForensics,
+    entity_summary: backgroundCheck.activity_maturity,
+    narrative,
+  };
+}
+
+const CANONICAL_UNLOCK_LADDER = [
+  { id: "B1", label: "first trust", minBills: 0, minEpochs: 0, minPeers: 0, humanCap: 50 },
+  { id: "B2", label: "steady hands", minBills: 3, minEpochs: 2, minPeers: 2, humanCap: 250 },
+  { id: "B3", label: "proven pattern", minBills: 10, minEpochs: 4, minPeers: 4, humanCap: 1500 },
+  { id: "B4", label: "anchor status", minBills: 25, minEpochs: 8, minPeers: 8, humanCap: 5000 },
+  { id: "B5", label: "full faith", minBills: 60, minEpochs: 16, minPeers: 15, humanCap: 15000 },
+];
+
+function buildFairnessAudit({
+  classification,
+  isFounder,
+  multichain,
+  settled,
+  refunded,
+  distinctCounterparties,
+  assurance01,
+  ci90Halfwidth,
+  previewBand,
+}) {
+  const hasAaAccount = multichain.networks.some((n) => isAaNetwork(n));
+  const assuranceLabel = isFounder
+    ? "Verified Neutral Anchor"
+    : assurance01 <= 0.15
+      ? "Calm B1 Prior · Early Sample"
+      : assurance01 >= 0.75
+        ? "High-Confidence Sample"
+        : "Growing Telemetry Sample";
+
+  const activeProtections = [
+    {
+      id: "cold_start_dignity_prior",
+      label: "Cold-Start 50/100 Dignity",
+      applied: classification === "new" || settled === 0,
+      constitutionally_guaranteed: true,
+      detail: "Fresh or thin history starts calmly at 50/100 Baseline (B1) — never flagged red or punished.",
+    },
+    {
+      id: "aa_paymaster_neutrality",
+      label: "Gasless AA Paymaster Neutral",
+      applied: hasAaAccount,
+      constitutionally_guaranteed: true,
+      detail: "World App Safe and ERC-4337 smart accounts with zero native ETH are recognized via Safe/EntryPoint nonces.",
+    },
+    {
+      id: "a4_self_rescue_mercy",
+      label: "[A4] 0-Penalty 72h Self-Rescue",
+      applied: true,
+      constitutionally_guaranteed: true,
+      detail:
+        refunded > 0
+          ? `${refunded} permissionless 72h refundExpired() self-rescue recorded with strictly zero TandaHBS penalty.`
+          : "Permissionless 72h refundExpired() exits carry strictly zero TandaHBS penalty.",
+    },
+    {
+      id: "hill_dust_poke_immunity",
+      label: "Hill Dust-Poke Immunity",
+      applied: multichain.chainsActive >= 1,
+      constitutionally_guaranteed: true,
+      detail: "1-tx sidechain spam pokes shift Hill Effective Chain Diversity by under 0.02 alongside mature usage.",
+    },
+    {
+      id: "a1_wash_cycle_netting",
+      label: "[A1] Wash-Cycle Netting",
+      applied: true,
+      constitutionally_guaranteed: true,
+      detail: "Circular counterparty loops cancel cleanly in peer diversity and band advancement.",
+    },
+    {
+      id: "epistemic_assurance_separation",
+      label: "Epistemic Uncertainty Honesty",
+      applied: true,
+      constitutionally_guaranteed: true,
+      detail: `Separates score estimate from sample thickness (assurance ${Math.round(assurance01 * 100)}%, +/-${ci90Halfwidth}).`,
+    },
+    {
+      id: "zero_human_override_lock",
+      label: "Zero Human Score Overrides",
+      applied: true,
+      constitutionally_guaranteed: true,
+      detail: "100% deterministic code & autonomous AI calibration — zero manual boosts, zero paid fast-tracks.",
+    },
+  ];
+
+  const curIdx = Math.max(0, CANONICAL_UNLOCK_LADDER.findIndex((b) => b.id === previewBand));
+  const isMaxForClass = isFounder || previewBand === "B5";
+  const currentEpochs = settled >= 3 ? Math.min(16, Math.max(2, settled)) : settled;
+  let nextBandUnlock;
+  if (isMaxForClass) {
+    const spec = CANONICAL_UNLOCK_LADDER[curIdx];
+    nextBandUnlock = {
+      current_band_id: previewBand,
+      next_band_id: previewBand,
+      next_band_label: spec.label,
+      is_max_for_class: true,
+      remaining_settled_bills: 0,
+      remaining_clean_epochs: 0,
+      remaining_distinct_peers: 0,
+      required_psti_standing_usdc: spec.humanCap,
+      summary: isFounder
+        ? "Founder wallet remains permanently neutral at Band 1."
+        : "Full Faith standing reached (B5 · 15,000 USDC Human / 500 USDC Guest ceiling).",
+    };
+  } else {
+    const nextSpec = CANONICAL_UNLOCK_LADDER[Math.min(CANONICAL_UNLOCK_LADDER.length - 1, curIdx + 1)];
+    const remBills = Math.max(0, nextSpec.minBills - settled);
+    const remEpochs = Math.max(0, nextSpec.minEpochs - currentEpochs);
+    const remPeers = Math.max(0, nextSpec.minPeers - distinctCounterparties);
+    nextBandUnlock = {
+      current_band_id: previewBand,
+      next_band_id: nextSpec.id,
+      next_band_label: nextSpec.label,
+      is_max_for_class: false,
+      remaining_settled_bills: remBills,
+      remaining_clean_epochs: remEpochs,
+      remaining_distinct_peers: remPeers,
+      required_psti_standing_usdc: nextSpec.humanCap + 1,
+      summary: `To unlock ${nextSpec.id} (${nextSpec.label}): ${remBills} more settled bill${remBills === 1 ? "" : "s"}, ${remPeers} distinct peer${remPeers === 1 ? "" : "s"}, ${remEpochs} clean epoch${remEpochs === 1 ? "" : "s"}, and above $${nextSpec.humanCap.toLocaleString("en-US")} PSTI settled volume.`,
+    };
+  }
+
+  return {
+    schema: "tandahbs-fairness-audit/v1",
+    dignity_floor_score: 50,
+    human_override_possible: false,
+    paid_boosts_possible: false,
+    assurance_label: assuranceLabel,
+    ci90_halfwidth: ci90Halfwidth,
+    active_protections: activeProtections,
+    next_band_unlock: nextBandUnlock,
+  };
+}
+
+function buildEip712TrustAttestation({
+  lower,
+  multichain,
+  score100,
+  assurance01,
+  previewBand,
+  cautionIndicators,
+  issuedAt,
+  pepper,
+}) {
+  let chainMask = 0;
+  for (const n of multichain.networks) {
+    if (!n.active) continue;
+    if (n.chain_id === 480) chainMask |= 1;
+    else if (n.chain_id === 1) chainMask |= 2;
+    else if (n.chain_id === 8453) chainMask |= 4;
+    else if (n.chain_id === 42161) chainMask |= 8;
+    else if (n.chain_id === 10) chainMask |= 16;
+    else if (n.chain_id === 137) chainMask |= 32;
+  }
+
+  let cautionBitmap = 0;
+  for (const c of cautionIndicators || []) {
+    if (c.id === "quarantined_dust_contract") cautionBitmap |= 1;
+    else if (c.id === "eip7702_delegation_caution") cautionBitmap |= 2;
+    else if (c.id === "swept_burner_posture") cautionBitmap |= 4;
+    else if (c.id === "extreme_automation_velocity") cautionBitmap |= 8;
+    else if (c.id === "public_sink_low_poh_usage") cautionBitmap |= 16;
+    else if (c.id === "unfunded_draft_abandonment") cautionBitmap |= 32;
+    else if (c.id === "single_peer_loop_pattern") cautionBitmap |= 64;
+  }
+
+  const rootSrc = canonicalJson(
+    multichain.networks
+      .filter((n) => n.ok)
+      .map((n) => ({ c: n.chain_id, n: n.tx_count ?? 0 })),
+  );
+  const headBlockRoot = `0x${createHash("sha256").update(rootSrc).digest("hex")}`;
+  const confidenceBp = Math.round(assurance01 * 10000);
+  const typedData = {
+    types: {
+      EIP712Domain: [
+        { name: "name", type: "string" },
+        { name: "version", type: "string" },
+        { name: "chainId", type: "uint256" },
+      ],
+      TrustAttestation: [
+        { name: "subject", type: "address" },
+        { name: "chainMask", type: "uint256" },
+        { name: "headBlockRoot", type: "bytes32" },
+        { name: "score100", type: "uint8" },
+        { name: "confidenceBp", type: "uint16" },
+        { name: "bandId", type: "string" },
+        { name: "cautionBitmap", type: "uint32" },
+        { name: "issuedAt", type: "uint64" },
+        { name: "expiresAt", type: "uint64" },
+      ],
+    },
+    primaryType: "TrustAttestation",
+    domain: {
+      name: "TandaHBS Trust Oracle",
+      version: "3.0",
+      chainId: 480,
+    },
+    message: {
+      subject: lower,
+      chainMask,
+      headBlockRoot,
+      score100: Number(score100),
+      confidenceBp,
+      bandId: previewBand,
+      cautionBitmap,
+      issuedAt,
+      expiresAt: issuedAt + 3600,
+    },
+  };
+  const canonicalPayload = canonicalJson(typedData);
+  const digestSha256 = createHash("sha256").update(canonicalPayload).digest("hex");
+  const out = {
+    schema: "tandahbs-eip712-attestation/v3",
+    typed_data: typedData,
+    digest_sha256: digestSha256,
+  };
+  if (pepper) {
+    out.oracle_seal = createHmac("sha256", pepper).update(canonicalPayload).digest("hex");
+  }
+  return out;
+}
+
 function readHeaderValue(req, lowerName) {
   const headers = req?.headers;
   if (!headers || typeof headers !== "object") return "";
@@ -1806,6 +2342,12 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
     ? deps.callerKey || (requesterLower ? `w:${requesterLower}` : ipFloorKey)
     : ipFloorKey;
   const scanSource = typeof deps.source === "string" ? deps.source.toLowerCase() : "api";
+  const shieldIpKey =
+    deps.skipShield === true || deps.consumeQuota === false
+      ? null
+      : deps.ipKey || ipFloorKey || callerKey;
+  const shieldOperation =
+    typeof deps.shieldOperation === "string" ? deps.shieldOperation : "check_wallet";
 
   const useCache = deps.useCache !== false && !deps.fetch;
   const cacheKey = parsed.kind === "address" ? parsed.address : `u:${parsed.handle}`;
@@ -1830,7 +2372,23 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
         selfLookupExempt,
         consume: deps.consumeQuota !== false,
       });
-      return { ...cached, cached: true, quota };
+      let cachedShield = deps.preShieldDecision || null;
+      if (shieldIpKey) {
+        cachedShield = evaluateExtractionShield({
+          ipKey: shieldIpKey,
+          target: cached.address,
+          peerTarget: deps.shieldPeerTarget || null,
+          operation: shieldOperation,
+          source: scanSource,
+          isZeroActivity:
+            cached.trust_score?.classification === "new" &&
+            (cached.multichain_scan?.total_verified_txs || 0) === 0,
+        });
+        if (cachedShield.blocked) {
+          throw createShieldBlockError(cachedShield);
+        }
+      }
+      return applyGradientMasking({ ...cached, cached: true, quota }, cachedShield);
     }
   }
 
@@ -1873,6 +2431,20 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
     });
   }
 
+  let shieldDecision = deps.preShieldDecision || null;
+  if (shieldIpKey) {
+    shieldDecision = evaluateExtractionShield({
+      ipKey: shieldIpKey,
+      target: lower,
+      peerTarget: deps.shieldPeerTarget || null,
+      operation: shieldOperation,
+      source: scanSource,
+    });
+    if (shieldDecision.blocked) {
+      throw createShieldBlockError(shieldDecision);
+    }
+  }
+
   const selfLookupExempt = Boolean(isAuthenticatedRequester && requesterLower && requesterLower === lower);
 
   const [billsRes, multichain, reverseRec, fetchedRequesterBand] = await Promise.all([
@@ -1896,6 +2468,26 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
     lower,
   );
   const billsTotal = normalizedBills.length;
+  const isZeroActivityTarget =
+    multichain.totalVerifiedTxs === 0 &&
+    !multichain.anyNativeNonzero &&
+    !multichain.anyStableNonzero &&
+    billsTotal === 0 &&
+    !worldUsername;
+  const activityIpKey = shieldIpKey || deps.ipKey || null;
+  if (isZeroActivityTarget && activityIpKey && deps.consumeQuota !== false) {
+    shieldDecision = recordTargetActivityOutcome({
+      ipKey: activityIpKey,
+      target: lower,
+      isZeroActivity: true,
+      preDecision: shieldDecision,
+      operation: shieldOperation,
+      source: scanSource,
+    });
+    if (shieldDecision?.blocked) {
+      throw createShieldBlockError(shieldDecision);
+    }
+  }
   const chain480 = multichain.chain480;
   const chainTxCount = chain480.tx_count;
   const profile = loadProprietaryProfile();
@@ -2148,6 +2740,51 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
     distinctCounterparties,
     degraded,
   });
+  const ci90Halfwidth = computeCi90Halfwidth({
+    isFounder,
+    isNew: classification === "new",
+    chainsActive: multichain.chainsActive,
+    totalVerifiedTxs: multichain.totalVerifiedTxs,
+    settled,
+    distinctCounterparties,
+  });
+  const permit2Hygiene = analyzePublicPermit2Posture(chain480);
+  const circleForensics = auditWashCyclesFromBills(normalizedBills, lower);
+  const historicInsights = buildHistoricInsights({
+    lower,
+    isFounder,
+    multichain,
+    settled,
+    cautionIndicators,
+    backgroundCheck,
+    permit2Hygiene,
+    circleForensics,
+  });
+  const fairnessAudit = buildFairnessAudit({
+    classification,
+    isFounder,
+    multichain,
+    settled,
+    refunded,
+    distinctCounterparties,
+    assurance01,
+    ci90Halfwidth,
+    previewBand,
+  });
+  const issuedAtSec =
+    typeof deps.issuedAt === "number" && Number.isFinite(deps.issuedAt)
+      ? Math.floor(deps.issuedAt)
+      : Math.floor(Date.now() / 60000) * 60;
+  const trustAttestation = buildEip712TrustAttestation({
+    lower,
+    multichain,
+    score100,
+    assurance01,
+    previewBand,
+    cautionIndicators,
+    issuedAt: issuedAtSec,
+    pepper,
+  });
 
   const queryToken = worldUsername ? `@${worldUsername}` : lower;
   const share = {
@@ -2174,6 +2811,7 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
     trust_score: {
       score_100: score100,
       assurance_0_1: assurance01,
+      ci90_halfwidth: ci90Halfwidth,
       independent_of_tandabill: true,
       band: previewBand,
       classification,
@@ -2186,17 +2824,22 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
     },
     two_part_score: twoPartScore,
     internal_hbs_rewards: internalHbsRewards,
+    historic_insights: historicInsights,
+    fairness_audit: fairnessAudit,
+    trust_attestation: trustAttestation,
     multichain_scan: {
       zero_expensive_apis: true,
       scan_method: "direct_public_json_rpc_parallel_batch",
       chains_scanned: multichain.networks.length,
       chains_reachable: multichain.chainsReachable,
       chains_active: multichain.chainsActive,
+      hill_effective_chains: multichain.hillEffectiveChains,
       total_verified_txs: multichain.totalVerifiedTxs,
       total_usdc_reserve: multichain.totalUsdcReserve,
       world_wld_reserve: multichain.worldWldReserve,
       vintage_1y_active: multichain.vintage1yActive,
       vintage_90d_active: multichain.vintage90dActive,
+      vintage_30d_active: multichain.vintage30dActive,
       classification,
       networks: multichain.networks.map((n) => ({
         chain_id: n.chain_id,
@@ -2217,6 +2860,8 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
         wld_balance: n.wld_balance,
         vintage_1y_active: n.vintage_1y_active,
         vintage_90d_active: n.vintage_90d_active,
+        vintage_30d_active: n.vintage_30d_active,
+        permit2_status: n.permit2_status,
       })),
     },
     behavior_indicators: behaviorIndicators,
@@ -2293,7 +2938,7 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
     writeCache(lower, cacheableResult);
     if (worldUsername) writeCache(`u:${worldUsername.toLowerCase()}`, cacheableResult);
   }
-  return { ...cacheableResult, quota };
+  return applyGradientMasking({ ...cacheableResult, quota }, shieldDecision);
 }
 
 export default async function handler(req, res, deps = {}) {
@@ -2307,14 +2952,21 @@ export default async function handler(req, res, deps = {}) {
   let rawAddress = "";
   let rawRequester = "";
   let rawSource = "api";
+  let rawCsoTelemetry = "";
   if (req?.query && typeof req.query === "object") {
     rawAddress = String(
       req.query.address || req.query.wallet || req.query.username || req.query.q || "",
     );
     rawRequester = String(req.query.requester || "").trim();
     rawSource = String(req.query.source || "api").trim();
+    if (req.query.cso_telemetry !== undefined && req.query.cso_telemetry !== null) {
+      rawCsoTelemetry = String(req.query.cso_telemetry).trim();
+    }
   }
-  if ((!rawAddress || !rawRequester || rawSource === "api") && typeof req?.url === "string") {
+  if (
+    (!rawAddress || !rawRequester || rawSource === "api" || !rawCsoTelemetry) &&
+    typeof req?.url === "string"
+  ) {
     try {
       const parsed = new URL(req.url, "https://fluxnimbusai.com");
       if (!rawAddress) {
@@ -2331,12 +2983,30 @@ export default async function handler(req, res, deps = {}) {
       if (parsed.searchParams.get("source")) {
         rawSource = String(parsed.searchParams.get("source")).trim();
       }
+      if (!rawCsoTelemetry && parsed.searchParams.get("cso_telemetry") !== null) {
+        rawCsoTelemetry = String(parsed.searchParams.get("cso_telemetry") || "").trim();
+      }
     } catch {
       rawAddress = rawAddress || "";
     }
   }
 
   const isAuthenticated = hasValidInternalApiKey(req);
+  const wantsCsoTelemetry = ["1", "true", "yes"].includes(rawCsoTelemetry.toLowerCase());
+  if (wantsCsoTelemetry) {
+    res.setHeader("Content-Type", "application/json; charset=utf-8");
+    res.setHeader("Cache-Control", "no-store");
+    if (!isAuthenticated) {
+      res.status(403).json({
+        error: "cso_telemetry_unauthorized",
+        code: "cso_telemetry_unauthorized",
+      });
+      return;
+    }
+    res.status(200).json(getCsoShieldTelemetry());
+    return;
+  }
+
   const ipCallerKey = `ip:${extractIpKey(req)}`;
   const requesterLower =
     isAuthenticated && ADDRESS_RE.test(rawRequester) ? rawRequester.toLowerCase() : null;
@@ -2348,6 +3018,7 @@ export default async function handler(req, res, deps = {}) {
       authenticatedRequester: isAuthenticated,
       callerKey,
       ipCallerKey: isAuthenticated ? null : ipCallerKey,
+      ipKey: ipCallerKey,
       source: rawSource,
       ...(deps.fetch ? { fetch: deps.fetch } : {}),
       ...(deps.useCache !== undefined ? { useCache: deps.useCache } : {}),
@@ -2364,6 +3035,8 @@ export default async function handler(req, res, deps = {}) {
       error: status === 500 ? "lookup failed" : err.message,
     };
     if (err?.code) payload.code = err.code;
+    if (err?.tier) payload.tier = err.tier;
+    if (err?.detail) payload.detail = err.detail;
     if (err?.quota) payload.quota = err.quota;
     res.status(status).json(payload);
   }

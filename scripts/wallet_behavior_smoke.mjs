@@ -5,6 +5,7 @@ import handler, {
   resetQuotaForTests,
 } from "../api/wallet-behavior.js";
 import { renderTrustOgPng } from "../api/trust-og.js";
+import { scoreExtractionAnomaly } from "../lib/cso_hbs_shield.js";
 
 function jsonResp(obj, status = 200) {
   return new Response(JSON.stringify(obj), {
@@ -120,6 +121,9 @@ await assert.rejects(
       return jsonResp({ error: "not found" }, 404);
     }
     if (s.includes("bills-for") && s.includes("555555")) {
+      return jsonResp({ bills: makePeersBills(25) });
+    }
+    if (s.includes("bills-for") && s.includes("444444")) {
       return jsonResp({ bills: makePeersBills(20) });
     }
     if (s.includes("bills-for")) return jsonResp({ bills: [] });
@@ -132,6 +136,10 @@ await assert.rejects(
   assert.equal(byHandle.queried_as, "username");
   assert.equal(byHandle.world_username, "alice");
   assert.equal(byHandle.posture, "founder_excluded");
+
+  const b3 = await inspectWalletBehavior("0x4444444444444444444444444444444444444444", { fetch: mockFetch });
+  assert.equal(b3.preview_band, "B3");
+  assert.equal(b3.caps_usdc.human, 1500);
 
   const b4 = await inspectWalletBehavior("0x5555555555555555555555555555555555555555", { fetch: mockFetch });
   assert.equal(b4.preview_band, "B4");
@@ -455,7 +463,7 @@ await assert.rejects(
     if (String(url).includes("usernames.worldcoin.org")) return jsonResp([]);
     if (String(url).includes("bills-for")) {
       return jsonResp({
-        bills: Array.from({ length: 55 }, (_, idx) => ({
+        bills: Array.from({ length: 60 }, (_, idx) => ({
           bill_id: `0x${(idx + 1).toString(16).padStart(40, "c")}`,
           status: "executed",
           counterparty: `0x${(idx + 200).toString(16).padStart(40, "d")}`,
@@ -755,6 +763,410 @@ await assert.rejects(
   ]) {
     assert.equal(engineSrc.includes(secretSnippet), false, `Public stub leaked proprietary weight: ${secretSnippet}`);
   }
+
+  // 6d. Cross-repo TandaHBS band golden vectors (3/10/25/60)
+  const vectorsPayload = JSON.parse(
+    fs.readFileSync(new URL("./hbs_band_vectors.json", import.meta.url), "utf8"),
+  );
+  assert.equal(vectorsPayload.schema, "tandahbs-band-vectors/v1");
+  for (const vec of vectorsPayload.vectors) {
+    if (vec.requires_psti_standing) continue;
+    const peersCount = Math.max(0, Number(vec.distinct_counterparties || 0));
+    const settledCount = Math.max(0, Number(vec.settled_bills || 0));
+    const refundCount = Math.max(0, Number(vec.victim_self_rescue_refunds || 0));
+    const bills = [];
+    for (let i = 0; i < settledCount; i += 1) {
+      const peerIdx = peersCount > 0 ? (i % peersCount) + 1 : 1;
+      bills.push({
+        bill_id: `0x${(i + 1).toString(16).padStart(40, "a")}`,
+        status: "executed",
+        counterparty: peersCount > 0 ? `0x${peerIdx.toString(16).padStart(40, "d")}` : null,
+      });
+    }
+    for (let r = 0; r < refundCount; r += 1) {
+      bills.push({
+        bill_id: `0x${(1000 + r).toString(16).padStart(40, "e")}`,
+        status: "refunded",
+        counterparty: peersCount > 0 ? `0x${(1).toString(16).padStart(40, "d")}` : null,
+      });
+    }
+    const vecRes = await inspectWalletBehavior(vec.address, {
+      useCache: false,
+      fetch: async (url) => {
+        const s = String(url);
+        if (s.includes("usernames.worldcoin.org")) return jsonResp([]);
+        if (s.includes("bills-for")) return jsonResp({ bills });
+        return jsonResp([
+          { jsonrpc: "2.0", id: 1, result: "0x5" },
+          { jsonrpc: "2.0", id: 2, result: "0x" },
+        ]);
+      },
+    });
+    assert.equal(
+      vecRes.preview_band,
+      vec.expected_band,
+      `Golden vector ${vec.id}: expected ${vec.expected_band}, got ${vecRes.preview_band}`,
+    );
+  }
+}
+
+// 6d. CSO Behavioral AI Model-Extraction & Sybil-Grid Shield + Authenticated Telemetry
+{
+  resetQuotaForTests();
+  const finePrecisionFetch = async (url) => {
+    const s = String(url);
+    if (s.includes("usernames.worldcoin.org")) return jsonResp([]);
+    if (s.includes("bills-for")) return jsonResp({ bills: [] });
+    if (s.includes("worldchain")) {
+      return jsonResp([
+        { jsonrpc: "2.0", id: 1, result: "0x7" },
+        { jsonrpc: "2.0", id: 2, result: "0x" },
+        { jsonrpc: "2.0", id: 3, result: "0x2386f26fc10000" },
+        { jsonrpc: "2.0", id: 4, result: "0x17d7840" },
+        { jsonrpc: "2.0", id: 5, result: "0x0" },
+      ]);
+    }
+    if (s.includes("ethereum-rpc") || s.includes("base-rpc")) {
+      return jsonResp([
+        { jsonrpc: "2.0", id: 1, result: "0xb" },
+        { jsonrpc: "2.0", id: 2, result: "0x" },
+        { jsonrpc: "2.0", id: 3, result: "0x2386f26fc10000" },
+        { jsonrpc: "2.0", id: 4, result: "0x0" },
+      ]);
+    }
+    return jsonResp([
+      { jsonrpc: "2.0", id: 1, result: "0x0" },
+      { jsonrpc: "2.0", id: 2, result: "0x" },
+      { jsonrpc: "2.0", id: 3, result: "0x0" },
+      { jsonrpc: "2.0", id: 4, result: "0x0" },
+    ]);
+  };
+
+  const makeHttpRes = () => {
+    let statusCode = 0;
+    let payload = null;
+    return {
+      setHeader() {},
+      status(c) {
+        statusCode = c;
+        return this;
+      },
+      json(j) {
+        payload = j;
+        return this;
+      },
+      getStatus: () => statusCode,
+      getBody: () => payload,
+    };
+  };
+
+  // Canonical Permit2 (0x000000000022...) is exempted from synthetic zero-padding penalty
+  assert.equal(
+    scoreExtractionAnomaly({
+      ipKey: "organic-permit2-check",
+      target: "0x000000000022d473030f116ddee9f6b43ac78ba3",
+      dryRun: true,
+    }),
+    0,
+  );
+
+  // (1) Normal organic wallet lookup gets untouched full precision (tier: "clean")
+  const organicAddr = "0x8a9c4b7f1e23d56c89a0f12b34c56d78e9012f3a";
+  const organicHttp = makeHttpRes();
+  await handler(
+    {
+      method: "GET",
+      headers: { "x-vercel-forwarded-for": "203.0.113.10" },
+      query: { address: organicAddr },
+    },
+    organicHttp,
+    { fetch: finePrecisionFetch, useCache: false },
+  );
+  assert.equal(organicHttp.getStatus(), 200);
+  const organicBody = organicHttp.getBody();
+  assert.equal(organicBody.cso_shield.tier, "clean");
+  assert.equal(organicBody.cso_shield.gradient_masked, false);
+  const rawFineScore = organicBody.trust_score.score_100;
+  assert.notEqual(rawFineScore % 5, 0, `expected non-5-multiple raw score, got ${rawFineScore}`);
+  const rawSubScores = organicBody.two_part_score.part1_wallet_usage.subcategories.map(
+    (s) => s.score_100,
+  );
+  assert.ok(new Set(rawSubScores).size > 1, "expected differentiated subscores on clean lookup");
+
+  // (2) Distributed multi-IP synthetic/sequential sweep triggers gradient_masked and then 429 cso_model_extraction_shield
+  const sweepIps = ["198.51.100.11", "198.51.100.12", "198.51.100.13", "198.51.100.14"];
+  const sweepOutcomes = [];
+  for (let idx = 0; idx < sweepIps.length; idx += 1) {
+    const seqAddr = `0x000000000000000000000000000000000000010${idx + 1}`;
+    const r = makeHttpRes();
+    await handler(
+      {
+        method: "GET",
+        headers: { "x-vercel-forwarded-for": sweepIps[idx] },
+        query: { address: seqAddr },
+      },
+      r,
+      { fetch: finePrecisionFetch, useCache: false },
+    );
+    sweepOutcomes.push({ status: r.getStatus(), body: r.getBody() });
+  }
+
+  // Probe #1 is clean; Probe #3 enters gradient_masked (quantized 5pt steps, 0 subcategory delta); Probe #4 is blocked 429
+  assert.equal(sweepOutcomes[0].status, 200);
+  assert.equal(sweepOutcomes[0].body.cso_shield.tier, "clean");
+  assert.equal(sweepOutcomes[0].body.trust_score.score_100, rawFineScore);
+
+  const maskedProbe = sweepOutcomes[2];
+  assert.equal(maskedProbe.status, 200);
+  assert.equal(maskedProbe.body.cso_shield.tier, "gradient_masked");
+  assert.equal(maskedProbe.body.cso_shield.gradient_masked, true);
+  assert.equal(maskedProbe.body.trust_score.score_100 % 5, 0);
+  assert.notEqual(maskedProbe.body.trust_score.score_100, rawFineScore);
+  assert.equal(maskedProbe.body.two_part_score.part1_wallet_usage.score_100 % 5, 0);
+  assert.equal(maskedProbe.body.internal_hbs_rewards.composite_score_100 % 5, 0);
+  const maskedSubScores = maskedProbe.body.two_part_score.part1_wallet_usage.subcategories.map(
+    (s) => s.score_100,
+  );
+  assert.equal(new Set(maskedSubScores).size, 1, "expected subcategory deltas suppressed");
+  assert.equal(maskedProbe.body.preview_band, "B1");
+  assert.notEqual(
+    maskedProbe.body.swarm_evaluation.evidence_sha256,
+    sweepOutcomes[0].body.swarm_evaluation.evidence_sha256,
+  );
+  assert.equal(
+    maskedProbe.body.trust_attestation.typed_data.message.score100,
+    maskedProbe.body.trust_score.score_100,
+  );
+  assert.notEqual(
+    maskedProbe.body.trust_attestation.digest_sha256,
+    sweepOutcomes[0].body.trust_attestation.digest_sha256,
+  );
+
+  const blockedProbe = sweepOutcomes[3];
+  assert.equal(blockedProbe.status, 429);
+  assert.equal(blockedProbe.body.error, "cso_model_extraction_shield");
+  assert.equal(blockedProbe.body.code, "cso_model_extraction_shield");
+  assert.equal(blockedProbe.body.tier, "blocked");
+
+  // Organic user on an unrelated IP during an active attack still gets untouched clean precision
+  const bystanderOrganic = makeHttpRes();
+  await handler(
+    {
+      method: "GET",
+      headers: { "x-vercel-forwarded-for": "203.0.113.99" },
+      query: { address: "0x4e9f2c81a7b3d056e19c4a82f73b6d0195c8e241" },
+    },
+    bystanderOrganic,
+    { fetch: finePrecisionFetch, useCache: false },
+  );
+  assert.equal(bystanderOrganic.getStatus(), 200);
+  assert.equal(bystanderOrganic.getBody().cso_shield.tier, "clean");
+  assert.equal(bystanderOrganic.getBody().trust_score.score_100, rawFineScore);
+
+  // (2b) REST alternating A-vs-B pivot boundary hunting (A -> B1 -> A -> B2 -> A -> B3) triggers gradient_masked then 429
+  const restPivot = "0x9d1c4e82a7f3b056e19c4a82f73b6d0195c8e277";
+  const restSequence = [
+    restPivot,
+    "0x0000000000000000000000000000000000000301",
+    restPivot,
+    "0x0000000000000000000000000000000000000302",
+    restPivot,
+    "0x0000000000000000000000000000000000000303",
+  ];
+  const restPivotStatuses = [];
+  for (const addr of restSequence) {
+    const r = makeHttpRes();
+    await handler(
+      {
+        method: "GET",
+        headers: { "x-vercel-forwarded-for": "198.51.100.55" },
+        query: { address: addr },
+      },
+      r,
+      { fetch: finePrecisionFetch, useCache: false },
+    );
+    restPivotStatuses.push({ status: r.getStatus(), body: r.getBody() });
+  }
+  assert.equal(
+    restPivotStatuses.some((x) => x.status === 200 && x.body?.cso_shield?.tier === "gradient_masked"),
+    true,
+  );
+  assert.equal(restPivotStatuses[restPivotStatuses.length - 1].status, 429);
+  assert.equal(restPivotStatuses[restPivotStatuses.length - 1].body.error, "cso_model_extraction_shield");
+
+  // (3) CSO-Guru Authenticated Shield Telemetry (?cso_telemetry=1) vs Unauthenticated Refusal
+  const prevKey = process.env.HBS_INTERNAL_API_KEY;
+  try {
+    process.env.HBS_INTERNAL_API_KEY = "cso-telemetry-unit-gate";
+
+    const unauthTelemetry = makeHttpRes();
+    await handler(
+      {
+        method: "GET",
+        headers: { "x-vercel-forwarded-for": "198.51.100.200" },
+        query: { cso_telemetry: "1" },
+      },
+      unauthTelemetry,
+    );
+    assert.equal(unauthTelemetry.getStatus(), 403);
+    assert.equal(unauthTelemetry.getBody().error, "cso_telemetry_unauthorized");
+    assert.equal(unauthTelemetry.getBody().totalEvaluated, undefined);
+
+    const wrongBearerTelemetry = makeHttpRes();
+    await handler(
+      {
+        method: "GET",
+        url: "/api/wallet-behavior?cso_telemetry=1",
+        headers: {
+          "x-vercel-forwarded-for": "198.51.100.200",
+          authorization: "Bearer invalid-token",
+        },
+      },
+      wrongBearerTelemetry,
+    );
+    assert.equal(wrongBearerTelemetry.getStatus(), 403);
+    assert.equal(wrongBearerTelemetry.getBody().totalEvaluated, undefined);
+
+    const authTelemetry = makeHttpRes();
+    await handler(
+      {
+        method: "GET",
+        url: "/api/wallet-behavior?cso_telemetry=1",
+        headers: {
+          "x-vercel-forwarded-for": "198.51.100.201",
+          authorization: "Bearer cso-telemetry-unit-gate",
+        },
+      },
+      authTelemetry,
+    );
+    assert.equal(authTelemetry.getStatus(), 200);
+    const snap = authTelemetry.getBody();
+    assert.equal(snap.totalEvaluated >= 6, true);
+    assert.equal(snap.gradientMaskedCount >= 1, true);
+    assert.equal(snap.blockedCount >= 1, true);
+    assert.equal(Array.isArray(snap.recentThreatEvents), true);
+    assert.equal(snap.recentThreatEvents.length >= 1, true);
+    assert.equal(snap.recentThreatEvents[0].tag, "[CSO-HBS-SHIELD]");
+    assert.equal(snap.recentThreatEvents[0].tier, "blocked");
+    assert.match(snap.recentThreatEvents[0].ipHashPrefix, /^[0-9a-f]{8}$/);
+
+    const snapStr = JSON.stringify(snap);
+    for (const rawSecretOrIp of [
+      "cso-telemetry-unit-gate",
+      "198.51.100.11",
+      "198.51.100.12",
+      "198.51.100.13",
+      "198.51.100.14",
+      "203.0.113.10",
+    ]) {
+      assert.equal(snapStr.includes(rawSecretOrIp), false, `Telemetry leaked ${rawSecretOrIp}`);
+    }
+  } finally {
+    if (prevKey === undefined) delete process.env.HBS_INTERNAL_API_KEY;
+    else process.env.HBS_INTERNAL_API_KEY = prevKey;
+    resetQuotaForTests();
+  }
+}
+
+// 6e. GPO Wave 2: 30d Cadence, Non-Punitive Permit2, Hill Dust-Immunity, Fairness Audit & EIP-712 Digest Determinism
+{
+  resetQuotaForTests();
+  const makeWave2Fetch = (permit2Hex) => async (url) => {
+    const s = String(url);
+    if (s.includes("usernames.worldcoin.org")) return jsonResp([]);
+    if (s.includes("bills-for")) {
+      return jsonResp({
+        bills: [
+          { bill_id: "0xc0901cfd785c31dcb7c4f93620f46ead11910555", status: "refunded", counterparty: "0xf76b2c6ea85c30ef3562b471a1e33c8d57786d5f" },
+        ],
+      });
+    }
+    if (s.includes("worldchain")) {
+      return jsonResp([
+        { jsonrpc: "2.0", id: 1, result: "0x1" },
+        { jsonrpc: "2.0", id: 2, result: "0x60806040527fa619486e00000000" },
+        { jsonrpc: "2.0", id: 3, result: "0x0" },
+        { jsonrpc: "2.0", id: 4, result: "0x5f5e100" },
+        { jsonrpc: "2.0", id: 5, result: "0xde0b6b3a7640000" },
+        { jsonrpc: "2.0", id: 6, result: "0x5" },
+        { jsonrpc: "2.0", id: 7, result: "0x10" },
+        { jsonrpc: "2.0", id: 8, result: `0x${"0".repeat(62)}2d` }, // Safe nonce 45
+        { jsonrpc: "2.0", id: 9, result: "0x" },
+        { jsonrpc: "2.0", id: 10, result: "0x24edee4" },
+        { jsonrpc: "2.0", id: 11, result: "0x1e" }, // 30d archive nonce 30
+        { jsonrpc: "2.0", id: 12, result: permit2Hex },
+      ]);
+    }
+    return jsonResp([
+      { jsonrpc: "2.0", id: 1, result: "0x0" },
+      { jsonrpc: "2.0", id: 2, result: "0x" },
+      { jsonrpc: "2.0", id: 3, result: "0x0" },
+      { jsonrpc: "2.0", id: 4, result: "0x0" },
+    ]);
+  };
+
+  const wZeroP2 = await inspectWalletBehavior("0x7bb0000000000000000000000000000000000001", {
+    useCache: false,
+    issuedAt: 1796800000,
+    fetch: makeWave2Fetch(`0x${"0".repeat(64)}`),
+  });
+  const wUnlimP2 = await inspectWalletBehavior("0x7bb0000000000000000000000000000000000001", {
+    useCache: false,
+    issuedAt: 1796800000,
+    fetch: makeWave2Fetch(`0x${"f".repeat(64)}`),
+  });
+  assert.equal(wZeroP2.trust_score.score_100, wUnlimP2.trust_score.score_100);
+  assert.equal(wZeroP2.historic_insights.permit2_hygiene.status, "zero_or_revoked");
+  assert.equal(wUnlimP2.historic_insights.permit2_hygiene.status, "unlimited_standing");
+  assert.equal(wUnlimP2.historic_insights.permit2_hygiene.score_penalty, 0);
+  assert.equal(wUnlimP2.historic_insights.permit2_hygiene.punitive, false);
+  assert.equal(wZeroP2.historic_insights.archetype_id, "world_safe_smart_account");
+  assert.equal(wZeroP2.historic_insights.cadence_480.available, true);
+  assert.equal(wZeroP2.historic_insights.cadence_480.prior_1y, 5);
+  assert.equal(wZeroP2.historic_insights.cadence_480.window_90_365d, 11);
+  assert.equal(wZeroP2.historic_insights.cadence_480.window_30_90d, 14);
+  assert.equal(wZeroP2.historic_insights.cadence_480.window_0_30d, 15);
+  assert.equal(wZeroP2.multichain_scan.vintage_30d_active, true);
+  assert.equal(wZeroP2.fairness_audit.human_override_possible, false);
+  assert.equal(wZeroP2.fairness_audit.paid_boosts_possible, false);
+  assert.equal(wZeroP2.fairness_audit.next_band_unlock.next_band_id, "B2");
+  assert.equal(wZeroP2.fairness_audit.next_band_unlock.remaining_settled_bills, 3);
+  assert.equal(wZeroP2.fairness_audit.next_band_unlock.remaining_distinct_peers, 1);
+  assert.match(
+    wZeroP2.fairness_audit.active_protections.find((p) => p.id === "a4_self_rescue_mercy").detail,
+    /1 permissionless 72h/,
+  );
+  assert.match(wZeroP2.trust_attestation.digest_sha256, /^[a-f0-9]{64}$/);
+  assert.equal(wZeroP2.trust_attestation.digest_sha256, wUnlimP2.trust_attestation.digest_sha256);
+
+  // Hill Neff dust-poke immunity check (1000 ETH txs + 1 Polygon tx -> Hill Neff < 1.05)
+  const dustPokeRes = await inspectWalletBehavior("0x7bb0000000000000000000000000000000000002", {
+    useCache: false,
+    fetch: async (url) => {
+      const s = String(url);
+      if (s.includes("usernames.worldcoin.org")) return jsonResp([]);
+      if (s.includes("bills-for")) return jsonResp({ bills: [] });
+      if (s.includes("ethereum-rpc")) {
+        return jsonResp([
+          { jsonrpc: "2.0", id: 1, result: "0x3e8" },
+          { jsonrpc: "2.0", id: 2, result: "0x" },
+          { jsonrpc: "2.0", id: 3, result: "0xde0b6b3a7640000" },
+        ]);
+      }
+      if (s.includes("polygon")) {
+        return jsonResp([
+          { jsonrpc: "2.0", id: 1, result: "0x1" },
+          { jsonrpc: "2.0", id: 2, result: "0x" },
+          { jsonrpc: "2.0", id: 3, result: "0x10" },
+        ]);
+      }
+      return jsonResp([
+        { jsonrpc: "2.0", id: 1, result: "0x0" },
+        { jsonrpc: "2.0", id: 2, result: "0x" },
+      ]);
+    },
+  });
+  assert.ok(dustPokeRes.multichain_scan.hill_effective_chains < 1.05, `expected Hill Neff < 1.05 under 1-tx dust poke, got ${dustPokeRes.multichain_scan.hill_effective_chains}`);
 }
 
 // 7. Live Chain 480 + World Username integration probe (skip only if OFFLINE=1)

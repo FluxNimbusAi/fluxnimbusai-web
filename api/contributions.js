@@ -114,6 +114,12 @@ export const SHIPPED_KAIZEN_LOOPS = [
     summary: "Removed GitHub-only friction in Curated Experiences and /tandabill/rewards with deterministic SHA-256 intake receipts.",
     source: "tanda-miniapp PR #315 + Swarm-Card t_9c2f1001",
   },
+  {
+    id: "KZ-SHIPPED-05",
+    title: "VPG Try TandaBill 5-Pillar Symbiotic Flow, Split Math Sandbox & Zero-Wallet Peer Check",
+    summary: "Upgraded /try with EN/ES/PT/ID framing, real split math presets, zero-wallet @peer standing preview, Chain-480 DF1/D1 proofs, and /api/ce-kaizen hotspot routing.",
+    source: "Swarm-Card t_9cf50101 · VPG-Try-TandaBill",
+  },
 ];
 
 const INJECTION_PATTERNS = [

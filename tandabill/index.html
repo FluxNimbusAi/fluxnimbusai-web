@@ -476,6 +476,11 @@
           links[q].setAttribute("href", base + sep + "lang=" + encodeURIComponent(active));
         }
       }
+      var cyoaCard = document.querySelector('[data-testid="hub-cyoa-card"]');
+      if (cyoaCard) {
+        var cyoaLang = ["en", "es", "pt", "id"].indexOf(active) > -1 ? active : "en";
+        cyoaCard.setAttribute("href", "https://app.tandabill.world/try?invited=1&lang=" + encodeURIComponent(cyoaLang));
+      }
       try { window.localStorage.setItem("tb_lang", active); } catch (e) {}
     }
     var params = new URLSearchParams(window.location.search);

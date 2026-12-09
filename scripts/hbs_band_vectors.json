@@ -1,0 +1,199 @@
+{
+  "schema": "tandahbs-band-vectors/v1",
+  "canonical_thresholds": {
+    "B1": { "settled_bills": 0, "distinct_counterparties": 0, "clean_epochs": 0, "human_cap_usdc": 50 },
+    "B2": { "settled_bills": 3, "distinct_counterparties": 2, "clean_epochs": 2, "human_cap_usdc": 250 },
+    "B3": { "settled_bills": 10, "distinct_counterparties": 4, "clean_epochs": 4, "human_cap_usdc": 1500 },
+    "B4": { "settled_bills": 25, "distinct_counterparties": 8, "clean_epochs": 8, "human_cap_usdc": 5000 },
+    "B5": { "settled_bills": 60, "distinct_counterparties": 15, "clean_epochs": 16, "human_cap_usdc": 15000 }
+  },
+  "vectors": [
+    {
+      "id": "cold_start_zero",
+      "address": "0x1000000000000000000000000000000000000001",
+      "settled_bills": 0,
+      "distinct_counterparties": 0,
+      "clean_epochs": 0,
+      "earned_standing_usdc": 0,
+      "requires_psti_standing": false,
+      "victim_self_rescue_refunds": 0,
+      "expected_band": "B1"
+    },
+    {
+      "id": "below_b2_bills",
+      "address": "0x1000000000000000000000000000000000000002",
+      "settled_bills": 2,
+      "distinct_counterparties": 2,
+      "clean_epochs": 2,
+      "earned_standing_usdc": 400,
+      "requires_psti_standing": false,
+      "victim_self_rescue_refunds": 0,
+      "expected_band": "B1"
+    },
+    {
+      "id": "below_b2_peers",
+      "address": "0x1000000000000000000000000000000000000003",
+      "settled_bills": 3,
+      "distinct_counterparties": 1,
+      "clean_epochs": 2,
+      "earned_standing_usdc": 400,
+      "requires_psti_standing": false,
+      "victim_self_rescue_refunds": 0,
+      "expected_band": "B1"
+    },
+    {
+      "id": "exact_b2",
+      "address": "0x1000000000000000000000000000000000000004",
+      "settled_bills": 3,
+      "distinct_counterparties": 2,
+      "clean_epochs": 2,
+      "earned_standing_usdc": 400,
+      "requires_psti_standing": false,
+      "victim_self_rescue_refunds": 0,
+      "expected_band": "B2"
+    },
+    {
+      "id": "rescue_immunity_b2",
+      "address": "0x1000000000000000000000000000000000000005",
+      "settled_bills": 3,
+      "distinct_counterparties": 2,
+      "clean_epochs": 2,
+      "earned_standing_usdc": 400,
+      "requires_psti_standing": false,
+      "victim_self_rescue_refunds": 4,
+      "expected_band": "B2"
+    },
+    {
+      "id": "drift_guard_8_bills_stays_b2",
+      "address": "0x1000000000000000000000000000000000000006",
+      "settled_bills": 8,
+      "distinct_counterparties": 4,
+      "clean_epochs": 4,
+      "earned_standing_usdc": 2000,
+      "requires_psti_standing": false,
+      "victim_self_rescue_refunds": 0,
+      "expected_band": "B2"
+    },
+    {
+      "id": "boundary_9_bills_stays_b2",
+      "address": "0x1000000000000000000000000000000000000007",
+      "settled_bills": 9,
+      "distinct_counterparties": 4,
+      "clean_epochs": 4,
+      "earned_standing_usdc": 2000,
+      "requires_psti_standing": false,
+      "victim_self_rescue_refunds": 0,
+      "expected_band": "B2"
+    },
+    {
+      "id": "exact_b3",
+      "address": "0x1000000000000000000000000000000000000008",
+      "settled_bills": 10,
+      "distinct_counterparties": 4,
+      "clean_epochs": 4,
+      "earned_standing_usdc": 2000,
+      "requires_psti_standing": false,
+      "victim_self_rescue_refunds": 0,
+      "expected_band": "B3"
+    },
+    {
+      "id": "drift_guard_20_bills_stays_b3",
+      "address": "0x1000000000000000000000000000000000000009",
+      "settled_bills": 20,
+      "distinct_counterparties": 8,
+      "clean_epochs": 8,
+      "earned_standing_usdc": 6000,
+      "requires_psti_standing": false,
+      "victim_self_rescue_refunds": 0,
+      "expected_band": "B3"
+    },
+    {
+      "id": "boundary_24_bills_stays_b3",
+      "address": "0x100000000000000000000000000000000000000a",
+      "settled_bills": 24,
+      "distinct_counterparties": 8,
+      "clean_epochs": 8,
+      "earned_standing_usdc": 6000,
+      "requires_psti_standing": false,
+      "victim_self_rescue_refunds": 0,
+      "expected_band": "B3"
+    },
+    {
+      "id": "exact_b4",
+      "address": "0x100000000000000000000000000000000000000b",
+      "settled_bills": 25,
+      "distinct_counterparties": 8,
+      "clean_epochs": 8,
+      "earned_standing_usdc": 6000,
+      "requires_psti_standing": false,
+      "victim_self_rescue_refunds": 0,
+      "expected_band": "B4"
+    },
+    {
+      "id": "drift_guard_50_bills_stays_b4",
+      "address": "0x100000000000000000000000000000000000000c",
+      "settled_bills": 50,
+      "distinct_counterparties": 15,
+      "clean_epochs": 16,
+      "earned_standing_usdc": 20000,
+      "requires_psti_standing": false,
+      "victim_self_rescue_refunds": 0,
+      "expected_band": "B4"
+    },
+    {
+      "id": "boundary_59_bills_stays_b4",
+      "address": "0x100000000000000000000000000000000000000d",
+      "settled_bills": 59,
+      "distinct_counterparties": 15,
+      "clean_epochs": 16,
+      "earned_standing_usdc": 20000,
+      "requires_psti_standing": false,
+      "victim_self_rescue_refunds": 0,
+      "expected_band": "B4"
+    },
+    {
+      "id": "exact_b5",
+      "address": "0x100000000000000000000000000000000000000e",
+      "settled_bills": 60,
+      "distinct_counterparties": 15,
+      "clean_epochs": 16,
+      "earned_standing_usdc": 20000,
+      "requires_psti_standing": false,
+      "victim_self_rescue_refunds": 0,
+      "expected_band": "B5"
+    },
+    {
+      "id": "founder_excluded_pinned_b1",
+      "address": "0xb3d6c7745d84bcd845dbbc996994fe698dd171f8",
+      "settled_bills": 60,
+      "distinct_counterparties": 15,
+      "clean_epochs": 16,
+      "earned_standing_usdc": 20000,
+      "requires_psti_standing": false,
+      "victim_self_rescue_refunds": 0,
+      "expected_band": "B1"
+    },
+    {
+      "id": "quarantined_dust_pinned_b1",
+      "address": "0x07fbbf42c9ab4c400932ff46ae6565f3d92f2142",
+      "settled_bills": 60,
+      "distinct_counterparties": 15,
+      "clean_epochs": 16,
+      "earned_standing_usdc": 20000,
+      "requires_psti_standing": false,
+      "victim_self_rescue_refunds": 0,
+      "expected_band": "B1"
+    },
+    {
+      "id": "psti_clamp_b3_to_b2",
+      "address": "0x100000000000000000000000000000000000000f",
+      "settled_bills": 12,
+      "distinct_counterparties": 5,
+      "clean_epochs": 4,
+      "earned_standing_usdc": 400,
+      "requires_psti_standing": true,
+      "victim_self_rescue_refunds": 0,
+      "expected_band": "B2"
+    }
+  ]
+}

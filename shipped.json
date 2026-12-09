@@ -1,6 +1,48 @@
 {
  "items": [
   {
+   "repo": "tandabill-website",
+   "number": 58,
+   "title": "feat(playground): add direct persona & locale Try TandaBill CYOA deep links",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/58",
+   "mergedAt": "2026-12-09T03:16:32Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
+   "number": 71,
+   "title": "feat(tandabill): propagate CYOA locale, MCP lang param & KZ-SHIPPED-05 parity",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/71",
+   "mergedAt": "2026-12-09T03:16:27Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 381,
+   "title": "feat(contracts): add zero-admin TandaRiverVault and deprecate legacy TandaRewards",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/381",
+   "mergedAt": "2026-12-09T02:48:14Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 380,
+   "title": "feat(river): re-pin 98/2 token receipt, add EVM Merkle proofs, 480 adapter & GPO watchdog",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/380",
+   "mergedAt": "2026-12-09T02:48:10Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 336,
+   "title": "feat(ssot): align REWARDS_TRUST_SSOT with River v2.1 and lock HBS band vectors",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/336",
+   "mergedAt": "2026-12-09T02:47:49Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 337,
+   "title": "feat(trust): World App Safe/ERC-4337 AA nonces, paymaster neutrality & F2 parity",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/337",
+   "mergedAt": "2026-12-09T02:44:57Z"
+  },
+  {
    "repo": "fluxnimbusai-web",
    "number": 70,
    "title": "feat(trust): World App Safe/ERC-4337 AA nonces, paymaster neutrality & F2 parity",
@@ -41,49 +83,7 @@
    "title": "fix(token): ratify 98/2 genesis split per council#352 Round-4B ruling",
    "url": "https://github.com/FluxNimbusAi/tanda/pull/377",
    "mergedAt": "2026-12-09T01:16:59Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 376,
-   "title": "docs(roster): ratify QwenCloud-only 1M Flash sweet-spot cloud doctrine",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/376",
-   "mergedAt": "2026-12-09T00:57:35Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 375,
-   "title": "[Kaizen] fix(river): eliminate float ULP drift in Phase-1 shadow ledger",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/375",
-   "mergedAt": "2026-12-08T23:51:40Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 56,
-   "title": "[Kaizen] feat(seo+trust): add robots.txt, sitemap.xml, and TandaHBS Trust Score links",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/56",
-   "mergedAt": "2026-12-08T23:50:17Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 66,
-   "title": "[Kaizen] feat(trust): wire Trust Bureau ?to= handoff into Create Escrow",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/66",
-   "mergedAt": "2026-12-08T23:50:12Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 332,
-   "title": "[Kaizen] feat(trust+seo): wire ?to=&amount= CreateBillForm prefill, HbsTrustCard CTA & robots/sitemap",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/332",
-   "mergedAt": "2026-12-08T23:50:06Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 331,
-   "title": "feat(showcase): empty prompt, @samaltman & vitalik.eth caution benchmark",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/331",
-   "mergedAt": "2026-12-08T22:20:06Z"
   }
  ],
- "generatedAt": "2026-12-09T02:32:48.546139+00:00"
+ "generatedAt": "2026-12-09T03:16:36.310493+00:00"
 }

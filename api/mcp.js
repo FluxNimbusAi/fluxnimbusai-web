@@ -8,8 +8,14 @@ import {
   extractIpKey,
   hasValidInternalApiKey,
   inspectWalletBehavior,
+  parseWalletOrHandle,
   sanitizeHandleToken,
 } from "./wallet-behavior.js";
+import {
+  createShieldBlockError,
+  evaluateExtractionShield,
+  linkResolvedComparisonPair,
+} from "../lib/cso_hbs_shield.js";
 
 const SUPPORTED_VERSIONS = new Set(["2024-11-05", "2025-03-26", "2025-06-18"]);
 const ADDRESS_RE = /^0x[a-fA-F0-9]{40}$/;
@@ -182,6 +188,11 @@ export const TOOLS = [
           enum: ["everyday", "venture", "agent"],
           description: "Optional starting character class for the walkthrough link.",
         },
+        lang: {
+          type: "string",
+          enum: ["en", "es", "pt", "id"],
+          description: "Optional cultural locale bridge (en, es, pt, id) appended as &lang= on quest_url.",
+        },
       },
     },
     annotations: {
@@ -290,31 +301,55 @@ function formatWalletMarkdown(r) {
   const mc = r.multichain_scan || {};
   const tp = r.two_part_score || {};
   const ir = r.internal_hbs_rewards || {};
+  const hi = r.historic_insights || {};
+  const fa = r.fairness_audit || {};
+  const ta = r.trust_attestation || {};
   const clsLabel = ts.classification_label || ts.classification || r.posture;
   const scoreVal = ts.score_100 ?? ts.score_0_100;
   const p1 = tp.part1_wallet_usage;
   const p2 = tp.part2_tandabill_usage;
+  const assuranceStr =
+    typeof ts.assurance_0_1 === "number"
+      ? ` · Assurance ${Math.round(ts.assurance_0_1 * 100)}%${typeof ts.ci90_halfwidth === "number" ? ` (+/-${ts.ci90_halfwidth})` : ""}`
+      : "";
   const scoreLine =
     typeof scoreVal === "number"
-      ? `- **TandaHBS Trust Score:** ${scoreVal}/100 (Independent Multi-Chain) · **Classification:** ${clsLabel} (\`${ts.classification || "unknown"}\`) · **PoH Band:** ${r.preview_band} (${r.band_title})`
+      ? `- **TandaHBS Trust Score:** ${scoreVal}/100 (Independent Multi-Chain${assuranceStr}) · **Classification:** ${clsLabel} (\`${ts.classification || "unknown"}\`) · **PoH Band:** ${r.preview_band} (${r.band_title})`
       : `- **Band:** ${r.preview_band} (${r.band_title}) · **Posture:** ${r.posture}`;
   const twoPartLine =
     p1 && p2
       ? `- **Two-Part Split:** Part I Multi-Chain Wallet **${p1.score_100}/100** (${(p1.subcategories || []).map((s) => `${s.label}: ${s.score_100}`).join(", ")}) | Part II TandaBill Coop **${p2.score_100}/100** (${p2.status}) | **Internal $TANDA HBS:** ${ir.composite_score_100 ?? scoreVal}/100 (${ir.internal_band || r.preview_band}, ${ir.river_status || "b1_poh_gate_required"})`
       : null;
+  const hillStr =
+    typeof mc.hill_effective_chains === "number" ? ` · Hill Neff: ${mc.hill_effective_chains}` : "";
   const chainLine =
     typeof mc.chains_scanned === "number"
-      ? `- **6-Chain Zero-API Scan:** ${mc.chains_active ?? 0}/${mc.chains_scanned} chains active (${mc.chains_reachable ?? mc.chains_scanned}/${mc.chains_scanned} reachable) · Framework: ${ts.ethics_framework || "HBR Code of Ethics (Private IP weights)"}`
+      ? `- **6-Chain Zero-API Scan:** ${mc.chains_active ?? 0}/${mc.chains_scanned} chains active (${mc.chains_reachable ?? mc.chains_scanned}/${mc.chains_scanned} reachable${hillStr}) · Framework: ${ts.ethics_framework || "HBR Code of Ethics (Private IP weights)"}`
       : null;
+  const historicLine = hi.archetype_label
+    ? `- **Historic Archetype & Hygiene:** ${hi.archetype_label} (${hi.account_architecture || "Wallet"} · ${hi.steadiness_label || "Verified"}) · Permit2: ${hi.permit2_hygiene?.label || "Unavailable"} (0 penalty) — ${hi.narrative}`
+    : null;
+  const activeShieldNames = Array.isArray(fa.active_protections)
+    ? fa.active_protections.filter((p) => p.applied).map((p) => p.label)
+    : [];
+  const fairnessLine = fa.next_band_unlock
+    ? `- **Fairness Protections:** ${activeShieldNames.join(", ") || "HBR Cold-Start Dignity & Zero Overrides"} | **Next Band:** ${fa.next_band_unlock.summary}`
+    : null;
+  const attLine = ta.digest_sha256
+    ? `- **EIP-712 Attestation Digest:** \`${ta.digest_sha256}\` (\`${ta.schema}\`)`
+    : null;
   return [
     `## TandaHBS Trust Score Report — ${subj}`,
     scoreLine,
     twoPartLine,
     chainLine,
+    historicLine,
+    fairnessLine,
     `- **Fair Escrow Comfort Guideline:** Human ${g.verified_human_usdc ?? r.caps_usdc.human} USDC | Guest/BiStander ${g.guest_bistander_usdc ?? r.caps_usdc.bistander} USDC | Sponsored HBA ${g.sponsored_agent_usdc ?? r.caps_usdc.sponsored_hba} USDC | Standalone Bot ceiling ${g.standalone_bot_ceiling_usdc ?? 250} USDC`,
     `- **Verdict:** ${g.comfort_verdict || r.guidance}`,
     `- **Behavior Context:** ${bg.entity_label || "Wallet"} | ${bg.activity_maturity || "Multi-Chain EVM"} | ${bg.escrow_history_summary || "0 settled"} | Caution flags: ${(bg.adverse_flags || []).length}`,
     `- **Code-is-Code Proof:** \`${r.swarm_evaluation?.evidence_sha256}\` (paywall: false, human override: false, IP exposed: false)`,
+    attLine,
     `- **Shareable Report:** ${r.share?.report_url}`,
     `- **1200x630 Trust Card:** ${r.share?.badge_png_url}`,
     `- **Split via TandaBill Escrow:** ${r.share?.split_with_url}`,
@@ -461,11 +496,18 @@ export async function handleMcpRpc(msg, ctx = {}) {
       const requestedPersona = ["everyday", "venture", "agent"].includes(String(args.persona || ""))
         ? String(args.persona)
         : "everyday";
-      const questUrl = `https://app.tandabill.world/try?invited=1&persona=${requestedPersona}`;
+      const requestedLang = ["en", "es", "pt", "id"].includes(String(args.lang || ""))
+        ? String(args.lang)
+        : null;
+      const questUrl = `https://app.tandabill.world/try?invited=1&persona=${requestedPersona}${
+        requestedLang ? `&lang=${requestedLang}` : ""
+      }`;
       const invitePayload = {
         schema: "tandabill-cyoa-invite/v1",
         persona: requestedPersona,
+        ...(requestedLang ? { lang: requestedLang } : {}),
         quest_url: questUrl,
+        symbiotic_digest_url: "https://app.tandabill.world/api/ce-kaizen",
         feedback_endpoint: "https://app.tandabill.world/api/ce-kaizen",
         wallet_required: false,
         protocol_fee_usdc: 0,
@@ -522,6 +564,7 @@ export async function handleMcpRpc(msg, ctx = {}) {
       authenticatedRequester: isAuthenticated,
       callerKey,
       ipCallerKey: isAuthenticated ? null : ipCallerKey,
+      ipKey: ipCallerKey,
       source: "mcp",
       fetch: ctx.fetch,
       useCache: ctx.useCache,
@@ -529,7 +572,10 @@ export async function handleMcpRpc(msg, ctx = {}) {
 
     try {
       if (toolName === "tandahbs_check_wallet") {
-        const rawRes = await inspectWalletBehavior(String(args.query || ""), lookupDeps);
+        const rawRes = await inspectWalletBehavior(String(args.query || ""), {
+          ...lookupDeps,
+          shieldOperation: "check_wallet",
+        });
         const res = sanitizeWalletReportForMcp(rawRes);
         return {
           isNotification: false,
@@ -545,10 +591,36 @@ export async function handleMcpRpc(msg, ctx = {}) {
       }
 
       if (toolName === "tandahbs_compare_wallets") {
+        const parsedA = parseWalletOrHandle(String(args.wallet_a || ""));
+        const parsedB = parseWalletOrHandle(String(args.wallet_b || ""));
+        let pairShield = null;
+        if (parsedA && parsedB) {
+          const tokenA = parsedA.kind === "address" ? parsedA.address : `u:${parsedA.handle}`;
+          const tokenB = parsedB.kind === "address" ? parsedB.address : `u:${parsedB.handle}`;
+          pairShield = evaluateExtractionShield({
+            ipKey: ipCallerKey,
+            target: tokenA,
+            peerTarget: tokenB,
+            operation: "compare_wallets",
+            source: "mcp",
+          });
+          if (pairShield.blocked) {
+            throw createShieldBlockError(pairShield);
+          }
+        }
+        const compareDeps = {
+          ...lookupDeps,
+          shieldOperation: "compare_wallets",
+          skipShield: Boolean(pairShield),
+          preShieldDecision: pairShield,
+        };
         const [rawA, rawB] = await Promise.all([
-          inspectWalletBehavior(String(args.wallet_a || ""), lookupDeps),
-          inspectWalletBehavior(String(args.wallet_b || ""), lookupDeps),
+          inspectWalletBehavior(String(args.wallet_a || ""), compareDeps),
+          inspectWalletBehavior(String(args.wallet_b || ""), compareDeps),
         ]);
+        if (rawA?.address && rawB?.address && (parsedA?.kind === "username" || parsedB?.kind === "username")) {
+          linkResolvedComparisonPair(rawA.address, rawB.address, ipCallerKey);
+        }
         const a = sanitizeWalletReportForMcp(rawA);
         const b = sanitizeWalletReportForMcp(rawB);
         const summary = [
@@ -566,6 +638,10 @@ export async function handleMcpRpc(msg, ctx = {}) {
               structuredContent: {
                 wallet_a: a,
                 wallet_b: b,
+                cso_shield: a.cso_shield || {
+                  tier: pairShield?.tier || "clean",
+                  gradient_masked: pairShield?.tier === "gradient_masked",
+                },
                 comparison: {
                   higher_human_cap:
                     a.caps_usdc.human === b.caps_usdc.human
@@ -602,10 +678,10 @@ export async function handleMcpRpc(msg, ctx = {}) {
         )
           ? String(args.participant_mode)
           : "verified_human";
-        const rawCounterpartyData = await inspectWalletBehavior(
-          String(args.counterparty || ""),
-          lookupDeps,
-        );
+        const rawCounterpartyData = await inspectWalletBehavior(String(args.counterparty || ""), {
+          ...lookupDeps,
+          shieldOperation: "prepare_split",
+        });
         const counterpartyData = sanitizeWalletReportForMcp(rawCounterpartyData);
         const plan = buildPrepareSplit(counterpartyData, amount, mode);
         const text = [
@@ -636,11 +712,12 @@ export async function handleMcpRpc(msg, ctx = {}) {
           id,
           result: {
             isError: true,
-            content: [{ type: "text", text: err?.message || "TandaHBS lookup failed" }],
+            content: [{ type: "text", text: err?.detail || err?.message || "TandaHBS lookup failed" }],
             structuredContent: {
               error: err?.message || "lookup_failed",
               status: err?.statusCode || 500,
               code: err?.code || null,
+              ...(err?.tier ? { tier: err.tier } : {}),
               quota: err?.quota || null,
             },
           },
@@ -860,13 +937,32 @@ export default async function handler(req, res, deps = {}) {
       res.status(400).json({ jsonrpc: "2.0", id: null, error: { code: -32600, message: "Empty batch" } });
       return;
     }
-    const outcomes = await Promise.all(body.map((item) => handleMcpRpc(item, ctx)));
+    const outcomes = [];
+    if (body.length <= 4) {
+      outcomes.push(...(await Promise.all(body.map((item) => handleMcpRpc(item, ctx)))));
+    } else {
+      for (const item of body.slice(0, 20)) {
+        outcomes.push(await handleMcpRpc(item, ctx));
+      }
+    }
     const replies = outcomes.filter((o) => !o.isNotification && o.response).map((o) => o.response);
     if (replies.length === 0) {
       res.status(202).end?.();
       return;
     }
+    const shieldBlocked = replies.some(
+      (r) => r?.result?.structuredContent?.code === "cso_model_extraction_shield",
+    );
     res.setHeader("Content-Type", "application/json; charset=utf-8");
+    if (shieldBlocked) {
+      res.status(429).json({
+        error: "cso_model_extraction_shield",
+        code: "cso_model_extraction_shield",
+        tier: "blocked",
+        batch: replies,
+      });
+      return;
+    }
     res.status(200).json(replies);
     return;
   }
@@ -876,6 +972,16 @@ export default async function handler(req, res, deps = {}) {
     res.status(202).end?.();
     return;
   }
+  const blockedCode = outcome.response?.result?.structuredContent?.code;
   res.setHeader("Content-Type", "application/json; charset=utf-8");
+  if (blockedCode === "cso_model_extraction_shield") {
+    res.status(429).json({
+      ...outcome.response,
+      error: "cso_model_extraction_shield",
+      code: "cso_model_extraction_shield",
+      tier: "blocked",
+    });
+    return;
+  }
   res.status(200).json(outcome.response);
 }

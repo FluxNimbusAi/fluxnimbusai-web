@@ -198,6 +198,8 @@
     color:var(--text); font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
     padding:11px 13px; min-height:44px;
   }
+  select { color-scheme:dark; }
+  select option { background:#0b1119; color:#f1f5f9; }
   textarea { min-height:132px; resize:vertical; white-space:pre-wrap; }
   input:focus, select:focus, textarea:focus { outline:2px solid rgba(0,174,239,.65); outline-offset:1px; }
   :is(input:user-invalid, select:user-invalid, textarea:user-invalid, .user-invalid-fallback) {
@@ -566,7 +568,7 @@
   <p class="live" id="live" aria-live="polite"><span class="dot"></span><span data-i18n="live_wait">Live on World Chain (480)</span></p>
 
   <details class="disclosure" id="core-ethos-drawer" style="margin-bottom:8px;">
-    <summary>Core Ethos &amp; Checkout Law ($0.00 / 0 bps MVP · USDC &amp; WLD)</summary>
+    <summary data-i18n="ethos_drawer_sum">Core Ethos &amp; Checkout Law ($0.00 / 0 bps MVP · USDC &amp; WLD)</summary>
     <div class="inner" style="display:grid;gap:12px;">
       <div class="ethos-strip" data-testid="ethos-strip" style="margin-bottom:0;">
         <div class="ethos-pill">
@@ -587,19 +589,19 @@
   </details>
 
   <div class="river-tablist" role="tablist" aria-label="Community River and Governance Sections" data-testid="rewards-tablist">
-    <button type="button" role="tab" class="river-tab" id="rtab-river" data-rtab="river" aria-selected="true">1 · River</button>
-    <button type="button" role="tab" class="river-tab" id="rtab-sim" data-rtab="sim" aria-selected="false" tabindex="-1">2 · 5-Band Sim</button>
-    <button type="button" role="tab" class="river-tab" id="rtab-airlock" data-rtab="airlock" aria-selected="false" tabindex="-1">3 · Airlock</button>
+    <button type="button" role="tab" class="river-tab" id="rtab-river" data-rtab="river" aria-selected="true" data-i18n="tab_river">1 · River</button>
+    <button type="button" role="tab" class="river-tab" id="rtab-sim" data-rtab="sim" aria-selected="false" tabindex="-1" data-i18n="tab_sim">2 · 5-Band Sim</button>
+    <button type="button" role="tab" class="river-tab" id="rtab-airlock" data-rtab="airlock" aria-selected="false" tabindex="-1" data-i18n="tab_airlock">3 · Airlock</button>
   </div>
 
   <!-- TAB PANEL 1: COMMUNITY RIVER & BIBLICAL ETHICS -->
   <div id="rpanel-river" class="river-tabpanel" role="tabpanel" aria-labelledby="rtab-river" data-rpanel="river" tabindex="0">
     <div class="rtab-inner">
       <div class="handoff-bar" data-testid="rewards-trust-handoff">
-        <span style="font-size:13.5px;color:var(--body);">Checking a counterparty first? Run a 6-chain zero-paywall scan.</span>
+        <span style="font-size:13.5px;color:var(--body);" data-i18n="handoff_note">Checking a counterparty first? Run a 6-chain zero-paywall scan.</span>
         <div class="btn-row" style="margin:0;">
-          <a class="btn sm" href="/tandabill/trust/">Open 6-Chain Trust Scanner →</a>
-          <button type="button" class="btn ghost sm" id="jump-sim-btn">Simulate 5-Band Path</button>
+          <a class="btn sm" href="/tandabill/trust/" data-i18n="handoff_scan_btn">Open 6-Chain Trust Scanner →</a>
+          <button type="button" class="btn ghost sm" id="jump-sim-btn" data-i18n="handoff_sim_btn">Simulate 5-Band Path</button>
         </div>
       </div>
 
@@ -632,7 +634,7 @@
         </div>
 
         <details class="disclosure" style="margin-top:10px;margin-bottom:0;">
-          <summary>Scale Invariance &amp; Open-Book Economics (R7)</summary>
+          <summary data-i18n="scale_drawer_sum">Scale Invariance &amp; Open-Book Economics (R7)</summary>
           <div class="inner">
             <p style="margin:0;"><b>Scale invariance (5 users or 5,000,000 users):</b> Macro flow adapts automatically via verifiable square-root activity bounds, fixed reserve supply with zero admin mint selector, and open-book service fees: live MVP split contracts charge $0.00 (0 bps) today while FluxNimbusAi funds operations through transparent ERC-8183 evaluator work. Under the post-MVP R7 direction, 100% of future human protocol service fees cycle back into earned Community River appreciation.</p>
           </div>
@@ -641,7 +643,7 @@
 
       <!-- SECTION 5: BIBLICAL ETHICS & LIVE STATUS -->
       <details class="disclosure" id="ethics-drawer" style="margin-bottom:0;">
-        <summary>Biblical Ethics Principles &amp; Honest Live Reality Today</summary>
+        <summary data-i18n="ethics_drawer_sum">Biblical Ethics Principles &amp; Honest Live Reality Today</summary>
         <div class="inner" style="padding:12px 10px;">
           <section class="card" id="ethics" data-testid="ethics-section" style="margin-bottom:0;">
             <h2><i>2.</i> <span data-i18n="s5_title">Biblical Ethics Principles &amp; Live Status Today</span></h2>
@@ -728,14 +730,14 @@
         </div>
 
         <details class="disclosure" id="bands-matrix-drawer" style="margin-top:12px;margin-bottom:0;">
-          <summary>Behavioral Scenarios &amp; 5-Band USDC Cap Table</summary>
+          <summary data-i18n="bands_drawer_sum">Behavioral Scenarios &amp; 5-Band USDC Cap Table</summary>
           <div class="inner">
-            <div class="sub-h" style="margin-top:0;">Quick Behavioral Matrix</div>
+            <div class="sub-h" style="margin-top:0;" data-i18n="sc_matrix_subh">Quick Behavioral Matrix</div>
             <div class="btn-row" role="group" aria-label="Behavioral scenarios">
-              <button type="button" class="btn ghost sm scenario-btn" data-scenario="contributor" aria-pressed="true">Consistent Contributor</button>
-              <button type="button" class="btn ghost sm scenario-btn" data-scenario="thin" aria-pressed="false">Thin / New Wallet</button>
-              <button type="button" class="btn ghost sm scenario-btn" data-scenario="wash" aria-pressed="false">Wash Cycle (A → B → A)</button>
-              <button type="button" class="btn ghost sm scenario-btn" data-scenario="reset" aria-pressed="false">Start Over at 0</button>
+              <button type="button" class="btn ghost sm scenario-btn" data-scenario="contributor" aria-pressed="true" data-i18n="sc_btn_contrib">Consistent Contributor</button>
+              <button type="button" class="btn ghost sm scenario-btn" data-scenario="thin" aria-pressed="false" data-i18n="sc_btn_thin">Thin / New Wallet</button>
+              <button type="button" class="btn ghost sm scenario-btn" data-scenario="wash" aria-pressed="false" data-i18n="sc_btn_wash">Wash Cycle (A → B → A)</button>
+              <button type="button" class="btn ghost sm scenario-btn" data-scenario="reset" aria-pressed="false" data-i18n="sc_btn_reset">Start Over at 0</button>
             </div>
             <div class="readout" id="scenario-readout" data-testid="scenario-readout">
               <p><b id="sc-title">Consistent Contributor (Verified Human)</b></p>
@@ -807,7 +809,7 @@
 
       <!-- SECTION 1: LIVE WALLET BEHAVIOR LENS (INSIDE DRAWER; FULL BUREAU ON /tandabill/trust/) -->
       <details class="disclosure" id="rewards-wallet-lens-drawer" style="margin-bottom:0;">
-        <summary>Quick Chain-480 Wallet Standing Check (or open 6-Chain Trust Bureau)</summary>
+        <summary data-i18n="lens_drawer_sum">Quick Chain-480 Wallet Standing Check (or open 6-Chain Trust Bureau)</summary>
         <div class="inner" style="padding:12px 10px;">
           <section class="card" id="wallet-lens" data-testid="wallet-lens">
             <h2><i>2.</i> <span data-i18n="s1_title">Live Chain-480 Wallet Trust Lookup (AI-Unbiased)</span></h2>
@@ -896,8 +898,8 @@
                     <button type="button" class="btn ghost sm copy-btn" command="--copy" commandfor="r-mcp-url-src" aria-label="Copy Agent MCP URL — zero-auth endpoint">Copy Agent MCP URL</button>
                     <span class="copy-tip" role="status"></span>
                   </span>
-                  <a class="btn ghost sm" id="open-trust-bureau-link" data-testid="open-trust-bureau-link" href="/tandabill/trust/">Open Full 6-Chain Trust Score →</a>
-                  <a class="btn sm" href="https://app.tandabill.world/create" target="_blank" rel="noopener">Split Safely in TandaBill →</a>
+                  <a class="btn ghost sm" id="open-trust-bureau-link" data-testid="open-trust-bureau-link" href="/tandabill/trust/" data-i18n="btn_full_scan">Open Full 6-Chain Trust Score →</a>
+                  <a class="btn sm" href="https://app.tandabill.world/create" target="_blank" rel="noopener" data-i18n="btn_split_cta">Split Safely in TandaBill →</a>
                 </div>
                 <div class="og-preview">
                   <img id="r-trust-og-img" src="https://fluxnimbusai.com/api/trust-og?q=0x2cF606F6cA5a5159816AC3C55eed64c672e54a1b" alt="Live 1200x630 TandaHBS Shareable Wallet Trust Badge" width="1200" height="630">
@@ -926,11 +928,11 @@
     <div class="rtab-inner">
       <!-- SECTION 4: 6-NODE SOVEREIGN SWARM DEFENSE, DIRECT GATE-0 AIRLOCK & KAIZEN FEED -->
       <section class="card custody" id="contribute" data-testid="contrib-section">
-        <h2><i>3.</i> <span data-i18n="s4_title">Sovereign Swarm Defense · Contribute &amp; Fuel Kaizen Loops</span></h2>
+        <h2><i>1.</i> <span data-i18n="s4_title">Sovereign Swarm Defense · Contribute &amp; Fuel Kaizen Loops</span></h2>
         <p class="plain" data-i18n="s4_intro">Attackers and Sybil farmers will test any open trust system — so our 6-node FluxNimbusAi Swarm defends core keys, scoring integrity, and customer experience together as one team while keeping open contribution accessible in 1 tap without requiring a GitHub login.</p>
 
         <details class="disclosure" id="swarm-defense-drawer" style="margin:10px 0 14px;">
-          <summary>6-Node Sovereign Swarm Defense &amp; 5-Ring Airlock Rules</summary>
+          <summary data-i18n="swarm_drawer_sum">6-Node Sovereign Swarm Defense &amp; 5-Ring Airlock Rules</summary>
           <div class="inner">
             <div class="sub-h" style="margin-top:0;" data-i18n="swarm_subh">6-Node FluxNimbusAi Sovereign Swarm Team</div>
             <div class="swarm-grid" data-testid="swarm-shield-matrix">
@@ -973,19 +975,19 @@
 
         <form id="contrib-form" data-testid="contrib-form" novalidate>
           <div class="field">
-            <label for="c-cat">Contribution Track</label>
-            <span id="c-cat-hint" class="hint">Pick the category that best matches your contribution</span>
+            <label for="c-cat" data-i18n="cat_label">Contribution Track</label>
+            <span id="c-cat-hint" class="hint" data-i18n="cat_hint">Pick the category that best matches your contribution</span>
             <select id="c-cat" aria-describedby="c-cat-hint">
-              <option value="ux-feedback">UX Friction Report or Kaizen Improvement</option>
-              <option value="onchain-proof">On-Chain Bill Proof or 72h Rescue</option>
-              <option value="code-security">Code PR or Security Fix</option>
-              <option value="locale-community">Documentation, Support, or Translation (EN/ES/PT/ID)</option>
+              <option value="ux-feedback" data-i18n="cat_ux">UX Friction Report or Kaizen Improvement</option>
+              <option value="onchain-proof" data-i18n="cat_onchain">On-Chain Bill Proof or 72h Rescue</option>
+              <option value="code-security" data-i18n="cat_code">Code PR or Security Fix</option>
+              <option value="locale-community" data-i18n="cat_docs">Documentation, Support, or Translation (EN/ES/PT/ID)</option>
             </select>
           </div>
 
           <div class="field">
-            <label for="c-wallet">Contributor World @username or Wallet (optional)</label>
-            <span id="c-wallet-hint" class="hint">Optional: World @username or 42-character 0x address if you want verified credit linked later</span>
+            <label for="c-wallet" data-i18n="c_wallet_lbl">Contributor World @username or Wallet (optional)</label>
+            <span id="c-wallet-hint" class="hint" data-i18n="c_wallet_hint">Optional: World @username or 42-character 0x address if you want verified credit linked later</span>
             <input
               id="c-wallet"
               type="text"
@@ -1000,8 +1002,8 @@
           </div>
 
           <div class="field">
-            <label for="c-title">Short Contribution Title</label>
-            <span id="c-title-hint" class="hint">3 to 80 characters summarizing what adds clear value</span>
+            <label for="c-title" data-i18n="c_title_lbl">Short Contribution Title</label>
+            <span id="c-title-hint" class="hint" data-i18n="c_title_hint">3 to 80 characters summarizing what adds clear value</span>
             <input
               id="c-title"
               type="text"
@@ -1016,8 +1018,8 @@
           </div>
 
           <div class="field">
-            <label for="c-evidence">Evidence URL, PR, or Worldscan Tx Hash</label>
-            <span id="c-evidence-hint" class="hint">Public proof link (GitHub PR/Issue, Worldscan URL, or tx hash)</span>
+            <label for="c-evidence" data-i18n="c_ev_lbl">Evidence URL, PR, or Worldscan Tx Hash</label>
+            <span id="c-evidence-hint" class="hint" data-i18n="c_ev_hint">Public proof link (GitHub PR/Issue, Worldscan URL, or tx hash)</span>
             <input
               id="c-evidence"
               type="text"
@@ -1028,8 +1030,8 @@
           </div>
 
           <div class="field">
-            <label for="c-summary">Contribution Summary &amp; Expected User Value</label>
-            <span id="c-summary-hint" class="hint">What happened, what it helps, and how a reviewer can verify it (Gate-0 screened; 20 to 2,000 chars)</span>
+            <label for="c-summary" data-i18n="c_sum_lbl">Contribution Summary &amp; Expected User Value</label>
+            <span id="c-summary-hint" class="hint" data-i18n="c_sum_hint">What happened, what it helps, and how a reviewer can verify it (Gate-0 screened; 20 to 2,000 chars)</span>
             <textarea
               id="c-summary"
               required
@@ -1044,9 +1046,9 @@
 
           <div class="btn-row">
             <button type="button" class="btn mint" id="btn-direct-contrib" data-testid="btn-direct-contrib" data-i18n="btn_direct_contrib">Submit Directly to Swarm Gate-0 Airlock (Instant Receipt)</button>
-            <button type="button" class="btn" id="btn-gh" data-testid="btn-gh">Submit on GitHub (Structured Issue)</button>
-            <button type="button" class="btn pink" id="btn-mail" data-testid="btn-mail">Send via Verified Swarm Mail</button>
-            <button type="button" class="btn ghost" id="btn-copy" data-testid="btn-copy">Copy Receipt Packet</button>
+            <button type="button" class="btn" id="btn-gh" data-testid="btn-gh" data-i18n="btn_gh">Submit on GitHub (Structured Issue)</button>
+            <button type="button" class="btn pink" id="btn-mail" data-testid="btn-mail" data-i18n="btn_mail">Send via Verified Swarm Mail</button>
+            <button type="button" class="btn ghost" id="btn-copy" data-testid="btn-copy" data-i18n="btn_copy">Copy Receipt Packet</button>
           </div>
           <div class="status-banner" id="contrib-status" role="status" aria-live="polite"></div>
 
@@ -1246,7 +1248,43 @@
         kaizen_shipped_subh: "You Spoke → The Swarm Shipped (Live Kaizen Proof)",
         s5_title: "Biblical Ethics Principles &amp; Live Status Today",
         s5_intro: "Every rule in TandaHBS and the Community River is designed to pass plain moral scrutiny and survive across 5 users or 5,000,000 users without insider advantages.",
-        gov_pledge: "<b>100% AI-Adjudicated Proprietary Formula:</b> Exact internal scoring weights stay proprietary under FluxNimbusAi stewardship to defeat gaming and unwarranted disputes. Careful Kaizen refinements protect honest earned standing with zero bait-and-switch."
+        gov_pledge: "<b>100% AI-Adjudicated Proprietary Formula:</b> Exact internal scoring weights stay proprietary under FluxNimbusAi stewardship to defeat gaming and unwarranted disputes. Careful Kaizen refinements protect honest earned standing with zero bait-and-switch.",
+        ethos_drawer_sum: "Core Ethos &amp; Checkout Law ($0.00 / 0 bps MVP · USDC &amp; WLD)",
+        tab_river: "1 · River",
+        tab_sim: "2 · 5-Band Sim",
+        tab_airlock: "3 · Airlock",
+        handoff_note: "Checking a counterparty first? Run a 6-chain zero-paywall scan.",
+        handoff_scan_btn: "Open 6-Chain Trust Scanner →",
+        handoff_sim_btn: "Simulate 5-Band Path",
+        scale_drawer_sum: "Scale Invariance &amp; Open-Book Economics (R7)",
+        ethics_drawer_sum: "Biblical Ethics Principles &amp; Honest Live Reality Today",
+        bands_drawer_sum: "Behavioral Scenarios &amp; 5-Band USDC Cap Table",
+        sc_matrix_subh: "Quick Behavioral Matrix",
+        sc_btn_contrib: "Consistent Contributor",
+        sc_btn_thin: "Thin / New Wallet",
+        sc_btn_wash: "Wash Cycle (A → B → A)",
+        sc_btn_reset: "Start Over at 0",
+        lens_drawer_sum: "Quick Chain-480 Wallet Standing Check (or open 6-Chain Trust Bureau)",
+        btn_full_scan: "Open Full 6-Chain Trust Score →",
+        btn_split_cta: "Split Safely in TandaBill →",
+        swarm_drawer_sum: "6-Node Sovereign Swarm Defense &amp; 5-Ring Airlock Rules",
+        cat_label: "Contribution Track",
+        cat_hint: "Pick the category that best matches your contribution",
+        cat_ux: "UX Friction Report or Kaizen Improvement",
+        cat_onchain: "On-Chain Bill Proof or 72h Rescue",
+        cat_code: "Code PR or Security Fix",
+        cat_docs: "Documentation, Support, or Translation (EN/ES/PT/ID)",
+        c_wallet_lbl: "Contributor World @username or Wallet (optional)",
+        c_wallet_hint: "Optional: World @username or 42-character 0x address if you want verified credit linked later",
+        c_title_lbl: "Short Contribution Title",
+        c_title_hint: "3 to 80 characters summarizing what adds clear value",
+        c_ev_lbl: "Evidence URL, PR, or Worldscan Tx Hash",
+        c_ev_hint: "Public proof link (GitHub PR/Issue, Worldscan URL, or tx hash)",
+        c_sum_lbl: "Contribution Summary &amp; Expected User Value",
+        c_sum_hint: "What happened, what it helps, and how a reviewer can verify it (Gate-0 screened; 20 to 2,000 chars)",
+        btn_gh: "Submit on GitHub (Structured Issue)",
+        btn_mail: "Send via Verified Swarm Mail",
+        btn_copy: "Copy Receipt Packet"
       },
       es: {
         nav_hub: "Centro TandaBill",
@@ -1296,7 +1334,43 @@
         kaizen_shipped_subh: "Tú Hablaste → El Swarm Lo Entregó (Kaizen en Vivo)",
         s5_title: "Principios Éticos Bíblicos y Estado Actual",
         s5_intro: "Cada regla está diseñada con balanzas justas y transparencia para funcionar tanto con 5 personas como con 5,000,000 de usuarios sin privilegios ocultos.",
-        gov_pledge: "<b>Fórmula Propietaria 100% Adjudicada por IA:</b> Los pesos matemáticos internos se mantienen reservados bajo custodia de FluxNimbusAi para evitar manipulaciones y disputas injustificadas. Los ajustes quirúrgicos Kaizen protegen el historial ganado sin cambios engañosos."
+        gov_pledge: "<b>Fórmula Propietaria 100% Adjudicada por IA:</b> Los pesos matemáticos internos se mantienen reservados bajo custodia de FluxNimbusAi para evitar manipulaciones y disputas injustificadas. Los ajustes quirúrgicos Kaizen protegen el historial ganado sin cambios engañosos.",
+        ethos_drawer_sum: "Ética Base y Ley de Pago ($0.00 / 0 bps MVP · USDC y WLD)",
+        tab_river: "1 · Río",
+        tab_sim: "2 · Simulador 5 Bandas",
+        tab_airlock: "3 · Airlock",
+        handoff_note: "¿Verificando a una contraparte primero? Escanea 6 redes sin costo.",
+        handoff_scan_btn: "Abrir Escáner 6 Redes →",
+        handoff_sim_btn: "Simular Ruta 5 Bandas",
+        scale_drawer_sum: "Invarianza de Escala y Economía Abierta (R7)",
+        ethics_drawer_sum: "Principios Éticos y Realidad Actual",
+        bands_drawer_sum: "Escenarios y Tabla de Límites USDC (5 Bandas)",
+        sc_matrix_subh: "Matriz Conductual Rápida",
+        sc_btn_contrib: "Colaborador Constante",
+        sc_btn_thin: "Cartera Nueva / Corta",
+        sc_btn_wash: "Ciclo Falso (A → B → A)",
+        sc_btn_reset: "Reiniciar desde 0",
+        lens_drawer_sum: "Consulta Rápida Chain 480 (o Escáner 6 Redes)",
+        btn_full_scan: "Abrir Puntaje Completo 6 Redes →",
+        btn_split_cta: "Dividir con Seguridad en TandaBill →",
+        swarm_drawer_sum: "Defensa Swarm 6 Nodos y Reglas del Airlock 5 Anillos",
+        cat_label: "Categoría de Contribución",
+        cat_hint: "Elige la categoría que mejor describa tu aporte",
+        cat_ux: "Reporte de Fricción UX o Mejora Kaizen",
+        cat_onchain: "Prueba On-Chain o Rescate 72h",
+        cat_code: "PR de Código o Corrección de Seguridad",
+        cat_docs: "Documentación, Soporte o Traducción (EN/ES/PT/ID)",
+        c_wallet_lbl: "@usuario World o Cartera del Colaborador (opcional)",
+        c_wallet_hint: "Opcional: @usuario World o dirección 0x de 42 caracteres para crédito verificado futuro",
+        c_title_lbl: "Título Breve del Aporte",
+        c_title_hint: "De 3 a 80 caracteres resumiendo el beneficio concreto",
+        c_ev_lbl: "Enlace de Evidencia, PR o Hash en Worldscan",
+        c_ev_hint: "Enlace público (PR/Issue GitHub, URL Worldscan o hash tx)",
+        c_sum_lbl: "Resumen del Aporte y Valor Esperado",
+        c_sum_hint: "Qué ocurrió, en qué ayuda y cómo verificarlo (filtrado Gate-0; 20 a 2,000 caracteres)",
+        btn_gh: "Enviar en GitHub (Issue Estructurado)",
+        btn_mail: "Enviar por Correo Verificado Swarm",
+        btn_copy: "Copiar Paquete de Recibo"
       },
       pt: {
         nav_hub: "Central TandaBill",
@@ -1346,7 +1420,43 @@
         kaizen_shipped_subh: "Você Falou → O Swarm Entregou (Kaizen ao Vivo)",
         s5_title: "Princípios Éticos Bíblicos e Estado Atual",
         s5_intro: "Cada regra garante pesos justos, respeito aos novos participantes e sustentabilidade verificável de 5 a 5.000.000 de pessoas.",
-        gov_pledge: "<b>Fórmula Proprietária 100% Adjudicada por IA:</b> Os pesos matemáticos internos permanecem reservados sob custódia da FluxNimbusAi para impedir manipulações e disputas infundadas. Ajustes cirúrgicos Kaizen protegem o histórico honesto sem troca de regras."
+        gov_pledge: "<b>Fórmula Proprietária 100% Adjudicada por IA:</b> Os pesos matemáticos internos permanecem reservados sob custódia da FluxNimbusAi para impedir manipulações e disputas infundadas. Ajustes cirúrgicos Kaizen protegem o histórico honesto sem troca de regras.",
+        ethos_drawer_sum: "Ética Central e Lei de Pagamento ($0.00 / 0 bps MVP · USDC e WLD)",
+        tab_river: "1 · Rio",
+        tab_sim: "2 · Simulador 5 Faixas",
+        tab_airlock: "3 · Airlock",
+        handoff_note: "Checando uma contraparte antes? Rode uma varredura grátis em 6 redes.",
+        handoff_scan_btn: "Abrir Varredura 6 Redes →",
+        handoff_sim_btn: "Simular Rota 5 Faixas",
+        scale_drawer_sum: "Invariância de Escala e Economia Aberta (R7)",
+        ethics_drawer_sum: "Princípios Éticos e Realidade Hoje",
+        bands_drawer_sum: "Cenários e Tabela de Limites USDC (5 Faixas)",
+        sc_matrix_subh: "Matriz Comportamental Rápida",
+        sc_btn_contrib: "Contribuidor Consistente",
+        sc_btn_thin: "Carteira Nova / Rasa",
+        sc_btn_wash: "Ciclo Falso (A → B → A)",
+        sc_btn_reset: "Recomeçar do 0",
+        lens_drawer_sum: "Checagem Rápida Chain 480 (ou Bureau 6 Redes)",
+        btn_full_scan: "Abrir Pontuação Completa 6 Redes →",
+        btn_split_cta: "Dividir com Segurança no TandaBill →",
+        swarm_drawer_sum: "Defesa Swarm 6 Nós e Regras do Airlock 5 Anéis",
+        cat_label: "Categoria da Contribuição",
+        cat_hint: "Escolha a categoria que melhor representa sua contribuição",
+        cat_ux: "Relato de Atrito UX ou Melhoria Kaizen",
+        cat_onchain: "Prova On-Chain ou Resgate 72h",
+        cat_code: "PR de Código ou Correção de Segurança",
+        cat_docs: "Documentação, Suporte ou Tradução (EN/ES/PT/ID)",
+        c_wallet_lbl: "@usuário World ou Carteira (opcional)",
+        c_wallet_hint: "Opcional: @usuário World ou endereço 0x de 42 caracteres para crédito verificado futuro",
+        c_title_lbl: "Título Curto da Contribuição",
+        c_title_hint: "De 3 a 80 caracteres resumindo o ganho prático",
+        c_ev_lbl: "URL de Evidência, PR ou Hash no Worldscan",
+        c_ev_hint: "Link público (PR/Issue GitHub, URL Worldscan ou hash tx)",
+        c_sum_lbl: "Resumo da Contribuição e Valor Esperado",
+        c_sum_hint: "O que aconteceu, como ajuda e como verificar (Gate-0; 20 a 2.000 caracteres)",
+        btn_gh: "Enviar no GitHub (Issue Estruturada)",
+        btn_mail: "Enviar via E-mail Verificado Swarm",
+        btn_copy: "Copiar Pacote de Recibo"
       },
       id: {
         nav_hub: "Pusat TandaBill",
@@ -1396,12 +1506,50 @@
         kaizen_shipped_subh: "Anda Bersuara → Swarm Mengirimkan (Bukti Kaizen Langsung)",
         s5_title: "Prinsip Etika Alkitabiah &amp; Status Hari Ini",
         s5_intro: "Setiap aturan dirancang dengan ukuran yang adil dan terbuka bagi 5 maupun 5.000.000 pengguna tanpa hak istimewa orang dalam.",
-        gov_pledge: "<b>Formula Pemilik 100% Diadili AI:</b> Bobot penilaian internal tetap dijaga tertutup di bawah pengelolaan FluxNimbusAi untuk mencegah manipulasi dan sengketa tidak berdasar. Pembaruan Kaizen menjaga reputasi jujur tanpa jebakan perubahan aturan."
+        gov_pledge: "<b>Formula Pemilik 100% Diadili AI:</b> Bobot penilaian internal tetap dijaga tertutup di bawah pengelolaan FluxNimbusAi untuk mencegah manipulasi dan sengketa tidak berdasar. Pembaruan Kaizen menjaga reputasi jujur tanpa jebakan perubahan aturan.",
+        ethos_drawer_sum: "Etika Inti &amp; Aturan Pembayaran ($0.00 / 0 bps MVP · USDC &amp; WLD)",
+        tab_river: "1 · Sungai",
+        tab_sim: "2 · Simulasi 5 Pita",
+        tab_airlock: "3 · Airlock",
+        handoff_note: "Memeriksa rekan patungan lebih dulu? Jalankan pindai gratis 6 rantai.",
+        handoff_scan_btn: "Buka Pemindai 6 Rantai →",
+        handoff_sim_btn: "Simulasikan Jalur 5 Pita",
+        scale_drawer_sum: "Invariansi Skala &amp; Ekonomi Terbuka (R7)",
+        ethics_drawer_sum: "Prinsip Etika &amp; Kenyataan Saat Ini",
+        bands_drawer_sum: "Skenario Perilaku &amp; Tabel Batas USDC 5 Pita",
+        sc_matrix_subh: "Matriks Perilaku Cepat",
+        sc_btn_contrib: "Kontributor Konsisten",
+        sc_btn_thin: "Dompet Baru / Tipis",
+        sc_btn_wash: "Putaran Palsu (A → B → A)",
+        sc_btn_reset: "Mulai Lagi dari 0",
+        lens_drawer_sum: "Cek Cepat Dompet Chain 480 (atau Biro 6 Rantai)",
+        btn_full_scan: "Buka Skor Lengkap 6 Rantai →",
+        btn_split_cta: "Patungan Aman di TandaBill →",
+        swarm_drawer_sum: "Pertahanan Swarm 6 Node &amp; Aturan Airlock 5 Cincin",
+        cat_label: "Jalur Kontribusi",
+        cat_hint: "Pilih kategori yang paling sesuai dengan kontribusi Anda",
+        cat_ux: "Laporan Hambatan UX atau Perbaikan Kaizen",
+        cat_onchain: "Bukti Tagihan On-Chain atau Penyelamatan 72 Jam",
+        cat_code: "PR Kode atau Perbaikan Keamanan",
+        cat_docs: "Dokumentasi, Bantuan, atau Terjemahan (EN/ES/PT/ID)",
+        c_wallet_lbl: "@username World atau Dompet Kontributor (opsional)",
+        c_wallet_hint: "Opsional: @username World atau alamat 0x 42 karakter untuk kredit terverifikasi nanti",
+        c_title_lbl: "Judul Singkat Kontribusi",
+        c_title_hint: "3 hingga 80 karakter yang merangkum nilai nyata",
+        c_ev_lbl: "Tautan Bukti, PR, atau Hash Transaksi Worldscan",
+        c_ev_hint: "Tautan publik (GitHub PR/Issue, URL Worldscan, atau hash tx)",
+        c_sum_lbl: "Ringkasan Kontribusi &amp; Manfaat Pengguna",
+        c_sum_hint: "Apa yang terjadi, manfaatnya, dan cara memverifikasinya (Gate-0; 20–2.000 karakter)",
+        btn_gh: "Kirim lewat GitHub (Issue Terstruktur)",
+        btn_mail: "Kirim lewat Surel Terverifikasi Swarm",
+        btn_copy: "Salin Paket Bukti"
       }
     };
 
     var curLang = "en";
     var updateSimulator = function () {};
+    var curScenarioKey = "contributor";
+    var applyScenario = function () {};
     function setLang(lang) {
       if (!I18N[lang]) lang = "en";
       curLang = lang;
@@ -1416,6 +1564,7 @@
       });
       try { localStorage.setItem("tb_lang", lang); } catch (e) {}
       updateSimulator();
+      applyScenario(curScenarioKey);
     }
 
     Array.prototype.forEach.call(document.querySelectorAll(".lang-btn"), function (b) {
@@ -1929,11 +2078,17 @@
     }
 
     function computeBandFrom(settled, peers) {
-      if (settled >= 50 && peers >= 15) return { code: "B5", label: "B5 · Full Faith", cap: 15000 };
-      if (settled >= 20 && peers >= 8) return { code: "B4", label: "B4 · Anchor Status", cap: 5000 };
-      if (settled >= 8 && peers >= 4) return { code: "B3", label: "B3 · Proven Pattern", cap: 1500 };
-      if (settled >= 3 && peers >= 2) return { code: "B2", label: "B2 · Steady Hands", cap: 250 };
-      return { code: "B1", label: "B1 · First Trust", cap: 50 };
+      var L = {
+        en: ["B5 · Full Faith", "B4 · Anchor Status", "B3 · Proven Pattern", "B2 · Steady Hands", "B1 · First Trust"],
+        es: ["B5 · Fe Plena", "B4 · Ancla", "B3 · Patrón Probado", "B2 · Manos Firmes", "B1 · Primera Confianza"],
+        pt: ["B5 · Fé Plena", "B4 · Âncora", "B3 · Padrão Provado", "B2 · Mãos Firmes", "B1 · Primeira Confiança"],
+        id: ["B5 · Iman Penuh", "B4 · Status Jangkar", "B3 · Pola Teruji", "B2 · Tangan Stabil", "B1 · Kepercayaan Awal"]
+      }[curLang] || ["B5 · Full Faith", "B4 · Anchor Status", "B3 · Proven Pattern", "B2 · Steady Hands", "B1 · First Trust"];
+      if (settled >= 50 && peers >= 15) return { code: "B5", label: L[0], cap: 15000 };
+      if (settled >= 20 && peers >= 8) return { code: "B4", label: L[1], cap: 5000 };
+      if (settled >= 8 && peers >= 4) return { code: "B3", label: L[2], cap: 1500 };
+      if (settled >= 3 && peers >= 2) return { code: "B2", label: L[3], cap: 250 };
+      return { code: "B1", label: L[4], cap: 50 };
     }
 
     updateSimulator = function () {
@@ -1960,25 +2115,44 @@
       }
 
       var b = computeBandFrom(effS, effP);
+      var nettedLbl = { en: "1.00× (netted)", es: "1.00× (netado)", pt: "1.00× (líquido)", id: "1.00× (dinihilkan)" }[curLang] || "1.00× (netted)";
       var mult = (simMode === "wash")
-        ? "1.00× (netted)"
+        ? nettedLbl
         : (1 + 0.52 * Math.log1p(effS) + 0.14 * Math.sqrt(effP) + 0.08 * effK).toFixed(2) + "×";
 
       if (simBandEl) simBandEl.textContent = b.label;
       if (simComfortEl) simComfortEl.textContent = b.cap.toLocaleString("en-US") + " USDC";
       if (simRiverEl) simRiverEl.textContent = mult;
-      if (simExtractedEl) simExtractedEl.textContent = simMode === "wash" ? "0 USDC (netted)" : "0 USDC";
+      if (simExtractedEl) simExtractedEl.textContent = simMode === "wash" ? ({ en: "0 USDC (netted)", es: "0 USDC (netado)", pt: "0 USDC (líquido)", id: "0 USDC (nihil)" }[curLang] || "0 USDC (netted)") : "0 USDC";
 
       if (simVerdictEl) {
+        var capFmt = b.cap.toLocaleString("en-US");
         if (simMode === "honest") {
-          simVerdictEl.innerHTML = "<b>One Seat Proof:</b> Putting <b>" + s + " settled bills</b> &amp; <b>" + p + " peers</b> onto 1 World ID wallet unlocks <b>" + b.label + " (" + b.cap.toLocaleString("en-US") + " USDC reach)</b>. Value earned strictly follows verified contribution.";
+          simVerdictEl.innerHTML = {
+            es: "<b>Prueba Un Asiento:</b> Concentrar <b>" + s + " liquidaciones</b> y <b>" + p + " contrapartes</b> en 1 cartera World ID libera <b>" + b.label + " (" + capFmt + " USDC)</b>. El alcance sigue estrictamente el valor verificado.",
+            pt: "<b>Prova Um Assento:</b> Concentrar <b>" + s + " liquidações</b> e <b>" + p + " contrapartes</b> em 1 carteira World ID libera <b>" + b.label + " (" + capFmt + " USDC)</b>. O alcance segue estritamente a contribuição verificada.",
+            id: "<b>Bukti Satu Kursi:</b> Memusatkan <b>" + s + " patungan</b> &amp; <b>" + p + " rekan</b> di 1 dompet World ID membuka <b>" + b.label + " (" + capFmt + " USDC)</b>. Batas selalu di bawah nilai kontribusi nyata."
+          }[curLang] || ("<b>One Seat Proof:</b> Putting <b>" + s + " settled bills</b> &amp; <b>" + p + " peers</b> onto 1 World ID wallet unlocks <b>" + b.label + " (" + capFmt + " USDC reach)</b>. Value earned strictly follows verified contribution.");
         } else if (simMode === "comeback") {
-          simVerdictEl.innerHTML = "<b>Comeback Arc Proof:</b> Rough past never locks your seat out. Today's <b>" + effS + " clean settlements</b> rebuild standing to <b>" + b.label + "</b> (nullifier-once Jubilee stops duplicate milestone minting).";
+          simVerdictEl.innerHTML = {
+            es: "<b>Prueba Arco de Regreso:</b> Un pasado difícil no bloquea tu asiento. Tus <b>" + effS + " pagos limpios</b> reconstruyen hasta <b>" + b.label + "</b> (el nulificador único impide acuñaciones duplicadas).",
+            pt: "<b>Prova Arco de Retorno:</b> Passado difícil nunca bloqueia seu assento. Seus <b>" + effS + " acertos limpos</b> de hoje recompõem até <b>" + b.label + "</b> (nulificador único evita duplicidade).",
+            id: "<b>Bukti Lengkung Bangkit:</b> Masa lalu berat tidak menutup kursi Anda. <b>" + effS + " penyelesaian bersih</b> hari ini membangun ulang ke <b>" + b.label + "</b> (nullifier mencegah duplikasi)."
+          }[curLang] || ("<b>Comeback Arc Proof:</b> Rough past never locks your seat out. Today's <b>" + effS + " clean settlements</b> rebuild standing to <b>" + b.label + "</b> (nullifier-once Jubilee stops duplicate milestone minting).");
         } else if (simMode === "split5") {
           var unified = computeBandFrom(s, p);
-          simVerdictEl.innerHTML = "<b>Sybil Fragmentation Loss:</b> Splitting across 5 wallets drops each wallet to <b>" + effS + " bills / " + effP + " peers</b> (" + b.cap.toLocaleString("en-US") + " USDC cap) vs <b>" + unified.label + " (" + unified.cap.toLocaleString("en-US") + " USDC)</b> on 1 honest seat.";
+          var uniCap = unified.cap.toLocaleString("en-US");
+          simVerdictEl.innerHTML = {
+            es: "<b>Pérdida por Fragmentación Sybil:</b> Dividir en 5 carteras reduce cada una a <b>" + effS + " pagos / " + effP + " pares</b> (" + capFmt + " USDC) frente a <b>" + unified.label + " (" + uniCap + " USDC)</b> en 1 asiento honesto.",
+            pt: "<b>Perda por Fragmentação Sybil:</b> Dividir em 5 carteiras derruba cada uma para <b>" + effS + " acertos / " + effP + " pares</b> (" + capFmt + " USDC) vs <b>" + unified.label + " (" + uniCap + " USDC)</b> em 1 assento honesto.",
+            id: "<b>Rugi Pecah Sybil:</b> Memecah ke 5 dompet menurunkan tiap dompet jadi <b>" + effS + " tagihan / " + effP + " rekan</b> (" + capFmt + " USDC) dibanding <b>" + unified.label + " (" + uniCap + " USDC)</b> pada 1 kursi jujur."
+          }[curLang] || ("<b>Sybil Fragmentation Loss:</b> Splitting across 5 wallets drops each wallet to <b>" + effS + " bills / " + effP + " peers</b> (" + capFmt + " USDC cap) vs <b>" + unified.label + " (" + uniCap + " USDC)</b> on 1 honest seat.");
         } else {
-          simVerdictEl.innerHTML = "<b>Wash-Loop Neutralized:</b> Cluster-netting subtracts circular A → B → A transfers to <b>0 netted settlements</b>, pinning standing at <b>B1 (50 USDC)</b> while forfeitures exceed any abuse attempted.";
+          simVerdictEl.innerHTML = {
+            es: "<b>Ciclo Falso Neutralizado:</b> El neteo de clúster resta los ciclos A → B → A a <b>0 liquidaciones netas</b>, fijando la banda en <b>B1 (50 USDC)</b>.",
+            pt: "<b>Ciclo Falso Neutralizado:</b> O corte de cluster subtrai giros A → B → A para <b>0 liquidações líquidas</b>, mantendo <b>B1 (50 USDC)</b> enquanto penalidades superam qualquer ganho.",
+            id: "<b>Putaran Palsu Dinetralkan:</b> Penyaringan klaster memotong siklus A → B → A menjadi <b>0 penyelesaian bersih</b> dan menahan status di <b>B1 (50 USDC)</b>."
+          }[curLang] || "<b>Wash-Loop Neutralized:</b> Cluster-netting subtracts circular A → B → A transfers to <b>0 netted settlements</b>, pinning standing at <b>B1 (50 USDC)</b> while forfeitures exceed any abuse attempted.";
         }
       }
     };
@@ -1997,39 +2171,31 @@
     });
     updateSimulator();
 
-    // Anti-Gaming Scenario Explorer
+    // Anti-Gaming Scenario Explorer (EN/ES/PT/ID)
     var SCENARIOS = {
-      contributor: {
-        title: "Consistent Contributor (Verified Human)",
-        body: "Clean on-time funding, prompt confirmations, diverse counterparties, and verified community feedback compound TandaHBS standing gradually. Band reach stays conservatively below verified receipts so honest groups scale smoothly.",
-        gain: "Earned utility only",
-        ban: "No (0 bans)",
-        path: "B1 → B2 → B5",
-        rescue: "0"
+      en: {
+        contributor: { title: "Consistent Contributor (Verified Human)", body: "Clean on-time funding, prompt confirmations, diverse counterparties, and verified community feedback compound TandaHBS standing gradually. Band reach stays conservatively below verified receipts so honest groups scale smoothly.", gain: "Earned utility only", ban: "No (0 bans)", path: "B1 → B2 → B5", rescue: "0" },
+        thin: { title: "Thin History or New Wallet", body: "Limited or poor history is never met with permanent lockouts or shame. Every new participant settles safely inside Band 1 (50 USDC human, 25 USDC Guest) while verified positive circles earn higher standing over time.", gain: "0 USDC shortcut", ban: "No (0 bans)", path: "Band 1 (50 USDC)", rescue: "0" },
+        wash: { title: "Cyclic Wash-Split Attempt (A → B → A)", body: "Cluster-netting subtracts offsetting A → B → A cycles before computing concave logarithmic weights, reducing circular gaming weight toward 0 while breach forfeiture always exceeds any attempt to game a cap.", gain: "0 USDC (netted)", ban: "Bounded at B1", path: "Forfeit > Gain", rescue: "0" },
+        reset: { title: "Abandon Bad Standing & Start Over at 0", body: "Spinning up a fresh wallet gives zero bonus over contributing positively: the fresh address begins at Band 1 (50 USDC cap, zero appreciation history), and the same honest verified behavior is required to build reach again.", gain: "0 USDC (symmetric)", ban: "Fresh B1 start", path: "Same work needed", rescue: "0" }
       },
-      thin: {
-        title: "Thin History or New Wallet",
-        body: "Limited or poor history is never met with permanent lockouts or shame. Every new participant settles safely inside Band 1 (50 USDC human, 25 USDC Guest) while verified positive circles earn higher standing over time.",
-        gain: "0 USDC shortcut",
-        ban: "No (0 bans)",
-        path: "Band 1 (50 USDC)",
-        rescue: "0"
+      es: {
+        contributor: { title: "Colaborador Constante (Humano Verificado)", body: "Depósitos puntuales, confirmaciones rápidas, contrapartes reales y aportes Kaizen elevan gradualmente tu Banda TandaHBS siempre por debajo del valor real aportado.", gain: "Solo utilidad ganada", ban: "No (0 bloqueos)", path: "B1 → B2 → B5", rescue: "0" },
+        thin: { title: "Cartera Nueva o Historial Corto", body: "Nunca hay bloqueos permanentes ni estigma. Todos comienzan seguros en Banda 1 (50 USDC humano, 25 USDC invitado) mientras suman liquidaciones limpias.", gain: "0 USDC atajo", ban: "No (0 bloqueos)", path: "Banda 1 (50 USDC)", rescue: "0" },
+        wash: { title: "Intento de Ciclo Falso (A → B → A)", body: "El neteo resta los ciclos circulares antes del cálculo cóncavo logarítmico, llevando la ganancia por manipulación a 0.", gain: "0 USDC (netado)", ban: "Fijado en B1", path: "Pérdida > Ganancia", rescue: "0" },
+        reset: { title: "Reiniciar Cartera en Cero", body: "Crear otra dirección otorga cero ventaja frente a aportar hoy: comienza en Banda 1 (50 USDC) y requiere el mismo trabajo verificado.", gain: "0 USDC (simétrico)", ban: "Inicio limpio B1", path: "Mismo esfuerzo", rescue: "0" }
       },
-      wash: {
-        title: "Cyclic Wash-Split Attempt (A → B → A)",
-        body: "Cluster-netting subtracts offsetting A → B → A cycles before computing concave logarithmic weights, reducing circular gaming weight toward 0 while breach forfeiture always exceeds any attempt to game a cap.",
-        gain: "0 USDC (netted)",
-        ban: "Bounded at B1",
-        path: "Forfeit > Gain",
-        rescue: "0"
+      pt: {
+        contributor: { title: "Contribuidor Consistente (Humano Verificado)", body: "Depósitos em dia, confirmações rápidas, contrapartes reais e melhorias Kaizen elevam a Faixa TandaHBS com segurança abaixo do valor real entregue.", gain: "Apenas utilidade real", ban: "Não (0 banimentos)", path: "B1 → B2 → B5", rescue: "0" },
+        thin: { title: "Carteira Nova ou Histórico Raso", body: "Sem banimentos nem estigma. Todo participante começa seguro na Faixa 1 (50 USDC humano, 25 USDC convidado).", gain: "0 USDC atalho", ban: "Não (0 banimentos)", path: "Faixa 1 (50 USDC)", rescue: "0" },
+        wash: { title: "Tentativa de Ciclo Falso (A → B → A)", body: "O corte de cluster anula ciclos A → B → A antes dos pesos logarítmicos, reduzindo o ganho artificial a 0.", gain: "0 USDC (líquido)", ban: "Limitado a B1", path: "Perda > Ganho", rescue: "0" },
+        reset: { title: "Abandonar Histórico e Zerar", body: "Criar carteira nova dá 0 USDC de vantagem sobre contribuir hoje: inicia na Faixa 1 (50 USDC) exigindo o mesmo histórico honesto.", gain: "0 USDC (simétrico)", ban: "Início limpo B1", path: "Mesmo trabalho", rescue: "0" }
       },
-      reset: {
-        title: "Abandon Bad Standing & Start Over at 0",
-        body: "Spinning up a fresh wallet gives zero bonus over contributing positively: the fresh address begins at Band 1 (50 USDC cap, zero appreciation history), and the same honest verified behavior is required to build reach again.",
-        gain: "0 USDC (symmetric)",
-        ban: "Fresh B1 start",
-        path: "Same work needed",
-        rescue: "0"
+      id: {
+        contributor: { title: "Kontributor Konsisten (Manusia Terverifikasi)", body: "Setoran tepat waktu, konfirmasi cepat, rekan nyata beragam, dan kontribusi Kaizen menumbuhkan peringkat TandaHBS secara jujur dan bertahap.", gain: "Hanya utilitas nyata", ban: "Tidak (0 blokir)", path: "B1 → B2 → B5", rescue: "0" },
+        thin: { title: "Dompet Baru atau Riwayat Tipis", body: "Tanpa blokir permanen. Semua peserta baru mulai tenang di Pita 1 (50 USDC manusia, 25 USDC tamu).", gain: "0 USDC jalan pintas", ban: "Tidak (0 blokir)", path: "Pita 1 (50 USDC)", rescue: "0" },
+        wash: { title: "Upaya Putaran Palsu (A → B → A)", body: "Penyaringan klaster menghapus siklus A → B → A sebelum perhitungan logaritmik sehingga hasil manipulasi tetap 0.", gain: "0 USDC (nihil)", ban: "Ditahan di B1", path: "Rugi > Untung", rescue: "0" },
+        reset: { title: "Ulangi Dari Dompet Kosong", body: "Membuat dompet baru memberi 0 keuntungan dibanding berkontribusi jujur hari ini: mulai dari Pita 1 (50 USDC).", gain: "0 USDC (simetris)", ban: "Mulai di B1", path: "Usaha sama", rescue: "0" }
       }
     };
 
@@ -2040,22 +2206,29 @@
     var scPath = document.getElementById("sc-path");
     var scRescue = document.getElementById("sc-rescue");
 
+    applyScenario = function (key) {
+      curScenarioKey = key || "contributor";
+      var dict = SCENARIOS[curLang] || SCENARIOS.en;
+      var sc = dict[curScenarioKey] || SCENARIOS.en.contributor;
+      if (!sc || !scTitle) return;
+      scTitle.textContent = sc.title;
+      scBody.textContent = sc.body;
+      scGain.textContent = sc.gain;
+      scBan.textContent = sc.ban;
+      scPath.textContent = sc.path;
+      scRescue.textContent = sc.rescue;
+    };
+
     Array.prototype.forEach.call(document.querySelectorAll(".scenario-btn"), function (btn) {
       btn.addEventListener("click", function () {
         var key = btn.getAttribute("data-scenario");
-        var sc = SCENARIOS[key];
-        if (!sc) return;
         Array.prototype.forEach.call(document.querySelectorAll(".scenario-btn"), function (other) {
           other.setAttribute("aria-pressed", other === btn ? "true" : "false");
         });
-        scTitle.textContent = sc.title;
-        scBody.textContent = sc.body;
-        scGain.textContent = sc.gain;
-        scBan.textContent = sc.ban;
-        scPath.textContent = sc.path;
-        scRescue.textContent = sc.rescue;
+        applyScenario(key);
       });
     });
+    applyScenario("contributor");
 
     // Contribution Submission Composer (Gate-0 Direct Airlock + GitHub + Mail)
     var cCat = document.getElementById("c-cat");

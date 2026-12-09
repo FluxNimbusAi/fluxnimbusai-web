@@ -22,11 +22,11 @@
   html { scroll-behavior:smooth; }
   body { background:radial-gradient(1200px 600px at 80% -10%, rgba(62,200,255,.08), transparent 60%), radial-gradient(900px 500px at -10% 30%, rgba(255,62,127,.05), transparent 55%), var(--ink); color:var(--text); font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; -webkit-font-smoothing:antialiased; }
   main { width:100%; max-width:720px; margin:0 auto; padding:48px 20px 64px; }
-  .top { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:32px; }
+  .top { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:32px; }
   .mark { display:flex; align-items:center; gap:10px; text-decoration:none; }
   .mark svg { width:30px; height:30px; }
   .mark span { font-weight:700; letter-spacing:.02em; color:var(--text); }
-  .back { color:var(--dim); text-decoration:none; font-size:14px; }
+  .back { color:var(--dim); text-decoration:none; font-size:14px; display:inline-flex; align-items:center; min-height:44px; white-space:nowrap; }
   .back:hover { color:var(--zumba); }
   h1 { font-size:clamp(26px,7vw,36px); line-height:1.15; font-weight:800; margin-bottom:10px; }
   h1 em { font-style:normal; color:var(--zumba); }
@@ -94,7 +94,7 @@
   </div>
 
   <h1 data-i18n="faq_h1">TandaBill <em>Security &amp; Technical FAQ</em></h1>
-  <p class="lede" data-i18n="faq_lede">Real money, real Mainnet, open books. Every answer below starts in plain English and ends with <strong>a contract address you can check yourself on Worldscan</strong>.</p>   <p data-i18n="faq_money">Money questions first: TandaBill MVP bills carry a $0.00 protocol fee (0 bps). Settlement is self-service by design - every seat claims its own share via claimSettlement(), and any bill nobody settles releases each seat's money back through refundExpired() after 72 hours. No support ticket, no custody, no permission required.</p>
+  <p class="lede" data-i18n="faq_lede">Real money, real Mainnet, open books. Every answer below starts in plain English and ends with <strong>a contract address you can check yourself on Worldscan</strong>.</p>   <p data-i18n="faq_money">Money questions first: TandaBill MVP bills carry a $0.00 protocol fee (0 bps). Settlement is self-service by design — every seat claims its own share via claimSettlement(), and any bill nobody settles releases each seat's money back through refundExpired() after 72 hours. No support ticket, no custody, no permission required.</p>
 
   <nav class="toc" aria-label="FAQ sections">
     <b data-i18n="toc_jump">Jump to</b>
@@ -227,7 +227,7 @@
         faq_back: "← Home",
         faq_h1: "TandaBill <em>Security &amp; Technical FAQ</em>",
         faq_lede: "Real money, real Mainnet, open books. Every answer below starts in plain English and ends with <strong>a contract address you can check yourself on Worldscan</strong>.",
-        faq_money: "Money questions first: TandaBill MVP bills carry a $0.00 protocol fee (0 bps). Settlement is self-service by design - every seat claims its own share via claimSettlement(), and any bill nobody settles releases each seat's money back through refundExpired() after 72 hours. No support ticket, no custody, no permission required.",
+        faq_money: "Money questions first: TandaBill MVP bills carry a $0.00 protocol fee (0 bps). Settlement is self-service by design — every seat claims its own share via claimSettlement(), and any bill nobody settles releases each seat's money back through refundExpired() after 72 hours. No support ticket, no custody, no permission required.",
         toc_jump: "Jump to",
         toc_1: "How escrow works under the hood",
         toc_2: "Verified Mainnet contracts",

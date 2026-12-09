@@ -61,15 +61,43 @@ export default async function handler(_req: unknown, res: LiveResponse): Promise
     return;
   }
   const [upstream, fallback] = await Promise.all([grab(UPSTREAM, RACE_MS), grab(FALLBACK, RACE_MS)]);
-  const chosen = upstream ?? fallback;
-  const raw = chosen && typeof chosen === "object" ? chosen : null;
+  const upObj = upstream && typeof upstream === "object" ? upstream : null;
+  const fbObj = fallback && typeof fallback === "object" ? fallback : null;
+  const raw = upObj ?? fbObj;
   if (!raw) {
     res.setHeader("Content-Type", "application/json");
     res.status(503).send({ error: "upstream" });
     return;
   }
   const safe: Record<string, unknown> = {};
-  for (const k of ALLOW) if (raw[k] !== undefined) safe[k] = raw[k];
+  for (const k of ALLOW) {
+    const uv = upObj?.[k];
+    const fv = fbObj?.[k];
+    const v = uv !== undefined ? uv : fv;
+    if (v !== undefined) safe[k] = v;
+  }
+  // Wave V3: monotonic reconciliation across parallel feeds + warm memory for cumulative counters
+  const MONO_COUNTERS = new Set([
+    "bills_indexed",
+    "bills_resolved",
+    "bills_settled",
+    "settled_count",
+    "bills_refunded",
+    "refunded_count",
+    "total_bills",
+    "latest_block",
+    "block_number",
+    "verified_runs",
+    "verified_artifacts"
+  ]);
+  const prev = _mem?.body;
+  for (const k of ALLOW) {
+    if (!MONO_COUNTERS.has(k)) continue;
+    const nums = [upObj?.[k], fbObj?.[k], prev?.[k]].filter(
+      (n): n is number => typeof n === "number" && Number.isFinite(n)
+    );
+    if (nums.length > 0) safe[k] = Math.max(...nums);
+  }
   // chainId normalization: every feed source is World Chain mainnet — never let the
   // strip render a number that disagrees with the product surface it describes.
   if (safe.chain_id === undefined) safe.chain_id = 480;

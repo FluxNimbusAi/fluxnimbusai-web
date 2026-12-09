@@ -4,6 +4,7 @@
   "type": "module",
   "dependencies": {
     "@resvg/resvg-js": "2.6.2",
+    "@vercel/kv": "3.0.0",
     "satori": "0.11.3"
   },
   "scripts": {

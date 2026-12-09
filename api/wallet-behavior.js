@@ -1341,19 +1341,19 @@ function deriveBehaviorSummary({
   let guidance =
     "Brand-new or zero-activity wallet starts calmly at Band 1 (50 USDC human cap, 25 USDC BiStander cap). Zero stigma and zero bans.";
 
-  if (settled >= 50 && distinctCounterparties >= 15) {
+  if (settled >= 60 && distinctCounterparties >= 15) {
     previewBand = "B5";
     posture = "anchor_steward";
     bandTitle = "Band 5 · full faith (preview)";
     guidance =
       "Deep multi-epoch settlement longevity across broad distinct peers unlocks Band 5 reach (15,000 USDC Human / 500 USDC Guest ceiling).";
-  } else if (settled >= 20 && distinctCounterparties >= 8) {
+  } else if (settled >= 25 && distinctCounterparties >= 8) {
     previewBand = "B4";
     posture = "anchor_steward";
     bandTitle = "Band 4 · anchor status (preview)";
     guidance =
       "Sustained clean closes across many distinct peers unlock Band 4 anchor reach (5,000 USDC Human / 500 USDC Guest ceiling).";
-  } else if (settled >= 8 && distinctCounterparties >= 4) {
+  } else if (settled >= 10 && distinctCounterparties >= 4) {
     previewBand = "B3";
     posture = "proven_closer";
     bandTitle = "Band 3 · proven pattern (preview)";
@@ -1526,9 +1526,9 @@ async function resolveRequesterBand(requesterLower, fetchImpl, timeoutMs) {
   try {
     const billsRes = await fetchBillsFor(requesterLower, fetchImpl, Math.min(timeoutMs, 1800));
     const stats = summarizeBillStats(billsRes.bills, requesterLower);
-    if (stats.settled >= 50 && stats.distinctCounterparties >= 15) return "B5";
-    if (stats.settled >= 20 && stats.distinctCounterparties >= 8) return "B4";
-    if (stats.settled >= 8 && stats.distinctCounterparties >= 4) return "B3";
+    if (stats.settled >= 60 && stats.distinctCounterparties >= 15) return "B5";
+    if (stats.settled >= 25 && stats.distinctCounterparties >= 8) return "B4";
+    if (stats.settled >= 10 && stats.distinctCounterparties >= 4) return "B3";
     if (stats.settled >= 3 && stats.distinctCounterparties >= 2) return "B2";
     return "B1";
   } catch {

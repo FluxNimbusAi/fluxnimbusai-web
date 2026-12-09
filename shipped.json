@@ -1,6 +1,20 @@
 {
  "items": [
   {
+   "repo": "tanda-miniapp",
+   "number": 360,
+   "title": "[TUI] Parse structured trustScore payloads in CYOA peer preview & repair vpg_try_kaizen_audit Pillar 4 shield check",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/360",
+   "mergedAt": "2026-12-09T23:37:40Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
+   "number": 89,
+   "title": "test(audit): lock rewards-page trust-band gates + simulator max in VPG homepage audit",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/89",
+   "mergedAt": "2026-12-09T23:37:36Z"
+  },
+  {
    "repo": "tandabill-website",
    "number": 63,
    "title": "[VPGVD] Enforce 44px touch floor across tandabill.world & lift /v3-flagship/ mobile hero fold",
@@ -69,21 +83,7 @@
    "title": "feat(vpgu): add Organization JSON-LD, page URL metadata & When-to-Use skill description",
    "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/62",
    "mergedAt": "2026-12-09T16:18:58Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 83,
-   "title": "feat(vpgu): add Organization JSON-LD, page URL metadata & When-to-Use skill trigger",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/83",
-   "mergedAt": "2026-12-09T16:18:29Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 387,
-   "title": "feat(crown-river): add 50-year Crown $TANDA deflationary simulator, Foundry proofs & CI watchdog",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/387",
-   "mergedAt": "2026-12-09T16:18:26Z"
   }
  ],
- "generatedAt": "2026-12-09T21:17:19.833562+00:00"
+ "generatedAt": "2026-12-09T23:37:47.460520+00:00"
 }

@@ -1,6 +1,13 @@
 {
  "items": [
   {
+   "repo": "fluxnimbusai-web",
+   "number": 78,
+   "title": "feat(contrib): add KZ-SHIPPED-06 parity entry to SHIPPED_KAIZEN_LOOPS",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/78",
+   "mergedAt": "2026-12-09T12:37:56Z"
+  },
+  {
    "repo": "tanda-miniapp",
    "number": 344,
    "title": "feat(circles): add World Circles, Crypto Red-Team & ERC-8004 Agent Leash studio",
@@ -76,14 +83,7 @@
    "title": "feat(try): 5-pillar VPG CYOA tutorial, split sandbox, peer trust preview & symbiotic Kaizen",
    "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/339",
    "mergedAt": "2026-12-09T03:22:15Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 58,
-   "title": "feat(playground): add direct persona & locale Try TandaBill CYOA deep links",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/58",
-   "mergedAt": "2026-12-09T03:16:32Z"
   }
  ],
- "generatedAt": "2026-12-09T12:33:09.248016+00:00"
+ "generatedAt": "2026-12-09T12:38:04.970395+00:00"
 }

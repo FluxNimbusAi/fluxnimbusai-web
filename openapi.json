@@ -105,11 +105,59 @@
         }
       }
     },
+    "/api/trust-circle": {
+      "get": {
+        "operationId": "getCircleReadiness",
+        "summary": "Pre-check a 2-8 wallet TandaBill circle roster via query parameters",
+        "parameters": [
+          {
+            "name": "wallets",
+            "in": "query",
+            "required": true,
+            "description": "Comma-separated list of 2-8 World @usernames or 42-char 0x wallet addresses",
+            "schema": { "type": "string" }
+          },
+          {
+            "name": "bill_total_usdc",
+            "in": "query",
+            "required": false,
+            "description": "Planned bill total in USDC (0.01 to 1,000,000)",
+            "schema": { "type": "number", "default": 100 }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Circle readiness report (tandahbs-circle-readiness/v1) with signed EIP-712 CircleReadinessAttestation",
+            "content": { "application/json": { "schema": { "type": "object" } } }
+          },
+          "400": { "description": "Invalid seat count or bill amount" },
+          "429": { "description": "Daily lookup quota or CSO extraction shield rate limit" }
+        }
+      },
+      "post": {
+        "operationId": "evaluateCircleOrVerifyAttestation",
+        "summary": "Evaluate a 2-8 seat circle roster OR cryptographically verify an EIP-712 TrustAttestation receipt",
+        "description": "Pass { wallets: [...], bill_total_usdc } for circle readiness evaluation, or { action: 'verify_attestation', attestation } for zero-RPC canonical SHA-256 + EIP-712 Chain-480 verification.",
+        "requestBody": {
+          "required": true,
+          "content": { "application/json": { "schema": { "type": "object" } } }
+        },
+        "responses": {
+          "200": {
+            "description": "Circle readiness evaluation (tandahbs-circle-readiness/v1) or attestation verification result (tandahbs-attestation-verification/v1)",
+            "content": { "application/json": { "schema": { "type": "object" } } }
+          },
+          "400": { "description": "Malformed payload" },
+          "413": { "description": "Payload exceeds 64 KB limit" },
+          "429": { "description": "Daily lookup quota or CSO extraction shield rate limit" }
+        }
+      }
+    },
     "/mcp": {
       "post": {
         "operationId": "mcpJsonRpc",
         "summary": "Stateless Streamable HTTP Model Context Protocol (MCP) JSON-RPC 2.0 endpoint",
-        "description": "Exposes tools: tandahbs_check_wallet, tandahbs_compare_wallets, tandabill_prepare_escrow_split, tandabill_code_is_code_facts, tandabill_cyoa_quest_invite, tandahbs_plan_standing_and_river_utility. Zero auth.",
+        "description": "Exposes 8 read-only zero-auth tools: tandahbs_check_wallet, tandahbs_compare_wallets, tandabill_prepare_escrow_split, tandabill_code_is_code_facts, tandabill_cyoa_quest_invite, tandahbs_plan_standing_and_river_utility, tandahbs_evaluate_circle_readiness, tandahbs_verify_trust_attestation.",
         "requestBody": {
           "required": true,
           "content": { "application/json": { "schema": { "type": "object" } } }

@@ -6,8 +6,8 @@
       "description": "When to use: Use this skill whenever a user asks 'Can I trust this wallet?', shares a World @username or World Chain (chain 480) 0x address before transacting, or asks how TandaBill and TandaHBS work. Evaluate any World @username or 0x wallet across 6 EVM chains using zero indexing APIs under the TandaHBS HBR Code of Ethics.",
       "type": "skill-md",
       "url": "https://fluxnimbusai.com/skills/tandahbs-trust-bureau/SKILL.md",
-      "digest": "sha256:a5db72b03e379697b6ca9c08795399321509de04a82c0725e76a5aea065e6039",
-      "sha256": "a5db72b03e379697b6ca9c08795399321509de04a82c0725e76a5aea065e6039"
+      "digest": "sha256:1ede7cba26e140924420824be13ea21cb4b3fc16e5f5e0a25a673885f473f0af",
+      "sha256": "1ede7cba26e140924420824be13ea21cb4b3fc16e5f5e0a25a673885f473f0af"
     }
   ]
 }

@@ -211,8 +211,8 @@
   <p class="law">HBR Fairness Law: New clean wallets begin calmly at Band 1 (50 USDC human comfort) with zero penalty. Large bills involving growing seats smoothly recommend clean milestone splits rather than shaming or exclusion, and claimSettlement() pulls remain 100% self-custodial on World Chain (480).</p>
 
   <div class="tablist-wrap" role="tablist" aria-label="TandaHBS Compare Tools">
-    <button type="button" class="tab-btn" id="tab-circle" role="tab" aria-selected="true" aria-controls="panel-circle" data-i18n="tab_circle">1. Circle Compatibility Oracle (2–8 Seats)</button>
-    <button type="button" class="tab-btn" id="tab-verifier" role="tab" aria-selected="false" aria-controls="panel-verifier" tabindex="-1" data-i18n="tab_verifier">2. EIP-712 Receipt Verifier</button>
+    <button type="button" class="tab-btn" id="tab-circle" role="tab" aria-selected="true" data-panel="panel-circle" data-i18n="tab_circle">1. Circle Compatibility Oracle (2–8 Seats)</button>
+    <button type="button" class="tab-btn" id="tab-verifier" role="tab" aria-selected="false" data-panel="panel-verifier" tabindex="-1" data-i18n="tab_verifier">2. EIP-712 Receipt Verifier</button>
   </div>
 
   <div id="panel-circle" role="tabpanel" aria-labelledby="tab-circle">
@@ -224,26 +224,31 @@
         <button type="button" class="btn ghost sm preset-circle" data-wallets="@d3b0m3n, @samaltman" data-bill="50">Founder Neutral Pair (@d3b0m3n)</button>
       </div>
 
-      <form id="circle-form">
-        <div class="form-grid">
-          <div class="field">
-            <label for="circle-wallets">Participant Wallets or World @usernames (2&ndash;8 seats)</label>
-            <span class="hint">Separate addresses (0x + 40 hex) or @handles with commas or new lines.</span>
-            <input id="circle-wallets" name="wallets" type="text" required value="@samaltman, 0x2cF606F6cA5a5159816AC3C55eed64c672e54a1b" placeholder="@alice, 0x1234…abcd" />
+      <search aria-label="Circle roster pre-check">
+        <form id="circle-form" action="/tandabill/trust/compare/" method="get">
+          <div class="form-grid">
+            <div class="field">
+              <label for="circle-wallets">Participant Wallets or World @usernames (2&ndash;8 seats)</label>
+              <span class="hint" id="circle-wallets-hint">Separate addresses (0x + 40 hex) or @handles with commas or new lines.</span>
+              <input id="circle-wallets" name="wallets" type="text" required autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" aria-describedby="circle-wallets-hint" value="@samaltman, 0x2cF606F6cA5a5159816AC3C55eed64c672e54a1b" placeholder="@alice, 0x1234…abcd" />
+            </div>
+            <div class="field">
+              <label for="circle-bill">Total Bill (USDC)</label>
+              <span class="hint" id="circle-bill-hint">Positive amount up to 1,000,000</span>
+              <input id="circle-bill" name="amount" type="text" inputmode="decimal" pattern="^(?:0|[1-9]\d*)(?:\.\d{1,2})?$" required autocomplete="off" enterkeyhint="done" aria-describedby="circle-bill-hint" value="120" />
+            </div>
           </div>
-          <div class="field">
-            <label for="circle-bill">Total Bill (USDC)</label>
-            <span class="hint">Positive amount up to 1,000,000</span>
-            <input id="circle-bill" name="bill_total_usdc" type="number" min="1" max="1000000" step="0.01" required value="120" />
+          <div class="btn-row">
+            <button type="submit" class="btn" id="circle-submit-btn">Run Circle Pre-Check</button>
+            <a class="btn pink" id="open-miniapp-create-link" href="https://app.tandabill.world/create" rel="noopener">Open in TandaBill Escrow</a>
+            <a class="btn ghost sm" id="open-miniapp-trust-link" href="https://app.tandabill.world/trust?tab=circle" rel="noopener">Open in Mini App /trust</a>
+            <button type="button" class="btn ghost sm" id="share-circle-link-btn">Share Circle Link</button>
+            <span class="status-msg" id="share-circle-link-status" role="status" aria-live="polite"></span>
           </div>
-        </div>
-        <div class="btn-row">
-          <button type="submit" class="btn" id="circle-submit-btn">Run Circle Pre-Check</button>
-          <a class="btn pink" href="https://app.tandabill.world/create" rel="noopener">Open in TandaBill Escrow</a>
-        </div>
-      </form>
+        </form>
+      </search>
 
-      <div id="circle-err" class="err-box" hidden></div>
+      <div id="circle-err" class="err-box" role="alert" hidden></div>
       <div id="circle-output" hidden>
         <div class="verdict-hero">
           <div>
@@ -272,11 +277,11 @@
           <table>
             <thead>
               <tr>
-                <th>Seat</th>
-                <th>Score (90% CI)</th>
-                <th>PSTI Band &amp; Cap</th>
-                <th>Behavioral Archetype</th>
-                <th>Full Scan</th>
+                <th scope="col">Seat</th>
+                <th scope="col">Score (90% CI)</th>
+                <th scope="col">PSTI Band &amp; Cap</th>
+                <th scope="col">Behavioral Archetype</th>
+                <th scope="col">Full Scan</th>
               </tr>
             </thead>
             <tbody id="circle-tbody"></tbody>
@@ -305,8 +310,8 @@
       <form id="verifier-form">
         <div class="field">
           <label for="att-json-input">Signed <code>TrustAttestation</code> Envelope JSON</label>
-          <span class="hint">Accepts camelCase (<code>typedData</code>, <code>digestSha256</code>) or snake_case (<code>typed_data</code>, <code>digest_sha256</code>).</span>
-          <textarea id="att-json-input" required placeholder='{"schema":"tandahbs-eip712-attestation/v3","typed_data":{...},"digest_sha256":"..."}'></textarea>
+          <span class="hint" id="att-json-hint">Accepts camelCase (<code>typedData</code>, <code>digestSha256</code>) or snake_case (<code>typed_data</code>, <code>digest_sha256</code>).</span>
+          <textarea id="att-json-input" name="attestation" required autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" aria-describedby="att-json-hint" placeholder='{"schema":"tandahbs-eip712-attestation/v3","typed_data":{...},"digest_sha256":"..."}'></textarea>
         </div>
         <div class="btn-row">
           <button type="submit" class="btn" id="verify-att-submit">Verify Receipt Authenticity</button>
@@ -374,8 +379,55 @@
 
     var params = new URLSearchParams(window.location.search);
     var activeLang = LANG_COPY[params.get("lang")] ? params.get("lang") : "en";
+    var lastLiveStatusMsg = "";
+    var liveTimers = {};
+
+    function announceStatus(elId, msgText) {
+      var el = document.getElementById(elId);
+      if (!el) return;
+      if (liveTimers[elId]) clearTimeout(liveTimers[elId]);
+      var out = msgText;
+      if (out === lastLiveStatusMsg) out += "\u00A0";
+      lastLiveStatusMsg = out;
+      el.textContent = out;
+      liveTimers[elId] = setTimeout(function () { el.textContent = ""; }, 2200);
+    }
+
+    function normalizeSeatTokens(rawText) {
+      return String(rawText || "")
+        .split(/[\s,;]+/)
+        .map(function (s) { return s.trim(); })
+        .filter(Boolean)
+        .slice(0, 8);
+    }
+
+    function syncBridgeLinks(circleData) {
+      var seats = normalizeSeatTokens(document.getElementById("circle-wallets").value);
+      var amtRaw = document.getElementById("circle-bill").value.trim();
+      var trustLink = document.getElementById("open-miniapp-trust-link");
+      if (trustLink) {
+        var tp = new URLSearchParams();
+        tp.set("tab", "circle");
+        if (seats.length > 0) tp.set("wallets", seats.join(","));
+        if (/^(?:0|[1-9]\d*)(?:\.\d{1,2})?$/.test(amtRaw)) tp.set("amount", amtRaw);
+        if (activeLang !== "en") tp.set("lang", activeLang);
+        trustLink.setAttribute("href", "https://app.tandabill.world/trust?" + tp.toString());
+      }
+      var createLink = document.getElementById("open-miniapp-create-link");
+      if (createLink && circleData && Array.isArray(circleData.seats) && circleData.seats.length > 0) {
+        var peerSeat = circleData.seats[1] || circleData.seats[0];
+        var toVal = peerSeat.world_handle || peerSeat.address;
+        var mNum = Number(Number(circleData.suggested_milestone_usdc || circleData.bill_total_usdc).toFixed(2));
+        var cp = new URLSearchParams();
+        if (Number.isFinite(mNum) && mNum > 0) cp.set("amount", String(mNum));
+        if (toVal) cp.set("to", toVal);
+        createLink.setAttribute("href", "https://app.tandabill.world/create?" + cp.toString());
+      }
+    }
+
     function applyLang(lang) {
       activeLang = LANG_COPY[lang] ? lang : "en";
+      document.documentElement.lang = activeLang;
       var dict = LANG_COPY[activeLang];
       document.querySelectorAll(".lang-btn").forEach(function (btn) {
         btn.setAttribute("aria-pressed", btn.dataset.lang === activeLang ? "true" : "false");
@@ -392,25 +444,31 @@
           a.setAttribute("href", u.pathname + u.search);
         } catch (_) {}
       });
+      syncBridgeLinks(lastCircleJson);
     }
+
+    var lastCircleJson = null;
+
     document.querySelectorAll(".lang-btn").forEach(function (btn) {
       btn.addEventListener("click", function () {
         applyLang(btn.dataset.lang);
       });
     });
-    applyLang(activeLang);
 
-    // Accessible Tabs (Modern Web Guidance pattern)
+    // Accessible Tabs (Modern Web Guidance pattern: no aria-controls)
     var tabButtons = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
     function selectTab(nextTab) {
       tabButtons.forEach(function (tb) {
         var selected = tb === nextTab;
         tb.setAttribute("aria-selected", selected ? "true" : "false");
         tb.tabIndex = selected ? 0 : -1;
-        var panel = document.getElementById(tb.getAttribute("aria-controls"));
+        var panelId = tb.getAttribute("data-panel");
+        var panel = panelId ? document.getElementById(panelId) : null;
         if (panel) panel.hidden = !selected;
       });
-      nextTab.scrollIntoView({ block: "nearest", inline: "nearest" });
+      if (typeof nextTab.scrollIntoView === "function") {
+        nextTab.scrollIntoView({ block: "nearest", inline: "nearest" });
+      }
     }
     tabButtons.forEach(function (btn, idx) {
       btn.addEventListener("click", function () { selectTab(btn); });
@@ -427,7 +485,6 @@
       });
     });
 
-    var lastCircleJson = null;
     function renderCircle(data) {
       lastCircleJson = data;
       document.getElementById("circle-err").hidden = true;
@@ -466,7 +523,8 @@
           var td = document.createElement("td");
           if (i === 4) {
             var a = document.createElement("a");
-            a.href = s.report_url || ("/tandabill/trust/?q=" + encodeURIComponent(s.address));
+            var baseRep = s.report_url || ("/tandabill/trust/?q=" + encodeURIComponent(s.address));
+            a.href = activeLang !== "en" && baseRep.indexOf("lang=") === -1 ? baseRep + "&lang=" + activeLang : baseRep;
             a.textContent = "Inspect →";
             td.appendChild(a);
           } else {
@@ -480,11 +538,13 @@
       document.getElementById("circle-att-digest").textContent =
         "CircleReadinessAttestation SHA-256: " + String(data.attestation?.digest_sha256 || "--") +
         "\nRoster Root: " + String(data.attestation?.typed_data?.message?.rosterRoot || "--");
+      syncBridgeLinks(data);
     }
 
     function submitCircleCheck() {
       var walletsRaw = document.getElementById("circle-wallets").value.trim();
       var billTotal = Number(document.getElementById("circle-bill").value || 100);
+      syncBridgeLinks(lastCircleJson);
       var btn = document.getElementById("circle-submit-btn");
       btn.disabled = true;
       fetch("/api/trust-circle", {
@@ -503,6 +563,9 @@
         .finally(function () { btn.disabled = false; });
     }
 
+    document.getElementById("circle-wallets").addEventListener("input", function () { syncBridgeLinks(lastCircleJson); });
+    document.getElementById("circle-bill").addEventListener("input", function () { syncBridgeLinks(lastCircleJson); });
+
     document.getElementById("circle-form").addEventListener("submit", function (e) {
       e.preventDefault();
       submitCircleCheck();
@@ -514,14 +577,48 @@
         submitCircleCheck();
       });
     });
+    document.getElementById("share-circle-link-btn").addEventListener("click", function () {
+      var seats = normalizeSeatTokens(document.getElementById("circle-wallets").value);
+      var amtRaw = document.getElementById("circle-bill").value.trim();
+      var sp = new URLSearchParams();
+      if (seats.length > 0) sp.set("wallets", seats.join(","));
+      if (/^(?:0|[1-9]\d*)(?:\.\d{1,2})?$/.test(amtRaw)) sp.set("amount", amtRaw);
+      if (activeLang !== "en") sp.set("lang", activeLang);
+      var shareUrl = window.location.origin + "/tandabill/trust/compare/?" + sp.toString();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareUrl).then(function () {
+          announceStatus("share-circle-link-status", "Link copied");
+        }).catch(function () {
+          announceStatus("share-circle-link-status", "Copy failed");
+        });
+      }
+    });
     document.getElementById("copy-circle-json-btn").addEventListener("click", function () {
       if (!lastCircleJson || !navigator.clipboard) return;
       navigator.clipboard.writeText(JSON.stringify(lastCircleJson, null, 2)).then(function () {
-        var st = document.getElementById("copy-circle-status");
-        st.textContent = "Copied Circle Readiness JSON receipt";
-        setTimeout(function () { st.textContent = ""; }, 2600);
-      }).catch(function () {});
+        announceStatus("copy-circle-status", "Copied Circle Readiness JSON receipt");
+      }).catch(function () {
+        announceStatus("copy-circle-status", "Copy failed");
+      });
     });
+
+    // Hydrate URL query parameters (?wallets=, ?amount= / ?bill_total_usdc=, ?tab=circle|verifier)
+    var qWallets = (params.get("wallets") || params.get("seats") || "").trim();
+    var qAmount = (params.get("amount") || params.get("bill_total_usdc") || "").trim();
+    var qTab = (params.get("tab") || "").trim().toLowerCase();
+    if (qWallets) {
+      document.getElementById("circle-wallets").value = normalizeSeatTokens(qWallets).join(", ");
+    }
+    if (/^(?:0|[1-9]\d*)(?:\.\d{1,2})?$/.test(qAmount) && Number(qAmount) > 0 && Number(qAmount) <= 1000000) {
+      document.getElementById("circle-bill").value = qAmount;
+    }
+    applyLang(activeLang);
+    if (qTab === "verifier" || qTab === "verify" || qTab === "receipt") {
+      var verTab = document.getElementById("tab-verifier");
+      if (verTab) selectTab(verTab);
+    } else if (qWallets && normalizeSeatTokens(qWallets).length >= 2) {
+      submitCircleCheck();
+    }
 
     function runVerify(envelopeText) {
       var errEl = document.getElementById("verify-err");

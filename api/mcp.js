@@ -13,6 +13,10 @@ import {
   parseWalletOrHandle,
   sanitizeHandleToken,
 } from "./wallet-behavior.js";
+import {
+  evaluatePublicCircleRoster,
+  verifyTrustAttestation,
+} from "./trust-circle.js";
 const RIVER_UTILITY_MARKDOWN = `# Crown $TANDA River Utility & 4 Springs (Read-Only Reference)
 
 - **Crown Supply & Ownership:** Fixed \`33,000,000\` \`$TANDA\` genesis supply with zero \`mint()\` function (\`98%\` Community River Vault / \`32,340,000 $TANDA\`, \`2%\` 104-epoch Protocol-Owned Liquidity \`POLVault\` / \`660,000 $TANDA\`, \`0%\` Founder/VC allocation via \`FounderExcluded()\`, stewarded by 6 sovereign AI agents with zero admin keys).
@@ -243,6 +247,74 @@ export const TOOLS = [
       openWorldHint: true,
     },
   },
+  {
+    name: "tandahbs_evaluate_circle_readiness",
+    description:
+      "Evaluate a 2-8 participant TandaBill circle roster (World @usernames or 0x wallets) for weakest-link PSTI single-bill comfort, [A1] effective independent seats, non-punitive cold-start milestone splits, and signed EIP-712 CircleReadinessAttestation receipt.",
+    inputSchema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["wallets"],
+      properties: {
+        wallets: {
+          type: "array",
+          minItems: 2,
+          maxItems: 8,
+          items: { type: "string" },
+          description: "2-8 participant World @usernames or 42-char 0x wallet addresses.",
+        },
+        bill_total_usdc: {
+          type: "number",
+          minimum: 0.01,
+          maximum: 1000000,
+          description: "Planned total bill amount in USDC (defaults to 100).",
+        },
+        seat_shares_usdc: {
+          type: "array",
+          items: { type: "number", minimum: 0.01 },
+          description: "Optional custom per-seat USDC shares matching wallets length.",
+        },
+        lang: {
+          type: "string",
+          enum: ["en", "es", "pt", "id"],
+          description: "Optional cultural locale (en, es, pt, id) for deep-linked action URLs.",
+        },
+        requester: {
+          type: "string",
+          description: "Optional 0x requester wallet for HBS lookup quota.",
+        },
+      },
+    },
+    annotations: {
+      title: "Evaluate 2-8 Seat Circle Readiness & Weakest-Link Comfort",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true,
+    },
+  },
+  {
+    name: "tandahbs_verify_trust_attestation",
+    description:
+      "Zero-RPC cryptographic verifier for signed TandaHBS EIP-712 TrustAttestation receipts (tandahbs-eip712-attestation/v3). Recomputes sorted-key canonical SHA-256 digest, verifies World Chain (480) domain binding, checks TTL expiry and keyed HMAC oracle_seal, and decodes 6-chain and caution bitmasks.",
+    inputSchema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["attestation"],
+      properties: {
+        attestation: {
+          description: "Signed tandahbs-eip712-attestation/v3 envelope object or serialized JSON string.",
+        },
+      },
+    },
+    annotations: {
+      title: "Verify Cryptographic EIP-712 TrustAttestation Receipt",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+  },
 ];
 
 export const SERVER_CARD = {
@@ -269,6 +341,8 @@ export const SERVER_CARD = {
     llms_txt: "https://fluxnimbusai.com/llms.txt",
     skill: "https://fluxnimbusai.com/skills/tandahbs-trust-bureau/SKILL.md",
     trust_bureau_ui: "https://fluxnimbusai.com/tandabill/trust/",
+    circle_oracle_ui: "https://fluxnimbusai.com/tandabill/trust/compare/",
+    miniapp_trust_studio: "https://app.tandabill.world/trust",
     cyoa_quest_url: "https://app.tandabill.world/try?invited=1",
   },
 };
@@ -287,7 +361,7 @@ const CODE_IS_CODE_MARKDOWN = `# TandaHBS Wallet Trust Bureau — Code is Code V
 
 ## MCP Streamable HTTP Endpoint
 - URL: \`https://fluxnimbusai.com/mcp\` (Authentication: none)
-- Tools: \`tandahbs_check_wallet\`, \`tandahbs_compare_wallets\`, \`tandabill_prepare_escrow_split\`, \`tandabill_code_is_code_facts\`
+- Tools: \`tandahbs_check_wallet\`, \`tandahbs_compare_wallets\`, \`tandabill_prepare_escrow_split\`, \`tandabill_code_is_code_facts\`, \`tandabill_cyoa_quest_invite\`, \`tandahbs_plan_standing_and_river_utility\`, \`tandahbs_evaluate_circle_readiness\`, \`tandahbs_verify_trust_attestation\`
 `;
 
 function readReqOrigin(req) {
@@ -838,6 +912,128 @@ export async function handleMcpRpc(msg, ctx = {}) {
           },
         };
       }
+
+      if (toolName === "tandahbs_verify_trust_attestation") {
+        if (args.attestation === undefined || args.attestation === null) {
+          return {
+            isNotification: false,
+            response: {
+              jsonrpc: "2.0",
+              id,
+              result: {
+                isError: true,
+                content: [{ type: "text", text: "attestation parameter is required." }],
+                structuredContent: { error: "missing_attestation", status: 400 },
+              },
+            },
+          };
+        }
+        const verification = verifyTrustAttestation(args.attestation);
+        const chainsLine =
+          verification.active_chains.length > 0
+            ? verification.active_chains.map((c) => `${c.name} (${c.chain_id})`).join(", ")
+            : "None";
+        const cautionsLine =
+          verification.decoded_cautions.length > 0
+            ? verification.decoded_cautions.join(", ")
+            : "None";
+        const text = [
+          `## TandaHBS EIP-712 TrustAttestation Verification`,
+          `- **Verdict:** ${verification.valid ? "VERIFIED AUTHENTIC" : verification.tampered ? "TAMPERED / DIGEST MISMATCH" : "INVALID"}`,
+          `- **Subject:** \`${verification.subject || "unknown"}\` · **Standing:** ${verification.band_id || "--"} (${verification.score_100 ?? "--"}/100)`,
+          `- **SHA-256 Digest Match:** \`${verification.digest_match}\` (\`${verification.expected_digest_sha256 || "--"}\`)`,
+          `- **World Chain (480) Domain:** \`${verification.domain_ok}\` · **Oracle Seal:** \`${verification.seal_status}\` · **TTL:** ${verification.expired ? "Expired" : `${verification.remaining_ttl_sec}s remaining`}`,
+          `- **Decoded Active Chains:** ${chainsLine}`,
+          `- **Decoded Cautions:** ${cautionsLine}`,
+          verification.reasons.length > 0 ? `- **Failure Reasons:** ${verification.reasons.join(", ")}` : null,
+        ]
+          .filter(Boolean)
+          .join("\n");
+        return {
+          isNotification: false,
+          response: {
+            jsonrpc: "2.0",
+            id,
+            result: {
+              content: [{ type: "text", text }],
+              structuredContent: verification,
+            },
+          },
+        };
+      }
+
+      if (toolName === "tandahbs_evaluate_circle_readiness") {
+        const requestedLang = ["en", "es", "pt", "id"].includes(String(args.lang || ""))
+          ? String(args.lang)
+          : null;
+        const circleRaw = await evaluatePublicCircleRoster(
+          {
+            wallets: args.wallets,
+            bill_total_usdc: args.bill_total_usdc ?? 100,
+            ...(Array.isArray(args.seat_shares_usdc) ? { seat_shares_usdc: args.seat_shares_usdc } : {}),
+          },
+          {
+            ...lookupDeps,
+            source: "mcp",
+          },
+        );
+        const sanitizedSeats = (circleRaw.seats || []).map((seat) => {
+          const cleanHandle = seat.world_handle ? sanitizeMcpHandle(seat.world_handle) || null : null;
+          const safeToken = cleanHandle || seat.address;
+          return {
+            ...seat,
+            query_token: sanitizeMcpHandle(seat.query_token) || seat.address,
+            world_handle: cleanHandle,
+            report_url: `https://fluxnimbusai.com/tandabill/trust/?q=${encodeURIComponent(safeToken)}${
+              requestedLang ? `&lang=${requestedLang}` : ""
+            }`,
+          };
+        });
+        const seatTokens = sanitizedSeats.map((s) => s.world_handle || s.address);
+        const walletsCsv = encodeURIComponent(seatTokens.join(","));
+        const amtParam = encodeURIComponent(String(circleRaw.bill_total_usdc));
+        const langSuffix = requestedLang ? `&lang=${requestedLang}` : "";
+        const counterpartyToken =
+          sanitizedSeats.find((s) => s.address !== reqLower)?.world_handle ||
+          sanitizedSeats.find((s) => s.address !== reqLower)?.address ||
+          seatTokens[1] ||
+          seatTokens[0] ||
+          "";
+        const milestoneNum = Number(Number(circleRaw.suggested_milestone_usdc || circleRaw.bill_total_usdc).toFixed(2));
+        const actionUrls = {
+          public_circle_oracle: `https://fluxnimbusai.com/tandabill/trust/compare/?wallets=${walletsCsv}&amount=${amtParam}${langSuffix}`,
+          miniapp_circle_studio: `https://app.tandabill.world/trust?tab=circle&wallets=${walletsCsv}&amount=${amtParam}${langSuffix}`,
+          create_milestone_split: counterpartyToken
+            ? `https://app.tandabill.world/create?amount=${encodeURIComponent(String(milestoneNum))}&to=${encodeURIComponent(counterpartyToken)}`
+            : "https://app.tandabill.world/create",
+        };
+        const structuredContent = {
+          ...circleRaw,
+          ...(requestedLang ? { lang: requestedLang } : {}),
+          seats: sanitizedSeats,
+          action_urls: actionUrls,
+        };
+        const text = [
+          `## TandaHBS Circle Readiness Oracle (${circleRaw.seat_count} Seats · $${circleRaw.bill_total_usdc.toFixed(2)} USDC)`,
+          `- **Readiness Score:** ${circleRaw.readiness_score_100}/100 (\`${circleRaw.readiness_verdict}\`)`,
+          `- **Effective Independent Seats ([A1]):** ${circleRaw.effective_independent_seats} / ${circleRaw.seat_count} · **Weakest-Link Cap:** $${circleRaw.weakest_link_cap_usdc.toLocaleString("en-US")} USDC`,
+          `- **Milestone Split Plan:** ${circleRaw.suggested_milestone_count} x $${circleRaw.suggested_milestone_usdc.toFixed(2)} USDC ($0.00 / 0 bps MVP fee, 72h \`refundExpired()\`)`,
+          `- **Circle Attestation Digest:** \`${circleRaw.attestation?.digest_sha256 || "--"}\``,
+          `- **Public Web Circle Oracle:** ${actionUrls.public_circle_oracle}`,
+          `- **Mini App /trust Studio:** ${actionUrls.miniapp_circle_studio}`,
+        ].join("\n");
+        return {
+          isNotification: false,
+          response: {
+            jsonrpc: "2.0",
+            id,
+            result: {
+              content: [{ type: "text", text }],
+              structuredContent,
+            },
+          },
+        };
+      }
     } catch (err) {
       return {
         isNotification: false,
@@ -971,6 +1167,23 @@ export async function handleMcpRpc(msg, ctx = {}) {
                 },
               ],
             },
+            {
+              name: "audit_circle_and_verify_receipt",
+              description:
+                "Pre-check a 2-8 participant TandaBill circle roster for weakest-link PSTI comfort and [A1] seat independence, then verify its signed EIP-712 TrustAttestation receipts.",
+              arguments: [
+                {
+                  name: "wallets",
+                  description: "Comma-separated World @usernames or 0x addresses (2-8 seats)",
+                  required: true,
+                },
+                {
+                  name: "bill_total_usdc",
+                  description: "Planned total bill amount in USDC",
+                  required: false,
+                },
+              ],
+            },
           ],
         },
       },
@@ -980,8 +1193,38 @@ export async function handleMcpRpc(msg, ctx = {}) {
   if (method === "prompts/get") {
     const name = String(params.name || "");
     const args = params.arguments && typeof params.arguments === "object" ? params.arguments : {};
+    if (name === "audit_circle_and_verify_receipt") {
+      const rawRoster = String(args.wallets || "@samaltman, 0x2cf606f6ca5a5159816ac3c55eed64c672e54a1b");
+      const safeSeats = rawRoster
+        .split(/[\s,;]+/)
+        .map((t) => (ADDRESS_RE.test(t) ? t.toLowerCase() : sanitizeMcpHandle(t)))
+        .filter(Boolean)
+        .slice(0, 8);
+      const rosterList = safeSeats.length >= 2 ? safeSeats : ["@samaltman", "0x2cf606f6ca5a5159816ac3c55eed64c672e54a1b"];
+      const parsedBill = Number(args.bill_total_usdc);
+      const billAmt = Number.isFinite(parsedBill) && parsedBill > 0 ? parsedBill : 120;
+      return {
+        isNotification: false,
+        response: {
+          jsonrpc: "2.0",
+          id,
+          result: {
+            description: "2-8 seat circle readiness & EIP-712 receipt audit briefing",
+            messages: [
+              {
+                role: "user",
+                content: {
+                  type: "text",
+                  text: `Call tandahbs_evaluate_circle_readiness with wallets=${JSON.stringify(rosterList)} and bill_total_usdc=${billAmt}, then verify one seat's signed receipt via tandahbs_verify_trust_attestation. Report the readiness verdict, weakest-link PSTI cap, [A1] effective independent seats, non-punitive milestone split plan ($0.00 MVP fee, 72h refundExpired()), and share both the public Circle Oracle link and Mini App /trust deep link.`,
+                },
+              },
+            ],
+          },
+        },
+      };
+    }
     if (name === "plan_my_hbs_and_river_progression") {
-      const addressStr = typeof args.address === "string" && args.address.trim() ? args.address.trim() : "";
+      const addressStr = typeof args.address === "string" && args.address.trim() ? sanitizeMcpHandle(args.address.trim()) : "";
       const whatIfStr = typeof args.what_if === "string" && args.what_if.trim() ? args.what_if.trim() : "settle_diverse_circle";
       return {
         isNotification: false,

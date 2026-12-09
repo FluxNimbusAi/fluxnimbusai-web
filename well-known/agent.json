@@ -23,10 +23,12 @@
     "mcp_server_card": "https://fluxnimbusai.com/.well-known/mcp/server-card.json",
     "openapi": "https://fluxnimbusai.com/openapi.json",
     "rest_wallet_behavior": "https://fluxnimbusai.com/api/wallet-behavior",
+    "rest_trust_circle": "https://fluxnimbusai.com/api/trust-circle",
     "rest_trust_badge_png": "https://fluxnimbusai.com/api/trust-og",
     "rest_live_index": "https://fluxnimbusai.com/api/live",
     "cyoa_quest": "https://app.tandabill.world/try?invited=1",
     "ce_kaizen_feedback": "https://app.tandabill.world/api/ce-kaizen",
+    "miniapp_trust_studio": "https://app.tandabill.world/trust",
     "miniapp_escrow": "https://app.tandabill.world/create"
   },
   "governance": {
@@ -56,6 +58,18 @@
       "name": "Compare Two Wallets Side by Side",
       "description": "Compare two counterparties before splitting bills or delegating an escrow.",
       "tags": ["comparison", "counterparty", "usdc", "wld"]
+    },
+    {
+      "id": "tandahbs_evaluate_circle_readiness",
+      "name": "Evaluate 2-8 Seat Circle Readiness & Weakest-Link Comfort",
+      "description": "Pre-check any 2-8 wallet TandaBill circle for weakest-link PSTI single-bill comfort, [A1] effective independent seats, non-punitive milestone splits, and signed EIP-712 CircleReadinessAttestation.",
+      "tags": ["circle-oracle", "multi-seat", "psti", "eip-712", "escrow"]
+    },
+    {
+      "id": "tandahbs_verify_trust_attestation",
+      "name": "Verify Cryptographic EIP-712 TrustAttestation Receipt",
+      "description": "Zero-RPC canonical SHA-256 digest, World Chain (480) EIP-712 domain, TTL, HMAC oracle_seal, and chain/caution bitmask verification for tandahbs-eip712-attestation/v3 envelopes.",
+      "tags": ["eip-712", "attestation", "verification", "sha-256", "cryptography"]
     },
     {
       "id": "tandabill_prepare_escrow_split",

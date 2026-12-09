@@ -260,7 +260,7 @@ const issuedAt = 1765000000;
   assert.equal(resGetCircle.result.body.readiness_verdict, "ready_within_comfort");
 }
 
-// 4. Static CSP & accessibility gate on tandabill/trust/compare/index.html
+// 4. Static CSP, Modern Web Guidance & Mini App bridge gate on tandabill/trust/compare/index.html
 {
   const html = readFileSync("tandabill/trust/compare/index.html", "utf8");
   assert.ok(!/<script[^>]+src=["']https?:/i.test(html), "External script tags violate CSP");
@@ -268,6 +268,11 @@ const issuedAt = 1765000000;
   assert.ok(html.includes('role="tablist"'));
   assert.ok(html.includes('role="tab"'));
   assert.ok(html.includes('role="tabpanel"'));
+  assert.ok(!html.includes("aria-controls="), "Tabs must not carry unused aria-controls");
+  assert.ok(html.includes("<search "));
+  assert.ok(html.includes('inputmode="decimal"'));
+  assert.ok(html.includes("https://app.tandabill.world/trust?tab=circle"));
+  assert.ok(html.includes("share-circle-link-btn"));
   assert.ok(html.includes("50 / 250 / 1,500 / 5,000 / 15,000"));
   assert.ok(html.includes("25 / 100 / 300 / 500 / 500"));
   assert.ok(html.includes("claimSettlement()"));

@@ -1,6 +1,27 @@
 {
  "items": [
   {
+   "repo": "tanda-miniapp",
+   "number": 358,
+   "title": "security(cso): deploy HBS Behavioral Shield, IPv6 /64 quota pin, Safe proxy verify & API/SIWE hardening",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/358",
+   "mergedAt": "2026-12-09T17:07:28Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 357,
+   "title": "feat(trust): add 4-locale deep-link /trust studio, 6-chain telemetry & /create prefill",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/357",
+   "mergedAt": "2026-12-09T17:07:22Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 356,
+   "title": "fix(vpgvd): 44px disclosures, /try fold lift, unclipped 2x3 concierge grid & /circles nav",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/356",
+   "mergedAt": "2026-12-09T17:07:17Z"
+  },
+  {
    "repo": "fluxnimbusai-web",
    "number": 85,
    "title": "fix(security): restore npm ci lockfile parity via zero-dep KV REST fetch in /api/contributions",
@@ -62,28 +83,7 @@
    "title": "feat(vpgu): upgrade app.tandabill.world agent discovery, SKILL.md & Co-Builder ethos",
    "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/352",
    "mergedAt": "2026-12-09T15:59:29Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 82,
-   "title": "fix(vpgvd): 44px subnav wrap & WCAG 2.5.3 copy labels on invite and welcome",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/82",
-   "mergedAt": "2026-12-09T15:48:57Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 73,
-   "title": "feat(mcp+crown): rebase #73 onto main + Crown $TANDA 50y deflation & AA parity",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/73",
-   "mergedAt": "2026-12-09T15:48:01Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 61,
-   "title": "feat(vpgu): add llms.txt, Agent Skill, A2A Card & Edge Markdown negotiation",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/61",
-   "mergedAt": "2026-12-09T14:00:21Z"
   }
  ],
- "generatedAt": "2026-12-09T17:07:08.507595+00:00"
+ "generatedAt": "2026-12-09T17:07:56.441084+00:00"
 }

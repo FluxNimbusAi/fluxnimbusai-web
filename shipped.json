@@ -1,6 +1,20 @@
 {
  "items": [
   {
+   "repo": "tanda-miniapp",
+   "number": 336,
+   "title": "feat(ssot): align REWARDS_TRUST_SSOT with River v2.1 and lock HBS band vectors",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/336",
+   "mergedAt": "2026-12-09T02:47:49Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 337,
+   "title": "feat(trust): World App Safe/ERC-4337 AA nonces, paymaster neutrality & F2 parity",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/337",
+   "mergedAt": "2026-12-09T02:44:57Z"
+  },
+  {
    "repo": "fluxnimbusai-web",
    "number": 70,
    "title": "feat(trust): World App Safe/ERC-4337 AA nonces, paymaster neutrality & F2 parity",
@@ -69,21 +83,7 @@
    "title": "[Kaizen] feat(trust): wire Trust Bureau ?to= handoff into Create Escrow",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/66",
    "mergedAt": "2026-12-08T23:50:12Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 332,
-   "title": "[Kaizen] feat(trust+seo): wire ?to=&amount= CreateBillForm prefill, HbsTrustCard CTA & robots/sitemap",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/332",
-   "mergedAt": "2026-12-08T23:50:06Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 331,
-   "title": "feat(showcase): empty prompt, @samaltman & vitalik.eth caution benchmark",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/331",
-   "mergedAt": "2026-12-08T22:20:06Z"
   }
  ],
- "generatedAt": "2026-12-09T02:40:54.893354+00:00"
+ "generatedAt": "2026-12-09T02:47:55.689479+00:00"
 }

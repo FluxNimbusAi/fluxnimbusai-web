@@ -569,8 +569,12 @@ resetQuotaForTests();
 
 // 6. River Utility & Crown $TANDA Standing Planner MCP tool + resource + prompt
 {
-  assert.equal(TOOLS.length, 6);
-  assert.equal(SERVER_CARD.tools.length, 6);
+  assert.equal(TOOLS.length, 8);
+  assert.equal(SERVER_CARD.tools.length, 8);
+  const serverCardDisk = JSON.parse(
+    fs.readFileSync(path.join(ROOT, "well-known/mcp/server-card.json"), "utf8"),
+  );
+  assert.equal(serverCardDisk.tools.length, 8);
   const planRes = await handleMcpRpc({
     jsonrpc: "2.0",
     id: 401,
@@ -608,6 +612,92 @@ resetQuotaForTests();
     params: { name: "plan_my_hbs_and_river_progression", arguments: { what_if: "verify_world_id" } },
   });
   assert.ok(riverPrompt.response.result.messages[0].content.text.includes("tandahbs_plan_standing_and_river_utility"));
+}
+
+// 7. Wave 4 Circle Readiness Oracle & Zero-RPC EIP-712 Receipt Verifier MCP tools + prompt
+resetQuotaForTests();
+{
+  const checkForAtt = await handleMcpRpc(
+    {
+      jsonrpc: "2.0",
+      id: 501,
+      method: "tools/call",
+      params: { name: "tandahbs_check_wallet", arguments: { query: "@harry" } },
+    },
+    { fetch: mockFetch, ipKey: "mcp-wave4-ip" },
+  );
+  const liveAttestation = checkForAtt.response.result.structuredContent.trust_attestation;
+  assert.equal(liveAttestation.schema, "tandahbs-eip712-attestation/v3");
+
+  const verifyOk = await handleMcpRpc({
+    jsonrpc: "2.0",
+    id: 502,
+    method: "tools/call",
+    params: {
+      name: "tandahbs_verify_trust_attestation",
+      arguments: { attestation: liveAttestation },
+    },
+  });
+  assert.equal(verifyOk.response.result.structuredContent.valid, true);
+  assert.equal(verifyOk.response.result.structuredContent.digest_match, true);
+  assert.equal(verifyOk.response.result.structuredContent.subject, HARRY_ADDR);
+  assert.match(verifyOk.response.result.content[0].text, /VERIFIED AUTHENTIC/);
+
+  const tamperedAtt = structuredClone(liveAttestation);
+  tamperedAtt.typed_data.message.score100 = 99;
+  const verifyTampered = await handleMcpRpc({
+    jsonrpc: "2.0",
+    id: 503,
+    method: "tools/call",
+    params: {
+      name: "tandahbs_verify_trust_attestation",
+      arguments: { attestation: JSON.stringify(tamperedAtt) },
+    },
+  });
+  assert.equal(verifyTampered.response.result.structuredContent.valid, false);
+  assert.equal(verifyTampered.response.result.structuredContent.tampered, true);
+  assert.ok(verifyTampered.response.result.structuredContent.reasons.includes("digest_mismatch"));
+
+  const circleCall = await handleMcpRpc(
+    {
+      jsonrpc: "2.0",
+      id: 504,
+      method: "tools/call",
+      params: {
+        name: "tandahbs_evaluate_circle_readiness",
+        arguments: {
+          wallets: ["@harry", PEER_B_ADDR],
+          bill_total_usdc: 150,
+          lang: "es",
+        },
+      },
+    },
+    { fetch: mockFetch, ipKey: "mcp-wave4-circle-ip" },
+  );
+  const circleStruct = circleCall.response.result.structuredContent;
+  assert.equal(circleStruct.schema, "tandahbs-circle-readiness/v1");
+  assert.equal(circleStruct.seat_count, 2);
+  assert.equal(circleStruct.lang, "es");
+  assert.match(circleStruct.attestation.digest_sha256, /^[a-f0-9]{64}$/);
+  assert.match(circleStruct.action_urls.public_circle_oracle, /lang=es/);
+  assert.match(circleStruct.action_urls.miniapp_circle_studio, /app\.tandabill\.world\/trust\?tab=circle/);
+  assert.match(circleStruct.action_urls.create_milestone_split, /app\.tandabill\.world\/create\?amount=/);
+
+  const circlePrompt = await handleMcpRpc({
+    jsonrpc: "2.0",
+    id: 505,
+    method: "prompts/get",
+    params: {
+      name: "audit_circle_and_verify_receipt",
+      arguments: {
+        wallets: `@harry\u200B<script>alert(1)</script>, ${PEER_B_ADDR}`,
+        bill_total_usdc: 150,
+      },
+    },
+  });
+  const circlePromptText = circlePrompt.response.result.messages[0].content.text;
+  assert.match(circlePromptText, /tandahbs_evaluate_circle_readiness/);
+  assert.equal(/<script>|\u200B/i.test(circlePromptText), false);
 }
 
 console.log("MCP & DISCOVERY SMOKE GREEN");

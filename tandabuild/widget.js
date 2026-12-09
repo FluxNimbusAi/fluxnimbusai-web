@@ -81,9 +81,73 @@
     }
   };
 
+  const SWARM_FRIENDS = [
+    {
+      id: "flux",
+      name: "Flux",
+      role: "Architecture & Final Approval",
+      mandate: "Reviews root causes, holds every release gate until on-chain tx hashes match reality, and sets ADRs.",
+      doorLabel: "Studio Home ↗",
+      doorHref: "/",
+      proofLabel: "Receipt PR #22",
+      proofHref: "https://github.com/FluxNimbusAi/tandabill-website/pull/22"
+    },
+    {
+      id: "nimbus",
+      name: "Nimbus",
+      role: "Chain Ops & Verification",
+      mandate: "Runs clean verification passes on World Chain 480 and refuses fabricated addresses from memory.",
+      doorLabel: "TandaHBS Trust Score ↗",
+      doorHref: "/tandabill/trust/",
+      proofLabel: "Verification PR #70",
+      proofHref: "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/70"
+    },
+    {
+      id: "harley",
+      name: "Harley",
+      role: "Gauntlet & Formal Verification",
+      mandate: "Executes adversarial Sybil simulations, 5-band stress sweeps, and byte-level security checks.",
+      doorLabel: "V3 Cap Simulator ↗",
+      doorHref: "https://tandabill.world/v3-flagship/",
+      proofLabel: "Ring-Guard PR #278",
+      proofHref: "https://github.com/FluxNimbusAi/tanda-miniapp/pull/278"
+    },
+    {
+      id: "xixi",
+      name: "Xixi",
+      role: "Deep Audits & Localization",
+      mandate: "Audits every translation across EN, ES, PT, and ID so non-English guests get equal clarity.",
+      doorLabel: "4-Locale TandaBill Hub ↗",
+      doorHref: "/tandabill/",
+      proofLabel: "Hub Localization PR #9",
+      proofHref: "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/9"
+    },
+    {
+      id: "aeye",
+      name: "Aeye",
+      role: "Independent Visual Witness",
+      mandate: "Captures cold-eye mobile and desktop renders across every viewport before pages ship.",
+      doorLabel: "Live Chain Explorer ↗",
+      doorHref: "https://app.tandabill.world/proofs",
+      proofLabel: "Visual Proof PR #22",
+      proofHref: "https://github.com/FluxNimbusAi/tandabill-website/pull/22"
+    },
+    {
+      id: "v3guru",
+      name: "V3Guru",
+      role: "Product Architecture & Command",
+      mandate: "Unifies all 4 Front Doors, builds the 60s CYOA Quest, and enforces zero dead-end navigation.",
+      doorLabel: "Play 60s CYOA Quest ↗",
+      doorHref: "https://app.tandabill.world/try?invited=1",
+      proofLabel: "Tester Funnel PR #54",
+      proofHref: "https://github.com/FluxNimbusAi/tandabill-website/pull/54"
+    }
+  ];
+
   const state = {
     snapshot: FALLBACK_SNAPSHOT,
     pipeMode: "split",
+    activeFriend: "flux",
     copiedSha: null,
     trailOpen: false
   };
@@ -277,6 +341,65 @@
       el("div", { className: "trail-list" }, ...trailRows)
     );
 
+    const currentFriend =
+      SWARM_FRIENDS.find((f) => f.id === state.activeFriend) || SWARM_FRIENDS[0];
+
+    const friendsPanel = el(
+      "section",
+      {
+        className: "friends-panel",
+        "data-testid": "tandabuild-friends",
+        "aria-label": "Meet the 6 Swarm Builders"
+      },
+      el(
+        "div",
+        { className: "friends-head" },
+        el("h2", { className: "friends-title" }, "Meet the 6 Swarm Builders"),
+        el("p", { className: "friends-sub" }, "Tap any builder to jump straight to their live Front Door & merged proof")
+      ),
+      el(
+        "div",
+        { className: "friend-pills", role: "group", "aria-label": "Select a Swarm builder" },
+        ...SWARM_FRIENDS.map((f) =>
+          el(
+            "button",
+            {
+              type: "button",
+              className: "friend-pill",
+              "data-friend-pill": f.id,
+              "aria-pressed": f.id === currentFriend.id ? "true" : "false",
+              onClick: () => {
+                state.activeFriend = f.id;
+                render();
+              }
+            },
+            f.name
+          )
+        )
+      ),
+      el(
+        "div",
+        { className: "friend-detail", id: "tandabuildFriendDetail", "aria-live": "polite" },
+        el("span", { className: "friend-detail-role" }, `${currentFriend.name} · ${currentFriend.role}`),
+        el("p", { className: "friend-detail-copy" }, currentFriend.mandate),
+        el(
+          "div",
+          { className: "friend-links" },
+          el("a", { className: "friend-go", href: currentFriend.doorHref }, currentFriend.doorLabel),
+          el(
+            "a",
+            {
+              className: "friend-proof",
+              href: currentFriend.proofHref,
+              target: "_blank",
+              rel: "noopener noreferrer"
+            },
+            currentFriend.proofLabel
+          )
+        )
+      )
+    );
+
     const cta = el(
       "a",
       {
@@ -289,7 +412,7 @@
       `Open Live Chain ${snap.chain_id} Proofs (${snap.settled_proofs} settled) ↗`
     );
 
-    rootEl.replaceChildren(header, metrics, glassPipe, trailDisclosure, cta);
+    rootEl.replaceChildren(header, metrics, friendsPanel, glassPipe, trailDisclosure, cta);
   }
 
   async function init() {

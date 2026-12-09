@@ -10,12 +10,13 @@
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
   <div class="ambient-aura" aria-hidden="true"></div>
 
-  <main class="stage">
+  <main id="main-content" class="stage">
     <div class="widget-shell">
       <header class="studio-bar">
-        <div class="brand-lockup" aria-label="FluxNimbusAi and TandaBill">
+        <a class="brand-lockup" href="/" aria-label="FluxNimbusAi Home">
           <svg class="shield-mark" width="32" height="36" viewBox="0 0 32 36" fill="none" aria-hidden="true">
             <defs>
               <linearGradient id="tbShieldRim" x1="2" y1="2" x2="30" y2="34" gradientUnits="userSpaceOnUse">
@@ -36,17 +37,37 @@
             <span class="wordmark">FluxNimbusAi · TandaBill</span>
             <span class="sub-wordmark">Read-only TandaSwarm proof module</span>
           </div>
-        </div>
+        </a>
 
-        <span class="status-readout" aria-label="World Chain 480 Live Status">
-          <span class="status-dot" aria-hidden="true"></span>
-          <span>World Chain 480 · LIVE</span>
-        </span>
+        <div class="bar-right">
+          <a class="door-link" href="/tandabill/">TandaBill Hub</a>
+          <a class="door-link" href="/tandabill/trust/">Trust Score</a>
+          <span class="status-readout" aria-label="World Chain 480 Live Status">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>World Chain 480 · LIVE</span>
+          </span>
+        </div>
       </header>
+
+      <nav class="breadcrumb" aria-label="Breadcrumbs">
+        <ol>
+          <li><a href="/">FluxNimbusAi</a></li>
+          <li><a href="/tandabuild/" aria-current="page">TandaSwarm Proof Module</a></li>
+        </ol>
+      </nav>
 
       <section id="swarmProofRoot" class="swarm-proof-shell" aria-live="polite">
         <p class="loading-note">Loading verified TandaSwarm receipts…</p>
       </section>
+
+      <footer class="module-foot">
+        <a href="/">FluxNimbusAi Home</a> ·
+        <a href="/tandabill/">TandaBill Hub</a> ·
+        <a href="https://tandabill.world" rel="noopener">tandabill.world</a> ·
+        <a href="/tandabill/trust/">Trust Score</a> ·
+        <a href="/tandabill/rewards/">Rewards</a> ·
+        <a href="/tandabill/support/">Support</a>
+      </footer>
     </div>
   </main>
 

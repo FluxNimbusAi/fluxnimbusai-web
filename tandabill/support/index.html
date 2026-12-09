@@ -19,16 +19,29 @@
 <style>
   :root { color-scheme:dark; --nl-canvas:#090b10; --nl-surface:#111520; --nl-surface-2:#171c2b; --nl-ink:#f1f5f9; --nl-muted:#a7adc0; --nl-blue:#3ec8ff; --nl-pink:#ff3e7f; --nl-cta-ink:#090b10; --ink:var(--nl-canvas); --panel:var(--nl-surface); --line:rgba(62,200,255,.24); --line2:rgba(255,62,127,.35); --zumba:var(--nl-blue); --pink:var(--nl-pink); --text:var(--nl-ink); --dim:var(--nl-muted); }
   * { margin:0; padding:0; box-sizing:border-box; }
+  [hidden] { display:none !important; }
   html { scroll-behavior:smooth; }
+  .skip-link { position:absolute; left:-9999px; top:0; background:var(--ink); color:var(--text); padding:8px 14px; z-index:20; border-radius:0 0 10px 0; }
+  .skip-link:focus { left:8px; }
+  :focus-visible { outline:2px solid var(--zumba); outline-offset:2px; }
   body { background:radial-gradient(1200px 600px at 80% -10%, rgba(62,200,255,.08), transparent 60%), radial-gradient(900px 500px at -10% 30%, rgba(255,62,127,.05), transparent 55%), var(--ink); color:var(--text); font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; -webkit-font-smoothing:antialiased; }
-  main { width:100%; max-width:720px; margin:0 auto; padding:48px 20px 64px; }
-  .top { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:32px; }
-  .mark { display:flex; align-items:center; gap:10px; text-decoration:none; }
+  main { width:100%; max-width:740px; margin:0 auto; padding:40px 20px 64px; }
+  .top { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
+  .mark { display:flex; align-items:center; gap:10px; text-decoration:none; min-height:44px; }
   .mark svg { width:30px; height:30px; }
   .mark span { font-weight:700; letter-spacing:.02em; color:var(--text); }
-  .back { color:var(--dim); text-decoration:none; font-size:14px; display:inline-flex; align-items:center; gap:6px; }
+  .top-links { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  .back { color:var(--dim); text-decoration:none; font-size:14px; display:inline-flex; align-items:center; gap:6px; min-height:44px; border-bottom:2px solid transparent; }
   .back svg { width:14px; height:14px; }
   .back:hover { color:var(--zumba); }
+  .back[aria-current="page"] { color:var(--zumba); font-weight:700; border-bottom-color:var(--zumba); }
+  .breadcrumb { margin-bottom:14px; }
+  .breadcrumb ol { list-style:none; display:flex; flex-wrap:wrap; align-items:center; gap:6px; font-size:13.5px; }
+  .breadcrumb li { display:inline-flex; align-items:center; gap:6px; }
+  .breadcrumb li + li::before { content:"›" / ""; color:var(--dim); }
+  .breadcrumb a { color:var(--dim); text-decoration:none; min-height:44px; display:inline-flex; align-items:center; }
+  .breadcrumb a:hover { color:var(--zumba); text-decoration:underline; }
+  .breadcrumb a[aria-current="page"] { color:var(--zumba); font-weight:700; text-decoration:underline; text-underline-offset:4px; }
   h1 { font-size:clamp(26px,7vw,36px); line-height:1.15; font-weight:800; margin-bottom:10px; }
   h1 em { font-style:normal; color:var(--zumba); }
   .lede { color:var(--dim); font-size:17px; margin-bottom:14px; }
@@ -79,18 +92,19 @@
   ul.ledger a:hover { text-decoration:underline; }
   .endrow { display:flex; gap:14px; flex-wrap:wrap; margin-top:16px; }
   .lang-bar { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:22px; }
-  .lang-btn { min-height:36px; padding:6px 12px; border-radius:999px; border:1px solid var(--line); background:var(--panel); color:var(--dim); font-size:13px; font-weight:600; cursor:pointer; }
+  .lang-btn { min-height:44px; padding:6px 12px; border-radius:999px; border:1px solid var(--line); background:var(--panel); color:var(--dim); font-size:13px; font-weight:600; cursor:pointer; }
   .lang-btn:hover { border-color:var(--zumba); color:var(--text); }
   .lang-btn[aria-pressed="true"] { border-color:var(--zumba); color:var(--text); background:rgba(0,174,239,.14); }
-  footer { max-width:720px; margin:0 auto; padding:24px 20px 48px; color:var(--dim); font-size:14px; border-top:1px solid rgba(139,152,165,.15); display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; }
-  footer a { color:var(--zumba); text-decoration:none; }
+  footer { max-width:740px; margin:0 auto; padding:24px 20px 48px; color:var(--dim); font-size:14px; border-top:1px solid rgba(139,152,165,.15); display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; }
+  footer a { color:var(--zumba); text-decoration:none; min-height:44px; display:inline-flex; align-items:center; }
   footer a:hover { text-decoration:underline; }
-  @media (min-width:600px){ main{ padding-top:64px; } .card{ padding:26px 28px; } .btns{ grid-template-columns:1fr 1fr; } }
+  @media (min-width:600px){ main{ padding-top:52px; } .card{ padding:26px 28px; } .btns{ grid-template-columns:1fr 1fr; } }
   @media (prefers-reduced-motion: reduce){ html{ scroll-behavior:auto; } *{ animation:none !important; transition:none !important; } }
 </style>
 </head>
 <body>
-<main>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<main id="main-content">
   <div class="top">
     <a class="mark" href="/">
       <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
@@ -100,8 +114,24 @@
       </svg>
       <span>FluxNimbusAi</span>
     </a>
-    <a class="back" href="/tandabill"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M9.5 3 L4.5 8 L9.5 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="nav_hub">Hub</span></a>
+    <div class="top-links">
+      <a class="back" href="/">Studio Home</a>
+      <a class="back" href="/tandabill/"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M9.5 3 L4.5 8 L9.5 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="nav_hub">TandaBill Hub</span></a>
+      <a class="back" href="/tandabill/trust/">Trust Score</a>
+      <a class="back" href="/tandabill/rewards/">Rewards</a>
+      <a class="back" href="/tandabill/faq/">Security FAQ</a>
+      <a class="back" href="/tandabill/support/" aria-current="page">Support</a>
+      <a class="back" href="https://app.tandabill.world" rel="noopener">Launch App</a>
+    </div>
   </div>
+
+  <nav class="breadcrumb" aria-label="Breadcrumbs">
+    <ol>
+      <li><a href="/">FluxNimbusAi</a></li>
+      <li><a href="/tandabill/">TandaBill Hub</a></li>
+      <li><a href="/tandabill/support/" aria-current="page">Support Center</a></li>
+    </ol>
+  </nav>
 
   <div class="lang-bar" role="group" aria-label="Language" data-testid="lang-switcher">
     <button type="button" class="lang-btn" data-lang="en" aria-pressed="true">English</button>
@@ -264,7 +294,7 @@ Bill contract address or tx hash (optional):
 
 <footer>
   <span>&#169; FluxNimbusAi &#183; TandaBill on World Chain Mainnet (480)</span>
-  <span><a href="/tandabill" data-i18n="foot_hub">Hub</a> &#183; <a href="https://t.me/TandaBill" rel="noopener">Telegram</a> &#183; <a href="mailto:support@fluxnimbusai.com">support@fluxnimbusai.com</a></span>
+  <span><a href="/">FluxNimbusAi Home</a> &#183; <a href="/tandabill/" data-i18n="foot_hub">TandaBill Hub</a> &#183; <a href="https://tandabill.world" rel="noopener">tandabill.world</a> &#183; <a href="/tandabill/trust/">Trust Score</a> &#183; <a href="/tandabill/rewards/">Rewards</a> &#183; <a href="/tandabill/faq/">FAQ</a> &#183; <a href="https://t.me/TandaBill" rel="noopener">Telegram</a> &#183; <a href="mailto:support@fluxnimbusai.com">support@fluxnimbusai.com</a></span>
 </footer>
 
 <script>

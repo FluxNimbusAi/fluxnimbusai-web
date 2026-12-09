@@ -933,6 +933,14 @@ await assert.rejects(
     maskedProbe.body.swarm_evaluation.evidence_sha256,
     sweepOutcomes[0].body.swarm_evaluation.evidence_sha256,
   );
+  assert.equal(
+    maskedProbe.body.trust_attestation.typed_data.message.score100,
+    maskedProbe.body.trust_score.score_100,
+  );
+  assert.notEqual(
+    maskedProbe.body.trust_attestation.digest_sha256,
+    sweepOutcomes[0].body.trust_attestation.digest_sha256,
+  );
 
   const blockedProbe = sweepOutcomes[3];
   assert.equal(blockedProbe.status, 429);
@@ -1058,6 +1066,107 @@ await assert.rejects(
     else process.env.HBS_INTERNAL_API_KEY = prevKey;
     resetQuotaForTests();
   }
+}
+
+// 6e. GPO Wave 2: 30d Cadence, Non-Punitive Permit2, Hill Dust-Immunity, Fairness Audit & EIP-712 Digest Determinism
+{
+  resetQuotaForTests();
+  const makeWave2Fetch = (permit2Hex) => async (url) => {
+    const s = String(url);
+    if (s.includes("usernames.worldcoin.org")) return jsonResp([]);
+    if (s.includes("bills-for")) {
+      return jsonResp({
+        bills: [
+          { bill_id: "0xc0901cfd785c31dcb7c4f93620f46ead11910555", status: "refunded", counterparty: "0xf76b2c6ea85c30ef3562b471a1e33c8d57786d5f" },
+        ],
+      });
+    }
+    if (s.includes("worldchain")) {
+      return jsonResp([
+        { jsonrpc: "2.0", id: 1, result: "0x1" },
+        { jsonrpc: "2.0", id: 2, result: "0x60806040527fa619486e00000000" },
+        { jsonrpc: "2.0", id: 3, result: "0x0" },
+        { jsonrpc: "2.0", id: 4, result: "0x5f5e100" },
+        { jsonrpc: "2.0", id: 5, result: "0xde0b6b3a7640000" },
+        { jsonrpc: "2.0", id: 6, result: "0x5" },
+        { jsonrpc: "2.0", id: 7, result: "0x10" },
+        { jsonrpc: "2.0", id: 8, result: `0x${"0".repeat(62)}2d` }, // Safe nonce 45
+        { jsonrpc: "2.0", id: 9, result: "0x" },
+        { jsonrpc: "2.0", id: 10, result: "0x24edee4" },
+        { jsonrpc: "2.0", id: 11, result: "0x1e" }, // 30d archive nonce 30
+        { jsonrpc: "2.0", id: 12, result: permit2Hex },
+      ]);
+    }
+    return jsonResp([
+      { jsonrpc: "2.0", id: 1, result: "0x0" },
+      { jsonrpc: "2.0", id: 2, result: "0x" },
+      { jsonrpc: "2.0", id: 3, result: "0x0" },
+      { jsonrpc: "2.0", id: 4, result: "0x0" },
+    ]);
+  };
+
+  const wZeroP2 = await inspectWalletBehavior("0x7bb0000000000000000000000000000000000001", {
+    useCache: false,
+    issuedAt: 1796800000,
+    fetch: makeWave2Fetch(`0x${"0".repeat(64)}`),
+  });
+  const wUnlimP2 = await inspectWalletBehavior("0x7bb0000000000000000000000000000000000001", {
+    useCache: false,
+    issuedAt: 1796800000,
+    fetch: makeWave2Fetch(`0x${"f".repeat(64)}`),
+  });
+  assert.equal(wZeroP2.trust_score.score_100, wUnlimP2.trust_score.score_100);
+  assert.equal(wZeroP2.historic_insights.permit2_hygiene.status, "zero_or_revoked");
+  assert.equal(wUnlimP2.historic_insights.permit2_hygiene.status, "unlimited_standing");
+  assert.equal(wUnlimP2.historic_insights.permit2_hygiene.score_penalty, 0);
+  assert.equal(wUnlimP2.historic_insights.permit2_hygiene.punitive, false);
+  assert.equal(wZeroP2.historic_insights.archetype_id, "world_safe_smart_account");
+  assert.equal(wZeroP2.historic_insights.cadence_480.available, true);
+  assert.equal(wZeroP2.historic_insights.cadence_480.prior_1y, 5);
+  assert.equal(wZeroP2.historic_insights.cadence_480.window_90_365d, 11);
+  assert.equal(wZeroP2.historic_insights.cadence_480.window_30_90d, 14);
+  assert.equal(wZeroP2.historic_insights.cadence_480.window_0_30d, 15);
+  assert.equal(wZeroP2.multichain_scan.vintage_30d_active, true);
+  assert.equal(wZeroP2.fairness_audit.human_override_possible, false);
+  assert.equal(wZeroP2.fairness_audit.paid_boosts_possible, false);
+  assert.equal(wZeroP2.fairness_audit.next_band_unlock.next_band_id, "B2");
+  assert.equal(wZeroP2.fairness_audit.next_band_unlock.remaining_settled_bills, 3);
+  assert.equal(wZeroP2.fairness_audit.next_band_unlock.remaining_distinct_peers, 1);
+  assert.match(
+    wZeroP2.fairness_audit.active_protections.find((p) => p.id === "a4_self_rescue_mercy").detail,
+    /1 permissionless 72h/,
+  );
+  assert.match(wZeroP2.trust_attestation.digest_sha256, /^[a-f0-9]{64}$/);
+  assert.equal(wZeroP2.trust_attestation.digest_sha256, wUnlimP2.trust_attestation.digest_sha256);
+
+  // Hill Neff dust-poke immunity check (1000 ETH txs + 1 Polygon tx -> Hill Neff < 1.05)
+  const dustPokeRes = await inspectWalletBehavior("0x7bb0000000000000000000000000000000000002", {
+    useCache: false,
+    fetch: async (url) => {
+      const s = String(url);
+      if (s.includes("usernames.worldcoin.org")) return jsonResp([]);
+      if (s.includes("bills-for")) return jsonResp({ bills: [] });
+      if (s.includes("ethereum-rpc")) {
+        return jsonResp([
+          { jsonrpc: "2.0", id: 1, result: "0x3e8" },
+          { jsonrpc: "2.0", id: 2, result: "0x" },
+          { jsonrpc: "2.0", id: 3, result: "0xde0b6b3a7640000" },
+        ]);
+      }
+      if (s.includes("polygon")) {
+        return jsonResp([
+          { jsonrpc: "2.0", id: 1, result: "0x1" },
+          { jsonrpc: "2.0", id: 2, result: "0x" },
+          { jsonrpc: "2.0", id: 3, result: "0x10" },
+        ]);
+      }
+      return jsonResp([
+        { jsonrpc: "2.0", id: 1, result: "0x0" },
+        { jsonrpc: "2.0", id: 2, result: "0x" },
+      ]);
+    },
+  });
+  assert.ok(dustPokeRes.multichain_scan.hill_effective_chains < 1.05, `expected Hill Neff < 1.05 under 1-tx dust poke, got ${dustPokeRes.multichain_scan.hill_effective_chains}`);
 }
 
 // 7. Live Chain 480 + World Username integration probe (skip only if OFFLINE=1)

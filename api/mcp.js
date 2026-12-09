@@ -296,31 +296,55 @@ function formatWalletMarkdown(r) {
   const mc = r.multichain_scan || {};
   const tp = r.two_part_score || {};
   const ir = r.internal_hbs_rewards || {};
+  const hi = r.historic_insights || {};
+  const fa = r.fairness_audit || {};
+  const ta = r.trust_attestation || {};
   const clsLabel = ts.classification_label || ts.classification || r.posture;
   const scoreVal = ts.score_100 ?? ts.score_0_100;
   const p1 = tp.part1_wallet_usage;
   const p2 = tp.part2_tandabill_usage;
+  const assuranceStr =
+    typeof ts.assurance_0_1 === "number"
+      ? ` · Assurance ${Math.round(ts.assurance_0_1 * 100)}%${typeof ts.ci90_halfwidth === "number" ? ` (+/-${ts.ci90_halfwidth})` : ""}`
+      : "";
   const scoreLine =
     typeof scoreVal === "number"
-      ? `- **TandaHBS Trust Score:** ${scoreVal}/100 (Independent Multi-Chain) · **Classification:** ${clsLabel} (\`${ts.classification || "unknown"}\`) · **PoH Band:** ${r.preview_band} (${r.band_title})`
+      ? `- **TandaHBS Trust Score:** ${scoreVal}/100 (Independent Multi-Chain${assuranceStr}) · **Classification:** ${clsLabel} (\`${ts.classification || "unknown"}\`) · **PoH Band:** ${r.preview_band} (${r.band_title})`
       : `- **Band:** ${r.preview_band} (${r.band_title}) · **Posture:** ${r.posture}`;
   const twoPartLine =
     p1 && p2
       ? `- **Two-Part Split:** Part I Multi-Chain Wallet **${p1.score_100}/100** (${(p1.subcategories || []).map((s) => `${s.label}: ${s.score_100}`).join(", ")}) | Part II TandaBill Coop **${p2.score_100}/100** (${p2.status}) | **Internal $TANDA HBS:** ${ir.composite_score_100 ?? scoreVal}/100 (${ir.internal_band || r.preview_band}, ${ir.river_status || "b1_poh_gate_required"})`
       : null;
+  const hillStr =
+    typeof mc.hill_effective_chains === "number" ? ` · Hill Neff: ${mc.hill_effective_chains}` : "";
   const chainLine =
     typeof mc.chains_scanned === "number"
-      ? `- **6-Chain Zero-API Scan:** ${mc.chains_active ?? 0}/${mc.chains_scanned} chains active (${mc.chains_reachable ?? mc.chains_scanned}/${mc.chains_scanned} reachable) · Framework: ${ts.ethics_framework || "HBR Code of Ethics (Private IP weights)"}`
+      ? `- **6-Chain Zero-API Scan:** ${mc.chains_active ?? 0}/${mc.chains_scanned} chains active (${mc.chains_reachable ?? mc.chains_scanned}/${mc.chains_scanned} reachable${hillStr}) · Framework: ${ts.ethics_framework || "HBR Code of Ethics (Private IP weights)"}`
       : null;
+  const historicLine = hi.archetype_label
+    ? `- **Historic Archetype & Hygiene:** ${hi.archetype_label} (${hi.account_architecture || "Wallet"} · ${hi.steadiness_label || "Verified"}) · Permit2: ${hi.permit2_hygiene?.label || "Unavailable"} (0 penalty) — ${hi.narrative}`
+    : null;
+  const activeShieldNames = Array.isArray(fa.active_protections)
+    ? fa.active_protections.filter((p) => p.applied).map((p) => p.label)
+    : [];
+  const fairnessLine = fa.next_band_unlock
+    ? `- **Fairness Protections:** ${activeShieldNames.join(", ") || "HBR Cold-Start Dignity & Zero Overrides"} | **Next Band:** ${fa.next_band_unlock.summary}`
+    : null;
+  const attLine = ta.digest_sha256
+    ? `- **EIP-712 Attestation Digest:** \`${ta.digest_sha256}\` (\`${ta.schema}\`)`
+    : null;
   return [
     `## TandaHBS Trust Score Report — ${subj}`,
     scoreLine,
     twoPartLine,
     chainLine,
+    historicLine,
+    fairnessLine,
     `- **Fair Escrow Comfort Guideline:** Human ${g.verified_human_usdc ?? r.caps_usdc.human} USDC | Guest/BiStander ${g.guest_bistander_usdc ?? r.caps_usdc.bistander} USDC | Sponsored HBA ${g.sponsored_agent_usdc ?? r.caps_usdc.sponsored_hba} USDC | Standalone Bot ceiling ${g.standalone_bot_ceiling_usdc ?? 250} USDC`,
     `- **Verdict:** ${g.comfort_verdict || r.guidance}`,
     `- **Behavior Context:** ${bg.entity_label || "Wallet"} | ${bg.activity_maturity || "Multi-Chain EVM"} | ${bg.escrow_history_summary || "0 settled"} | Caution flags: ${(bg.adverse_flags || []).length}`,
     `- **Code-is-Code Proof:** \`${r.swarm_evaluation?.evidence_sha256}\` (paywall: false, human override: false, IP exposed: false)`,
+    attLine,
     `- **Shareable Report:** ${r.share?.report_url}`,
     `- **1200x630 Trust Card:** ${r.share?.badge_png_url}`,
     `- **Split via TandaBill Escrow:** ${r.share?.split_with_url}`,

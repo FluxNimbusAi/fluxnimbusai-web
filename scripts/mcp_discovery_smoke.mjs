@@ -180,10 +180,14 @@ resetQuotaForTests();
   const checked = checkRes.response.result.structuredContent;
   assert.match(checkRes.response.result.content[0].text, /\*\*TandaHBS Trust Score:\*\* \d+\/100/);
   assert.match(checkRes.response.result.content[0].text, /\*\*6-Chain Zero-API Scan:\*\*/);
+  assert.match(checkRes.response.result.content[0].text, /\*\*Historic Archetype & Hygiene:\*\*/);
+  assert.match(checkRes.response.result.content[0].text, /\*\*Fairness Protections:\*\*/);
+  assert.match(checkRes.response.result.content[0].text, /\*\*EIP-712 Attestation Digest:\*\*/);
   assert.equal(checked.address, HARRY_ADDR);
   assert.equal(checked.governance.code_is_code, true);
   assert.equal(checked.governance.human_score_override_possible, false);
   assert.match(checked.swarm_evaluation.evidence_sha256, /^[a-f0-9]{64}$/);
+  assert.match(checked.trust_attestation.digest_sha256, /^[a-f0-9]{64}$/);
 
   const cmpRes = await handleMcpRpc(
     { jsonrpc: "2.0", id: 4, method: "tools/call", params: { name: "tandahbs_compare_wallets", arguments: { wallet_a: "@harry", wallet_b: PEER_B_ADDR } } },

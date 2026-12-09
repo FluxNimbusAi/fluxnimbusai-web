@@ -1,6 +1,20 @@
 {
  "items": [
   {
+   "repo": "tandabill-website",
+   "number": 58,
+   "title": "feat(playground): add direct persona & locale Try TandaBill CYOA deep links",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/58",
+   "mergedAt": "2026-12-09T03:16:32Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
+   "number": 71,
+   "title": "feat(tandabill): propagate CYOA locale, MCP lang param & KZ-SHIPPED-05 parity",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/71",
+   "mergedAt": "2026-12-09T03:16:27Z"
+  },
+  {
    "repo": "tanda",
    "number": 381,
    "title": "feat(contracts): add zero-admin TandaRiverVault and deprecate legacy TandaRewards",
@@ -69,21 +83,7 @@
    "title": "fix(token): ratify 98/2 genesis split per council#352 Round-4B ruling",
    "url": "https://github.com/FluxNimbusAi/tanda/pull/377",
    "mergedAt": "2026-12-09T01:16:59Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 376,
-   "title": "docs(roster): ratify QwenCloud-only 1M Flash sweet-spot cloud doctrine",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/376",
-   "mergedAt": "2026-12-09T00:57:35Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 375,
-   "title": "[Kaizen] fix(river): eliminate float ULP drift in Phase-1 shadow ledger",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/375",
-   "mergedAt": "2026-12-08T23:51:40Z"
   }
  ],
- "generatedAt": "2026-12-09T03:14:33.884135+00:00"
+ "generatedAt": "2026-12-09T03:16:36.310493+00:00"
 }

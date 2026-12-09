@@ -4,6 +4,8 @@ description: Evaluate any World @username or Chain-480 0x address before transac
 ---
 # TandaHBS Trust Score Skill
 
+## When to Use
+
 Use this skill whenever a user asks **"Can I trust this wallet?"**, shares a World `@username` or World Chain (chain `480`) `0x` address prior to a payment or group split, or asks how TandaBill and TandaHBS work.
 
 ## Zero-Auth Interfaces

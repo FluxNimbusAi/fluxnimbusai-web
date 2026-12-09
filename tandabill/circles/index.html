@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TandaHBS World Circles, Crypto Red-Team Lab &amp; Agent Leash | FluxNimbusAi</title>
+<meta name="description" content="Explore how everyday World App cultural circles (EN/ES/PT/ID), BiStander protection, anti-Sybil TandaHBS math, 98/2 $TANDA genesis, and revocable ERC-8004 agent leashes work on World Chain (480).">
+<link rel="service-desc" href="/openapi.json">
+<style>
+  :root {
+    --nl-bg: #090B10;
+    --nl-surface: #111520;
+    --nl-surface-raised: #171C2B;
+    --nl-border: rgba(255, 255, 255, 0.14);
+    --nl-text: #F1F5F9;
+    --nl-muted: #A7ADC0;
+    --nl-blue: #3EC8FF;
+    --nl-pink: #FF3E7F;
+    --nl-mint: #34D399;
+    --nl-amber: #F59E0B;
+    --nl-cta-ink: #090B10;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { color-scheme: dark; scroll-behavior: smooth; }
+  body {
+    background: radial-gradient(900px 440px at 85% -8%, rgba(62, 200, 255, 0.08), transparent 60%), var(--nl-bg);
+    color: var(--nl-text);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    overflow-x: hidden;
+  }
+  main { width: 100%; max-width: 760px; margin: 0 auto; padding: 28px 16px 64px; }
+  .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+  .nav-links { display: flex; flex-wrap: wrap; gap: 12px; }
+  .nav-link {
+    min-height: 44px; display: inline-flex; align-items: center;
+    color: var(--nl-muted); text-decoration: none; font-size: 14px; font-weight: 600;
+  }
+  .nav-link:hover, .nav-link:focus-visible { color: var(--nl-blue); outline: none; }
+  .eyebrow {
+    font: 700 12px/1.4 var(--mono); letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--nl-blue); margin-bottom: 8px;
+  }
+  h1 { font-size: clamp(26px, 6vw, 36px); line-height: 1.15; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 10px; }
+  .lede { color: var(--nl-muted); font-size: 15px; margin-bottom: 18px; }
+  .card {
+    background: var(--nl-surface); border: 1px solid var(--nl-border); border-radius: 16px;
+    padding: 18px; margin-bottom: 18px;
+  }
+  .section-head { font-size: 18px; font-weight: 800; margin-bottom: 10px; color: var(--nl-text); }
+  .tab-row, .pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .btn {
+    min-height: 44px; padding: 8px 14px; border-radius: 12px; border: 1px solid var(--nl-border);
+    background: var(--nl-surface-raised); color: var(--nl-text);
+    font-size: 13px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    text-decoration: none;
+  }
+  .btn:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--nl-blue); outline-offset: 2px; }
+  .btn[aria-pressed="true"], .btn-primary {
+    background: var(--nl-blue); border-color: var(--nl-blue); color: var(--nl-cta-ink);
+  }
+  .btn-pink {
+    background: var(--nl-pink); border-color: var(--nl-pink); color: var(--nl-cta-ink);
+  }
+  .grid-2 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  @media (min-width: 600px) {
+    .grid-2 { grid-template-columns: repeat(2, 1fr); }
+    .grid-3 { grid-template-columns: repeat(3, 1fr); }
+  }
+  .stat {
+    background: var(--nl-surface-raised); border: 1px solid var(--nl-border); border-radius: 12px; padding: 12px;
+  }
+  .stat-k { font-size: 12px; color: var(--nl-muted); }
+  .stat-v { font: 700 15px/1.3 var(--mono); color: var(--nl-text); margin-top: 4px; }
+  .field { margin-bottom: 12px; }
+  .field-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; margin-bottom: 4px; }
+  .field-head label { font-weight: 600; color: var(--nl-text); }
+  .field-val { font: 700 13px/1.2 var(--mono); color: var(--nl-blue); }
+  select {
+    min-height: 44px; border-radius: 10px; border: 1px solid var(--nl-border);
+    background: var(--nl-surface-raised); color: var(--nl-text); padding: 6px 10px; font-size: 13px; font-weight: 600;
+  }
+  /* Slider split WebKit vs Firefox pseudo rules per accessibility & Modern Web Guidance */
+  input[type="range"] {
+    --slider-track-size: 0.5rem;
+    --slider-thumb-size: 1.25rem;
+    --slider-track-color: #273147;
+    --slider-fill-color: var(--nl-blue);
+    --slider-progress: 25%;
+    appearance: none;
+    width: 100%;
+    height: 44px;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: var(--slider-track-size);
+    border-radius: 999px;
+    background: linear-gradient(to right, var(--slider-fill-color) var(--slider-progress), var(--slider-track-color) var(--slider-progress));
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: var(--slider-thumb-size);
+    height: var(--slider-thumb-size);
+    margin-top: calc((var(--slider-track-size) - var(--slider-thumb-size)) / 2);
+    border-radius: 50%;
+    border: 0;
+    background: var(--nl-blue);
+  }
+  input[type="range"]::-moz-range-track {
+    height: var(--slider-track-size);
+    border-radius: 999px;
+    background: var(--slider-track-color);
+  }
+  input[type="range"]::-moz-range-progress {
+    height: var(--slider-track-size);
+    border-radius: 999px;
+    background: var(--slider-fill-color);
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: var(--slider-thumb-size);
+    height: var(--slider-thumb-size);
+    border: 0;
+    border-radius: 50%;
+    background: var(--nl-blue);
+  }
+  .verdict-box {
+    border: 1px solid rgba(52, 211, 153, 0.45); background: rgba(52, 211, 153, 0.08);
+    border-radius: 12px; padding: 12px 14px; font-size: 13.5px; line-height: 1.5; margin-top: 10px;
+  }
+  .verdict-box.warn { border-color: rgba(245, 158, 11, 0.55); background: rgba(245, 158, 11, 0.09); }
+  details {
+    background: var(--nl-surface-raised); border: 1px solid var(--nl-border);
+    border-radius: 12px; padding: 10px 14px; margin-top: 12px;
+  }
+  summary { min-height: 36px; display: flex; align-items: center; cursor: pointer; font-weight: 700; font-size: 13.5px; list-style: none; }
+  summary::before { content: "+"; margin-right: 8px; font-family: var(--mono); color: var(--nl-blue); }
+  details[open] > summary::before { content: "-"; }
+  details p { font-size: 13px; color: var(--nl-muted); margin-top: 8px; }
+  pre {
+    background: var(--nl-bg); border: 1px solid var(--nl-border); border-radius: 12px;
+    padding: 12px; font: 12px/1.5 var(--mono); color: var(--nl-text); overflow-x: auto; margin-top: 10px;
+  }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <nav class="nav-links" aria-label="TandaBill ecosystem links">
+      <a class="nav-link" href="/tandabill/">TandaBill Home</a>
+      <a class="nav-link" href="/tandabill/trust/">Trust Bureau</a>
+      <a class="nav-link" href="/tandabill/rewards/">TandaHBS &amp; River</a>
+      <a class="nav-link" href="/tandabill/faq/">Security FAQ</a>
+    </nav>
+    <a class="btn btn-pink" href="https://worldcoin.org/mini-app?app_id=app_d3f03e8bce15b7c4580069bf4ea882c2">Open World App Mini App</a>
+  </header>
+
+  <div class="eyebrow">World Chain (480) · Sacred Checkout (0 $TANDA) · $0.00 Protocol Fee</div>
+  <h1>World Circles, Crypto Red-Team Lab &amp; Agent Leash</h1>
+  <p class="lede">
+    Everyday groups across EN, ES, PT, and ID split cleanly even with mixed Orb and Guest seats, while skeptics and AI builders can verify Sybil bounds, 98/2 genesis immutability, and revocable ERC-8004 agent spending limits live.
+  </p>
+
+  <div class="tab-row" role="group" aria-label="Interactive sections">
+    <button type="button" class="btn studio-tab" data-tab="circles" aria-pressed="true">1. World Circles (EN/ES/PT/ID)</button>
+    <button type="button" class="btn studio-tab" data-tab="redteam" aria-pressed="false">2. Crypto Red-Team Lab</button>
+    <button type="button" class="btn studio-tab" data-tab="agents" aria-pressed="false">3. ERC-8004 Leash &amp; MCP</button>
+  </div>
+
+  <!-- Section 1 -->
+  <section id="sec-circles" class="card studio-panel" aria-labelledby="sec1-heading">
+    <h2 id="sec1-heading" class="section-head">Cultural Circle Comfort Simulator</h2>
+    <div class="pill-row" role="group" aria-label="Cultural presets">
+      <button type="button" class="btn preset-btn" data-preset="en_roommates" aria-pressed="true">EN · Roommates</button>
+      <button type="button" class="btn preset-btn" data-preset="es_tanda_cena" aria-pressed="false">ES · Tanda &amp; Cena</button>
+      <button type="button" class="btn preset-btn" data-preset="pt_vaquinha" aria-pressed="false">PT · Vaquinha</button>
+      <button type="button" class="btn preset-btn" data-preset="id_patungan" aria-pressed="false">ID · Patungan</button>
+    </div>
+
+    <div class="field">
+      <div class="field-head">
+        <label for="c-band">Host TandaHBS Band</label>
+        <span id="c-band-out" class="field-val">B2 · steady hands</span>
+      </div>
+      <input id="c-band" type="range" min="1" max="5" step="1" value="2" aria-valuetext="B2 steady hands">
+    </div>
+
+    <div class="field">
+      <div class="field-head">
+        <label for="c-amount">Escrow Total Amount</label>
+        <span id="c-amount-out" class="field-val">60.00 USDC</span>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <input id="c-amount" type="range" min="1" max="2000" step="1" value="60" style="flex:1;" aria-valuetext="60 USDC">
+        <select id="c-asset" aria-label="Settlement currency">
+          <option value="USDC">USDC</option>
+          <option value="WLD">WLD</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="field">
+        <div class="field-head">
+          <label for="c-verified">Orb Verified Humans</label>
+          <span id="c-verified-out" class="field-val">2</span>
+        </div>
+        <input id="c-verified" type="range" min="1" max="8" step="1" value="2" aria-valuetext="2 verified seats">
+      </div>
+      <div class="field">
+        <div class="field-head">
+          <label for="c-guest">Guest BiStanders (Unverified)</label>
+          <span id="c-guest-out" class="field-val">2</span>
+        </div>
+        <input id="c-guest" type="range" min="0" max="8" step="1" value="2" aria-valuetext="2 guest seats">
+      </div>
+    </div>
+
+    <div class="pill-row">
+      <button type="button" id="c-rescue-btn" class="btn" aria-pressed="false">Test 72h refundExpired()</button>
+      <button type="button" id="c-unlock-btn" class="btn" aria-pressed="true">[A3] Retroactive World ID Unlock: ON</button>
+    </div>
+
+    <div class="grid-3">
+      <div class="stat"><div class="stat-k">Per-Seat Share</div><div id="c-per-seat" class="stat-v">15.00 USDC</div></div>
+      <div class="stat"><div class="stat-k">Circle Ceiling</div><div id="c-cap-out" class="stat-v">100 USDC</div></div>
+      <div class="stat"><div class="stat-k">Checkout Fee</div><div class="stat-v" style="color:var(--nl-mint);">$0.00 (0 $TANDA)</div></div>
+    </div>
+
+    <div id="c-verdict" class="verdict-box">
+      <strong id="c-verdict-title">✓ Within Total-Bill Cap</strong>
+      <div id="c-verdict-copy" style="margin-top:4px; color:var(--nl-text);"></div>
+    </div>
+
+    <details>
+      <summary>Why Guest BiStanders enjoy identical escrow custody</summary>
+      <p>
+        Guests without Orb verification join splits cleanly up to 25 / 100 / 300 / 500 USDC total-bill limits with 0.40x [A3] provisional accrual, claim via claimSettlement(), and exit past 72 hours via refundExpired() with strictly zero [A4] penalty.
+      </p>
+    </details>
+  </section>
+
+  <!-- Section 2 -->
+  <section id="sec-redteam" class="card studio-panel hidden" aria-labelledby="sec2-heading">
+    <h2 id="sec2-heading" class="section-head">Crypto Red-Team Proof Matrix</h2>
+    <div class="grid-2" style="margin-bottom:12px;">
+      <button type="button" class="btn attack-btn" data-attack="wash_pair_10x" aria-pressed="true">10x A&lt;-&gt;B Pair Wash Loop</button>
+      <button type="button" class="btn attack-btn" data-attack="staggered_ring_28d" aria-pressed="false">28d A-&gt;B-&gt;C-&gt;A Wash Ring</button>
+      <button type="button" class="btn attack-btn" data-attack="founder_insider_probe" aria-pressed="false">Audit Founder Wallet B1</button>
+      <button type="button" class="btn attack-btn" data-attack="pay_to_boost_attempt" aria-pressed="false">$10k Pay-to-Boost Bribe</button>
+    </div>
+
+    <div class="grid-3">
+      <div class="stat"><div class="stat-k">Attack Vector</div><div id="rt-vec" class="stat-v" style="font-size:12.5px;"></div></div>
+      <div class="stat"><div class="stat-k">Deterministic Output</div><div id="rt-out" class="stat-v" style="font-size:12.5px; color:var(--nl-amber);"></div></div>
+      <div class="stat"><div class="stat-k">Enforced Law</div><div id="rt-law" class="stat-v" style="font-size:12.5px; color:var(--nl-mint);"></div></div>
+    </div>
+
+    <details open>
+      <summary>Immutable 98/2 Fixed Genesis &amp; Contract Truths</summary>
+      <p>
+        33,000,000 fixed $TANDA minted once at genesis (32,340,000 Community River Vault 98%, 660,000 POL 2%, 0 Team/VC, zero mint() selector). Founder wallet 0xb3d6c7745d84bcd845dbbc996994fe698dd171f8 stays pinned to 50/100 B1 and 0 $TANDA accrual.
+      </p>
+    </details>
+  </section>
+
+  <!-- Section 3 -->
+  <section id="sec-agents" class="card studio-panel hidden" aria-labelledby="sec3-heading">
+    <h2 id="sec3-heading" class="section-head">ERC-8004 HBA Spending Leash &amp; Zero-Key MCP</h2>
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px;">
+      <span style="font-size:13px; color:var(--nl-muted);">Standalone Bot max: 250 USDC · Bots draw 0 $TANDA</span>
+      <button type="button" id="a-revoke-btn" class="btn" style="border-color:var(--nl-pink); color:var(--nl-pink);" aria-pressed="false">Trigger Instant revoke()</button>
+    </div>
+
+    <div class="field">
+      <div class="field-head">
+        <label for="a-band">Sponsor Human Band</label>
+        <span id="a-band-out" class="field-val">B4 (750 USDC HBA)</span>
+      </div>
+      <input id="a-band" type="range" min="1" max="5" step="1" value="4" aria-valuetext="Sponsor Band B4">
+    </div>
+
+    <div class="field">
+      <div class="field-head">
+        <label for="a-mandate">Signed Mandate Limit</label>
+        <span id="a-mandate-out" class="field-val">500 USDC</span>
+      </div>
+      <input id="a-mandate" type="range" min="50" max="2500" step="50" value="500" aria-valuetext="500 USDC mandate">
+    </div>
+
+    <div class="field">
+      <div class="field-head">
+        <label for="a-splits">Concurrent Splits (RT-H3)</label>
+        <span id="a-splits-out" class="field-val">2</span>
+      </div>
+      <input id="a-splits" type="range" min="1" max="5" step="1" value="2" aria-valuetext="2 concurrent splits">
+    </div>
+
+    <div class="grid-3">
+      <div class="stat"><div class="stat-k">Effective HBA Cap</div><div id="a-eff" class="stat-v">500 USDC</div></div>
+      <div class="stat"><div class="stat-k">10% Escrow Stake</div><div id="a-stake" class="stat-v">50 USDC</div></div>
+      <div class="stat"><div class="stat-k">MCP Daily Quota</div><div id="a-quota" class="stat-v">1,000/day</div></div>
+    </div>
+
+    <div id="a-note" class="verdict-box" style="margin-top:12px;"></div>
+
+    <pre id="mcp-snippet">{
+  "mcpServers": {
+    "tandahbs-trust-bureau": {
+      "transport": "streamable-http",
+      "url": "https://fluxnimbusai.com/mcp"
+    }
+  }
+}</pre>
+  </section>
+</main>
+
+<script>
+(function () {
+  var BANDS = [
+    { id: "B1", label: "first trust", human: 50, guest: 25, hba: 0, quota: 40 },
+    { id: "B2", label: "steady hands", human: 250, guest: 100, hba: 0, quota: 120 },
+    { id: "B3", label: "proven pattern", human: 1500, guest: 300, hba: 150, quota: 400 },
+    { id: "B4", label: "anchor status", human: 5000, guest: 500, hba: 750, quota: 1000 },
+    { id: "B5", label: "full faith", human: 15000, guest: 500, hba: 2500, quota: 2500 }
+  ];
+  var PRESETS = {
+    en_roommates: { band: 2, amount: 60, asset: "USDC", verified: 2, guest: 2 },
+    es_tanda_cena: { band: 3, amount: 180, asset: "USDC", verified: 3, guest: 2 },
+    pt_vaquinha: { band: 2, amount: 120, asset: "USDC", verified: 2, guest: 3 },
+    id_patungan: { band: 2, amount: 85, asset: "WLD", verified: 1, guest: 4 }
+  };
+  var ATTACKS = {
+    wash_pair_10x: {
+      vec: "2 wallets · 10x 100 USDC A<->B loops",
+      out: "ROI 0.2534 (< 1.0 cost)",
+      law: "Concave Saturation + 0.5x Decay"
+    },
+    staggered_ring_28d: {
+      vec: "A->B->C->A · 4,500 USDC over 28 days",
+      out: "Net 0.00 USDC · 62.5% Forfeit",
+      law: "[A1] Rolling Cycle Cancellation"
+    },
+    founder_insider_probe: {
+      vec: "0xb3d6c7745d84bcd845dbbc996994fe698dd171f8",
+      out: "Score 50/100 · B1 · 0 $TANDA",
+      law: "FounderExcluded On-Chain Revert"
+    },
+    pay_to_boost_attempt: {
+      vec: "Pay or burn $10,000 for instant B5",
+      out: "BLOCKED · +0 Band Tiers",
+      law: "PSTI Strict Inequality (Cap < Earned)"
+    }
+  };
+
+  var rescueActive = false;
+  var unlockA3 = true;
+  var activeAttack = "wash_pair_10x";
+  var agentRevoked = false;
+
+  function syncSlider(el) {
+    var min = Number(el.min || 0);
+    var max = Number(el.max || 100);
+    var val = Number(el.value || 0);
+    var pct = max > min ? ((val - min) / (max - min)) * 100 : 0;
+    el.style.setProperty("--slider-progress", pct.toFixed(1) + "%");
+  }
+
+  function updateCircles() {
+    var bEl = document.getElementById("c-band");
+    var aEl = document.getElementById("c-amount");
+    var sEl = document.getElementById("c-asset");
+    var vEl = document.getElementById("c-verified");
+    var gEl = document.getElementById("c-guest");
+    [bEl, aEl, vEl, gEl].forEach(syncSlider);
+
+    var band = BANDS[Number(bEl.value) - 1];
+    var amt = Number(aEl.value);
+    var asset = sEl.value;
+    var vSeats = Number(vEl.value);
+    var gSeats = Number(gEl.value);
+    var usdcEq = asset === "WLD" ? amt * 0.4 : amt;
+    var cap = gSeats > 0 ? Math.min(band.human, band.guest) : band.human;
+    var ok = usdcEq <= cap;
+
+    bEl.setAttribute("aria-valuetext", band.id + " " + band.label);
+    document.getElementById("c-band-out").textContent = band.id + " · " + band.label;
+    document.getElementById("c-amount-out").textContent = amt.toFixed(2) + " " + asset;
+    document.getElementById("c-verified-out").textContent = String(vSeats);
+    document.getElementById("c-guest-out").textContent = String(gSeats);
+    document.getElementById("c-per-seat").textContent = (amt / (vSeats + gSeats)).toFixed(2) + " " + asset;
+    document.getElementById("c-cap-out").textContent = cap.toLocaleString("en-US") + " USDC";
+
+    var vBox = document.getElementById("c-verdict");
+    var vTitle = document.getElementById("c-verdict-title");
+    var vCopy = document.getElementById("c-verdict-copy");
+    if (rescueActive) {
+      vBox.className = "verdict-box";
+      vTitle.textContent = "✓ 72h refundExpired() Clear [A4]";
+      vCopy.textContent = "Stalled bills unwind after 72h via refundExpired() with 100% principal back and 0 TandaHBS standing penalty.";
+    } else if (ok) {
+      vBox.className = "verdict-box";
+      vTitle.textContent = "✓ Within Total-Bill Ceiling";
+      vCopy.textContent = "Settles via claimSettlement() at 0 bps protocol fee. " + (gSeats > 0 ? (unlockA3 ? "Guest [A3] weight unlocks to 1.0x upon World ID check." : "Guest accrual holds safely at 0.40x [A3].") : "All seats verified 1.0x.");
+    } else {
+      vBox.className = "verdict-box warn";
+      vTitle.textContent = "△ Above Roster Ceiling (" + cap + " USDC)";
+      vCopy.textContent = "Escrow total exceeds current " + band.id + " roster ceiling; split into smaller stages or verify Guest seats.";
+    }
+  }
+
+  function updateRedTeam() {
+    var a = ATTACKS[activeAttack];
+    document.getElementById("rt-vec").textContent = a.vec;
+    document.getElementById("rt-out").textContent = a.out;
+    document.getElementById("rt-law").textContent = a.law;
+  }
+
+  function updateAgents() {
+    var bEl = document.getElementById("a-band");
+    var mEl = document.getElementById("a-mandate");
+    var spEl = document.getElementById("a-splits");
+    [bEl, mEl, spEl].forEach(syncSlider);
+
+    var band = BANDS[Number(bEl.value) - 1];
+    var mandate = Number(mEl.value);
+    var splits = Number(spEl.value);
+    var share = Math.floor(1200 / splits);
+    var eff = agentRevoked ? 0 : Math.min(mandate, band.hba, share);
+    var stake = agentRevoked ? 0 : Math.round(mandate * 0.1);
+
+    document.getElementById("a-band-out").textContent = band.id + " (" + band.hba + " USDC HBA)";
+    document.getElementById("a-mandate-out").textContent = mandate + " USDC";
+    document.getElementById("a-splits-out").textContent = String(splits);
+    document.getElementById("a-eff").textContent = eff + " USDC";
+    document.getElementById("a-stake").textContent = stake + " USDC";
+    document.getElementById("a-quota").textContent = band.quota.toLocaleString("en-US") + "/day";
+
+    var noteEl = document.getElementById("a-note");
+    noteEl.className = agentRevoked ? "verdict-box warn" : "verdict-box";
+    noteEl.textContent = agentRevoked
+      ? "MANDATE_REVOKED (RT-H5): Effective cap snapped to 0 USDC immediately; unspent mandate returns via 72h refundExpired()."
+      : "RT-H3 Active: cap bounded by min(Mandate " + mandate + ", Band HBA " + band.hba + ", floor(1200/" + splits + ")) = " + eff + " USDC.";
+  }
+
+  document.querySelectorAll(".studio-tab").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var target = btn.getAttribute("data-tab");
+      document.querySelectorAll(".studio-tab").forEach(function (b) {
+        b.setAttribute("aria-pressed", String(b === btn));
+      });
+      document.querySelectorAll(".studio-panel").forEach(function (p) {
+        p.classList.toggle("hidden", p.id !== "sec-" + target);
+      });
+    });
+  });
+
+  document.querySelectorAll(".preset-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var p = PRESETS[btn.getAttribute("data-preset")];
+      document.querySelectorAll(".preset-btn").forEach(function (b) {
+        b.setAttribute("aria-pressed", String(b === btn));
+      });
+      document.getElementById("c-band").value = String(p.band);
+      document.getElementById("c-amount").value = String(p.amount);
+      document.getElementById("c-asset").value = p.asset;
+      document.getElementById("c-verified").value = String(p.verified);
+      document.getElementById("c-guest").value = String(p.guest);
+      updateCircles();
+    });
+  });
+
+  document.querySelectorAll(".attack-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      activeAttack = btn.getAttribute("data-attack");
+      document.querySelectorAll(".attack-btn").forEach(function (b) {
+        b.setAttribute("aria-pressed", String(b === btn));
+      });
+      updateRedTeam();
+    });
+  });
+
+  document.getElementById("c-rescue-btn").addEventListener("click", function (e) {
+    rescueActive = !rescueActive;
+    e.currentTarget.setAttribute("aria-pressed", String(rescueActive));
+    updateCircles();
+  });
+
+  document.getElementById("c-unlock-btn").addEventListener("click", function (e) {
+    unlockA3 = !unlockA3;
+    e.currentTarget.setAttribute("aria-pressed", String(unlockA3));
+    e.currentTarget.textContent = unlockA3 ? "[A3] Retroactive World ID Unlock: ON" : "[A3] Hold 0.40x Only";
+    updateCircles();
+  });
+
+  document.getElementById("a-revoke-btn").addEventListener("click", function (e) {
+    agentRevoked = !agentRevoked;
+    e.currentTarget.setAttribute("aria-pressed", String(agentRevoked));
+    e.currentTarget.textContent = agentRevoked ? "Clear revoke() State" : "Trigger Instant revoke()";
+    updateAgents();
+  });
+
+  ["c-band", "c-amount", "c-verified", "c-guest"].forEach(function (id) {
+    document.getElementById(id).addEventListener("input", updateCircles);
+  });
+  document.getElementById("c-asset").addEventListener("change", updateCircles);
+  ["a-band", "a-mandate", "a-splits"].forEach(function (id) {
+    document.getElementById(id).addEventListener("input", updateAgents);
+  });
+
+  updateCircles();
+  updateRedTeam();
+  updateAgents();
+})();
+</script>
+</body>
+</html>

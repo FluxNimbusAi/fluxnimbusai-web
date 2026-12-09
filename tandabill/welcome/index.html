@@ -63,9 +63,12 @@
   }
   .brand svg { width: 28px; height: 28px; flex: none; }
   .subnav {
-    display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px;
-    border-bottom: 1px solid var(--nl-line);
+    display: flex; gap: 6px; overflow-x: auto; padding: 0 28px 6px 0; margin-bottom: 10px;
+    border-bottom: 1px solid var(--nl-line); scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 28px), transparent 100%);
+    mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 28px), transparent 100%);
   }
+  .subnav::-webkit-scrollbar { display: none; }
   .subnav a {
     flex: none; min-height: 40px; display: inline-flex; align-items: center;
     padding: 0 12px; border-radius: 999px; border: 1px solid transparent;
@@ -302,18 +305,18 @@
   </div>
 
   <nav class="subnav" aria-label="TandaBill pages">
-    <a href="/" data-lang-link>Home</a>
-    <a href="/tandabill/" data-lang-link>Hub</a>
-    <a href="/tandabill/welcome/" aria-current="page" data-lang-link>Welcome</a>
-    <a href="/tandabill/trust/" data-lang-link>Trust</a>
-    <a href="/tandabill/rewards/" data-lang-link>Appreciation</a>
-    <a href="/tandabill/support/" data-lang-link>Support</a>
-    <a href="/tandabill/faq/" data-lang-link>FAQ</a>
+    <a href="/" id="nav-home" data-lang-link>Home</a>
+    <a href="/tandabill/" id="nav-hub" data-lang-link>Hub</a>
+    <a href="/tandabill/welcome/" id="nav-welcome" aria-current="page" data-lang-link>Welcome</a>
+    <a href="/tandabill/trust/" id="nav-trust" data-lang-link>Trust</a>
+    <a href="/tandabill/rewards/" id="nav-appreciation" data-lang-link>Appreciation</a>
+    <a href="/tandabill/support/" id="nav-support" data-lang-link>Support</a>
+    <a href="/tandabill/faq/" id="nav-faq" data-lang-link>FAQ</a>
   </nav>
 
   <nav class="breadcrumb" aria-label="Breadcrumbs">
-    <a href="/" data-lang-link>Home</a>
-    <a href="/tandabill/" data-lang-link>TandaBill Hub</a>
+    <a href="/" id="bc-home" data-lang-link>Home</a>
+    <a href="/tandabill/" id="bc-hub" data-lang-link>TandaBill Hub</a>
     <span aria-current="page" id="bc-current">Welcome Concierge</span>
   </nav>
 
@@ -379,9 +382,9 @@
       </div>
 
       <details class="proof">
-        <summary><span>Escrow Invariants (claimSettlement() · refundExpired())</span><span aria-hidden="true">▾</span></summary>
+        <summary><span id="escrow-summary-lbl">Escrow Invariants (claimSettlement() · refundExpired())</span><span aria-hidden="true">▾</span></summary>
         <div class="inner">
-          <p>Every split deploys an isolated per-bill escrow contract on World Chain (480) with 5-minute Permit2 exact approvals, 1-hour safety hold, direct claimSettlement() withdrawals, and permissionless refundExpired() after 72 hours with zero TandaHBS penalty.</p>
+          <p id="escrow-details-body">Every split deploys an isolated per-bill escrow contract on World Chain (480) with 5-minute Permit2 exact approvals, 1-hour safety hold, direct claimSettlement() withdrawals, and permissionless refundExpired() after 72 hours with zero TandaHBS penalty.</p>
         </div>
       </details>
     </article>
@@ -394,13 +397,13 @@
       <p class="muted" id="door2-copy">Inspect any World @username or 42-char 0x address across 6 EVM chains before sharing an escrow tab. Fresh wallets always begin equally at Band 1 (reset advantage is 0).</p>
 
       <div class="sample-row">
-        <span class="muted">Quick samples:</span>
+        <span class="muted" id="samples-lbl">Quick samples:</span>
         <button type="button" class="sample-btn" data-sample="0xc0901cfd785c31dcb7c4f93620f46ead11910222">Settled Proof Wallet</button>
         <button type="button" class="sample-btn" data-sample="@alice">@alice</button>
       </div>
 
       <form id="trust-form" style="margin-top:10px;">
-        <label class="fld" for="trust-query">World @username or 0x wallet</label>
+        <label class="fld" for="trust-query" id="lbl-trust-query">World @username or 0x wallet</label>
         <div class="inline-row">
           <input type="text" id="trust-query" placeholder="@alice or 0x..." style="flex:1; min-width:190px;">
           <button type="submit" class="cta-blue" id="trust-submit">Check Standing</button>
@@ -426,9 +429,9 @@
   <section class="card" aria-labelledby="lifecycle-h">
     <div class="card-head">
       <h2 id="lifecycle-h">Unique-User 6-Stage Personal Companion</h2>
-      <span class="pill-badge blue">Privacy-Clean · Calm Pacing</span>
+      <span class="pill-badge blue" id="lifecycle-badge">Privacy-Clean · Calm Pacing</span>
     </div>
-    <p class="muted">Explore every stage your personal concierge guides without spam, countdown FOMO, or judgment. Use Left/Right arrows or click a stage tab.</p>
+    <p class="muted" id="lifecycle-copy">Explore every stage your personal concierge guides without spam, countdown FOMO, or judgment. Use Left/Right arrows or click a stage tab.</p>
 
     <div class="tablist" role="tablist" aria-label="6 user lifecycle stages" id="stage-tablist">
       <button type="button" role="tab" id="tab-s1" aria-selected="true" class="tab-btn">1 · Welcome</button>
@@ -442,38 +445,38 @@
     <div id="stage-panels">
       <div role="tabpanel" aria-labelledby="tab-s1" tabindex="0">
         <div class="panel-card">
-          <h3>Stage 1 · Welcome &amp; Zero-Commitment Discovery</h3>
-          <p class="muted">Invited newcomers see who invited them (@who), tour TandaBill in 60 seconds, or inspect peer standing across 6 chains before ever connecting a wallet.</p>
+          <h3 id="s1-h">Stage 1 · Welcome &amp; Zero-Commitment Discovery</h3>
+          <p class="muted" id="s1-p">Invited newcomers see who invited them (@who), tour TandaBill in 60 seconds, or inspect peer standing across 6 chains before ever connecting a wallet.</p>
         </div>
       </div>
       <div role="tabpanel" aria-labelledby="tab-s2" hidden="until-found">
         <div class="panel-card">
-          <h3>Stage 2 · Safe 0.02 USDC Practice Split</h3>
-          <p class="muted">Try a real World Chain 480 split at $0.00 (0 bps) protocol fee with 5-minute exact-amount Permit2 approval and zero penalty exit.</p>
+          <h3 id="s2-h">Stage 2 · Safe 0.02 USDC Practice Split</h3>
+          <p class="muted" id="s2-p">Try a real World Chain 480 split at $0.00 (0 bps) protocol fee with 5-minute exact-amount Permit2 approval and zero penalty exit.</p>
         </div>
       </div>
       <div role="tabpanel" aria-labelledby="tab-s3" hidden="until-found">
         <div class="panel-card">
-          <h3>Stage 3 · Active Circle &amp; Calm Notifications</h3>
-          <p class="muted">Track seat confirmations, the 1-hour safety hold, and strictly functional World App reminders (capped at 2/day per wallet, never spam).</p>
+          <h3 id="s3-h">Stage 3 · Active Circle &amp; Calm Notifications</h3>
+          <p class="muted" id="s3-p">Track seat confirmations, the 1-hour safety hold, and strictly functional World App reminders (capped at 2/day per wallet, never spam).</p>
         </div>
       </div>
       <div role="tabpanel" aria-labelledby="tab-s4" hidden="until-found">
         <div class="panel-card">
-          <h3>Stage 4 · Direct Pull Claim or 72h Self-Rescue</h3>
-          <p class="muted">Your concierge surfaces direct one-tap exits to pull via claimSettlement() or recover expired funds via refundExpired() with 0 TandaHBS penalty.</p>
+          <h3 id="s4-h">Stage 4 · Direct Pull Claim or 72h Self-Rescue</h3>
+          <p class="muted" id="s4-p">Your concierge surfaces direct one-tap exits to pull via claimSettlement() or recover expired funds via refundExpired() with 0 TandaHBS penalty.</p>
         </div>
       </div>
       <div role="tabpanel" aria-labelledby="tab-s5" hidden="until-found">
         <div class="panel-card">
-          <h3>Stage 5 · Trusted Circle Quick-Split Memory</h3>
-          <p class="muted">Repeat groups reuse device-local contact memory for quick prefill while keeping full one-tap device wipe sovereignty on your phone.</p>
+          <h3 id="s5-h">Stage 5 · Trusted Circle Quick-Split Memory</h3>
+          <p class="muted" id="s5-p">Repeat groups reuse device-local contact memory for quick prefill while keeping full one-tap device wipe sovereignty on your phone.</p>
         </div>
       </div>
       <div role="tabpanel" aria-labelledby="tab-s6" hidden="until-found">
         <div class="panel-card">
-          <h3>Stage 6 · Co-Builder Advocate ("You Said, We Shipped")</h3>
-          <p class="muted">Notes pass Gate-0 + Constitutional AI Sentinel (0 immediate HBS points on submit). Merged fixes advance you to Co-Builder with public PR loop closure.</p>
+          <h3 id="s6-h">Stage 6 · Co-Builder Advocate ("You Said, We Shipped")</h3>
+          <p class="muted" id="s6-p">Notes pass Gate-0 + Constitutional AI Sentinel (0 immediate HBS points on submit). Merged fixes advance you to Co-Builder with public PR loop closure.</p>
         </div>
       </div>
     </div>
@@ -483,12 +486,12 @@
   <section class="card" style="margin-top:16px;" aria-labelledby="feedback-h">
     <div class="card-head">
       <h2 id="feedback-h">We're Right Here · Invite Link &amp; 24h Feedback Loop</h2>
-      <span class="pill-badge">Guard-4 Verified · &lt; 24h SLA</span>
+      <span class="pill-badge" id="feedback-badge">Guard-4 Verified · &lt; 24h SLA</span>
     </div>
-    <p class="muted">Share your customized dual-door link or send a note directly through Gate-0 Airlock. Real builders and the FluxNimbusAi Swarm reply within 24 hours via support@fluxnimbusai.com or public PR receipts.</p>
+    <p class="muted" id="feedback-copy">Share your customized dual-door link or send a note directly through Gate-0 Airlock. Real builders and the FluxNimbusAi Swarm reply within 24 hours via support@fluxnimbusai.com or public PR receipts.</p>
 
     <div class="studio-box">
-      <label class="fld" for="invite-url">Shareable Personalized Welcome URL</label>
+      <label class="fld" for="invite-url" id="lbl-invite-url">Shareable Personalized Welcome URL</label>
       <div class="inline-row">
         <input type="text" id="invite-url" readonly value="https://app.tandabill.world/welcome?door=both&amp;lang=en" style="flex:1; min-width:190px; font-family:ui-monospace, monospace; font-size:12.5px;">
         <button type="button" class="cta-blue" id="copy-invite-btn">Copy Invite Link</button>
@@ -499,7 +502,7 @@
     <form id="feedback-form" class="studio-box" style="margin-top:12px;">
       <div class="controls-2">
         <div>
-          <label class="fld" for="fb-category">Topic</label>
+          <label class="fld" for="fb-category" id="lbl-fb-cat">Topic</label>
           <select id="fb-category">
             <option value="ux-feedback">UX Friction or Idea</option>
             <option value="locale-community">Locale &amp; Circle Copy</option>
@@ -508,16 +511,16 @@
           </select>
         </div>
         <div>
-          <label class="fld" for="fb-handle">Optional @username or 0x wallet</label>
+          <label class="fld" for="fb-handle" id="lbl-fb-handle">Optional @username or 0x wallet</label>
           <input type="text" id="fb-handle" placeholder="@you or anonymous">
         </div>
       </div>
       <div style="margin-top:10px;">
-        <label class="fld" for="fb-title">Short summary (3 to 80 chars)</label>
+        <label class="fld" for="fb-title" id="lbl-fb-title">Short summary (3 to 80 chars)</label>
         <input type="text" id="fb-title" placeholder="Short title of what helped or felt unclear">
       </div>
       <div style="margin-top:10px;">
-        <label class="fld" for="fb-summary">Details for Swarm review (min 20 chars)</label>
+        <label class="fld" for="fb-summary" id="lbl-fb-summary">Details for Swarm review (min 20 chars)</label>
         <textarea id="fb-summary" placeholder="Describe the screen, locale, or step so our team can fix it cleanly..."></textarea>
         <p class="err-msg" id="fb-err" hidden></p>
       </div>
@@ -530,7 +533,7 @@
     </form>
 
     <div class="studio-box" style="margin-top:12px;">
-      <strong style="font-size:13px; color:var(--nl-mint);">You Said, We Shipped</strong>
+      <strong id="shipped-h" style="font-size:13px; color:var(--nl-mint);">You Said, We Shipped</strong>
       <ul class="receipt-list">
         <li><strong>KZ-SHIPPED-01:</strong> Bidirectional @username lookup across /create, /profile, and Trust Bureau (PR #309).</li>
         <li><strong>KZ-SHIPPED-04:</strong> Calm Band 1 guidance &amp; ?to= smart split prefill on /create (PR #332 + #334).</li>
@@ -540,8 +543,8 @@
   </section>
 
   <footer>
-    <span>Direct help anytime: <a href="mailto:support@fluxnimbusai.com">support@fluxnimbusai.com</a></span>
-    <span><a href="/tandabill/support/" data-lang-link>Zero-Panic Support</a> · <a href="/tandabill/trust/" data-lang-link>Trust Bureau</a></span>
+    <span><span id="footer-help-lbl">Direct help anytime:</span> <a href="mailto:support@fluxnimbusai.com">support@fluxnimbusai.com</a></span>
+    <span><a href="/tandabill/support/" id="footer-support-link" data-lang-link>Zero-Panic Support</a> · <a href="/tandabill/trust/" id="footer-trust-link" data-lang-link>Trust Bureau</a></span>
   </footer>
 </main>
 
@@ -567,48 +570,352 @@
   ];
   var I18N = {
     en: {
+      navHome: "Home",
+      navHub: "Hub",
+      navWelcome: "Welcome",
+      navTrust: "Trust",
+      navAppreciation: "Appreciation",
+      navSupport: "Support",
+      navFaq: "FAQ",
+      bcHome: "Home",
+      bcHub: "TandaBill Hub",
       bc: "Welcome Concierge",
+      topApp: "Open Mini App",
       titleBoth: "Welcome to TandaBill & TandaHBS Trust",
       titleBill: "Split Group Bills Safely on TandaBill",
       titleTrust: "Check Any Peer on TandaHBS Trust",
       invitedSuffix: "invited you",
       eyebrowDefault: "Two Open Front Doors · World Chain 480",
+      heroLede: "Split shared bills in an isolated per-bill contract with 0.00 USDC protocol fee, direct claimSettlement() payouts, and 72-hour penalty-free refundExpired() self-rescue. Or inspect any peer across 6 chains before connecting your wallet.",
+      heroWaCta: "Open Personalized Welcome in World App",
+      heroTryCta: "Walk 60s Interactive Guide",
+      door1Title: "Door 1 · TandaBill Group Split Studio",
+      door1Badge: "$0.00 Fee · 72h Self-Rescue",
+      door1Copy: "Adjust the group bill amount and participant slider below to check fair per-person shares and TandaHBS comfort fit before locking a single cent.",
+      presetPractice: "0.02 Practice · 2",
+      presetDinner: "24.00 Dinner · 3",
+      presetCircle: "120.00 Circle · 4",
+      presetTrip: "450.00 House · 5",
+      lblAmount: "Total group bill (USDC)",
+      lblSeats: "People splitting",
+      amtErr: "Enter an amount between 0.01 and 15,000 USDC.",
+      kpiEachLbl: "Each pays",
+      kpiFeeLbl: "Protocol fee",
+      kpiBandLbl: "Human Band fit",
+      fitGuestTitle: "Guest B1 Ready · Zero World ID Needed",
+      fitGuestDetail: "Fits Guest / BiStander (25 USDC cap) and Verified Human B1 (50 USDC cap) starter limits equally.",
+      fitMidTitlePrefix: "Guest Ceiling Friendly (<= 500 USDC) · Human ",
+      fitMidDetail: "Guest friends join up to 500 USDC (B4+); Verified Humans unlock this band cleanly.",
+      fitHighTitlePrefix: "Verified Human ",
+      fitHighTitleSuffix: " Circle (<= 15,000 USDC)",
+      fitHighDetail: "Unverified Guest seats cap calmly at 500 USDC per bill; verify World ID for larger splits.",
+      launchPractice: "Start 0.02 USDC Practice Split",
+      launchCustomPrefix: "Start ",
+      launchCustomSuffix: " USDC Split in App",
+      escrowSummary: "Escrow Invariants (claimSettlement() · refundExpired())",
+      escrowBody: "Every split deploys an isolated per-bill escrow contract on World Chain (480) with 5-minute Permit2 exact approvals, 1-hour safety hold, direct claimSettlement() withdrawals, and permissionless refundExpired() after 72 hours with zero TandaHBS penalty.",
+      door2Title: "Door 2 · TandaHBS 6-Chain Standing Check",
+      door2Badge: "Zero-Wallet Lookup",
+      door2Copy: "Inspect any World @username or 42-char 0x address across 6 EVM chains before sharing an escrow tab. Fresh wallets always begin equally at Band 1 (reset advantage is 0).",
+      samplesLbl: "Quick samples:",
+      sampleWallet: "Settled Proof Wallet",
+      lblTrustQuery: "World @username or 0x wallet",
+      trustSubmit: "Check Standing",
+      trustErr: "Enter a valid World @username or 42-char 0x address.",
+      trFullLink: "Open Full Trust Bureau",
+      trustStarterFallback: "Starter cold-start band: 50 USDC Human / 25 USDC Guest with identical Chain-480 escrow safety.",
+      trustOfflineFallback: "Offline preview: fresh identities start fairly at B1 (50 USDC Human / 25 USDC Guest; reset advantage = 0).",
+      lifecycleH: "Unique-User 6-Stage Personal Companion",
+      lifecycleBadge: "Privacy-Clean · Calm Pacing",
+      lifecycleCopy: "Explore every stage your personal concierge guides without spam, countdown FOMO, or judgment. Use Left/Right arrows or click a stage tab.",
+      tabs: ["1 · Welcome", "2 · Practice", "3 · Active Circle", "4 · Claim / Rescue", "5 · Trusted Peer", "6 · Co-Builder"],
+      panels: [
+        { h: "Stage 1 · Welcome & Zero-Commitment Discovery", p: "Invited newcomers see who invited them (@who), tour TandaBill in 60 seconds, or inspect peer standing across 6 chains before ever connecting a wallet." },
+        { h: "Stage 2 · Safe 0.02 USDC Practice Split", p: "Try a real World Chain 480 split at $0.00 (0 bps) protocol fee with 5-minute exact-amount Permit2 approval and zero penalty exit." },
+        { h: "Stage 3 · Active Circle & Calm Notifications", p: "Track seat confirmations, the 1-hour safety hold, and strictly functional World App reminders (capped at 2/day per wallet, never spam)." },
+        { h: "Stage 4 · Direct Pull Claim or 72h Self-Rescue", p: "Your concierge surfaces direct one-tap exits to pull via claimSettlement() or recover expired funds via refundExpired() with 0 TandaHBS penalty." },
+        { h: "Stage 5 · Trusted Circle Quick-Split Memory", p: "Repeat groups reuse device-local contact memory for quick prefill while keeping full one-tap device wipe sovereignty on your phone." },
+        { h: "Stage 6 · Co-Builder Advocate (\"You Said, We Shipped\")", p: "Notes pass Gate-0 + Constitutional AI Sentinel (0 immediate HBS points on submit). Merged fixes advance you to Co-Builder with public PR loop closure." }
+      ],
+      feedbackH: "We're Right Here · Invite Link & 24h Feedback Loop",
+      feedbackBadge: "Guard-4 Verified · < 24h SLA",
+      feedbackCopy: "Share your customized dual-door link or send a note directly through Gate-0 Airlock. Real builders and the FluxNimbusAi Swarm reply within 24 hours via support@fluxnimbusai.com or public PR receipts.",
+      lblInviteUrl: "Shareable Personalized Welcome URL",
+      copyBtn: "Copy Invite Link",
+      lblFbCat: "Topic",
+      lblFbHandle: "Optional @username or 0x wallet",
+      lblFbTitle: "Short summary (3 to 80 chars)",
+      lblFbSummary: "Details for Swarm review (min 20 chars)",
+      fbSubmit: "Send via Gate-0 Airlock",
+      wipeBtn: "Clear Local Memory",
+      shippedH: "You Said, We Shipped",
+      footerHelpLbl: "Direct help anytime:",
+      footerSupport: "Zero-Panic Support",
+      footerTrust: "Trust Bureau",
       people: "people",
       copyOk: "Invite link copied",
       copyErr: "Copy blocked by browser",
       cleared: "Local concierge memory cleared cleanly."
     },
     es: {
+      navHome: "Inicio",
+      navHub: "Centro",
+      navWelcome: "Bienvenida",
+      navTrust: "Confianza",
+      navAppreciation: "Reconocimiento",
+      navSupport: "Soporte",
+      navFaq: "FAQ",
+      bcHome: "Inicio",
+      bcHub: "Centro TandaBill",
       bc: "Concierge de Bienvenida",
+      topApp: "Abrir Mini App",
       titleBoth: "Bienvenido a TandaBill y TandaHBS Trust",
       titleBill: "Divide cuentas y tandas con seguridad",
       titleTrust: "Consulta el historial en TandaHBS Trust",
       invitedSuffix: "te invito",
       eyebrowDefault: "Dos puertas abiertas · World Chain 480",
+      heroLede: "Divide gastos o tandas en un contrato aislado por cuenta con tarifa de protocolo 0.00 USDC, cobro directo via claimSettlement() y autorescate refundExpired() a las 72h sin penalizacion. O revisa a cualquier par en 6 redes antes de conectar tu billetera.",
+      heroWaCta: "Abrir Bienvenida Personalizada en World App",
+      heroTryCta: "Recorrer Guia Interactiva de 60s",
+      door1Title: "Puerta 1 · Estudio de Division TandaBill",
+      door1Badge: "Tarifa $0.00 · Rescate 72h",
+      door1Copy: "Ajusta el monto total y el deslizador de participantes para calcular partes justas por persona y el ajuste TandaHBS antes de bloquear fondos.",
+      presetPractice: "0.02 Practica · 2",
+      presetDinner: "24.00 Cena · 3",
+      presetCircle: "120.00 Tanda · 4",
+      presetTrip: "450.00 Casa · 5",
+      lblAmount: "Monto total del grupo (USDC)",
+      lblSeats: "Personas en la division",
+      amtErr: "Ingresa un monto entre 0.01 y 15,000 USDC.",
+      kpiEachLbl: "Cada quien aporta",
+      kpiFeeLbl: "Tarifa de protocolo",
+      kpiBandLbl: "Ajuste Banda Humana",
+      fitGuestTitle: "Listo para Invitado B1 · Sin World ID",
+      fitGuestDetail: "Encaja igual en el tope inicial de Invitado / BiStander (25 USDC) y Humano Verificado B1 (50 USDC).",
+      fitMidTitlePrefix: "Apto para tope Invitado (<= 500 USDC) · Humano ",
+      fitMidDetail: "Amigos invitados pueden unirse hasta 500 USDC (B4+); Humanos Verificados desbloquean esta banda.",
+      fitHighTitlePrefix: "Circulo Humano Verificado ",
+      fitHighTitleSuffix: " (<= 15,000 USDC)",
+      fitHighDetail: "Los asientos de Invitado no verificado mantienen un limite calmo de 500 USDC por cuenta; verifica World ID para montos mayores.",
+      launchPractice: "Iniciar Practica de 0.02 USDC",
+      launchCustomPrefix: "Iniciar division de ",
+      launchCustomSuffix: " USDC en la App",
+      escrowSummary: "Reglas del Escrow (claimSettlement() · refundExpired())",
+      escrowBody: "Cada division despliega un contrato escrow aislado en World Chain (480) con aprobacion exacta Permit2 a 5 minutos, retencion de seguridad de 1 hora, retiro directo via claimSettlement() y autorescate refundExpired() a las 72h con cero penalizacion TandaHBS.",
+      door2Title: "Puerta 2 · Consulta de Historial en 6 Redes TandaHBS",
+      door2Badge: "Consulta sin Billetera",
+      door2Copy: "Revisa cualquier @usuario de World o direccion 0x de 42 caracteres en 6 redes EVM antes de compartir cuenta. Toda billetera nueva inicia igual en Banda 1 (ventaja de reinicio igual a 0).",
+      samplesLbl: "Ejemplos rapidos:",
+      sampleWallet: "Billetera con Prueba",
+      lblTrustQuery: "@usuario de World o billetera 0x",
+      trustSubmit: "Consultar Historial",
+      trustErr: "Ingresa un @usuario valido o una direccion 0x de 42 caracteres.",
+      trFullLink: "Abrir Buro de Confianza Completo",
+      trustStarterFallback: "Banda inicial justa: 50 USDC Humano / 25 USDC Invitado con la misma seguridad en Chain-480.",
+      trustOfflineFallback: "Vista sin red: identidades nuevas inician en B1 (50 USDC Humano / 25 USDC Invitado; ventaja de reinicio = 0).",
+      lifecycleH: "Acompanante Personal de 6 Etapas por Usuario Unico",
+      lifecycleBadge: "Privacidad Limpia · Ritmo Calmo",
+      lifecycleCopy: "Explora cada etapa que tu concierge acompana sin spam, cuentas regresivas ni juicios. Usa flechas izquierda/derecha o elige una pestana.",
+      tabs: ["1 · Bienvenida", "2 · Practica", "3 · Tanda Activa", "4 · Cobro / Rescate", "5 · Circulo Fiel", "6 · Co-Creador"],
+      panels: [
+        { h: "Etapa 1 · Bienvenida y Descubrimiento Sin Compromiso", p: "Quienes llegan por invitacion ven quien los invito (@who), recorren TandaBill en 60 segundos o revisan pares en 6 redes antes de conectar billetera." },
+        { h: "Etapa 2 · Practica Segura de 0.02 USDC", p: "Prueba una division real en World Chain 480 con tarifa $0.00 (0 bps), aprobacion exacta Permit2 por 5 minutos y salida sin penalizacion." },
+        { h: "Etapa 3 · Tanda Activa y Avisos Calmados", p: "Sigue confirmaciones de asientos, la retencion de 1 hora y recordatorios estrictamente funcionales en World App (maximo 2 al dia por billetera)." },
+        { h: "Etapa 4 · Retiro Directo o Autorescate a 72h", p: "Tu concierge muestra salidas directas en un toque para cobrar via claimSettlement() o recuperar fondos vencidos via refundExpired() sin penalizacion." },
+        { h: "Etapa 5 · Memoria Local para Circulos Confiables", p: "Los grupos frecuentes reutilizan memoria local del dispositivo para rellenado rapido con control total para borrarla en un toque." },
+        { h: "Etapa 6 · Co-Creador (\"Tu lo dijiste, lo publicamos\")", p: "Tus notas pasan por Gate-0 y Constitutional AI Sentinel (0 puntos HBS inmediatos al enviar). Al publicarse la mejora avanzas a Co-Creador con enlace de PR." }
+      ],
+      feedbackH: "Estamos Aqui · Enlace de Invitacion y Respuesta en 24h",
+      feedbackBadge: "Verificado Guard-4 · SLA < 24h",
+      feedbackCopy: "Comparte tu enlace dual personalizado o envia una nota por Gate-0 Airlock. Constructores reales y el Swarm FluxNimbusAi responden en menos de 24h via support@fluxnimbusai.com o recibos de PR.",
+      lblInviteUrl: "Enlace de Bienvenida Personalizado",
+      copyBtn: "Copiar Enlace",
+      lblFbCat: "Tema",
+      lblFbHandle: "@usuario o direccion 0x opcional",
+      lblFbTitle: "Resumen breve (3 a 80 caracteres)",
+      lblFbSummary: "Detalles para revision del Swarm (minimo 20 caracteres)",
+      fbSubmit: "Enviar por Gate-0 Airlock",
+      wipeBtn: "Borrar Memoria Local",
+      shippedH: "Tu lo Dijiste, lo Publicamos",
+      footerHelpLbl: "Ayuda directa en cualquier momento:",
+      footerSupport: "Soporte Sin Panico",
+      footerTrust: "Buro de Confianza",
       people: "personas",
       copyOk: "Enlace copiado",
       copyErr: "Copia bloqueada",
       cleared: "Memoria local borrada correctamente."
     },
     pt: {
+      navHome: "Inicio",
+      navHub: "Central",
+      navWelcome: "Boas-vindas",
+      navTrust: "Confianca",
+      navAppreciation: "Reconhecimento",
+      navSupport: "Suporte",
+      navFaq: "FAQ",
+      bcHome: "Inicio",
+      bcHub: "Central TandaBill",
       bc: "Concierge de Boas-vindas",
+      topApp: "Abrir Mini App",
       titleBoth: "Boas-vindas ao TandaBill e TandaHBS Trust",
       titleBill: "Divida vaquinhas com seguranca",
       titleTrust: "Consulte qualquer par no TandaHBS Trust",
       invitedSuffix: "convidou voce",
       eyebrowDefault: "Duas portas abertas · World Chain 480",
+      heroLede: "Divida despesas ou vaquinhas em contrato isolado por conta com taxa de protocolo 0.00 USDC, saque direto via claimSettlement() e autoresgate refundExpired() em 72h sem penalidade. Ou consulte qualquer par em 6 redes antes de conectar sua carteira.",
+      heroWaCta: "Abrir Boas-vindas Personalizadas no World App",
+      heroTryCta: "Fazer Guia Interativo de 60s",
+      door1Title: "Porta 1 · Estudio de Divisao TandaBill",
+      door1Badge: "Taxa $0.00 · Resgate 72h",
+      door1Copy: "Ajuste o valor total e o controle de participantes abaixo para conferir partes justas por pessoa e o ajuste TandaHBS antes de travar fundos.",
+      presetPractice: "0.02 Pratica · 2",
+      presetDinner: "24.00 Jantar · 3",
+      presetCircle: "120.00 Vaquinha · 4",
+      presetTrip: "450.00 Casa · 5",
+      lblAmount: "Valor total do grupo (USDC)",
+      lblSeats: "Pessoas dividindo",
+      amtErr: "Informe um valor entre 0.01 e 15,000 USDC.",
+      kpiEachLbl: "Cada um paga",
+      kpiFeeLbl: "Taxa de protocolo",
+      kpiBandLbl: "Faixa Humana",
+      fitGuestTitle: "Pronto para Convidado B1 · Sem World ID",
+      fitGuestDetail: "Atende igualmente o limite inicial Convidado / BiStander (25 USDC) e Humano Verificado B1 (50 USDC).",
+      fitMidTitlePrefix: "Compativel com Convidado (<= 500 USDC) · Humano ",
+      fitMidDetail: "Amigos convidados participam ate 500 USDC (B4+); Humanos Verificados liberam esta faixa normalmente.",
+      fitHighTitlePrefix: "Circulo Humano Verificado ",
+      fitHighTitleSuffix: " (<= 15,000 USDC)",
+      fitHighDetail: "Vagas de Convidado sem verificacao permanecem em 500 USDC por conta; verifique o World ID para divisoes maiores.",
+      launchPractice: "Iniciar Pratica de 0.02 USDC",
+      launchCustomPrefix: "Iniciar divisao de ",
+      launchCustomSuffix: " USDC no App",
+      escrowSummary: "Regras do Escrow (claimSettlement() · refundExpired())",
+      escrowBody: "Cada divisao cria um contrato escrow isolado na World Chain (480) com aprovacao exata Permit2 por 5 minutos, retencao de seguranca de 1 hora, saque direto via claimSettlement() e autoresgate refundExpired() apos 72h sem penalidade TandaHBS.",
+      door2Title: "Porta 2 · Consulta em 6 Redes TandaHBS Trust",
+      door2Badge: "Consulta sem Carteira",
+      door2Copy: "Consulte qualquer @usuario World ou endereco 0x de 42 caracteres em 6 redes EVM antes de dividir uma conta. Carteiras novas sempre comecam na Faixa 1 (vantagem de reinicio igual a 0).",
+      samplesLbl: "Exemplos rapidos:",
+      sampleWallet: "Carteira com Prova",
+      lblTrustQuery: "@usuario World ou carteira 0x",
+      trustSubmit: "Consultar Historico",
+      trustErr: "Informe um @usuario valido ou um endereco 0x de 42 caracteres.",
+      trFullLink: "Abrir Buro de Confianca Completo",
+      trustStarterFallback: "Faixa inicial justa: 50 USDC Humano / 25 USDC Convidado com a mesma protecao na Chain-480.",
+      trustOfflineFallback: "Modo offline: identidades novas comecam igualmente em B1 (50 USDC Humano / 25 USDC Convidado; vantagem de reinicio = 0).",
+      lifecycleH: "Acompanhante Pessoal em 6 Etapas por Usuario Unico",
+      lifecycleBadge: "Privacidade Limpa · Ritmo Calmo",
+      lifecycleCopy: "Explore cada etapa guiada pelo seu concierge sem spam, contagem regressiva ou julgamento. Use setas esquerda/direita ou clique em uma aba.",
+      tabs: ["1 · Boas-vindas", "2 · Pratica", "3 · Grupo Ativo", "4 · Saque / Resgate", "5 · Grupo Fiel", "6 · Co-Criador"],
+      panels: [
+        { h: "Etapa 1 · Boas-vindas e Descoberta Sem Compromisso", p: "Convidados veem quem convidou (@who), conhecem o TandaBill em 60 segundos ou consultam pares em 6 redes antes de conectar carteira." },
+        { h: "Etapa 2 · Pratica Segura de 0.02 USDC", p: "Teste uma divisao real na World Chain 480 com taxa $0.00 (0 bps), aprovacao exata Permit2 de 5 minutos e saida sem penalidade." },
+        { h: "Etapa 3 · Circulo Ativo e Avisos Calmos", p: "Acompanhe confirmacoes de vagas, a retencao de 1 hora e lembretes estritamente funcionais no World App (maximo 2/dia por carteira)." },
+        { h: "Etapa 4 · Saque Direto ou Autoresgate em 72h", p: "Seu concierge destaca saidas diretas em um toque para sacar via claimSettlement() ou recuperar valores expirados via refundExpired() sem penalidade." },
+        { h: "Etapa 5 · Memoria Local para Grupos Confiaveis", p: "Grupos recorrentes reutilizam memoria local do aparelho para preencher rapido com controle em um toque para limpar tudo." },
+        { h: "Etapa 6 · Co-Criador (\"Voce pediu, nos lancamos\")", p: "Notas passam pelo Gate-0 + Constitutional AI Sentinel (0 pontos HBS imediatos ao enviar). Correcoes lancadas levam voce a Co-Criador com link de PR." }
+      ],
+      feedbackH: "Estamos Aqui · Link de Convite e Resposta em 24h",
+      feedbackBadge: "Verificado Guard-4 · SLA < 24h",
+      feedbackCopy: "Compartilhe seu link duplo personalizado ou envie uma nota pelo Gate-0 Airlock. Construtores reais e o Swarm FluxNimbusAi respondem em ate 24h via support@fluxnimbusai.com ou recibos de PR.",
+      lblInviteUrl: "Link de Boas-vindas Personalizado",
+      copyBtn: "Copiar Link",
+      lblFbCat: "Assunto",
+      lblFbHandle: "@usuario ou carteira 0x opcional",
+      lblFbTitle: "Resumo curto (3 a 80 caracteres)",
+      lblFbSummary: "Detalhes para revisao do Swarm (min 20 caracteres)",
+      fbSubmit: "Enviar pelo Gate-0 Airlock",
+      wipeBtn: "Limpar Memoria Local",
+      shippedH: "Voce Pediu, Nos Lancamos",
+      footerHelpLbl: "Ajuda direta a qualquer hora:",
+      footerSupport: "Suporte Sem Panico",
+      footerTrust: "Buro de Confianca",
       people: "pessoas",
       copyOk: "Link copiado",
       copyErr: "Copia bloqueada",
       cleared: "Memoria local limpa com sucesso."
     },
     id: {
+      navHome: "Beranda",
+      navHub: "Pusat",
+      navWelcome: "Selamat Datang",
+      navTrust: "Kepercayaan",
+      navAppreciation: "Apresiasi",
+      navSupport: "Bantuan",
+      navFaq: "FAQ",
+      bcHome: "Beranda",
+      bcHub: "Pusat TandaBill",
       bc: "Concierge Selamat Datang",
+      topApp: "Buka Mini App",
       titleBoth: "Selamat Datang di TandaBill & TandaHBS Trust",
       titleBill: "Patungan Aman di Kontrak TandaBill",
       titleTrust: "Periksa Rekan di TandaHBS Trust",
       invitedSuffix: "mengundang Anda",
       eyebrowDefault: "Dua Pintu Terbuka · World Chain 480",
+      heroLede: "Patungan atau arisan di kontrak escrow terpisah per tagihan dengan biaya protokol 0.00 USDC, penarikan langsung claimSettlement(), dan pemulihan mandiri refundExpired() 72 jam tanpa penalti. Atau cek rekan di 6 jaringan sebelum menghubungkan dompet.",
+      heroWaCta: "Buka Undangan Pribadi di World App",
+      heroTryCta: "Ikuti Panduan Interaktif 60 Detik",
+      door1Title: "Pintu 1 · Studio Simulasi Patungan TandaBill",
+      door1Badge: "Biaya $0.00 · Pulih 72 Jam",
+      door1Copy: "Atur jumlah tagihan dan penggeser peserta di bawah ini untuk melihat porsi adil per orang serta kecocokan batas TandaHBS sebelum mengunci dana.",
+      presetPractice: "0.02 Latihan · 2",
+      presetDinner: "24.00 Makan · 3",
+      presetCircle: "120.00 Arisan · 4",
+      presetTrip: "450.00 Rumah · 5",
+      lblAmount: "Total tagihan grup (USDC)",
+      lblSeats: "Jumlah peserta",
+      amtErr: "Masukkan nominal antara 0.01 dan 15,000 USDC.",
+      kpiEachLbl: "Per peserta",
+      kpiFeeLbl: "Biaya protokol",
+      kpiBandLbl: "Tingkat Manusia",
+      fitGuestTitle: "Siap untuk Tamu B1 · Tanpa World ID",
+      fitGuestDetail: "Cocok untuk batas awal Tamu / BiStander (25 USDC) maupun Manusia Terverifikasi B1 (50 USDC) secara setara.",
+      fitMidTitlePrefix: "Ramah Batas Tamu (<= 500 USDC) · Manusia ",
+      fitMidDetail: "Teman Tamu dapat ikut hingga 500 USDC (B4+); Manusia Terverifikasi membuka tingkat ini secara wajar.",
+      fitHighTitlePrefix: "Lingkar Manusia Terverifikasi ",
+      fitHighTitleSuffix: " (<= 15,000 USDC)",
+      fitHighDetail: "Kursi Tamu tanpa verifikasi dibatasi tenang di 500 USDC per tagihan; verifikasi World ID untuk patungan lebih besar.",
+      launchPractice: "Mulai Patungan Latihan 0.02 USDC",
+      launchCustomPrefix: "Mulai Patungan ",
+      launchCustomSuffix: " USDC di Aplikasi",
+      escrowSummary: "Aturan Escrow (claimSettlement() · refundExpired())",
+      escrowBody: "Setiap patungan memakai kontrak escrow terpisah di World Chain (480) dengan izin Permit2 jumlah tepat 5 menit, jeda keamanan 1 jam, penarikan langsung claimSettlement(), dan pemulihan mandiri refundExpired() setelah 72 jam tanpa penalti TandaHBS.",
+      door2Title: "Pintu 2 · Cek Reputasi 6 Jaringan TandaHBS",
+      door2Badge: "Cek Tanpa Dompet",
+      door2Copy: "Periksa @username World atau alamat 0x 42 karakter di 6 jaringan EVM sebelum patungan. Dompet baru selalu mulai adil di Tingkat 1 (keunggulan reset = 0).",
+      samplesLbl: "Contoh cepat:",
+      sampleWallet: "Dompet Bukti Lunas",
+      lblTrustQuery: "@username World atau dompet 0x",
+      trustSubmit: "Periksa Status",
+      trustErr: "Masukkan @username World yang valid atau alamat 0x 42 karakter.",
+      trFullLink: "Buka Biro Kepercayaan Lengkap",
+      trustStarterFallback: "Tingkat awal adil: 50 USDC Manusia / 25 USDC Tamu dengan keamanan escrow Chain-480 yang setara.",
+      trustOfflineFallback: "Pratinjau luring: identitas baru mulai setara di B1 (50 USDC Manusia / 25 USDC Tamu; keunggulan reset = 0).",
+      lifecycleH: "Pendamping Pribadi 6 Tahap Pengguna Unik",
+      lifecycleBadge: "Privasi Bersih · Tempo Tenang",
+      lifecycleCopy: "Jelajahi setiap tahap pendamping pribadi Anda tanpa spam, hitung mundur FOMO, atau penilaian negatif. Gunakan panah kiri/kanan atau klik tab.",
+      tabs: ["1 · Sambutan", "2 · Latihan", "3 · Lingkar Aktif", "4 · Klaim / Pulih", "5 · Rekan Dekat", "6 · Ko-Pembangun"],
+      panels: [
+        { h: "Tahap 1 · Sambutan & Eksplorasi Tanpa Komitmen", p: "Pengguna undangan melihat pengundangnya (@who), mencoba tur 60 detik, atau memeriksa rekan di 6 jaringan sebelum menghubungkan dompet." },
+        { h: "Tahap 2 · Patungan Latihan Aman 0.02 USDC", p: "Coba patungan nyata di World Chain 480 dengan biaya $0.00 (0 bps), izin tepat Permit2 5 menit, dan keluar tanpa penalti." },
+        { h: "Tahap 3 · Lingkar Aktif & Notifikasi Tenang", p: "Pantau konfirmasi kursi, jeda keamanan 1 jam, dan pengingat fungsional World App (maksimal 2/hari per dompet, tanpa spam)." },
+        { h: "Tahap 4 · Klaim Langsung atau Pemulihan 72 Jam", p: "Concierge Anda menampilkan tombol cepat untuk menarik dana via claimSettlement() atau memulihkan dana kedaluwarsa via refundExpired() tanpa penalti." },
+        { h: "Tahap 5 · Memori Lokal Lingkar Terpercaya", p: "Grup berulang memakai memori lokal perangkat untuk isi otomatis cepat dengan tombol hapus penuh kapan saja di ponsel Anda." },
+        { h: "Tahap 6 · Ko-Pembangun (\"Usulan Anda, Kami Rilis\")", p: "Catatan melewati Gate-0 + Constitutional AI Sentinel (0 poin HBS instan saat kirim). Perbaikan yang rilis menaikkan Anda ke Ko-Pembangun dengan tautan PR." }
+      ],
+      feedbackH: "Kami Siap Membantu · Tautan Undangan & Balasan 24 Jam",
+      feedbackBadge: "Terverifikasi Guard-4 · SLA < 24j",
+      feedbackCopy: "Bagikan tautan dua-pintu Anda atau kirim catatan langsung lewat Gate-0 Airlock. Tim pembangun dan Swarm FluxNimbusAi membalas dalam 24 jam via support@fluxnimbusai.com atau bukti PR publik.",
+      lblInviteUrl: "Tautan Sambutan Pribadi untuk Dibagikan",
+      copyBtn: "Salin Tautan",
+      lblFbCat: "Topik",
+      lblFbHandle: "@username atau alamat 0x (opsional)",
+      lblFbTitle: "Ringkasan singkat (3-80 karakter)",
+      lblFbSummary: "Rincian untuk tinjauan Swarm (min 20 karakter)",
+      fbSubmit: "Kirim lewat Gate-0 Airlock",
+      wipeBtn: "Hapus Memori Lokal",
+      shippedH: "Usulan Anda, Kami Rilis",
+      footerHelpLbl: "Bantuan langsung kapan saja:",
+      footerSupport: "Bantuan Tanpa Panik",
+      footerTrust: "Biro Kepercayaan",
       people: "orang",
       copyOk: "Tautan disalin",
       copyErr: "Salin diblokir",
@@ -635,12 +942,97 @@
   var launchBtn = document.getElementById("launch-split-btn");
   var inviteUrlInput = document.getElementById("invite-url");
 
+  function setTxt(id, val) {
+    var el = document.getElementById(id);
+    if (el && typeof val === "string") el.textContent = val;
+  }
+
+  function updatePresetLabels(dict) {
+    var map = {
+      practice: dict.presetPractice,
+      dinner: dict.presetDinner,
+      circle: dict.presetCircle,
+      trip: dict.presetTrip
+    };
+    var btns = document.querySelectorAll("[data-preset]");
+    for (var i = 0; i < btns.length; i++) {
+      var k = btns[i].getAttribute("data-preset");
+      var base = map[k];
+      if (!base) continue;
+      btns[i].textContent = btns[i].getAttribute("aria-pressed") === "true" ? "✓ " + base : base;
+    }
+  }
+
   function updateLinks() {
     var dict = I18N[lang];
     document.documentElement.lang = lang;
-    document.getElementById("bc-current").textContent = dict.bc;
-    document.getElementById("hero-eyebrow").textContent = who ? "@" + who + " " + dict.invitedSuffix : dict.eyebrowDefault;
-    document.getElementById("hero-title").textContent = door === "trust" ? dict.titleTrust : door === "tandabill" ? dict.titleBill : dict.titleBoth;
+
+    setTxt("nav-home", dict.navHome);
+    setTxt("nav-hub", dict.navHub);
+    setTxt("nav-welcome", dict.navWelcome);
+    setTxt("nav-trust", dict.navTrust);
+    setTxt("nav-appreciation", dict.navAppreciation);
+    setTxt("nav-support", dict.navSupport);
+    setTxt("nav-faq", dict.navFaq);
+    setTxt("bc-home", dict.bcHome);
+    setTxt("bc-hub", dict.bcHub);
+    setTxt("bc-current", dict.bc);
+    setTxt("top-app-link", dict.topApp);
+
+    setTxt("hero-eyebrow", who ? "@" + who + " " + dict.invitedSuffix : dict.eyebrowDefault);
+    setTxt("hero-title", door === "trust" ? dict.titleTrust : door === "tandabill" ? dict.titleBill : dict.titleBoth);
+    setTxt("hero-lede", dict.heroLede);
+    setTxt("hero-wa-cta", dict.heroWaCta);
+    setTxt("hero-try-cta", dict.heroTryCta);
+
+    setTxt("door1-title", dict.door1Title);
+    setTxt("door1-badge", dict.door1Badge);
+    setTxt("door1-copy", dict.door1Copy);
+    setTxt("lbl-amount", dict.lblAmount);
+    setTxt("lbl-seats", dict.lblSeats);
+    setTxt("amt-err", dict.amtErr);
+    setTxt("kpi-each-lbl", dict.kpiEachLbl);
+    setTxt("kpi-fee-lbl", dict.kpiFeeLbl);
+    setTxt("kpi-band-lbl", dict.kpiBandLbl);
+    setTxt("escrow-summary-lbl", dict.escrowSummary);
+    setTxt("escrow-details-body", dict.escrowBody);
+    updatePresetLabels(dict);
+
+    setTxt("door2-title", dict.door2Title);
+    setTxt("door2-badge", dict.door2Badge);
+    setTxt("door2-copy", dict.door2Copy);
+    setTxt("samples-lbl", dict.samplesLbl);
+    var sampleWalletBtn = document.querySelector('[data-sample="0xc0901cfd785c31dcb7c4f93620f46ead11910222"]');
+    if (sampleWalletBtn) sampleWalletBtn.textContent = dict.sampleWallet;
+    setTxt("lbl-trust-query", dict.lblTrustQuery);
+    setTxt("trust-submit", dict.trustSubmit);
+    setTxt("trust-err", dict.trustErr);
+    setTxt("tr-full-link", dict.trFullLink);
+
+    setTxt("lifecycle-h", dict.lifecycleH);
+    setTxt("lifecycle-badge", dict.lifecycleBadge);
+    setTxt("lifecycle-copy", dict.lifecycleCopy);
+    for (var s = 0; s < 6; s++) {
+      setTxt("tab-s" + (s + 1), dict.tabs[s]);
+      setTxt("s" + (s + 1) + "-h", dict.panels[s].h);
+      setTxt("s" + (s + 1) + "-p", dict.panels[s].p);
+    }
+
+    setTxt("feedback-h", dict.feedbackH);
+    setTxt("feedback-badge", dict.feedbackBadge);
+    setTxt("feedback-copy", dict.feedbackCopy);
+    setTxt("lbl-invite-url", dict.lblInviteUrl);
+    setTxt("copy-invite-btn", dict.copyBtn);
+    setTxt("lbl-fb-cat", dict.lblFbCat);
+    setTxt("lbl-fb-handle", dict.lblFbHandle);
+    setTxt("lbl-fb-title", dict.lblFbTitle);
+    setTxt("lbl-fb-summary", dict.lblFbSummary);
+    setTxt("fb-submit", dict.fbSubmit);
+    setTxt("wipe-local-btn", dict.wipeBtn);
+    setTxt("shipped-h", dict.shippedH);
+    setTxt("footer-help-lbl", dict.footerHelpLbl);
+    setTxt("footer-support-link", dict.footerSupport);
+    setTxt("footer-trust-link", dict.footerTrust);
 
     var wParams = new URLSearchParams();
     wParams.set("door", door);
@@ -670,10 +1062,11 @@
   }
 
   function updateRehearsal() {
+    var dict = I18N[lang];
     var seats = Math.max(2, Math.min(8, Number(seatRange.value) || 2));
     var pct = ((seats - 2) / 6) * 100;
     seatRange.style.setProperty("--slider-progress", pct + "%");
-    seatRange.setAttribute("aria-valuetext", seats + " " + I18N[lang].people);
+    seatRange.setAttribute("aria-valuetext", seats + " " + dict.people);
     seatVal.textContent = String(seats);
 
     var num = Number(String(amtInput.value || "").replace(/[^0-9.]/g, ""));
@@ -684,6 +1077,9 @@
     if (!valid) {
       kpiEach.textContent = "0.01 USDC";
       kpiBand.textContent = "B1";
+      fitTitle.textContent = dict.fitGuestTitle;
+      fitDetail.textContent = dict.fitGuestDetail;
+      launchBtn.textContent = dict.launchPractice;
       return;
     }
 
@@ -692,18 +1088,18 @@
     var perSeat = (Math.floor(cents / seats) / 100).toFixed(2);
     kpiEach.textContent = perSeat + " USDC";
 
-    var band = totalFmt <= 50 ? "B1" : num <= 250 ? "B2" : num <= 1500 ? "B3" : num <= 5000 ? "B4" : "B5";
+    var band = num <= 50 ? "B1" : num <= 250 ? "B2" : num <= 1500 ? "B3" : num <= 5000 ? "B4" : "B5";
     kpiBand.textContent = band;
 
     if (num <= 25) {
-      fitTitle.textContent = "Guest B1 Ready · Zero World ID Needed";
-      fitDetail.textContent = "Fits Guest / BiStander (25 USDC) and Verified Human B1 (50 USDC) starter bounds equally.";
+      fitTitle.textContent = dict.fitGuestTitle;
+      fitDetail.textContent = dict.fitGuestDetail;
     } else if (num <= 500) {
-      fitTitle.textContent = "Guest Ceiling Friendly (<= 500 USDC) · Human " + band;
-      fitDetail.textContent = "Guest friends join up to 500 USDC (B4+); Verified Humans unlock " + band + " limits.";
+      fitTitle.textContent = dict.fitMidTitlePrefix + band;
+      fitDetail.textContent = dict.fitMidDetail;
     } else {
-      fitTitle.textContent = "Verified Human " + band + " Circle (<= 15,000 USDC)";
-      fitDetail.textContent = "Unverified Guest seats cap calmly at 500 USDC per bill; verify World ID for larger splits.";
+      fitTitle.textContent = dict.fitHighTitlePrefix + band + dict.fitHighTitleSuffix;
+      fitDetail.textContent = dict.fitHighDetail;
     }
 
     var prefillWho = who ? "&to=" + encodeURIComponent("@" + who) : "";
@@ -711,14 +1107,19 @@
       ? "https://app.tandabill.world/create?preset=micro" + prefillWho
       : "https://app.tandabill.world/create?amount=" + encodeURIComponent(totalFmt) + prefillWho;
     launchBtn.textContent = totalFmt === "0.02"
-      ? "Start 0.02 USDC Practice Split"
-      : "Start " + totalFmt + " USDC Split in App";
+      ? dict.launchPractice
+      : dict.launchCustomPrefix + totalFmt + dict.launchCustomSuffix;
   }
 
   var langButtons = document.querySelectorAll(".lang-btn");
   for (var lb = 0; lb < langButtons.length; lb++) {
     langButtons[lb].addEventListener("click", function (ev) {
       lang = ev.currentTarget.getAttribute("data-lang") || "en";
+      try {
+        var u = new URL(window.location.href);
+        u.searchParams.set("lang", lang);
+        window.history.replaceState(null, "", u.pathname + u.search + u.hash);
+      } catch (e) {}
       updateLinks();
       updateRehearsal();
     });
@@ -735,16 +1136,19 @@
       for (var k = 0; k < presetButtons.length; k++) {
         presetButtons[k].setAttribute("aria-pressed", presetButtons[k] === ev.currentTarget ? "true" : "false");
       }
+      updatePresetLabels(I18N[lang]);
       updateRehearsal();
     });
   }
 
   amtInput.addEventListener("input", function () {
     for (var k = 0; k < presetButtons.length; k++) presetButtons[k].setAttribute("aria-pressed", "false");
+    updatePresetLabels(I18N[lang]);
     updateRehearsal();
   });
   seatRange.addEventListener("input", function () {
     for (var k = 0; k < presetButtons.length; k++) presetButtons[k].setAttribute("aria-pressed", "false");
+    updatePresetLabels(I18N[lang]);
     updateRehearsal();
   });
 
@@ -813,14 +1217,14 @@
           showStandingResult(
             q,
             String(data.band.id || "B1"),
-            (data.band.label ? data.band.label + " · " : "") + "Human cap " + (data.band.humanCapUsdc || 50) + " USDC · Guest cap " + (data.band.guestCapUsdc || 25) + " USDC"
+            (data.band.label ? data.band.label + " · " : "") + "Human " + (data.band.humanCapUsdc || 50) + " USDC · Guest " + (data.band.guestCapUsdc || 25) + " USDC"
           );
           return;
         }
-        showStandingResult(q, "B1", "Starter cold-start band: 50 USDC Human / 25 USDC Guest with identical Chain-480 escrow safety.");
+        showStandingResult(q, "B1", I18N[lang].trustStarterFallback);
       })
       .catch(function () {
-        showStandingResult(q, "B1", "Offline sandbox preview: fresh identities start fairly at B1 (50 USDC Human / 25 USDC Guest; reset advantage = 0).");
+        showStandingResult(q, "B1", I18N[lang].trustOfflineFallback);
       });
   });
 
@@ -951,7 +1355,7 @@
           document.getElementById("fb-summary").value = "";
           return;
         }
-        fbStatus.textContent = (res.data && res.data.error) || "Unable to submit right now — email support@fluxnimbusai.com.";
+        fbStatus.textContent = (res.data && res.data.error) || "Unable to submit right now. Email support@fluxnimbusai.com.";
       })
       .catch(function () {
         var offlineId = "FB-LOCAL-" + Date.now().toString(36).toUpperCase();

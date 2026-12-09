@@ -2,6 +2,27 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 84,
+   "title": "fix(security): Gate-0 contributions durable KV backing (F1)",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/84",
+   "mergedAt": "2026-12-09T16:17:14Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 355,
+   "title": "feat(ux): upgrade /welcome 1-tap trust check, printable QR kit, closed-receipt invites & 390px polish",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/355",
+   "mergedAt": "2026-12-09T16:12:41Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 352,
+   "title": "feat(vpgu): upgrade app.tandabill.world agent discovery, SKILL.md & Co-Builder ethos",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/352",
+   "mergedAt": "2026-12-09T15:59:29Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 82,
    "title": "fix(vpgvd): 44px subnav wrap & WCAG 2.5.3 copy labels on invite and welcome",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/82",
@@ -62,28 +83,7 @@
    "title": "fix(vpgvd): prevent 390px Spanish/PT/ID tab overlap on /tandabill/rewards/",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/80",
    "mergedAt": "2026-12-09T13:24:06Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 60,
-   "title": "[Docs] Add root /favicon.ico PNG-in-ICO icon to eliminate 404",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/60",
-   "mergedAt": "2026-12-09T13:24:03Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 340,
-   "title": "feat(hbs+river): add $TANDA River Utility Passport, What-If planner & EntryPoint v0.6 AA parity",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/340",
-   "mergedAt": "2026-12-09T13:00:46Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 349,
-   "title": "feat(trust): add /trust 3-tab Historic Dossier, /api/trust-circle & EIP-712 Verifier Studio",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/349",
-   "mergedAt": "2026-12-09T13:00:08Z"
   }
  ],
- "generatedAt": "2026-12-09T15:49:06.401828+00:00"
+ "generatedAt": "2026-12-09T16:17:23.238562+00:00"
 }

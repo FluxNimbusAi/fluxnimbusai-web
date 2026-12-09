@@ -99,7 +99,7 @@ export function auditBundle({ fluxFiles, tandabillWebsiteFiles = null, tandaMini
     check(hubHtml.includes(link), `fluxnimbusai-web/tandabill/index.html: missing door/subpage link ${link}`);
   }
 
-  for (const sub of ["tandabill/trust/index.html", "tandabill/rewards/index.html", "tandabill/faq/index.html", "tandabill/support/index.html"]) {
+    for (const sub of ["tandabill/trust/index.html", "tandabill/rewards/index.html", "tandabill/faq/index.html", "tandabill/support/index.html"]) {
     const html = fluxFiles[sub] || "";
     check(html.includes("favicon.svg"), `${sub}: missing favicon.svg`);
     check(hasHiddenImportantCss(html), `${sub}: missing [hidden]{display:none!important}`);
@@ -109,6 +109,11 @@ export function auditBundle({ fluxFiles, tandabillWebsiteFiles = null, tandaMini
     check(/href="(?:\/tandabill\/|\.\.\/)/.test(html), `${sub}: missing return link to TandaBill Hub`);
   }
   check((fluxFiles["tandabill/faq/index.html"] || "").includes("TandaBill Hub"), "tandabill/faq/index.html: missing standardized TandaBill Hub back label");
+  const trustHtml = fluxFiles["tandabill/trust/index.html"] || "";
+  check(/\.lang-btn\s*\{[^}]*min-height:\s*44px/i.test(trustHtml), "tandabill/trust/index.html: .lang-btn must enforce >=44px tap height");
+  check(/\.chip-links\s+a\s*\{[^}]*min-height:\s*44px/i.test(trustHtml), "tandabill/trust/index.html: .chip-links a must enforce >=44px tap height");
+  check(/footer\s+a\s*\{[^}]*min-height:\s*44px/i.test(trustHtml), "tandabill/trust/index.html: footer a must enforce >=44px tap height");
+  check(!/Open \$TANDA Rewards[^<]*min-height:\s*36px/i.test(trustHtml), "tandabill/trust/index.html: Open $TANDA Rewards CTA must not clamp below 44px");
 
   const buildHtml = fluxFiles["tandabuild/index.html"] || "";
   const buildCss = fluxFiles["tandabuild/styles.css"] || "";
@@ -162,7 +167,7 @@ export function auditBundle({ fluxFiles, tandabillWebsiteFiles = null, tandaMini
     check(/--background:\s*#090B10;/i.test(gcss), "tanda-miniapp/globals.css: missing --background: #090B10");
     const unlayeredCss = stripBaseLayer(gcss);
     check(/button\[data-cta\]\s*\{[\s\S]*?var\(--color-rose-500\)/m.test(unlayeredCss), "tanda-miniapp/globals.css: missing unlayered button[data-cta]");
-    check(/a\[data-cta\]\s*\{[\s\S]*?color:\s*var\(--background\)/m.test(unlayeredCss), "tanda-miniapp/globals.css: missing unlayered a[data-cta] with var(--background)");
+    check(/a\[data-cta\](?:,\s*a\.bg-rose-500)?\s*\{[\s\S]*?color:\s*var\(--background\)/m.test(unlayeredCss), "tanda-miniapp/globals.css: missing unlayered a[data-cta] with var(--background)");
     check(/a\[data-btn-tone="sky"\]\s*\{[\s\S]*?color:\s*var\(--background\)/m.test(unlayeredCss), "tanda-miniapp/globals.css: missing unlayered a[data-btn-tone=\"sky\"]");
 
     for (const ctaFile of [
@@ -191,11 +196,11 @@ export function auditBundle({ fluxFiles, tandabillWebsiteFiles = null, tandaMini
     const cue2 = homeTsx.indexOf('data-testid="home-trust-cue"');
     const cue3 = homeTsx.indexOf('data-testid="home-scroll-cue"');
     check(cue1 > -1 && cue2 > cue1 && cue3 > cue2, "tanda-miniapp/src/app/page.tsx: guided cues must appear in 1 -> 2 -> 3 order");
-    const sec1 = homeTsx.indexOf("<AdventureJourney");
-    const sec2 = homeTsx.indexOf("<WalletTrustShowcase");
+    const sec1 = homeTsx.search(/<(?:AdventureJourney|AdventureHomeTeaser)\b/);
+    const sec2 = homeTsx.search(/<(?:WalletTrustShowcase|LazyWalletTrustShowcase)\b/);
     const sec3 = homeTsx.indexOf("<HowItWorks />");
-    check(sec1 > -1 && sec2 > sec1 && sec3 > sec2, "tanda-miniapp/src/app/page.tsx: mounted sections must follow 1 (AdventureJourney) -> 2 (WalletTrustShowcase) -> 3 (HowItWorks) order");
-    check(/<WalletTrustShowcase[\s\S]*compactOnHome/.test(homeTsx), "tanda-miniapp/src/app/page.tsx: WalletTrustShowcase must pass compactOnHome");
+    check(sec1 > -1 && sec2 > sec1 && sec3 > sec2, "tanda-miniapp/src/app/page.tsx: mounted sections must follow 1 (AdventureJourney/HomeTeaser) -> 2 (WalletTrustShowcase/Lazy) -> 3 (HowItWorks) order");
+    check(/<(?:WalletTrustShowcase|LazyWalletTrustShowcase)[\s\S]*compactOnHome/.test(homeTsx), "tanda-miniapp/src/app/page.tsx: WalletTrustShowcase must pass compactOnHome");
 
     const expPage = tandaMiniappFiles["src/app/(protected)/explorer/page.tsx"] || "";
     check(expPage.includes("<Page>") && expPage.includes("<TopBar") && expPage.includes('data-testid="navbar-brand-mark"') && expPage.includes('data-testid="tab-explorer"'), "explorer/page.tsx: must live inside contained Page/TopBar shell");

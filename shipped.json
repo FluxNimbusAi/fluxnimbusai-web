@@ -1,6 +1,41 @@
 {
  "items": [
   {
+   "repo": "fluxnimbusai-web",
+   "number": 80,
+   "title": "fix(vpgvd): prevent 390px Spanish/PT/ID tab overlap on /tandabill/rewards/",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/80",
+   "mergedAt": "2026-12-09T13:24:06Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 60,
+   "title": "[Docs] Add root /favicon.ico PNG-in-ICO icon to eliminate 404",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/60",
+   "mergedAt": "2026-12-09T13:24:03Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 340,
+   "title": "feat(hbs+river): add $TANDA River Utility Passport, What-If planner & EntryPoint v0.6 AA parity",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/340",
+   "mergedAt": "2026-12-09T13:00:46Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 349,
+   "title": "feat(trust): add /trust 3-tab Historic Dossier, /api/trust-circle & EIP-712 Verifier Studio",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/349",
+   "mergedAt": "2026-12-09T13:00:08Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 335,
+   "title": "feat(vpgvd): Night Ledger v2 tokens & Store-safe consumer clarity",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/335",
+   "mergedAt": "2026-12-09T13:00:01Z"
+  },
+  {
    "repo": "tanda",
    "number": 383,
    "title": "feat(river): add customer Merkle receipt CLI and CI vault/watermark watchdog",
@@ -48,42 +83,7 @@
    "title": "feat(contrib): add KZ-SHIPPED-06 parity entry to SHIPPED_KAIZEN_LOOPS",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/78",
    "mergedAt": "2026-12-09T12:37:56Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 344,
-   "title": "feat(circles): add World Circles, Crypto Red-Team & ERC-8004 Agent Leash studio",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/344",
-   "mergedAt": "2026-12-09T12:33:03Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 77,
-   "title": "feat(welcome): VPGU welcome studio hub",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/77",
-   "mergedAt": "2026-12-09T12:32:59Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 75,
-   "title": "feat(circles): add /tandabill/circles/ interactive World.com, Red-Team & HBA studio",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/75",
-   "mergedAt": "2026-12-09T12:32:55Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 57,
-   "title": "feat(vpgvd): harmonize Night Ledger v2 tokens across root & v3-flagship",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/57",
-   "mergedAt": "2026-12-09T06:10:38Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 343,
-   "title": "feat(vpgu): add dual-door /welcome route, personal retention concierge & feedback loop",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/343",
-   "mergedAt": "2026-12-09T06:10:34Z"
   }
  ],
- "generatedAt": "2026-12-09T12:59:39.612124+00:00"
+ "generatedAt": "2026-12-09T13:24:16.846978+00:00"
 }

@@ -21,6 +21,11 @@ const PUBLIC_EARN_TO_BURN_BOUND = 2.4;
 const ADDRESS_RE = /^0x[a-fA-F0-9]{40}$/;
 const HANDLE_RE = /^(?!-)[a-z0-9_.-]{1,32}(?<!-)$/;
 const EIP7702_PREFIX = "0xef0100";
+const SAFE_NONCE_DATA = "0xaffed0e0";
+const ENTRYPOINT_V07 = "0x0000000071727De22E5E9d8BAf0edAc6f37da032";
+const ENTRYPOINT_GET_NONCE_SELECTOR = "0x35567e1a";
+const STRICT_ABI_UINT64_RE = /^0x0{48}([0-9a-fA-F]{16})$/;
+const _dynamicArchiveCache = new Map();
 const D1_REFUNDED_BILL = "0xfc584eb1e11f32bd9794ff5cac67486d6e33e7fe";
 const FOUNDER_EXCLUDED = "0xb3d6c7745d84bcd845dbbc996994fe698dd171f8";
 const QUARANTINED_DUST = "0x07fbbf42c9ab4c400932ff46ae6565f3d92f2142";
@@ -592,15 +597,61 @@ function clampScore(val, lo = 0, hi = 100) {
   return Math.max(lo, Math.min(hi, val));
 }
 
+function parseStrictAbiUint64(hexStr) {
+  if (typeof hexStr !== "string") return null;
+  const m = STRICT_ABI_UINT64_RE.exec(hexStr.trim());
+  if (!m) return null;
+  return parseInt(m[1], 16);
+}
+
+function classifyContractSubtype(codeHex, eip7702Delegated) {
+  if (!codeHex || codeHex === "0x" || codeHex === "0x0") return "eoa";
+  if (eip7702Delegated) return "eip7702_delegated";
+  if (/^0x363d3d373d3d3d363d73[0-9a-f]{40}5af4/.test(codeHex)) return "eip1167_minimal_proxy";
+  if (codeHex.includes("a619486e")) return "safe_proxy_aa";
+  return "smart_contract";
+}
+
+function isAaNetwork(n) {
+  return Boolean(n && (n.has_contract_code === true || (n.smart_account_txs ?? 0) > 0));
+}
+
+function computeEpistemicAssurance01({
+  isFounder,
+  isNew,
+  chainsReachable,
+  chainsActive,
+  totalVerifiedTxs,
+  settled,
+  distinctCounterparties,
+  degraded,
+}) {
+  if (isFounder) return 1;
+  if (isNew) return 0.05;
+  const reachFactor = Math.min(1, Math.max(0.25, chainsReachable / 6));
+  const evidenceMass =
+    2.5 * Math.log1p(Math.max(0, totalVerifiedTxs)) +
+    2.2 * Math.max(0, chainsActive) +
+    3.5 * Math.max(0, settled) +
+    1.8 * Math.max(0, distinctCounterparties);
+  const raw = (1 - Math.exp(-evidenceMass / 16)) * (degraded ? 0.5 : reachFactor);
+  return Number(Math.max(0.05, Math.min(0.999, raw)).toFixed(4));
+}
+
 function tierForSubscore(score) {
-  if (score >= 80) return "Exemplary";
-  if (score >= 62) return "Established";
-  if (score >= 35) return "Building";
+  if (score >= 85) return "Exemplary";
+  if (score >= 68) return "Established";
+  if (score >= 52) return "Building";
+  if (score < 45) return "Caution";
   return "Baseline";
 }
 
 async function scanSingleChain(chain, lower, fetchImpl, timeoutMs) {
+  const cachedArchive = _dynamicArchiveCache.get(chain.chain_id);
+  const archiveBlocks = cachedArchive && cachedArchive.exp > Date.now() ? cachedArchive : chain.archive_blocks;
   const balanceOfCall = `0x70a08231000000000000000000000000${lower.slice(2)}`;
+  const addrPadded = lower.slice(2).padStart(64, "0");
+  const getNonceData = `${ENTRYPOINT_GET_NONCE_SELECTOR}${addrPadded}${"0".repeat(64)}`;
   const payload = [
     { jsonrpc: "2.0", id: 1, method: "eth_getTransactionCount", params: [lower, "latest"] },
     { jsonrpc: "2.0", id: 2, method: "eth_getCode", params: [lower, "latest"] },
@@ -612,11 +663,18 @@ async function scanSingleChain(chain, lower, fetchImpl, timeoutMs) {
   if (chain.wld_address) {
     payload.push({ jsonrpc: "2.0", id: 5, method: "eth_call", params: [{ to: chain.wld_address, data: balanceOfCall }, "latest"] });
   }
-  if (chain.archive_blocks?.y1) {
-    payload.push({ jsonrpc: "2.0", id: 6, method: "eth_getTransactionCount", params: [lower, chain.archive_blocks.y1] });
+  if (archiveBlocks?.y1) {
+    payload.push({ jsonrpc: "2.0", id: 6, method: "eth_getTransactionCount", params: [lower, archiveBlocks.y1] });
   }
-  if (chain.archive_blocks?.d90) {
-    payload.push({ jsonrpc: "2.0", id: 7, method: "eth_getTransactionCount", params: [lower, chain.archive_blocks.d90] });
+  if (archiveBlocks?.d90) {
+    payload.push({ jsonrpc: "2.0", id: 7, method: "eth_getTransactionCount", params: [lower, archiveBlocks.d90] });
+  }
+  payload.push(
+    { jsonrpc: "2.0", id: 8, method: "eth_call", params: [{ to: lower, data: SAFE_NONCE_DATA }, "latest"] },
+    { jsonrpc: "2.0", id: 9, method: "eth_call", params: [{ to: ENTRYPOINT_V07, data: getNonceData }, "latest"] },
+  );
+  if (chain.archive_blocks) {
+    payload.push({ jsonrpc: "2.0", id: 10, method: "eth_blockNumber", params: [] });
   }
 
   const unavailableRow = {
@@ -627,6 +685,9 @@ async function scanSingleChain(chain, lower, fetchImpl, timeoutMs) {
     poh_root: chain.poh_root,
     ok: false,
     tx_count: null,
+    eoa_tx_count: null,
+    smart_account_txs: 0,
+    contract_subtype: null,
     tx_tier: "unavailable",
     active: false,
     has_contract_code: null,
@@ -657,7 +718,7 @@ async function scanSingleChain(chain, lower, fetchImpl, timeoutMs) {
     const codeHexRaw = byId.get(2)?.result;
     const codeHex = typeof codeHexRaw === "string" ? codeHexRaw.toLowerCase() : null;
     const balWei = parseHexBigInt(byId.get(3)?.result);
-    const txCount = typeof txHex === "string" && /^0x[0-9a-fA-F]+$/.test(txHex) ? parseInt(txHex, 16) : null;
+    const eoaTxCount = typeof txHex === "string" && /^0x[0-9a-fA-F]+$/.test(txHex) ? parseInt(txHex, 16) : null;
     const eip7702Delegated = Boolean(
       codeHex && codeHex.startsWith(EIP7702_PREFIX) && codeHex.length === 48,
     );
@@ -665,6 +726,28 @@ async function scanSingleChain(chain, lower, fetchImpl, timeoutMs) {
       codeHex && codeHex.startsWith("0x")
         ? codeHex !== "0x" && codeHex !== "0x0" && !eip7702Delegated
         : null;
+
+    if (chain.archive_blocks) {
+      const headBlock = parseHexBigInt(byId.get(10)?.result);
+      if (headBlock !== null && headBlock > 20_000_000n) {
+        _dynamicArchiveCache.set(chain.chain_id, {
+          exp: Date.now() + 60_000,
+          y1: `0x${(headBlock - 15_768_000n).toString(16)}`,
+          d90: `0x${(headBlock - 3_888_000n).toString(16)}`,
+        });
+      }
+    }
+
+    const safeNonce = hasContractCode === true ? parseStrictAbiUint64(byId.get(8)?.result) : null;
+    const epNonce = hasContractCode === true ? parseStrictAbiUint64(byId.get(9)?.result) : null;
+    const smartAccountTxs = hasContractCode === true ? Math.max(safeNonce ?? 0, epNonce ?? 0) : 0;
+    const txCount =
+      eoaTxCount !== null
+        ? Math.max(eoaTxCount, smartAccountTxs)
+        : hasContractCode === true && (safeNonce !== null || epNonce !== null)
+          ? smartAccountTxs
+          : null;
+    const contractSubtype = codeHex !== null ? classifyContractSubtype(codeHex, eip7702Delegated) : null;
 
     const nativeBalance = balWei !== null ? parseTokenUnits(balWei, 18) : null;
     const usdcBal = chain.usdc_address ? parseHexBigInt(byId.get(4)?.result) : null;
@@ -677,8 +760,8 @@ async function scanSingleChain(chain, lower, fetchImpl, timeoutMs) {
       stableNonzero = (usdcBal !== null && usdcBal > 0n) || (wldBal !== null && wldBal > 0n);
     }
 
-    const tx1y = chain.archive_blocks?.y1 ? parseHexBigInt(byId.get(6)?.result) : null;
-    const tx90d = chain.archive_blocks?.d90 ? parseHexBigInt(byId.get(7)?.result) : null;
+    const tx1y = archiveBlocks?.y1 ? parseHexBigInt(byId.get(6)?.result) : null;
+    const tx90d = archiveBlocks?.d90 ? parseHexBigInt(byId.get(7)?.result) : null;
 
     return {
       chain_id: chain.chain_id,
@@ -688,6 +771,9 @@ async function scanSingleChain(chain, lower, fetchImpl, timeoutMs) {
       poh_root: chain.poh_root,
       ok: txCount !== null || codeHex !== null,
       tx_count: txCount,
+      eoa_tx_count: eoaTxCount,
+      smart_account_txs: smartAccountTxs,
+      contract_subtype: contractSubtype,
       tx_tier: classifyTxTier(txCount),
       active: txCount !== null && txCount > 0,
       has_contract_code: hasContractCode,
@@ -801,9 +887,11 @@ function evaluateCautionSignals({ lower, multichain, settled, open, billsTotal, 
   }
 
   const activeNets = multichain.networks.filter((n) => n.active);
-  const allBalancesKnown = activeNets.length > 0 && activeNets.every((n) => n.balance_known);
-  const allZeroNative = allBalancesKnown && activeNets.every((n) => n.balance_nonzero === false);
+  const eoaActiveNets = activeNets.filter((n) => !isAaNetwork(n));
+  const allBalancesKnown = eoaActiveNets.length > 0 && eoaActiveNets.every((n) => n.balance_known);
+  const allZeroNative = allBalancesKnown && eoaActiveNets.every((n) => n.balance_nonzero === false);
   if (
+    multichain.chain480?.has_contract_code !== true &&
     multichain.totalVerifiedTxs >= thresholds.swept_burner_min_tx &&
     allZeroNative &&
     !multichain.anyStableNonzero &&
@@ -896,7 +984,7 @@ function buildTwoPartAndRewards({
   const icw = profile.internal_composite_weights;
   const deductions = profile.risk_deductions;
 
-  const isPoHVerified = Boolean(verified || settled >= 1);
+  const isPoHVerified = Boolean(verified);
   const worldTxs = multichain.chain480?.tx_count ?? 0;
   const ethTxs = multichain.networks.find((n) => n.chain_id === 1)?.tx_count ?? 0;
 
@@ -1022,11 +1110,12 @@ function buildTwoPartAndRewards({
       : 50.0;
 
   const balancesKnown = activeNets.length > 0 && activeNets.every((n) => n.balance_known);
-  const nativeFunded = activeNets.filter((n) => n.balance_known && n.balance_nonzero).length;
+  const hasAaActive = activeNets.some((n) => isAaNetwork(n));
+  const nativeFunded = activeNets.filter((n) => (n.balance_known && n.balance_nonzero) || isAaNetwork(n)).length;
   const stableFunded = multichain.networks.filter((n) => n.ok && n.stable_nonzero).length;
   let economicScore = 50.0;
   if (nActive > 0) {
-    if (balancesKnown && nativeFunded === 0 && !multichain.anyStableNonzero && multichain.totalVerifiedTxs >= 50) {
+    if (balancesKnown && nativeFunded === 0 && !multichain.anyStableNonzero && !hasAaActive && multichain.totalVerifiedTxs >= 50) {
       economicScore = 18.0;
     } else if (!multichain.anyBalanceKnown) {
       economicScore = clampScore(48.0 + p1p.native_reserve_max * 0.5, 12.0, 99.0);
@@ -1269,6 +1358,7 @@ function deriveBehaviorSummary({
   distinctCounterparties,
   billsTotal,
   worldUsername,
+  verified = false,
   multichain,
   cautionIndicators,
   profile,
@@ -1286,6 +1376,7 @@ function deriveBehaviorSummary({
       distinctCounterparties,
       billsTotal,
       worldUsername,
+      verified,
       multichain,
       cautionIndicators,
       profile,
@@ -1317,6 +1408,7 @@ function deriveBehaviorSummary({
       distinctCounterparties,
       billsTotal,
       worldUsername,
+      verified,
       multichain,
       cautionIndicators,
       profile,
@@ -1409,6 +1501,7 @@ function deriveBehaviorSummary({
     distinctCounterparties,
     billsTotal,
     worldUsername,
+    verified,
     multichain,
     cautionIndicators,
     profile,
@@ -1835,6 +1928,7 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
     distinctCounterparties,
     billsTotal,
     worldUsername,
+    verified: deps.verified === true,
     multichain,
     cautionIndicators,
     profile,
@@ -2044,6 +2138,17 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
     sovereign_integrity_seal: sovereignSeal,
   };
 
+  const assurance01 = computeEpistemicAssurance01({
+    isFounder,
+    isNew: classification === "new",
+    chainsReachable: multichain.chainsReachable,
+    chainsActive: multichain.chainsActive,
+    totalVerifiedTxs: multichain.totalVerifiedTxs,
+    settled,
+    distinctCounterparties,
+    degraded,
+  });
+
   const queryToken = worldUsername ? `@${worldUsername}` : lower;
   const share = {
     query_token: queryToken,
@@ -2068,6 +2173,7 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
     guidance,
     trust_score: {
       score_100: score100,
+      assurance_0_1: assurance01,
       independent_of_tandabill: true,
       band: previewBand,
       classification,
@@ -2101,6 +2207,8 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
         reachable: n.ok,
         active: n.active,
         tx_count: n.tx_count,
+        smart_account_txs: n.smart_account_txs,
+        contract_subtype: n.contract_subtype,
         tx_tier: n.tx_tier,
         has_contract_code: n.has_contract_code,
         eip7702_delegated: n.eip7702_delegated,

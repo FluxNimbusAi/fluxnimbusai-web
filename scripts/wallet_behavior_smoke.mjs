@@ -638,6 +638,110 @@ await assert.rejects(
     true,
   );
 
+  // 6d. World App SafeProxy AA Nonce + Gasless Paymaster Neutrality
+  const safeRes = await inspectWalletBehavior("0x7aa0000000000000000000000000000000000001", {
+    fetch: async (url) => {
+      const s = String(url);
+      if (s.includes("usernames.worldcoin.org")) return jsonResp([]);
+      if (s.includes("bills-for")) return jsonResp({ bills: [] });
+      if (s.includes("worldchain")) {
+        return jsonResp([
+          { jsonrpc: "2.0", id: 1, result: "0x1" },
+          { jsonrpc: "2.0", id: 2, result: "0x60806040527fa619486e00000000" },
+          { jsonrpc: "2.0", id: 3, result: "0x0" },
+          { jsonrpc: "2.0", id: 4, result: "0x0" },
+          { jsonrpc: "2.0", id: 5, result: "0x0" },
+          { jsonrpc: "2.0", id: 8, result: `0x${"0".repeat(62)}4b` },
+          { jsonrpc: "2.0", id: 9, result: "0x" },
+          { jsonrpc: "2.0", id: 10, result: "0x24edee4" },
+        ]);
+      }
+      return jsonResp([
+        { jsonrpc: "2.0", id: 1, result: "0x0" },
+        { jsonrpc: "2.0", id: 2, result: "0x" },
+      ]);
+    },
+  });
+  assert.equal(safeRes.is_contract, true);
+  assert.equal(safeRes.chain480_tx_count, 75);
+  assert.equal(safeRes.multichain_scan.networks[0].smart_account_txs, 75);
+  assert.equal(safeRes.multichain_scan.networks[0].contract_subtype, "safe_proxy_aa");
+  assert.equal(safeRes.caution_indicators.length, 0);
+  assert.equal(safeRes.trust_score.classification, "normal_use");
+  assert.ok(safeRes.trust_score.score_100 >= 62, `expected gasless Safe score >= 62 under CI stub, got ${safeRes.trust_score.score_100}`);
+  assert.ok(
+    safeRes.two_part_score.part1_wallet_usage.subcategories.find((c) => c.id === "economic_posture").score_100 >= 70,
+    "expected paymaster-neutral economic_posture >= 70",
+  );
+  assert.ok(safeRes.trust_score.assurance_0_1 > 0.5, `expected assurance > 0.5, got ${safeRes.trust_score.assurance_0_1}`);
+
+  // 6e. ERC-4337 EntryPoint v0.7 Nonce Fallback + EIP-1167 Minimal Proxy detection
+  const cloneImpl = "783661cb862b5044ad9f0be8a4afb4e91041d95a";
+  const epRes = await inspectWalletBehavior("0x7aa0000000000000000000000000000000000002", {
+    fetch: async (url) => {
+      const s = String(url);
+      if (s.includes("usernames.worldcoin.org")) return jsonResp([]);
+      if (s.includes("bills-for")) return jsonResp({ bills: [] });
+      if (s.includes("worldchain")) {
+        return jsonResp([
+          { jsonrpc: "2.0", id: 1, result: "0x0" },
+          { jsonrpc: "2.0", id: 2, result: `0x363d3d373d3d3d363d73${cloneImpl}5af43d82803e903d91602b57fd5bf3` },
+          { jsonrpc: "2.0", id: 3, result: "0x0" },
+          { jsonrpc: "2.0", id: 8, result: "0x" },
+          { jsonrpc: "2.0", id: 9, result: `0x${"0".repeat(62)}20` },
+        ]);
+      }
+      return jsonResp([
+        { jsonrpc: "2.0", id: 1, result: "0x0" },
+        { jsonrpc: "2.0", id: 2, result: "0x" },
+      ]);
+    },
+  });
+  assert.equal(epRes.chain480_tx_count, 32);
+  assert.equal(epRes.multichain_scan.networks[0].contract_subtype, "eip1167_minimal_proxy");
+
+  // 6f. F2 PoH Verification & Assurance Parity (verified flag strictly controls PoH lift)
+  const pohMockFetch = async (url) => {
+    const s = String(url);
+    if (s.includes("usernames.worldcoin.org")) return jsonResp([]);
+    if (s.includes("bills-for")) {
+      return jsonResp({
+        bills: [
+          { bill_id: "0xc0901cfd785c31dcb7c4f93620f46ead11910999", status: "executed", counterparty: "0xf76b2c6ea85c30ef3562b471a1e33c8d57786d5f" },
+        ],
+      });
+    }
+    return jsonResp([
+      { jsonrpc: "2.0", id: 1, result: "0x5" },
+      { jsonrpc: "2.0", id: 2, result: "0x" },
+      { jsonrpc: "2.0", id: 3, result: "0x100" },
+    ]);
+  };
+  const unverifiedSettled = await inspectWalletBehavior("0x7aa0000000000000000000000000000000000003", {
+    fetch: pohMockFetch,
+    verified: false,
+  });
+  const verifiedSettled = await inspectWalletBehavior("0x7aa0000000000000000000000000000000000003", {
+    fetch: pohMockFetch,
+    verified: true,
+  });
+  const pohUnv = unverifiedSettled.two_part_score.part2_tandabill_usage.subcategories.find((c) => c.id === "poh_kaizen_mastery").score_100;
+  const pohVer = verifiedSettled.two_part_score.part2_tandabill_usage.subcategories.find((c) => c.id === "poh_kaizen_mastery").score_100;
+  assert.equal(pohVer - pohUnv, 18);
+
+  const freshAssuranceRes = await inspectWalletBehavior("0x7aa0000000000000000000000000000000000004", {
+    fetch: async (url) => {
+      if (String(url).includes("usernames.worldcoin.org")) return jsonResp([]);
+      if (String(url).includes("bills-for")) return jsonResp({ bills: [] });
+      return jsonResp([
+        { jsonrpc: "2.0", id: 1, result: "0x0" },
+        { jsonrpc: "2.0", id: 2, result: "0x" },
+        { jsonrpc: "2.0", id: 3, result: "0x0" },
+      ]);
+    },
+  });
+  assert.equal(freshAssuranceRes.trust_score.assurance_0_1, 0.05);
+
   const fs = await import("node:fs");
   const engineSrc = fs.readFileSync(new URL("../api/wallet-behavior.js", import.meta.url), "utf8");
   assert.equal(engineSrc.includes("ci-stub-neutral-v2"), true);
@@ -666,6 +770,9 @@ if (process.env.OFFLINE !== "1") {
   const sam = await inspectWalletBehavior("@samaltman");
   assert.equal(sam.address, "0x7ea61cafc89b90b70d99380153037ce21b8fb20c");
   assert.equal(sam.trust_score.classification, "normal_use");
+  assert.equal(sam.is_contract, true);
+  assert.ok((sam.chain480_tx_count ?? 0) >= 15, `expected sam Safe nonce >= 15, got ${sam.chain480_tx_count}`);
+  assert.equal(sam.multichain_scan.networks[0].contract_subtype, "safe_proxy_aa");
 
   const vitalik = await inspectWalletBehavior("0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045");
   assert.equal(vitalik.trust_score.classification, "risky_caution");

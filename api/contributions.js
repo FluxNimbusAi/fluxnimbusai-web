@@ -5,7 +5,7 @@
 // enforcing 5/day fair-use intake per caller (429), and pinning immediate_hbs_points = 0.
 
 import { createHash } from "node:crypto";
-import { extractIpKey } from "./wallet-behavior.js";
+import { applyAllowlistedCors, extractIpKey } from "./wallet-behavior.js";
 
 export const CONTRIB_DAILY_LIMIT = 5;
 export const CONTRIB_WINDOW_MS = 24 * 60 * 60 * 1000;
@@ -400,15 +400,13 @@ async function readJsonBody(req) {
   return raw ? JSON.parse(raw) : null;
 }
 
-function setCorsHeaders(res) {
-  res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Accept");
+function setCorsHeaders(req, res) {
+  applyAllowlistedCors(req, res, "GET, POST, OPTIONS");
   res.setHeader("Cache-Control", "no-store");
 }
 
 export default async function handler(req, res) {
-  setCorsHeaders(res);
+  setCorsHeaders(req, res);
   const method = String(req?.method || "GET").toUpperCase();
 
   if (method === "OPTIONS") {

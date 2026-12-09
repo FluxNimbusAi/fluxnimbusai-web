@@ -55,7 +55,25 @@ resetContributionsForTests();
   const optRes = makeMockRes();
   await contribHandler({ method: "OPTIONS", headers: {} }, optRes);
   assert.equal(optRes.getStatus(), 204);
-  assert.equal(optRes.getHeaders()["access-control-allow-origin"], "*");
+  assert.equal(optRes.getHeaders()["access-control-allow-origin"], "https://fluxnimbusai.com");
+
+  const allowedOriginRes = makeMockRes();
+  await contribHandler(
+    { method: "OPTIONS", headers: { origin: "https://app.tandabill.world" } },
+    allowedOriginRes,
+  );
+  assert.equal(allowedOriginRes.getStatus(), 204);
+  assert.equal(
+    allowedOriginRes.getHeaders()["access-control-allow-origin"],
+    "https://app.tandabill.world",
+  );
+
+  const evilOriginRes = makeMockRes();
+  await contribHandler(
+    { method: "OPTIONS", headers: { origin: "https://evil-botnet.example" } },
+    evilOriginRes,
+  );
+  assert.equal(evilOriginRes.getHeaders()["access-control-allow-origin"], undefined);
 
   const getRes = makeMockRes();
   await contribHandler({ method: "GET", headers: {} }, getRes);

@@ -2,6 +2,13 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 82,
+   "title": "fix(vpgvd): 44px subnav wrap & WCAG 2.5.3 copy labels on invite and welcome",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/82",
+   "mergedAt": "2026-12-09T15:48:57Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 73,
    "title": "feat(mcp+crown): rebase #73 onto main + Crown $TANDA 50y deflation & AA parity",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/73",
@@ -76,14 +83,7 @@
    "title": "feat(trust): add /trust 3-tab Historic Dossier, /api/trust-circle & EIP-712 Verifier Studio",
    "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/349",
    "mergedAt": "2026-12-09T13:00:08Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 335,
-   "title": "feat(vpgvd): Night Ledger v2 tokens & Store-safe consumer clarity",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/335",
-   "mergedAt": "2026-12-09T13:00:01Z"
   }
  ],
- "generatedAt": "2026-12-09T15:48:12.530443+00:00"
+ "generatedAt": "2026-12-09T15:49:06.401828+00:00"
 }

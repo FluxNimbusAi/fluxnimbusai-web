@@ -2,6 +2,27 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 85,
+   "title": "fix(security): restore npm ci lockfile parity via zero-dep KV REST fetch in /api/contributions",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/85",
+   "mergedAt": "2026-12-09T17:06:52Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 354,
+   "title": "feat(vpgu): add Edge Markdown negotiation, OpenAPI error schemas & JSON-LD metadata",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/354",
+   "mergedAt": "2026-12-09T16:19:03Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 62,
+   "title": "feat(vpgu): add Organization JSON-LD, page URL metadata & When-to-Use skill description",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/62",
+   "mergedAt": "2026-12-09T16:18:58Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 83,
    "title": "feat(vpgu): add Organization JSON-LD, page URL metadata & When-to-Use skill trigger",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/83",
@@ -62,28 +83,7 @@
    "title": "feat(vpgu): add llms.txt, Agent Skill, A2A Card & Edge Markdown negotiation",
    "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/61",
    "mergedAt": "2026-12-09T14:00:21Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 351,
-   "title": "fix(vpgvd): 5-tab live Kaizen polish, webpack CSS cache bust & link contrast",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/351",
-   "mergedAt": "2026-12-09T14:00:15Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 384,
-   "title": "feat(vpgu): stage @TandaBill 6h welcome recruitment queue & outreach packet",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/384",
-   "mergedAt": "2026-12-09T14:00:09Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 81,
-   "title": "feat(vpgu): add /tandabill/invite/ 4-locale QR invite kit & agent Markdown negotiation",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/81",
-   "mergedAt": "2026-12-09T13:59:38Z"
   }
  ],
- "generatedAt": "2026-12-09T16:18:40.413450+00:00"
+ "generatedAt": "2026-12-09T17:07:08.507595+00:00"
 }

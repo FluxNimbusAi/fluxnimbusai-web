@@ -78,14 +78,11 @@
   }
   .brand svg { width: 28px; height: 28px; flex: none; }
   .subnav {
-    display: flex; gap: 6px; overflow-x: auto; padding: 0 28px 6px 0; margin-bottom: 10px;
-    border-bottom: 1px solid var(--nl-line); scrollbar-width: none;
-    -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 28px), transparent 100%);
-    mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 28px), transparent 100%);
+    display: flex; flex-wrap: wrap; gap: 6px; padding: 0 0 10px 0; margin-bottom: 10px;
+    border-bottom: 1px solid var(--nl-line);
   }
-  .subnav::-webkit-scrollbar { display: none; }
   .subnav a {
-    flex: none; min-height: 40px; display: inline-flex; align-items: center;
+    flex: none; min-height: 44px; display: inline-flex; align-items: center;
     padding: 0 12px; border-radius: 999px; border: 1px solid transparent;
     color: var(--nl-muted); text-decoration: none; font-size: 13px; font-weight: 600;
     white-space: nowrap;
@@ -99,7 +96,7 @@
     display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
     font-size: 12.5px; color: var(--nl-muted); margin-bottom: 16px;
   }
-  .breadcrumb a { color: var(--nl-blue); text-decoration: none; font-weight: 600; min-height: 36px; display: inline-flex; align-items: center; }
+  .breadcrumb a { color: var(--nl-blue); text-decoration: none; font-weight: 600; min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; }
   .breadcrumb a:hover { text-decoration: underline; }
   .breadcrumb span + span::before,
   .breadcrumb a + a::before,
@@ -300,7 +297,7 @@
     display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
     font-size: 13px; color: var(--nl-muted);
   }
-  footer a { color: var(--nl-blue); text-decoration: none; font-weight: 600; }
+  footer a { color: var(--nl-blue); text-decoration: none; font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; }
   footer a:hover { text-decoration: underline; }
 </style>
 </head>

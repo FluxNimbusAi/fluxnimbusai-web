@@ -215,6 +215,41 @@ resetContributionsForTests();
   );
   assert.equal(limitRes.getStatus(), 429);
   assert.equal(limitRes.getBody().code, "contrib_daily_limit_reached");
+
+  // Rotating 0x handle addresses + forged leading XFF hops cannot bypass ip:${trustedIp} daily limit
+  for (let i = 1; i <= CONTRIB_DAILY_LIMIT; i += 1) {
+    const rotRes = makeMockRes();
+    await contribHandler(
+      {
+        method: "POST",
+        headers: { "x-forwarded-for": `203.0.113.${i}, 198.51.100.155` },
+        body: {
+          category: "ux-feedback",
+          handle: `0x${i.toString(16).padStart(40, "f")}`,
+          title: `Rotating handle test #${i}`,
+          summary: `Checking per-IP intake enforcement when caller rotates 0x handle iteration ${i}.`,
+        },
+      },
+      rotRes,
+    );
+    assert.equal(rotRes.getStatus(), 200);
+  }
+  const rotBlocked = makeMockRes();
+  await contribHandler(
+    {
+      method: "POST",
+      headers: { "x-forwarded-for": "203.0.113.200, 198.51.100.155" },
+      body: {
+        category: "ux-feedback",
+        handle: "0x9999999999999999999999999999999999999999",
+        title: "Rotating handle test #6",
+        summary: "Sixth submission from same client IP with a brand-new 0x handle must 429.",
+      },
+    },
+    rotBlocked,
+  );
+  assert.equal(rotBlocked.getStatus(), 429);
+  assert.equal(rotBlocked.getBody().code, "contrib_daily_limit_reached");
 }
 
 // 6. Verify rewards/index.html flagship elements & privacy invariant (GET never leaks user prose)

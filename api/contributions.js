@@ -248,9 +248,20 @@ export function evaluateContribution(raw, opts = {}) {
 
   const now = typeof opts.now === "number" ? opts.now : Date.now();
   const callerKey = opts.callerKey ?? null;
-  const activeTimes = callerKey
+  const derivedHandleKey =
+    opts.handleKey ??
+    (callerKey && String(callerKey).startsWith("ip:") && ADDRESS_RE.test(rawHandle)
+      ? `w:${rawHandle.toLowerCase()}`
+      : null);
+  const handleKey = derivedHandleKey && derivedHandleKey !== callerKey ? derivedHandleKey : null;
+
+  const activeCallerTimes = callerKey
     ? (_callerLog.get(callerKey) || []).filter((ts) => now - ts < CONTRIB_WINDOW_MS)
     : [];
+  const activeHandleTimes = handleKey
+    ? (_callerLog.get(handleKey) || []).filter((ts) => now - ts < CONTRIB_WINDOW_MS)
+    : [];
+  const usedBefore = Math.max(activeCallerTimes.length, activeHandleTimes.length);
 
   const existing = _hashIndex.get(evidenceSha256);
   if (existing && now - existing.recordedAtMs < CONTRIB_WINDOW_MS) {
@@ -262,14 +273,18 @@ export function evaluateContribution(raw, opts = {}) {
       receipt: existing.receipt,
       quota: {
         daily_limit: CONTRIB_DAILY_LIMIT,
-        used_24h: activeTimes.length,
-        remaining_24h: Math.max(0, CONTRIB_DAILY_LIMIT - activeTimes.length),
+        used_24h: usedBefore,
+        remaining_24h: Math.max(0, CONTRIB_DAILY_LIMIT - usedBefore),
       },
     };
   }
 
-  if (callerKey && activeTimes.length >= CONTRIB_DAILY_LIMIT) {
-    _callerLog.set(callerKey, activeTimes);
+  if (
+    (callerKey && activeCallerTimes.length >= CONTRIB_DAILY_LIMIT) ||
+    (handleKey && activeHandleTimes.length >= CONTRIB_DAILY_LIMIT)
+  ) {
+    if (callerKey) _callerLog.set(callerKey, activeCallerTimes);
+    if (handleKey) _callerLog.set(handleKey, activeHandleTimes);
     return {
       ok: false,
       status: 429,
@@ -277,7 +292,7 @@ export function evaluateContribution(raw, opts = {}) {
       error: `Daily Gate-0 intake limit reached (${CONTRIB_DAILY_LIMIT}/day per caller). Retry tomorrow or link a Worldscan tx / GitHub PR directly.`,
       quota: {
         daily_limit: CONTRIB_DAILY_LIMIT,
-        used_24h: activeTimes.length,
+        used_24h: Math.max(CONTRIB_DAILY_LIMIT, usedBefore),
         remaining_24h: 0,
       },
     };
@@ -313,16 +328,19 @@ export function evaluateContribution(raw, opts = {}) {
   _hashIndex.set(evidenceSha256, { recordedAtMs: now, receipt });
   _categoryCounts[category] = (_categoryCounts[category] || 0) + 1;
 
-  let usedAfter = activeTimes.length;
-  if (callerKey) {
-    if (_callerLog.size >= MAX_CALLERS && !_callerLog.has(callerKey)) {
+  const recordBucket = (key, prevTimes) => {
+    if (!key) return 0;
+    if (_callerLog.size >= MAX_CALLERS && !_callerLog.has(key)) {
       const oldestCaller = _callerLog.keys().next().value;
       if (oldestCaller) _callerLog.delete(oldestCaller);
     }
-    const nextTimes = [...activeTimes, now];
-    _callerLog.set(callerKey, nextTimes);
-    usedAfter = nextTimes.length;
-  }
+    const nextTimes = [...prevTimes, now];
+    _callerLog.set(key, nextTimes);
+    return nextTimes.length;
+  };
+  const usedCallerAfter = recordBucket(callerKey, activeCallerTimes);
+  const usedHandleAfter = recordBucket(handleKey, activeHandleTimes);
+  const usedAfter = Math.max(usedCallerAfter, usedHandleAfter);
 
   return {
     ok: true,
@@ -417,11 +435,10 @@ export default async function handler(req, res) {
   }
 
   const rawHandle = typeof body?.handle === "string" ? body.handle.trim() : "";
-  const callerKey = ADDRESS_RE.test(rawHandle)
-    ? `w:${rawHandle.toLowerCase()}`
-    : `ip:${extractIpKey(req)}`;
+  const ipCallerKey = `ip:${extractIpKey(req)}`;
+  const handleKey = ADDRESS_RE.test(rawHandle) ? `w:${rawHandle.toLowerCase()}` : null;
 
-  const result = evaluateContribution(body, { callerKey });
+  const result = evaluateContribution(body, { callerKey: ipCallerKey, handleKey });
   res.setHeader("Content-Type", "application/json; charset=utf-8");
   res.status(result.status).json(result);
 }

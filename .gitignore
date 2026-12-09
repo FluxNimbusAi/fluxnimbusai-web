@@ -2,3 +2,13 @@ node_modules/
 .vercel/
 *.log
 .DS_Store
+.env
+.env.*
+!.env.example
+!.env.sample
+*.pem
+*.key
+*.p12
+.hermes-secrets*
+__pycache__/
+*.py[cod]

@@ -3,7 +3,13 @@
 // to evaluate wallet trust, compare counterparties, compute fair escrow split plans,
 // and verify "Code is Code" Chain-480 invariants with $0 paywalls and 0 API keys.
 
-import { DAILY_LOOKUP_LIMITS, extractIpKey, inspectWalletBehavior } from "./wallet-behavior.js";
+import {
+  DAILY_LOOKUP_LIMITS,
+  extractIpKey,
+  hasValidInternalApiKey,
+  inspectWalletBehavior,
+  sanitizeHandleToken,
+} from "./wallet-behavior.js";
 
 const SUPPORTED_VERSIONS = new Set(["2024-11-05", "2025-03-26", "2025-06-18"]);
 const ADDRESS_RE = /^0x[a-fA-F0-9]{40}$/;
@@ -236,11 +242,48 @@ const CODE_IS_CODE_MARKDOWN = `# TandaHBS Wallet Trust Bureau — Code is Code V
 function setCorsHeaders(res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id");
+  res.setHeader(
+    "Access-Control-Allow-Headers",
+    "Content-Type, Accept, Authorization, MCP-Protocol-Version, Mcp-Session-Id",
+  );
+}
+
+export function sanitizeMcpHandle(raw) {
+  return sanitizeHandleToken(raw, { preserveAt: true });
+}
+
+function sanitizeWalletReportForMcp(report) {
+  if (!report || typeof report !== "object") return report;
+  const cleanUser = report.world_username
+    ? sanitizeHandleToken(report.world_username, { preserveAt: false }) || null
+    : null;
+  const cleanHandle = cleanUser
+    ? `@${cleanUser}`
+    : report.world_handle
+      ? sanitizeHandleToken(report.world_handle, { preserveAt: true }) || null
+      : null;
+  const queryToken = cleanHandle || report.address;
+  return {
+    ...report,
+    world_username: cleanUser,
+    world_handle: cleanHandle,
+    ...(report.share && typeof report.share === "object"
+      ? {
+          share: {
+            ...report.share,
+            query_token: queryToken,
+            report_url: `https://fluxnimbusai.com/tandabill/trust/?q=${encodeURIComponent(queryToken)}`,
+            badge_png_url: `https://fluxnimbusai.com/api/trust-og?q=${encodeURIComponent(queryToken)}`,
+            split_with_url: `https://app.tandabill.world/create?to=${encodeURIComponent(queryToken)}`,
+          },
+        }
+      : {}),
+  };
 }
 
 function formatWalletMarkdown(r) {
-  const subj = r.world_handle ? `${r.world_handle} (${r.address})` : r.address;
+  const safeHandle = r.world_handle ? sanitizeMcpHandle(r.world_handle) : "";
+  const subj = safeHandle ? `${safeHandle} (${r.address})` : r.address;
   const g = r.fair_escrow_guideline_usdc || {};
   const bg = r.background_check || {};
   const ts = r.trust_score || {};
@@ -301,10 +344,11 @@ function buildPrepareSplit(data, amountUsdc, mode) {
     rationale = `${amountUsdc} USDC exceeds the ${mode} comfort cap (${modeCap} USDC at ${data.preview_band}). Recommended neutral action: stage ${tranches} milestone escrows <= ${modeCap} USDC each — never banned, zero custody lock.`;
   }
 
+  const safeHandle = data.world_handle ? sanitizeMcpHandle(data.world_handle) || null : null;
   return {
     counterparty: {
       address: data.address,
-      world_handle: data.world_handle,
+      world_handle: safeHandle,
       preview_band: data.preview_band,
       posture: data.posture,
       evidence_sha256: data.swarm_evaluation?.evidence_sha256,
@@ -465,21 +509,28 @@ export async function handleMcpRpc(msg, ctx = {}) {
       };
     }
 
+    const isAuthenticated = ctx.isAuthenticated === true;
     const reqLower =
-      typeof args.requester === "string" && ADDRESS_RE.test(args.requester.trim())
+      isAuthenticated && typeof args.requester === "string" && ADDRESS_RE.test(args.requester.trim())
         ? args.requester.trim().toLowerCase()
         : null;
     const ipKey = ctx.ipKey || "mcp";
-    const callerKey = reqLower ? `w:${reqLower}` : `ip:${ipKey}`;
+    const ipCallerKey = `ip:${ipKey}`;
+    const callerKey = isAuthenticated && reqLower ? `w:${reqLower}` : ipCallerKey;
+    const lookupDeps = {
+      requester: reqLower,
+      authenticatedRequester: isAuthenticated,
+      callerKey,
+      ipCallerKey: isAuthenticated ? null : ipCallerKey,
+      source: "mcp",
+      fetch: ctx.fetch,
+      useCache: ctx.useCache,
+    };
 
     try {
       if (toolName === "tandahbs_check_wallet") {
-        const res = await inspectWalletBehavior(String(args.query || ""), {
-          requester: reqLower,
-          callerKey,
-          fetch: ctx.fetch,
-          useCache: ctx.useCache,
-        });
+        const rawRes = await inspectWalletBehavior(String(args.query || ""), lookupDeps);
+        const res = sanitizeWalletReportForMcp(rawRes);
         return {
           isNotification: false,
           response: {
@@ -494,20 +545,12 @@ export async function handleMcpRpc(msg, ctx = {}) {
       }
 
       if (toolName === "tandahbs_compare_wallets") {
-        const [a, b] = await Promise.all([
-          inspectWalletBehavior(String(args.wallet_a || ""), {
-            requester: reqLower,
-            callerKey,
-            fetch: ctx.fetch,
-            useCache: ctx.useCache,
-          }),
-          inspectWalletBehavior(String(args.wallet_b || ""), {
-            requester: reqLower,
-            callerKey,
-            fetch: ctx.fetch,
-            useCache: ctx.useCache,
-          }),
+        const [rawA, rawB] = await Promise.all([
+          inspectWalletBehavior(String(args.wallet_a || ""), lookupDeps),
+          inspectWalletBehavior(String(args.wallet_b || ""), lookupDeps),
         ]);
+        const a = sanitizeWalletReportForMcp(rawA);
+        const b = sanitizeWalletReportForMcp(rawB);
         const summary = [
           `## Side-by-Side TandaHBS Wallet Comparison`,
           `- **A (${a.world_handle || a.address}):** ${a.preview_band} (${a.posture}) · Human ${a.caps_usdc.human} USDC · Settled ${a.metrics.bills_settled} (${a.metrics.distinct_counterparties} peers)`,
@@ -559,12 +602,11 @@ export async function handleMcpRpc(msg, ctx = {}) {
         )
           ? String(args.participant_mode)
           : "verified_human";
-        const counterpartyData = await inspectWalletBehavior(String(args.counterparty || ""), {
-          requester: reqLower,
-          callerKey,
-          fetch: ctx.fetch,
-          useCache: ctx.useCache,
-        });
+        const rawCounterpartyData = await inspectWalletBehavior(
+          String(args.counterparty || ""),
+          lookupDeps,
+        );
+        const counterpartyData = sanitizeWalletReportForMcp(rawCounterpartyData);
         const plan = buildPrepareSplit(counterpartyData, amount, mode);
         const text = [
           `## TandaBill Fair Escrow Split Plan (${plan.counterparty.world_handle || plan.counterparty.address})`,
@@ -727,8 +769,9 @@ export async function handleMcpRpc(msg, ctx = {}) {
         response: { jsonrpc: "2.0", id, error: { code: -32602, message: `Unknown prompt: ${name}` } },
       };
     }
-    const target = String(args.counterparty || "@samaltman");
-    const amt = args.amount_usdc ? ` for a planned ${args.amount_usdc} USDC split` : "";
+    const target = sanitizeMcpHandle(String(args.counterparty || "@samaltman")) || "@samaltman";
+    const parsedAmt = Number(args.amount_usdc);
+    const amt = Number.isFinite(parsedAmt) && parsedAmt > 0 ? ` for a planned ${parsedAmt} USDC split` : "";
     return {
       isNotification: false,
       response: {
@@ -805,6 +848,7 @@ export default async function handler(req, res, deps = {}) {
 
   const ctx = {
     ipKey: extractIpKey(req),
+    isAuthenticated: hasValidInternalApiKey(req),
     protocolHeader: req?.headers?.["mcp-protocol-version"],
     fetch: deps.fetch,
     useCache: deps.useCache,

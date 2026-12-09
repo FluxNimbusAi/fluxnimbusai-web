@@ -442,9 +442,171 @@ await assert.rejects(
       "part2_params",
       "internal_composite_weights",
       "class_weights",
+      "participant_multipliers",
+      "earn_to_burn_alpha_max",
     ]) {
       assert.equal(serialized.includes(secretKey), false, `IP parameter leaked: ${secretKey}`);
     }
+  }
+
+  // 6c. API-7 & GH-01 Regression: Unauthenticated requester/self-lookup/XFF spoofing blocked + custom env profile zero-leak
+  resetQuotaForTests();
+  const quietFetch = async (url) => {
+    if (String(url).includes("usernames.worldcoin.org")) return jsonResp([]);
+    if (String(url).includes("bills-for")) {
+      return jsonResp({
+        bills: Array.from({ length: 55 }, (_, idx) => ({
+          bill_id: `0x${(idx + 1).toString(16).padStart(40, "c")}`,
+          status: "executed",
+          counterparty: `0x${(idx + 200).toString(16).padStart(40, "d")}`,
+        })),
+      });
+    }
+    return jsonResp([
+      { jsonrpc: "2.0", id: 1, result: "0x2" },
+      { jsonrpc: "2.0", id: 2, result: "0x" },
+    ]);
+  };
+
+  const makeHttpRes = () => {
+    let statusCode = 0;
+    let payload = null;
+    return {
+      setHeader() {},
+      status(c) {
+        statusCode = c;
+        return this;
+      },
+      json(j) {
+        payload = j;
+        return this;
+      },
+      getStatus: () => statusCode,
+      getBody: () => payload,
+    };
+  };
+
+  // Anonymous caller tries: (a) rotating forged first X-Forwarded-For hop, (b) spoofing a B5 requester,
+  // (c) rotating random requester wallets, and (d) self-lookup (?address=X&requester=X).
+  // All 15 requests share the real last-hop IP bucket ("198.51.100.77") at open_guest=15, and #16 429s!
+  const spoofedB5 = "0x8888888888888888888888888888888888888888";
+  for (let i = 1; i <= DAILY_LOOKUP_LIMITS.open_guest; i += 1) {
+    const target = `0x${i.toString(16).padStart(40, "7")}`;
+    const fakeReq = i % 2 === 0 ? target : i % 3 === 0 ? spoofedB5 : `0x${i.toString(16).padStart(40, "e")}`;
+    const r = makeHttpRes();
+    await handler(
+      {
+        method: "GET",
+        headers: { "x-forwarded-for": `203.0.113.${i}, 198.51.100.77` },
+        query: { address: target, requester: fakeReq },
+      },
+      r,
+      { fetch: quietFetch, useCache: false },
+    );
+    assert.equal(r.getStatus(), 200);
+    assert.equal(r.getBody().quota.requester_tier, "open_guest");
+    assert.equal(r.getBody().quota.daily_limit, DAILY_LOOKUP_LIMITS.open_guest);
+    assert.equal(r.getBody().quota.self_lookup_exempt, false);
+    assert.equal(r.getBody().quota.used_24h, i);
+  }
+
+  // 16th lookup from same trusted IP fails with 429 even when attempting self-lookup + forged first XFF hop
+  const blockedSelfSpoof = makeHttpRes();
+  const selfSpoofTarget = "0x7777777777777777777777777777777777777099";
+  await handler(
+    {
+      method: "GET",
+      headers: { "x-forwarded-for": "203.0.113.250, 198.51.100.77" },
+      query: { address: selfSpoofTarget, requester: selfSpoofTarget },
+    },
+    blockedSelfSpoof,
+    { fetch: quietFetch, useCache: false },
+  );
+  assert.equal(blockedSelfSpoof.getStatus(), 429);
+  assert.equal(blockedSelfSpoof.getBody().code, "hbs_daily_quota_reached");
+
+  // Authenticated internal caller with valid HBS_INTERNAL_API_KEY unlocks requester tier; wrong key stays blocked on IP floor
+  const prevApiKey = process.env.HBS_INTERNAL_API_KEY;
+  const prevProfileEnv = process.env.TANDAHBS_PROPRIETARY_PROFILE_V1;
+  try {
+    process.env.HBS_INTERNAL_API_KEY = "unit-test-internal-hbs-gate";
+
+    const wrongKeyRes = makeHttpRes();
+    await handler(
+      {
+        method: "GET",
+        headers: {
+          "x-vercel-forwarded-for": "198.51.100.77",
+          authorization: "Bearer wrong-key",
+        },
+        query: { address: selfSpoofTarget, requester: spoofedB5 },
+      },
+      wrongKeyRes,
+      { fetch: quietFetch, useCache: false },
+    );
+    assert.equal(wrongKeyRes.getStatus(), 429);
+
+    const validKeyRes = makeHttpRes();
+    await handler(
+      {
+        method: "GET",
+        headers: {
+          "x-vercel-forwarded-for": "198.51.100.77",
+          authorization: "Bearer unit-test-internal-hbs-gate",
+        },
+        query: { address: selfSpoofTarget, requester: spoofedB5 },
+      },
+      validKeyRes,
+      { fetch: quietFetch, useCache: false },
+    );
+    assert.equal(validKeyRes.getStatus(), 200);
+    assert.equal(validKeyRes.getBody().quota.requester_tier, "B5");
+    assert.equal(validKeyRes.getBody().quota.daily_limit, DAILY_LOOKUP_LIMITS.B5);
+
+    // GH-01: Custom encrypted profile sentinel weights & malformed penalty configs never echo to response
+    process.env.TANDAHBS_PROPRIETARY_PROFILE_V1 = JSON.stringify({
+      class_weights: {
+        verified_human: 0.91337,
+        guest_bistander: 0.31337,
+        hba_sponsored: 0.11337,
+        standalone_bot: 0.01337,
+      },
+      earn_to_burn_alpha_max: 1.7331,
+      risk_deductions: { swept_burner_posture: 31.4159 },
+      thresholds: { swept_burner_min_tx: 42 },
+      internal_debug_note: "CONFIDENTIAL_CALIBRATION_VECTOR",
+    });
+    const secretProfileRes = await inspectWalletBehavior("0x1234567890abcdef1234567890abcdef12345678", {
+      fetch: quietFetch,
+    });
+    const secretJson = JSON.stringify(secretProfileRes);
+    for (const forbidden of [
+      "0.91337",
+      "0.31337",
+      "0.11337",
+      "0.01337",
+      "1.7331",
+      "31.4159",
+      "CONFIDENTIAL_CALIBRATION_VECTOR",
+      "internal_debug_note",
+      "participant_multipliers",
+    ]) {
+      assert.equal(secretJson.includes(forbidden), false, `Confidential calibration value leaked: ${forbidden}`);
+    }
+    assert.equal(secretProfileRes.internal_hbs_rewards.earn_to_burn_bound, 2.4);
+
+    // Malformed / corrupt penalty tables fail closed silently without leaking penalty key names
+    process.env.TANDAHBS_PROPRIETARY_PROFILE_V1 = '{"risk_deductions":null,"thresholds":"corrupt"}';
+    const fallbackRes = await inspectWalletBehavior("0xabcdefabcdefabcdefabcdefabcdefabcdefabcd", {
+      fetch: quietFetch,
+    });
+    assert.equal(Number.isFinite(fallbackRes.trust_score.score_100), true);
+  } finally {
+    if (prevApiKey === undefined) delete process.env.HBS_INTERNAL_API_KEY;
+    else process.env.HBS_INTERNAL_API_KEY = prevApiKey;
+    if (prevProfileEnv === undefined) delete process.env.TANDAHBS_PROPRIETARY_PROFILE_V1;
+    else process.env.TANDAHBS_PROPRIETARY_PROFILE_V1 = prevProfileEnv;
+    resetQuotaForTests();
   }
 }
 

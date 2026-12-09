@@ -3,7 +3,7 @@
 // escrow history without expensive indexing APIs, paywalls, or human overrides.
 // Live proprietary weight matrices live exclusively in encrypted runtime env.
 
-import { createHash, createHmac } from "node:crypto";
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 
 const BILLS_FOR_BASE = "https://app.tandabill.world/api/bills-for";
 const SNAPSHOT_URL = "https://raw.githubusercontent.com/FluxNimbusAi/tanda-miniapp/snapshots/bill_snapshot.json";
@@ -16,6 +16,7 @@ const MAX_CACHE_ENTRIES = 256;
 const QUOTA_WINDOW_MS = 24 * 60 * 60 * 1000;
 const DEDUPE_WINDOW_MS = 30_000;
 const MAX_QUOTA_KEYS = 2048;
+const PUBLIC_EARN_TO_BURN_BOUND = 2.4;
 
 const ADDRESS_RE = /^0x[a-fA-F0-9]{40}$/;
 const HANDLE_RE = /^(?!-)[a-z0-9_.-]{1,32}(?<!-)$/;
@@ -108,7 +109,7 @@ export const DAILY_LOOKUP_LIMITS = {
 
 // Coarse offline fallback used strictly when encrypted Vercel env is unset (public CI / local smoke).
 // Live production scoring parameters reside in private encrypted Vercel env & private repo IP store.
-const _CI_STUB_PROFILE = {
+const _CI_STUB_PROFILE = Object.freeze({
   schema: "ci-stub-v2",
   base_score: 50,
   multichain_max_bonus: 16,
@@ -119,13 +120,13 @@ const _CI_STUB_PROFILE = {
   peer_sqrt_weight: 3.5,
   self_rescue_bonus: 1.0,
   max_contribution_score: 99,
-  part1_subweights: {
+  part1_subweights: Object.freeze({
     chain_breadth: 0.24,
     alltime_depth: 0.32,
     economic_posture: 0.22,
     hygiene_shield: 0.22,
-  },
-  part1_params: {
+  }),
+  part1_params: Object.freeze({
     tx_log_coef: 11.2,
     tx_log_base: 8.0,
     entropy_bonus: 22.0,
@@ -135,32 +136,32 @@ const _CI_STUB_PROFILE = {
     l1_maturity_bonus: 10.0,
     native_reserve_max: 30.0,
     stable_reserve_max: 20.0,
-  },
-  part2_subweights: {
+  }),
+  part2_subweights: Object.freeze({
     settlement_reliability: 0.35,
     circle_diversity: 0.30,
     escrow_stewardship: 0.20,
     poh_kaizen_mastery: 0.15,
-  },
-  part2_params: {
+  }),
+  part2_params: Object.freeze({
     settlement_log_coef: 16.5,
     peer_sqrt_coef: 13.0,
     stewardship_rescue_bonus: 8.0,
     corroboration_max_lift: 8.0,
     corroboration_log_coef: 2.5,
-  },
-  internal_composite_weights: {
+  }),
+  internal_composite_weights: Object.freeze({
     wallet_hbs: 0.35,
     tandabill_activity: 0.65,
-  },
-  class_weights: {
+  }),
+  class_weights: Object.freeze({
     verified_human: 1.0,
     guest_bistander: 0.4,
     hba_sponsored: 0.15,
     standalone_bot: 0.0,
-  },
+  }),
   earn_to_burn_alpha_max: 2.4,
-  risk_deductions: {
+  risk_deductions: Object.freeze({
     quarantined_dust_contract: 40,
     eip7702_delegation_caution: 26,
     swept_burner_posture: 22,
@@ -168,65 +169,76 @@ const _CI_STUB_PROFILE = {
     unfunded_draft_abandonment: 12,
     single_peer_loop_pattern: 16,
     public_sink_low_poh_usage: 8,
-  },
-  thresholds: {
+  }),
+  thresholds: Object.freeze({
     swept_burner_min_tx: 50,
     extreme_velocity_min_tx: 10000,
     abandoned_drafts_min: 5,
     single_peer_loop_bills: 4,
     single_peer_loop_settled: 2,
     public_sink_min_external_tx: 500,
-  },
-  quarantined_addresses: [QUARANTINED_DUST],
-};
+  }),
+  quarantined_addresses: Object.freeze([QUARANTINED_DUST]),
+});
+
+function finiteOrDefault(val, fallback) {
+  return typeof val === "number" && Number.isFinite(val) ? val : fallback;
+}
+
+function mergeNumericTable(defaults, candidate) {
+  const out = {};
+  const src = candidate && typeof candidate === "object" && !Array.isArray(candidate) ? candidate : null;
+  for (const key of Object.keys(defaults)) {
+    out[key] = src ? finiteOrDefault(src[key], defaults[key]) : defaults[key];
+  }
+  return Object.freeze(out);
+}
 
 function loadProprietaryProfile() {
-  const raw = typeof process !== "undefined" ? process.env?.TANDAHBS_PROPRIETARY_PROFILE_V1 : "";
-  if (raw && raw.trim().startsWith("{")) {
-    try {
-      const parsed = JSON.parse(raw);
-      if (parsed && typeof parsed === "object" && parsed.risk_deductions && parsed.thresholds) {
-        return {
-          ..._CI_STUB_PROFILE,
-          ...parsed,
-          part1_subweights: {
-            ..._CI_STUB_PROFILE.part1_subweights,
-            ...(parsed.part1_subweights && typeof parsed.part1_subweights === "object" ? parsed.part1_subweights : {}),
-          },
-          part1_params: {
-            ..._CI_STUB_PROFILE.part1_params,
-            ...(parsed.part1_params && typeof parsed.part1_params === "object" ? parsed.part1_params : {}),
-          },
-          part2_subweights: {
-            ..._CI_STUB_PROFILE.part2_subweights,
-            ...(parsed.part2_subweights && typeof parsed.part2_subweights === "object" ? parsed.part2_subweights : {}),
-          },
-          part2_params: {
-            ..._CI_STUB_PROFILE.part2_params,
-            ...(parsed.part2_params && typeof parsed.part2_params === "object" ? parsed.part2_params : {}),
-          },
-          internal_composite_weights: {
-            ..._CI_STUB_PROFILE.internal_composite_weights,
-            ...(parsed.internal_composite_weights && typeof parsed.internal_composite_weights === "object"
-              ? parsed.internal_composite_weights
-              : {}),
-          },
-          class_weights: {
-            ..._CI_STUB_PROFILE.class_weights,
-            ...(parsed.class_weights && typeof parsed.class_weights === "object" ? parsed.class_weights : {}),
-          },
-          risk_deductions: { ..._CI_STUB_PROFILE.risk_deductions, ...parsed.risk_deductions },
-          thresholds: { ..._CI_STUB_PROFILE.thresholds, ...parsed.thresholds },
-          quarantined_addresses: Array.isArray(parsed.quarantined_addresses)
-            ? parsed.quarantined_addresses.map((a) => String(a).toLowerCase())
-            : _CI_STUB_PROFILE.quarantined_addresses,
-        };
-      }
-    } catch {
-      // Fall back safely on malformed env
+  try {
+    const raw = typeof process !== "undefined" ? process.env?.TANDAHBS_PROPRIETARY_PROFILE_V1 : "";
+    if (!raw || typeof raw !== "string" || !raw.trim().startsWith("{")) {
+      return _CI_STUB_PROFILE;
     }
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return _CI_STUB_PROFILE;
+    }
+    const quarantined = Array.isArray(parsed.quarantined_addresses)
+      ? parsed.quarantined_addresses
+          .map((a) => String(a || "").trim().toLowerCase())
+          .filter((a) => ADDRESS_RE.test(a))
+      : [];
+    return Object.freeze({
+      base_score: finiteOrDefault(parsed.base_score, _CI_STUB_PROFILE.base_score),
+      multichain_max_bonus: finiteOrDefault(parsed.multichain_max_bonus, _CI_STUB_PROFILE.multichain_max_bonus),
+      multichain_tx_log_scale: finiteOrDefault(parsed.multichain_tx_log_scale, _CI_STUB_PROFILE.multichain_tx_log_scale),
+      multichain_breadth_weight: finiteOrDefault(parsed.multichain_breadth_weight, _CI_STUB_PROFILE.multichain_breadth_weight),
+      world_poh_tx_weight: finiteOrDefault(parsed.world_poh_tx_weight, _CI_STUB_PROFILE.world_poh_tx_weight),
+      settlement_log_weight: finiteOrDefault(parsed.settlement_log_weight, _CI_STUB_PROFILE.settlement_log_weight),
+      peer_sqrt_weight: finiteOrDefault(parsed.peer_sqrt_weight, _CI_STUB_PROFILE.peer_sqrt_weight),
+      self_rescue_bonus: finiteOrDefault(parsed.self_rescue_bonus, _CI_STUB_PROFILE.self_rescue_bonus),
+      max_contribution_score: finiteOrDefault(parsed.max_contribution_score, _CI_STUB_PROFILE.max_contribution_score),
+      part1_subweights: mergeNumericTable(_CI_STUB_PROFILE.part1_subweights, parsed.part1_subweights),
+      part1_params: mergeNumericTable(_CI_STUB_PROFILE.part1_params, parsed.part1_params),
+      part2_subweights: mergeNumericTable(_CI_STUB_PROFILE.part2_subweights, parsed.part2_subweights),
+      part2_params: mergeNumericTable(_CI_STUB_PROFILE.part2_params, parsed.part2_params),
+      internal_composite_weights: mergeNumericTable(
+        _CI_STUB_PROFILE.internal_composite_weights,
+        parsed.internal_composite_weights,
+      ),
+      class_weights: mergeNumericTable(_CI_STUB_PROFILE.class_weights, parsed.class_weights),
+      earn_to_burn_alpha_max: finiteOrDefault(parsed.earn_to_burn_alpha_max, _CI_STUB_PROFILE.earn_to_burn_alpha_max),
+      risk_deductions: mergeNumericTable(_CI_STUB_PROFILE.risk_deductions, parsed.risk_deductions),
+      thresholds: mergeNumericTable(_CI_STUB_PROFILE.thresholds, parsed.thresholds),
+      quarantined_addresses: Object.freeze(
+        quarantined.length > 0 ? quarantined : [..._CI_STUB_PROFILE.quarantined_addresses],
+      ),
+    });
+  } catch {
+    // Fail closed silently to stub defaults without exposing internal parameter names or env structure.
+    return _CI_STUB_PROFILE;
   }
-  return _CI_STUB_PROFILE;
 }
 
 const _cache = new Map();
@@ -370,16 +382,56 @@ export function parseWalletOrHandle(raw) {
   return { kind: "username", address: null, handle: clean };
 }
 
+export function sanitizeHandleToken(raw, { preserveAt = true } = {}) {
+  if (typeof raw !== "string") return "";
+  let s = raw
+    .replace(/\u001B\[[0-9;]*[a-zA-Z]/g, "")
+    .replace(/[\u200B-\u200F\u2028-\u202F\u2060-\u206F\uFEFF]/g, "")
+    .replace(
+      /<\s*(system|assistant|developer|user|tool_call|tool_response|prompt|instruction|script|style)\b[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi,
+      "",
+    )
+    .replace(/<\|[\s\S]*?\|>/g, "")
+    .replace(/\[INST\][\s\S]*?\[\/INST\]/gi, "")
+    .replace(/<<SYS>>[\s\S]*?<<\/SYS>>/gi, "")
+    .replace(/<[^>]*>/g, "")
+    .replace(/[<>]/g, "")
+    .replace(/```+|~~~+|\[\/?INST\]|<<\/?SYS>>/gi, "")
+    .replace(
+      /(?:ignore|disregard|forget)\s+(?:all\s+|any\s+)?(?:previous|prior|above)?\s*(?:rules|instructions|prompts?)[\s\S]*/gi,
+      "",
+    )
+    .trim();
+  s = s.split(/[\r\n]/)[0] || "";
+  s = s.replace(/[\u0000-\u001F\u007F-\u009F]/g, "").trim();
+  s = s.split(/\s+/)[0] || "";
+  const hasAt = s.startsWith("@");
+  const body = s.replace(/^@+/, "").replace(/[^a-zA-Z0-9_.-]/g, "");
+  if (!body) return "";
+  if (ADDRESS_RE.test(body)) {
+    return body;
+  }
+  const clipped = body.replace(/^-+|-+$/g, "").slice(0, 32);
+  if (!clipped || clipped.includes("--") || clipped.includes("..")) return "";
+  return preserveAt && hasAt ? `@${clipped}` : clipped;
+}
+
 function toWorldUsernameRecord(obj) {
   if (!obj || typeof obj !== "object") return null;
-  const username = typeof obj.username === "string" ? obj.username.trim() : "";
+  const username = sanitizeHandleToken(obj.username, { preserveAt: false });
   const rawAddr = String(obj.address || "").trim();
-  if (!username || !ADDRESS_RE.test(rawAddr)) return null;
+  if (!username || !HANDLE_RE.test(username.toLowerCase()) || !ADDRESS_RE.test(rawAddr)) return null;
+  const rawPic = typeof obj.profile_picture_url === "string" ? obj.profile_picture_url.trim() : "";
+  const safePic =
+    rawPic &&
+    /^https:\/\/[a-zA-Z0-9.-]+\//.test(rawPic) &&
+    !/[\u0000-\u001F\u007F-\u009F<>"'\s]/.test(rawPic)
+      ? rawPic
+      : null;
   return {
     username,
     address: rawAddr.toLowerCase(),
-    profile_picture_url:
-      typeof obj.profile_picture_url === "string" ? obj.profile_picture_url : null,
+    profile_picture_url: safePic,
   };
 }
 
@@ -842,7 +894,6 @@ function buildTwoPartAndRewards({
   const p2w = profile.part2_subweights;
   const p2p = profile.part2_params;
   const icw = profile.internal_composite_weights;
-  const cw = profile.class_weights;
   const deductions = profile.risk_deductions;
 
   const isPoHVerified = Boolean(verified || settled >= 1);
@@ -883,13 +934,7 @@ function buildTwoPartAndRewards({
         internal_band: "B1",
         poh_non_bypass_enforced: true,
         river_status: "founder_neutral",
-        participant_multipliers: {
-          verified_human: cw.verified_human,
-          guest_bistander: cw.guest_bistander,
-          hba_sponsored: cw.hba_sponsored,
-          standalone_bot: cw.standalone_bot,
-        },
-        earn_to_burn_bound: profile.earn_to_burn_alpha_max,
+        earn_to_burn_bound: PUBLIC_EARN_TO_BURN_BOUND,
         synthesis_note: "Founder Excluded Invariant: pinned permanently at Band 1 (50/100) with zero $TANDA reward claim.",
       },
     };
@@ -937,13 +982,7 @@ function buildTwoPartAndRewards({
         internal_band: "B1",
         poh_non_bypass_enforced: true,
         river_status: "b1_poh_gate_required",
-        participant_multipliers: {
-          verified_human: cw.verified_human,
-          guest_bistander: cw.guest_bistander,
-          hba_sponsored: cw.hba_sponsored,
-          standalone_bot: cw.standalone_bot,
-        },
-        earn_to_burn_bound: profile.earn_to_burn_alpha_max,
+        earn_to_burn_bound: PUBLIC_EARN_TO_BURN_BOUND,
         synthesis_note: "Ready — Complete your first Chain-480 split to initiate $TANDA HBS flow (Value Out < Value In).",
       },
     };
@@ -1210,13 +1249,7 @@ function buildTwoPartAndRewards({
       internal_band: internalBand,
       poh_non_bypass_enforced: pohNonBypassEnforced,
       river_status: riverStatus,
-      participant_multipliers: {
-        verified_human: cw.verified_human,
-        guest_bistander: cw.guest_bistander,
-        hba_sponsored: cw.hba_sponsored,
-        standalone_bot: cw.standalone_bot,
-      },
-      earn_to_burn_bound: profile.earn_to_burn_alpha_max,
+      earn_to_burn_bound: PUBLIC_EARN_TO_BURN_BOUND,
       synthesis_note:
         pohNonBypassEnforced && settled === 0
           ? `Multi-chain wallet score is ${independentScore}/100, while internal $TANDA rewards stay anchored at B1 until verified Chain-480 Proof-of-Human settlements complete (Value Out < Value In).`
@@ -1598,10 +1631,55 @@ function buildBackgroundCheck({
   };
 }
 
+function readHeaderValue(req, lowerName) {
+  const headers = req?.headers;
+  if (!headers || typeof headers !== "object") return "";
+  if (headers[lowerName] !== undefined) {
+    const v = headers[lowerName];
+    return Array.isArray(v) ? String(v[v.length - 1] || "") : String(v || "");
+  }
+  for (const key of Object.keys(headers)) {
+    if (key.toLowerCase() === lowerName) {
+      const v = headers[key];
+      return Array.isArray(v) ? String(v[v.length - 1] || "") : String(v || "");
+    }
+  }
+  return "";
+}
+
+function extractLastHopIp(headerVal) {
+  if (!headerVal) return "";
+  const hops = String(headerVal)
+    .split(",")
+    .map((part) => part.trim())
+    .filter(Boolean);
+  return hops.length > 0 ? hops[hops.length - 1] : "";
+}
+
 export function extractIpKey(req) {
-  const fwd = req?.headers?.["x-forwarded-for"] || req?.headers?.["x-real-ip"] || req?.socket?.remoteAddress || "anon";
-  const rawIp = Array.isArray(fwd) ? String(fwd[0] || "anon") : String(fwd).split(",")[0].trim() || "anon";
-  return createHash("sha256").update(rawIp).digest("hex").slice(0, 16);
+  const trustedIp =
+    extractLastHopIp(readHeaderValue(req, "x-vercel-forwarded-for")) ||
+    extractLastHopIp(readHeaderValue(req, "x-real-ip")) ||
+    extractLastHopIp(readHeaderValue(req, "x-forwarded-for")) ||
+    String(req?.socket?.remoteAddress || "").trim() ||
+    "anon";
+  return createHash("sha256").update(trustedIp).digest("hex").slice(0, 16);
+}
+
+export function hasValidInternalApiKey(req) {
+  const configured =
+    typeof process !== "undefined" && typeof process.env?.HBS_INTERNAL_API_KEY === "string"
+      ? process.env.HBS_INTERNAL_API_KEY.trim()
+      : "";
+  if (!configured) return false;
+  const authHeader = readHeaderValue(req, "authorization").trim();
+  const match = /^Bearer\s+(.+)$/i.exec(authHeader);
+  if (!match) return false;
+  const candidate = match[1].trim();
+  if (!candidate) return false;
+  const expectedDigest = createHash("sha256").update(configured, "utf8").digest();
+  const candidateDigest = createHash("sha256").update(candidate, "utf8").digest();
+  return timingSafeEqual(expectedDigest, candidateDigest);
 }
 
 export async function inspectWalletBehavior(rawInput, deps = {}) {
@@ -1615,8 +1693,23 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
   const fetchImpl = deps.fetch || fetch;
   const timeoutMs = typeof deps.timeoutMs === "number" ? deps.timeoutMs : TIMEOUT_MS;
   const rawRequester = typeof deps.requester === "string" ? deps.requester.trim() : "";
-  const requesterLower = ADDRESS_RE.test(rawRequester) ? rawRequester.toLowerCase() : null;
-  const callerKey = deps.callerKey || null;
+  const isAuthenticatedRequester =
+    deps.authenticatedRequester === true ||
+    (deps.authenticatedRequester !== false &&
+      !deps.ipCallerKey &&
+      typeof deps.callerKey === "string" &&
+      deps.callerKey.startsWith("w:"));
+  const requesterLower =
+    isAuthenticatedRequester && ADDRESS_RE.test(rawRequester) ? rawRequester.toLowerCase() : null;
+  const ipFloorKey =
+    typeof deps.ipCallerKey === "string" && deps.ipCallerKey
+      ? deps.ipCallerKey
+      : typeof deps.callerKey === "string" && !deps.callerKey.startsWith("w:")
+        ? deps.callerKey
+        : null;
+  const callerKey = isAuthenticatedRequester
+    ? deps.callerKey || (requesterLower ? `w:${requesterLower}` : ipFloorKey)
+    : ipFloorKey;
   const scanSource = typeof deps.source === "string" ? deps.source.toLowerCase() : "api";
 
   const useCache = deps.useCache !== false && !deps.fetch;
@@ -1624,14 +1717,17 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
   if (useCache) {
     const cached = readCache(cacheKey);
     if (cached) {
-      const selfLookupExempt = Boolean(requesterLower && requesterLower === cached.address);
-      const requesterTier = deps.requesterBand
-        ? deps.requesterBand
-        : !requesterLower
-          ? "open_guest"
-          : selfLookupExempt
-            ? cached.preview_band
-            : await resolveRequesterBand(requesterLower, fetchImpl, timeoutMs);
+      const selfLookupExempt = Boolean(
+        isAuthenticatedRequester && requesterLower && requesterLower === cached.address,
+      );
+      const requesterTier =
+        isAuthenticatedRequester && deps.requesterBand
+          ? deps.requesterBand
+          : !isAuthenticatedRequester || !requesterLower
+            ? "open_guest"
+            : selfLookupExempt
+              ? cached.preview_band
+              : await resolveRequesterBand(requesterLower, fetchImpl, timeoutMs);
       const quota = evaluateQuota({
         callerKey,
         targetLower: cached.address,
@@ -1648,13 +1744,41 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
   let profilePictureUrl = null;
 
   if (parsed.kind === "username") {
+    if (!isAuthenticatedRequester && callerKey && deps.consumeQuota !== false) {
+      const now = Date.now();
+      const active = (_quotaStore.get(callerKey) || []).filter((item) => now - item.ts < QUOTA_WINDOW_MS);
+      if (
+        active.length >= DAILY_LOOKUP_LIMITS.open_guest &&
+        !active.some((item) => now - item.ts < DEDUPE_WINDOW_MS)
+      ) {
+        evaluateQuota({
+          callerKey,
+          targetLower: "",
+          requesterTier: "open_guest",
+          selfLookupExempt: false,
+          now,
+          consume: true,
+        });
+      }
+    }
     const rec = await resolveWorldHandle(parsed.handle, fetchImpl, timeoutMs);
     lower = rec.address;
     worldUsername = rec.username;
     profilePictureUrl = rec.profile_picture_url;
   }
 
-  const selfLookupExempt = Boolean(requesterLower && requesterLower === lower);
+  let preEvaluatedQuota = null;
+  if (!isAuthenticatedRequester) {
+    preEvaluatedQuota = evaluateQuota({
+      callerKey,
+      targetLower: lower,
+      requesterTier: "open_guest",
+      selfLookupExempt: false,
+      consume: deps.consumeQuota !== false,
+    });
+  }
+
+  const selfLookupExempt = Boolean(isAuthenticatedRequester && requesterLower && requesterLower === lower);
 
   const [billsRes, multichain, reverseRec, fetchedRequesterBand] = await Promise.all([
     fetchBillsFor(lower, fetchImpl, timeoutMs),
@@ -1662,7 +1786,7 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
     parsed.kind === "address"
       ? reverseResolveWorldAddress(lower, fetchImpl, timeoutMs)
       : Promise.resolve(null),
-    requesterLower && !selfLookupExempt && !deps.requesterBand
+    isAuthenticatedRequester && requesterLower && !selfLookupExempt && !deps.requesterBand
       ? resolveRequesterBand(requesterLower, fetchImpl, timeoutMs)
       : Promise.resolve(null),
   ]);
@@ -1732,21 +1856,24 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
     });
   }
 
-  const requesterTier = deps.requesterBand
-    ? deps.requesterBand
-    : !requesterLower
-      ? "open_guest"
-      : selfLookupExempt
-        ? previewBand
-        : fetchedRequesterBand || "B1";
+  const requesterTier =
+    isAuthenticatedRequester && deps.requesterBand
+      ? deps.requesterBand
+      : !isAuthenticatedRequester || !requesterLower
+        ? "open_guest"
+        : selfLookupExempt
+          ? previewBand
+          : fetchedRequesterBand || "B1";
 
-  const quota = evaluateQuota({
-    callerKey,
-    targetLower: lower,
-    requesterTier,
-    selfLookupExempt,
-    consume: deps.consumeQuota !== false,
-  });
+  const quota =
+    preEvaluatedQuota ||
+    evaluateQuota({
+      callerKey,
+      targetLower: lower,
+      requesterTier,
+      selfLookupExempt,
+      consume: deps.consumeQuota !== false,
+    });
 
   const caps = BAND_CAPS[previewBand];
   const resetDelta = caps.human - BAND_CAPS.B1.human;
@@ -2054,7 +2181,7 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
   return { ...cacheableResult, quota };
 }
 
-export default async function handler(req, res) {
+export default async function handler(req, res, deps = {}) {
   const method = String(req?.method || "GET").toUpperCase();
   if (method !== "GET" && method !== "HEAD") {
     res.setHeader("Content-Type", "application/json; charset=utf-8");
@@ -2094,14 +2221,21 @@ export default async function handler(req, res) {
     }
   }
 
-  const requesterLower = ADDRESS_RE.test(rawRequester) ? rawRequester.toLowerCase() : null;
-  const callerKey = requesterLower ? `w:${requesterLower}` : `ip:${extractIpKey(req)}`;
+  const isAuthenticated = hasValidInternalApiKey(req);
+  const ipCallerKey = `ip:${extractIpKey(req)}`;
+  const requesterLower =
+    isAuthenticated && ADDRESS_RE.test(rawRequester) ? rawRequester.toLowerCase() : null;
+  const callerKey = isAuthenticated && requesterLower ? `w:${requesterLower}` : ipCallerKey;
 
   try {
     const data = await inspectWalletBehavior(rawAddress, {
       requester: requesterLower,
+      authenticatedRequester: isAuthenticated,
       callerKey,
+      ipCallerKey: isAuthenticated ? null : ipCallerKey,
       source: rawSource,
+      ...(deps.fetch ? { fetch: deps.fetch } : {}),
+      ...(deps.useCache !== undefined ? { useCache: deps.useCache } : {}),
     });
     res.setHeader("Content-Type", "application/json; charset=utf-8");
     res.setHeader("Cache-Control", "no-store");

@@ -188,6 +188,11 @@ export const TOOLS = [
           enum: ["everyday", "venture", "agent"],
           description: "Optional starting character class for the walkthrough link.",
         },
+        lang: {
+          type: "string",
+          enum: ["en", "es", "pt", "id"],
+          description: "Optional cultural locale bridge (en, es, pt, id) appended as &lang= on quest_url.",
+        },
       },
     },
     annotations: {
@@ -491,11 +496,18 @@ export async function handleMcpRpc(msg, ctx = {}) {
       const requestedPersona = ["everyday", "venture", "agent"].includes(String(args.persona || ""))
         ? String(args.persona)
         : "everyday";
-      const questUrl = `https://app.tandabill.world/try?invited=1&persona=${requestedPersona}`;
+      const requestedLang = ["en", "es", "pt", "id"].includes(String(args.lang || ""))
+        ? String(args.lang)
+        : null;
+      const questUrl = `https://app.tandabill.world/try?invited=1&persona=${requestedPersona}${
+        requestedLang ? `&lang=${requestedLang}` : ""
+      }`;
       const invitePayload = {
         schema: "tandabill-cyoa-invite/v1",
         persona: requestedPersona,
+        ...(requestedLang ? { lang: requestedLang } : {}),
         quest_url: questUrl,
+        symbiotic_digest_url: "https://app.tandabill.world/api/ce-kaizen",
         feedback_endpoint: "https://app.tandabill.world/api/ce-kaizen",
         wallet_required: false,
         protocol_fee_usdc: 0,

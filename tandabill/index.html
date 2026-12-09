@@ -289,6 +289,11 @@
       for (var j = 0; j < btns.length; j++) {
         btns[j].setAttribute("aria-pressed", btns[j].getAttribute("data-lang") === active ? "true" : "false");
       }
+      var cyoaCard = document.querySelector('[data-testid="hub-cyoa-card"]');
+      if (cyoaCard) {
+        var cyoaLang = ["en", "es", "pt", "id"].indexOf(active) > -1 ? active : "en";
+        cyoaCard.setAttribute("href", "https://app.tandabill.world/try?invited=1&lang=" + encodeURIComponent(cyoaLang));
+      }
       try { window.localStorage.setItem("tb_lang", active); } catch (e) {}
     }
     var params = new URLSearchParams(window.location.search);

@@ -1,6 +1,20 @@
 {
  "items": [
   {
+   "repo": "fluxnimbusai-web",
+   "number": 67,
+   "title": "feat(trust): shield public stub IP weights and add entity-aware AA guidance (FB-20261209-UX-29CCE0)",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/67",
+   "mergedAt": "2026-12-09T02:09:16Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 334,
+   "title": "feat(create,trust): fix /create B1 cold start, inline caution alert, World AA guard & IP stub shield",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/334",
+   "mergedAt": "2026-12-09T01:43:07Z"
+  },
+  {
    "repo": "tanda",
    "number": 378,
    "title": "chore(bridge): refresh SWARM_TRUTH anchor post-Wave-25 merges",
@@ -69,21 +83,7 @@
    "title": "feat(trust): empty prompt, @samaltman & vitalik.eth benchmark, public-sink rule",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/65",
    "mergedAt": "2026-12-08T22:12:23Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 329,
-   "title": "fix(ux+rpc): support /bill/DF1 & /bill/D1 aliases on mainnet 480 and bound RPC/snapshot cascades",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/329",
-   "mergedAt": "2026-12-08T22:09:43Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 62,
-   "title": "fix(copy): label bills_resolved accurately as resolved across Hub pages",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/62",
-   "mergedAt": "2026-12-08T21:37:20Z"
   }
  ],
- "generatedAt": "2026-12-09T01:41:33.119351+00:00"
+ "generatedAt": "2026-12-09T02:09:23.875732+00:00"
 }

@@ -137,6 +137,18 @@
       "headers": [
         { "key": "Content-Type", "value": "text/markdown; charset=utf-8" }
       ]
+    },
+    {
+      "source": "/",
+      "headers": [
+        { "key": "Vary", "value": "Accept" }
+      ]
+    },
+    {
+      "source": "/tandabill/(welcome|invite)(/?)",
+      "headers": [
+        { "key": "Vary", "value": "Accept" }
+      ]
     }
   ]
 }

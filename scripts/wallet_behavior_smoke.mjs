@@ -235,6 +235,51 @@ await assert.rejects(
   await handler({ method: "GET", query: { address: "bad handle !" } }, mockRes);
   assert.equal(code, 400);
   assert.match(body.error, /0x \+ 40 hex/);
+
+  code = 0;
+  body = null;
+  await handler({ method: "GET", url: "/api/wallet-behavior?handle=bad+handle+!" }, mockRes);
+  assert.equal(code, 400);
+  assert.match(body.error, /0x \+ 40 hex/);
+
+  const handleMockFetch = async (url) => {
+    const s = String(url);
+    if (s.includes("usernames.worldcoin.org/api/v1/samaltman")) {
+      return jsonResp({ username: "samaltman", address: "0x7ea61cafc89b90b70d99380153037ce21b8fb20c" });
+    }
+    if (s.includes("usernames.worldcoin.org/api/v1/query")) {
+      return jsonResp([{ username: "samaltman", address: "0x7ea61cafc89b90b70d99380153037ce21b8fb20c" }]);
+    }
+    if (s.includes("bills-for")) return jsonResp({ bills: [] });
+    return jsonResp([
+      { jsonrpc: "2.0", id: 1, result: "0x15" },
+      { jsonrpc: "2.0", id: 2, result: "0x60806040" },
+      { jsonrpc: "2.0", id: 3, result: "0x0" },
+    ]);
+  };
+  resetQuotaForTests();
+  code = 0;
+  body = null;
+  await handler(
+    { method: "GET", url: "/api/wallet-behavior?handle=samaltman" },
+    mockRes,
+    { fetch: handleMockFetch, useCache: false },
+  );
+  assert.equal(code, 200);
+  assert.equal(body.address, "0x7ea61cafc89b90b70d99380153037ce21b8fb20c");
+  assert.equal(body.world_handle, "@samaltman");
+
+  code = 0;
+  body = null;
+  await handler(
+    { method: "GET", query: { handle: "samaltman" } },
+    mockRes,
+    { fetch: handleMockFetch, useCache: false },
+  );
+  assert.equal(code, 200);
+  assert.equal(body.address, "0x7ea61cafc89b90b70d99380153037ce21b8fb20c");
+  assert.equal(body.world_handle, "@samaltman");
+  resetQuotaForTests();
 }
 
 // 6. Verify rewards/index.html + trust/index.html + trust-og PNG render

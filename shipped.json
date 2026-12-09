@@ -1,6 +1,20 @@
 {
  "items": [
   {
+   "repo": "tandabill-website",
+   "number": 63,
+   "title": "[VPGVD] Enforce 44px touch floor across tandabill.world & lift /v3-flagship/ mobile hero fold",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/63",
+   "mergedAt": "2026-12-09T21:17:10Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
+   "number": 88,
+   "title": "[VPGVD] Support ?handle= in wallet-behavior API, enforce 44px touch floor & align Rewards SSOT 3/10/25/60",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/88",
+   "mergedAt": "2026-12-09T21:17:10Z"
+  },
+  {
    "repo": "tanda-miniapp",
    "number": 359,
    "title": "fix(vpgvd): enforce 44px touch floor across /create and /bill controls",
@@ -69,21 +83,7 @@
    "title": "feat(crown-river): add 50-year Crown $TANDA deflationary simulator, Foundry proofs & CI watchdog",
    "url": "https://github.com/FluxNimbusAi/tanda/pull/387",
    "mergedAt": "2026-12-09T16:18:26Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 386,
-   "title": "docs(vpgu): focused 3-flywheel low-ego growth strategy, Top-50 triage & directory pack",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/386",
-   "mergedAt": "2026-12-09T16:18:22Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 84,
-   "title": "fix(security): Gate-0 contributions durable KV backing (F1)",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/84",
-   "mergedAt": "2026-12-09T16:17:14Z"
   }
  ],
- "generatedAt": "2026-12-09T20:29:14.839181+00:00"
+ "generatedAt": "2026-12-09T21:17:19.833562+00:00"
 }

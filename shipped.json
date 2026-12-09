@@ -1,6 +1,13 @@
 {
  "items": [
   {
+   "repo": "tanda-miniapp",
+   "number": 339,
+   "title": "feat(try): 5-pillar VPG CYOA tutorial, split sandbox, peer trust preview & symbiotic Kaizen",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/339",
+   "mergedAt": "2026-12-09T03:22:15Z"
+  },
+  {
    "repo": "tandabill-website",
    "number": 58,
    "title": "feat(playground): add direct persona & locale Try TandaBill CYOA deep links",
@@ -76,14 +83,7 @@
    "title": "fix(hbs): Contributions Portal CTA in HbsTrustCard next-steps (FB-20261209-UX-246F00)",
    "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/333",
    "mergedAt": "2026-12-09T01:17:45Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 377,
-   "title": "fix(token): ratify 98/2 genesis split per council#352 Round-4B ruling",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/377",
-   "mergedAt": "2026-12-09T01:16:59Z"
   }
  ],
- "generatedAt": "2026-12-09T03:16:36.310493+00:00"
+ "generatedAt": "2026-12-09T03:57:22.996151+00:00"
 }

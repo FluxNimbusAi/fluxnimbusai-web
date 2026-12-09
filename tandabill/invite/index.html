@@ -81,14 +81,11 @@
   }
   .brand svg { width: 28px; height: 28px; flex: none; }
   .subnav {
-    display: flex; gap: 6px; overflow-x: auto; padding: 0 28px 6px 0; margin-bottom: 10px;
-    border-bottom: 1px solid var(--nl-line); scrollbar-width: none;
-    -webkit-mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 28px), transparent 100%);
-    mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 28px), transparent 100%);
+    display: flex; flex-wrap: wrap; gap: 6px; padding: 0 0 10px 0; margin-bottom: 10px;
+    border-bottom: 1px solid var(--nl-line);
   }
-  .subnav::-webkit-scrollbar { display: none; }
   .subnav a {
-    flex: none; min-height: 40px; display: inline-flex; align-items: center;
+    flex: none; min-height: 44px; display: inline-flex; align-items: center;
     padding: 0 12px; border-radius: 999px; border: 1px solid transparent;
     color: var(--nl-muted); text-decoration: none; font-size: 13px; font-weight: 600;
     white-space: nowrap;
@@ -102,7 +99,7 @@
     display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
     font-size: 12.5px; color: var(--nl-muted); margin-bottom: 16px;
   }
-  .breadcrumb a { color: var(--nl-blue); text-decoration: none; font-weight: 600; min-height: 36px; display: inline-flex; align-items: center; }
+  .breadcrumb a { color: var(--nl-blue); text-decoration: none; font-weight: 600; min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; }
   .breadcrumb a:hover { text-decoration: underline; }
   .breadcrumb span + span::before,
   .breadcrumb a + a::before,
@@ -245,7 +242,7 @@
     display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
     font-size: 13px; color: var(--nl-muted);
   }
-  footer a { color: var(--nl-blue); text-decoration: none; font-weight: 600; }
+  footer a { color: var(--nl-blue); text-decoration: none; font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; }
   footer a:hover { text-decoration: underline; }
   @media print {
     body { background: #FFFFFF !important; color: #090B10 !important; }
@@ -381,7 +378,7 @@
         <code class="url-code" id="pass-url">https://app.tandabill.world/welcome?door=both&amp;lang=en</code>
         <div class="action-row no-print">
           <span class="copy-wrap">
-            <button type="button" class="cta-blue" id="copy-pass-btn" command="--copy" commandfor="pass-url" aria-label="Copy invite link">Copy Invite URL</button>
+            <button type="button" class="cta-blue" id="copy-pass-btn" command="--copy" commandfor="pass-url" aria-labelledby="copy-pass-btn tent-title">Copy Invite URL</button>
             <span class="copy-tip" role="status"></span>
           </span>
           <button type="button" class="btn-ghost" id="download-qr-btn">Download QR SVG</button>
@@ -403,7 +400,7 @@
         <div class="channel-head">
           <h3 id="c1-h">World Chat &amp; Group DM Invite</h3>
           <span class="copy-wrap">
-            <button type="button" class="cta-pink" id="copy-c1" command="--copy" commandfor="msg-c1" aria-label="Copy World Chat invite">Copy Message</button>
+            <button type="button" class="cta-pink" id="copy-c1" command="--copy" commandfor="msg-c1" aria-labelledby="copy-c1 c1-h">Copy Message</button>
             <span class="copy-tip" role="status"></span>
           </span>
         </div>
@@ -414,7 +411,7 @@
         <div class="channel-head">
           <h3 id="c2-h">WhatsApp / Telegram Circle Note</h3>
           <span class="copy-wrap">
-            <button type="button" class="cta-blue" id="copy-c2" command="--copy" commandfor="msg-c2" aria-label="Copy WhatsApp or Telegram invite">Copy Message</button>
+            <button type="button" class="cta-blue" id="copy-c2" command="--copy" commandfor="msg-c2" aria-labelledby="copy-c2 c2-h">Copy Message</button>
             <span class="copy-tip" role="status"></span>
           </span>
         </div>
@@ -425,7 +422,7 @@
         <div class="channel-head">
           <h3 id="c3-h">Friendly-Tester 60s Feedback Call</h3>
           <span class="copy-wrap">
-            <button type="button" class="btn-ghost" id="copy-c3" command="--copy" commandfor="msg-c3" aria-label="Copy Friendly Tester invite">Copy Message</button>
+            <button type="button" class="btn-ghost" id="copy-c3" command="--copy" commandfor="msg-c3" aria-labelledby="copy-c3 c3-h">Copy Message</button>
             <span class="copy-tip" role="status"></span>
           </span>
         </div>
@@ -436,7 +433,7 @@
         <div class="channel-head">
           <h3 id="c4-h">AI Agent &amp; MCP Zero-Key Prompt</h3>
           <span class="copy-wrap">
-            <button type="button" class="btn-ghost" id="copy-c4" command="--copy" commandfor="msg-c4" aria-label="Copy AI Agent MCP prompt">Copy Prompt</button>
+            <button type="button" class="btn-ghost" id="copy-c4" command="--copy" commandfor="msg-c4" aria-labelledby="copy-c4 c4-h">Copy Prompt</button>
             <span class="copy-tip" role="status"></span>
           </span>
         </div>

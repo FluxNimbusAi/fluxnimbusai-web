@@ -110,7 +110,7 @@ export const DAILY_LOOKUP_LIMITS = {
 // Coarse offline fallback used strictly when encrypted Vercel env is unset (public CI / local smoke).
 // Live production scoring parameters reside in private encrypted Vercel env & private repo IP store.
 const _CI_STUB_PROFILE = Object.freeze({
-  schema: "ci-stub-v2",
+  schema: "ci-stub-neutral-v2",
   base_score: 50,
   multichain_max_bonus: 16,
   multichain_tx_log_scale: 3.0,
@@ -121,38 +121,38 @@ const _CI_STUB_PROFILE = Object.freeze({
   self_rescue_bonus: 1.0,
   max_contribution_score: 99,
   part1_subweights: Object.freeze({
-    chain_breadth: 0.24,
-    alltime_depth: 0.32,
-    economic_posture: 0.22,
-    hygiene_shield: 0.22,
+    chain_breadth: 0.25,
+    alltime_depth: 0.25,
+    economic_posture: 0.25,
+    hygiene_shield: 0.25,
   }),
   part1_params: Object.freeze({
-    tx_log_coef: 11.2,
-    tx_log_base: 8.0,
-    entropy_bonus: 22.0,
-    breadth_scale: 64.0,
-    vintage_1y_bonus: 9.0,
-    vintage_90d_bonus: 6.0,
-    l1_maturity_bonus: 10.0,
-    native_reserve_max: 30.0,
+    tx_log_coef: 10.0,
+    tx_log_base: 10.0,
+    entropy_bonus: 15.0,
+    breadth_scale: 60.0,
+    vintage_1y_bonus: 8.0,
+    vintage_90d_bonus: 4.0,
+    l1_maturity_bonus: 8.0,
+    native_reserve_max: 25.0,
     stable_reserve_max: 20.0,
   }),
   part2_subweights: Object.freeze({
-    settlement_reliability: 0.35,
-    circle_diversity: 0.30,
-    escrow_stewardship: 0.20,
-    poh_kaizen_mastery: 0.15,
+    settlement_reliability: 0.25,
+    circle_diversity: 0.25,
+    escrow_stewardship: 0.25,
+    poh_kaizen_mastery: 0.25,
   }),
   part2_params: Object.freeze({
-    settlement_log_coef: 16.5,
-    peer_sqrt_coef: 13.0,
-    stewardship_rescue_bonus: 8.0,
-    corroboration_max_lift: 8.0,
-    corroboration_log_coef: 2.5,
+    settlement_log_coef: 15.0,
+    peer_sqrt_coef: 10.0,
+    stewardship_rescue_bonus: 5.0,
+    corroboration_max_lift: 5.0,
+    corroboration_log_coef: 2.0,
   }),
   internal_composite_weights: Object.freeze({
-    wallet_hbs: 0.35,
-    tandabill_activity: 0.65,
+    wallet_hbs: 0.5,
+    tandabill_activity: 0.5,
   }),
   class_weights: Object.freeze({
     verified_human: 1.0,
@@ -162,21 +162,21 @@ const _CI_STUB_PROFILE = Object.freeze({
   }),
   earn_to_burn_alpha_max: 2.4,
   risk_deductions: Object.freeze({
-    quarantined_dust_contract: 40,
-    eip7702_delegation_caution: 26,
-    swept_burner_posture: 22,
-    extreme_automation_velocity: 14,
-    unfunded_draft_abandonment: 12,
-    single_peer_loop_pattern: 16,
-    public_sink_low_poh_usage: 8,
+    quarantined_dust_contract: 50,
+    eip7702_delegation_caution: 30,
+    swept_burner_posture: 25,
+    extreme_automation_velocity: 15,
+    unfunded_draft_abandonment: 10,
+    single_peer_loop_pattern: 15,
+    public_sink_low_poh_usage: 10,
   }),
   thresholds: Object.freeze({
-    swept_burner_min_tx: 50,
-    extreme_velocity_min_tx: 10000,
-    abandoned_drafts_min: 5,
-    single_peer_loop_bills: 4,
+    swept_burner_min_tx: 40,
+    extreme_velocity_min_tx: 8000,
+    abandoned_drafts_min: 4,
+    single_peer_loop_bills: 3,
     single_peer_loop_settled: 2,
-    public_sink_min_external_tx: 500,
+    public_sink_min_external_tx: 400,
   }),
   quarantined_addresses: Object.freeze([QUARANTINED_DUST]),
 });
@@ -988,7 +988,7 @@ function buildTwoPartAndRewards({
     };
   }
 
-  // --- PART I: All-Time Multi-Chain Wallet Usage Subscores (exact kaizen_calibration v2.0 math) ---
+  // --- PART I: All-Time Multi-Chain Wallet Usage Subscores ---
   const activeNets = multichain.networks.filter((n) => n.active);
   const nActive = activeNets.length;
   const nTotal = Math.max(1, SCAN_CHAINS.length);
@@ -1175,7 +1175,9 @@ function buildTwoPartAndRewards({
       detail:
         cautionIndicators.length > 0
           ? `${cautionIndicators.length} observable risk caution signal${cautionIndicators.length === 1 ? "" : "s"} active.`
-          : "Clean EOA security — zero EIP-7702 delegation overrides, zero burner sweep signals.",
+          : multichain.chain480?.has_contract_code
+            ? "Smart Contract / AA bytecode verified — zero EIP-7702 delegation overrides, zero burner sweep signals."
+            : "Clean EOA security — zero EIP-7702 delegation overrides, zero burner sweep signals.",
     },
   ];
 
@@ -1945,6 +1947,11 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
           settled < 3
             ? `Settle ${Math.max(1, 3 - settled)} more clean bill circle${3 - settled === 1 ? "" : "s"} with real peers to advance toward Band 2 (250 USDC Human / 100 USDC Guest).`
             : "Maintain clean circle settlements across distinct peers to climb toward Band 5 (15,000 USDC Human / 500 USDC Guest ceiling).",
+          ...(chain480.has_contract_code === true
+            ? [
+                "Smart Contract / Account-Abstraction wallet detected — World App Safe accounts and bounded AI agent wallets share identical Chain-480 escrow & 72h refundExpired() protections; HBA agents must stay inside min(mandate, band, rolling 24h / n).",
+              ]
+            : []),
           "Keep settlement exits clean — never lose standing when rescuing stalled bills after 72h via refundExpired().",
           "Submit helpful UX observations, scan feedback, or PRs through Gate-0 for verified Community River appreciation.",
         ];

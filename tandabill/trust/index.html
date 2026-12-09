@@ -515,6 +515,7 @@
           <span class="tag mint" id="rep-cls-badge" data-testid="rep-cls-badge">New · Zero Activity</span>
           <span class="tag" id="subject-context-badge" data-testid="subject-context-badge">Public Counterparty Check</span>
           <span class="tag pink" id="rep-tx-badge">6 Chains Scanned</span>
+          <span class="tag" id="rep-entity-badge" data-testid="rep-entity-badge">Wallet Type</span>
         </div>
         <div class="mono-addr" id="rep-subject-line">0x2cf606f6ca5a5159816ac3c55eed64c672e54a1b</div>
         <p id="rep-guidance" style="margin-top:6px;margin-bottom:0;font-size:14.5px;">Scanning 6 blockchains under sovereign HBR Ethics…</p>
@@ -1043,6 +1044,11 @@ Impl: 0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a</div>
       subjectCtxBadge.textContent = isSelf ? "Your Personal Standing (Self-Check)" : "Public Counterparty Check";
       var mc = d.multichain_scan || {};
       repTxBadge.textContent = (mc.chains_active !== undefined ? mc.chains_active + "/" + (mc.chains_scanned || 6) + " Chains Active" : "Chain-480 Read");
+      var repEntityBadge = document.getElementById("rep-entity-badge");
+      if (repEntityBadge) {
+        var bgLabel = (d.background_check && d.background_check.entity_label) || (d.is_contract === true ? "Smart Contract / AA Account" : "EOA Wallet");
+        repEntityBadge.textContent = bgLabel;
+      }
       repSubjectLine.textContent = (d.world_handle ? d.world_handle + " · " : "") + (d.address || "");
       repGuidance.textContent = d.guidance || "";
 

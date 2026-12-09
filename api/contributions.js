@@ -14,6 +14,59 @@ const MAX_CALLERS = 2048;
 const ADDRESS_RE = /^0x[a-fA-F0-9]{40}$/;
 const HANDLE_OR_ADDR_RE = /^(0x[a-fA-F0-9]{40}|@?[a-zA-Z0-9][a-zA-Z0-9_.-]{0,31})$/;
 
+// --- F1 (Gate-0 durability): Vercel KV backing for ledger + global rate-limit/dedupe ---
+// Design constraints (Harley red-team F1, Flux-approved 2026-12-09):
+//  1. Lazy-load @vercel/kv ONLY when KV env vars are present, so local smoke tests and
+//     pre-provisioning deploys never import a missing module or break intake.
+//  2. Preserve the sliding 24h window semantics exactly (per-caller timestamp list), now
+//     shared across serverless instances via KV instead of per-instance memory.
+//  3. Graceful degradation: any KV miss/error falls back to the in-memory path so the
+//     endpoint degrades to today's best-effort behavior rather than failing closed.
+const KV_ENABLED = Boolean(process.env.KV_REST_API_URL || process.env.KV_URL);
+const CONTRIB_WINDOW_SEC = Math.ceil(CONTRIB_WINDOW_MS / 1000);
+let _kvInitPromise = null;
+async function getKvClient() {
+  if (!KV_ENABLED) return null;
+  if (_kvInitPromise === null) {
+    _kvInitPromise = import("@vercel/kv")
+      .then((mod) => mod.kv || null)
+      .catch(() => null);
+  }
+  return _kvInitPromise;
+}
+const kvRlKey = (callerKey) => `contrib:rl:${callerKey}`;
+const kvHashKey = (sha) => `contrib:hash:${sha}`;
+const kvCatKey = (category) => `contrib:cat:${category}`;
+const kvCatTotalKey = "contrib:cat:total";
+// Returns { ok, value }: ok=false signals a KV error (caller falls back to memory);
+// ok=true,value=null is a clean miss. Values are stored as JSON strings and parsed
+// defensively so an SDK that auto-deserializes or returns a raw string both work.
+async function kvRead(key) {
+  const kv = await getKvClient();
+  if (!kv) return { ok: false, value: null };
+  try {
+    const raw = await kv.get(key);
+    if (raw == null) return { ok: true, value: null };
+    if (typeof raw === "string") {
+      try { return { ok: true, value: JSON.parse(raw) }; } catch { return { ok: true, value: raw }; }
+    }
+    return { ok: true, value: raw };
+  } catch { return { ok: false, value: null }; }
+}
+async function kvWrite(key, value, exSec) {
+  const kv = await getKvClient();
+  if (!kv) return { ok: false };
+  try {
+    await kv.set(key, JSON.stringify(value), exSec ? { ex: exSec } : undefined);
+    return { ok: true };
+  } catch { return { ok: false }; }
+}
+async function kvIncr(key) {
+  const kv = await getKvClient();
+  if (!kv) return { ok: false, value: 0 };
+  try { return { ok: true, value: Number(await kv.incr(key)) || 0 }; } catch { return { ok: false, value: 0 }; }
+}
+
 export const VALID_CATEGORIES = [
   "code-security",
   "onchain-proof",
@@ -168,7 +221,7 @@ function sha256Hex(text) {
   return createHash("sha256").update(text).digest("hex").toLowerCase();
 }
 
-export function evaluateContribution(raw, opts = {}) {
+export async function evaluateContribution(raw, opts = {}) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
     return {
       ok: false,
@@ -267,15 +320,37 @@ export function evaluateContribution(raw, opts = {}) {
       : null);
   const handleKey = derivedHandleKey && derivedHandleKey !== callerKey ? derivedHandleKey : null;
 
-  const activeCallerTimes = callerKey
+  // F1: global sliding-window rate-limit via Vercel KV; the in-memory log is the fallback
+  // whenever KV is disabled (store not yet provisioned) or errors. A KV hit that is a clean
+  // miss (ok=true, value=null) means a fresh caller (count 0); only a KV error (ok=false)
+  // falls back to the per-instance memory log. Sliding 24h semantics preserved exactly.
+  const kv = await getKvClient();
+  const useKv = Boolean(kv);
+  let activeCallerTimes = callerKey
     ? (_callerLog.get(callerKey) || []).filter((ts) => now - ts < CONTRIB_WINDOW_MS)
     : [];
-  const activeHandleTimes = handleKey
+  let activeHandleTimes = handleKey
     ? (_callerLog.get(handleKey) || []).filter((ts) => now - ts < CONTRIB_WINDOW_MS)
     : [];
+  if (useKv) {
+    if (callerKey) {
+      const rl = await kvRead(kvRlKey(callerKey));
+      if (rl.ok) activeCallerTimes = Array.isArray(rl.value) ? rl.value.filter((ts) => now - ts < CONTRIB_WINDOW_MS) : [];
+    }
+    if (handleKey) {
+      const rl = await kvRead(kvRlKey(handleKey));
+      if (rl.ok) activeHandleTimes = Array.isArray(rl.value) ? rl.value.filter((ts) => now - ts < CONTRIB_WINDOW_MS) : [];
+    }
+  }
   const usedBefore = Math.max(activeCallerTimes.length, activeHandleTimes.length);
 
-  const existing = _hashIndex.get(evidenceSha256);
+  // F1: global dedupe via KV (receipt + recordedAtMs); in-memory index is the fallback on
+  // KV error. When KV is enabled it is authoritative, so a clean miss clears any stale hit.
+  let existing = _hashIndex.get(evidenceSha256) || null;
+  if (useKv) {
+    const h = await kvRead(kvHashKey(evidenceSha256));
+    if (h.ok) existing = h.value && typeof h.value === "object" ? h.value : null;
+  }
   if (existing && now - existing.recordedAtMs < CONTRIB_WINDOW_MS) {
     return {
       ok: true,
@@ -332,6 +407,19 @@ export function evaluateContribution(raw, opts = {}) {
     created_at_utc: dt.toISOString(),
   };
 
+  // F1: durable KV writes when KV is active — global rate-limit timestamps (window TTL),
+  // dedupe + receipt (no TTL: the dedupe window is enforced via recordedAtMs and receipts
+  // persist for audit; growth is bounded by the 5/day/caller intake cap — add a retention
+  // policy if the KV footprint ever warrants it), and global category counters. The in-memory
+  // structures below are ALWAYS maintained as the per-instance mirror so the ledger summary
+  // and the KV-error fallback stay coherent on this instance.
+  if (useKv) {
+    if (callerKey) await kvWrite(kvRlKey(callerKey), [...activeCallerTimes, now], CONTRIB_WINDOW_SEC);
+    if (handleKey) await kvWrite(kvRlKey(handleKey), [...activeHandleTimes, now], CONTRIB_WINDOW_SEC);
+    await kvWrite(kvHashKey(evidenceSha256), { recordedAtMs: now, receipt });
+    await kvIncr(kvCatKey(category));
+    await kvIncr(kvCatTotalKey);
+  }
   if (_records.length >= MAX_RECORDS) {
     const oldest = _records.shift();
     if (oldest) _hashIndex.delete(oldest.receipt.evidence_sha256);
@@ -448,7 +536,7 @@ export default async function handler(req, res) {
   const ipCallerKey = `ip:${extractIpKey(req)}`;
   const handleKey = ADDRESS_RE.test(rawHandle) ? `w:${rawHandle.toLowerCase()}` : null;
 
-  const result = evaluateContribution(body, { callerKey: ipCallerKey, handleKey });
+  const result = await evaluateContribution(body, { callerKey: ipCallerKey, handleKey });
   res.setHeader("Content-Type", "application/json; charset=utf-8");
   res.status(result.status).json(result);
 }

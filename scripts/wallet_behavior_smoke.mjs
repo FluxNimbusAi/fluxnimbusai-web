@@ -1441,6 +1441,62 @@ await assert.rejects(
   resetQuotaForTests();
 }
 
+// 6g. ERC-4337 EntryPoint v0.6 AA parity + Crown $TANDA River physics + FounderExcluded
+{
+  resetQuotaForTests();
+  const resAa = await inspectWalletBehavior("0x111111111111111111111111111111111111aaaa", {
+    verified: true,
+    fetch: async (url, init) => {
+      const s = String(url);
+      if (s.includes("bills-for")) return jsonResp({ bills: [] });
+      if (s.includes("usernames.worldcoin.org")) return jsonResp([]);
+      const batch = JSON.parse(String(init?.body || "[]"));
+      if (s.includes("worldchain") || s.includes("base-rpc")) {
+        return jsonResp(
+          batch.map((req) => {
+            if (req.method === "eth_getTransactionCount") return { jsonrpc: "2.0", id: req.id, result: "0x0" };
+            if (req.method === "eth_getCode") return { jsonrpc: "2.0", id: req.id, result: "0x60806040a619486e" };
+            if (req.method === "eth_getBalance") return { jsonrpc: "2.0", id: req.id, result: "0x0" };
+            const toLower = String(req.params?.[0]?.to || "").toLowerCase();
+            if (toLower === "0x5ff137d4b0fdcd49dca30c7cf57e578a026d2789") {
+              return { jsonrpc: "2.0", id: req.id, result: `0x${"0".repeat(62)}2a` };
+            }
+            if (toLower === "0x0000000071727de22e5e9d8baf0edac6f37da032") {
+              return { jsonrpc: "2.0", id: req.id, result: `0x${"0".repeat(64)}` };
+            }
+            return { jsonrpc: "2.0", id: req.id, result: "0x" };
+          }),
+        );
+      }
+      return jsonResp(batch.map((req) => ({ jsonrpc: "2.0", id: req.id, result: "0x" })));
+    },
+  });
+  assert.equal(resAa.is_contract, true);
+  assert.equal(resAa.chain480_tx_count, 42);
+  assert.equal(resAa.multichain_scan.networks[0].smart_account_txs, 42);
+  assert.equal(resAa.caution_indicators.some((c) => c.id === "swept_burner_posture"), false);
+  assert.equal(resAa.tanda_river_utility.schema, "tanda-river-utility/v1");
+  assert.equal(resAa.tanda_river_utility.sacred_checkout_tanda_required, 0);
+  assert.equal(resAa.tanda_river_utility.total_possible_ascent_tanda, 480);
+  assert.equal(resAa.tanda_river_utility.crown_token_physics.fixed_genesis_supply_tanda, 33_000_000);
+  assert.equal(resAa.tanda_river_utility.crown_token_physics.mint_function_present, false);
+  assert.equal(resAa.tanda_river_utility.crown_token_physics.pol_reserve_pct, 2);
+  assert.equal(resAa.tanda_river_utility.crown_token_physics.sovereign_agent_admin_keys, 0);
+  assert.equal(resAa.tanda_river_utility.crown_token_physics.max_weekly_river_decay_bps, 175);
+  assert.equal(resAa.tanda_river_utility.crown_token_physics.r7_burn_sink_pct, 20);
+  assert.equal(resAa.tanda_river_utility.crown_token_physics.year_50_projection.effective_supply_tanda, 29_735_517.3);
+  assert.equal(resAa.tanda_river_utility.what_if_scenarios.wash_loop_10x.wash_loop_net_gain, 0);
+
+  const founderRes = await inspectWalletBehavior("0xb3d6c7745d84bcd845dbbc996994fe698dd171f8", {
+    verified: true,
+    fetch: async () => jsonResp([]),
+  });
+  assert.equal(founderRes.tanda_river_utility.founder_excluded, true);
+  assert.equal(founderRes.tanda_river_utility.band, "B1");
+  assert.equal(founderRes.tanda_river_utility.ascent_unlocked_tanda, 0);
+  resetQuotaForTests();
+}
+
 // 7. Live Chain 480 + World Username integration probe (skip only if OFFLINE=1)
 if (process.env.OFFLINE !== "1") {
   const live = await inspectWalletBehavior("0x2cF606F6cA5a5159816AC3C55eed64c672e54a1b");

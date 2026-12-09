@@ -48,3 +48,12 @@ Own-wallet checks (`address === requester`) are always **unlimited**, and repeat
   - `https://fluxnimbusai.com/.well-known/api-catalog`
   - `https://fluxnimbusai.com/.well-known/agent-skills/index.json`
   - `https://fluxnimbusai.com/openapi.json`
+
+## 5. Crown $TANDA River Utility & Gasless AA Support
+- **Fixed Crown Supply:** `33,000,000 $TANDA` genesis cap with zero `mint()` selector (`98%` Community River Vault `32,340,000 $TANDA` / `2%` 104-epoch `POLVault` `660,000 $TANDA` / `0%` Founder & VC via `FounderExcluded()`, stewarded by 6 zero-key sovereign AI agents).
+- **Deflation & 365d Jubilee:** `175 bps/wk` (`1.75%`) max geometric taper + `20%` R7 clearing sink burned via `TandaToken.burn(uint256)` permanently retires `3,264,482.70 $TANDA` (`9.8924%`) over 50 years (`29,735,517.30 $TANDA` effective supply), while `TandaRiverVault.recycleExpiredEpoch(uint256)` recycles unclaimed allocations after `365d`.
+- **Checkout Separation:** Every USDC/WLD bill settles via `claimSettlement()` and 72h `refundExpired()` with `0 $TANDA` required at checkout.
+- **4-Spring Distribution:** `65%` Verified Work, `20%` Continuity Trickle, `10%` B2..B5 Ascent Milestones (`15 / 45 / 120 / 300 = 480 $TANDA` via `VALID_ASCENT_MASK = 0x3C`), and `5%` Public-Good Stewardship (`72h` rescues + verified fixes).
+- **AA Parity:** 6-chain scans query Safe `nonce()`, ERC-4337 EntryPoint v0.6, and EntryPoint v0.7 with strict uint64 parsing and paymaster gas neutrality.
+- **Planner Tool:** Call MCP tool `tandahbs_plan_standing_and_river_utility` or inspect `tanda_river_utility` on `GET /api/wallet-behavior`.
+

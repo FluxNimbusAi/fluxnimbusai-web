@@ -39,6 +39,11 @@
       "name": "tandabill_cyoa_quest_invite",
       "title": "Get CYOA Walkthrough & Friendly Tester Invite",
       "readOnlyHint": true
+    },
+    {
+      "name": "tandahbs_plan_standing_and_river_utility",
+      "title": "Plan TandaHBS Standing & Crown $TANDA River Utility",
+      "readOnlyHint": true
     }
   ],
   "discovery": {

@@ -666,6 +666,30 @@
         </details>
       </section>
 
+      <!-- SECTION 4B: CROWN $TANDA 50-YEAR DEFLATIONARY EXPLORER -->
+      <section class="card" id="crown-token-physics" data-testid="crown-token-physics">
+        <h2><i>2.</i> <span data-i18n="crown_title">Crown $TANDA: 50-Year Deflation &amp; Sovereign AI Stewardship</span></h2>
+        <p data-i18n="crown_lede">Fixed forever at <strong>33,000,000 $TANDA</strong> with zero <code>mint()</code> function, <strong>98%</strong> Community River for PoH-verified humans &amp; public goods, <strong>2%</strong> 104-epoch Protocol-Owned Liquidity (<code>POLVault</code>), and <strong>0%</strong> founders/VC via <code>FounderExcluded()</code> (6 zero-key sovereign AI agents).</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 6px;">
+          <label for="crown-horizon" style="font-size:13.5px;font-weight:700;color:var(--text);" data-i18n="crown_slider_lbl">Projection Horizon (Years since Genesis)</label>
+          <output id="crown-horizon-out" for="crown-horizon" style="font-weight:800;font-size:14px;color:var(--orange);font-variant-numeric:tabular-nums;">10 yrs</output>
+        </div>
+        <input type="range" class="sim-slider" id="crown-horizon" min="0" max="50" step="1" value="10" aria-valuetext="10 years" style="width:100%;min-height:44px;--attr-min:0;--attr-max:50;--control-value:10;" />
+        <div class="stat-grid">
+          <div class="stat-box"><small data-i18n="crown_k_eff">Effective Supply</small><strong id="crown-eff-val">29,794,098.44 $TANDA</strong></div>
+          <div class="stat-box"><small data-i18n="crown_k_burn">Permanently Burned</small><strong id="crown-burn-val">3,205,901.56 $TANDA (9.71%)</strong></div>
+          <div class="stat-box"><small data-i18n="crown_k_split">Vault / POL Split</small><strong id="crown-split-val">98% River / 2% POL</strong></div>
+          <div class="stat-box"><small data-i18n="crown_k_gate">Checkout Requirement</small><strong id="crown-gate-val">0 $TANDA ($0.00 fee)</strong></div>
+        </div>
+        <div class="proof-strip" id="crown-verdict"><b>Year 10 Equilibrium:</b> 175 bps/wk taper + 20% R7 <code>TandaToken.burn()</code> sinks retire 3,205,901.56 $TANDA while 365d Jubilee recycling refreshes human River circulation with zero new supply minted.</div>
+        <details class="disclosure" style="margin-top:10px;margin-bottom:0;">
+          <summary data-i18n="crown_drawer_sum">Crown $TANDA Burn, 365d Jubilee &amp; 50-Year Conservation Proof</summary>
+          <div class="inner">
+            <p style="margin:0;">Every burn routes through permissionless <code>TandaToken.burn(uint256)</code> (no minting path anywhere in bytecode). Unclaimed epochs past 365 days flow back into future verified human budgets via <code>TandaRiverVault.recycleExpiredEpoch(uint256)</code>, with Year-50 projection verified to reserve conservation within <code>1e-7 $TANDA</code> (<code>29,735,517.30 $TANDA</code> effective supply after <code>3,264,482.70 $TANDA</code> permanently burned).</p>
+          </div>
+        </details>
+      </section>
+
       <!-- SECTION 5: BIBLICAL ETHICS & LIVE STATUS -->
       <details class="disclosure" id="ethics-drawer" style="margin-bottom:0;">
         <summary data-i18n="ethics_drawer_sum">Biblical Ethics Principles &amp; Honest Live Reality Today</summary>
@@ -1309,7 +1333,15 @@
         c_sum_hint: "What happened, what it helps, and how a reviewer can verify it (Gate-0 screened; 20 to 2,000 chars)",
         btn_gh: "Submit on GitHub (Structured Issue)",
         btn_mail: "Send via Verified Swarm Mail",
-        btn_copy: "Copy Receipt Packet"
+        btn_copy: "Copy Receipt Packet",
+        crown_title: "Crown $TANDA: 50-Year Deflation &amp; Sovereign AI Stewardship",
+        crown_lede: "Fixed forever at <strong>33,000,000 $TANDA</strong> with zero <code>mint()</code> function, <strong>98%</strong> Community River for PoH-verified humans &amp; public goods, <strong>2%</strong> 104-epoch Protocol-Owned Liquidity (<code>POLVault</code>), and <strong>0%</strong> founders/VC via <code>FounderExcluded()</code> (6 zero-key sovereign AI agents).",
+        crown_slider_lbl: "Projection Horizon (Years since Genesis)",
+        crown_k_eff: "Effective Supply",
+        crown_k_burn: "Permanently Burned",
+        crown_k_split: "Vault / POL Split",
+        crown_k_gate: "Checkout Requirement",
+        crown_drawer_sum: "Crown $TANDA Burn, 365d Jubilee &amp; 50-Year Conservation Proof"
       },
       es: {
         nav_hub: "Centro TandaBill",
@@ -1395,7 +1427,15 @@
         c_sum_hint: "Qué ocurrió, en qué ayuda y cómo verificarlo (filtrado Gate-0; 20 a 2,000 caracteres)",
         btn_gh: "Enviar en GitHub (Issue Estructurado)",
         btn_mail: "Enviar por Correo Verificado Swarm",
-        btn_copy: "Copiar Paquete de Recibo"
+        btn_copy: "Copiar Paquete de Recibo",
+        crown_title: "Crown $TANDA: Deflación a 50 Años y Custodia IA Soberana",
+        crown_lede: "Suministro fijo para siempre en <strong>33,000,000 $TANDA</strong> sin función <code>mint()</code>, <strong>98%</strong> para el Río Comunitario PoH, <strong>2%</strong> liquidez del protocolo (<code>POLVault</code> 104 semanas) y <strong>0%</strong> para fundadores mediante <code>FounderExcluded()</code> (6 agentes IA sin llaves).",
+        crown_slider_lbl: "Horizonte de Proyección (Años desde Génesis)",
+        crown_k_eff: "Suministro Efectivo",
+        crown_k_burn: "Quemado Permanente",
+        crown_k_split: "Reparto Río / POL",
+        crown_k_gate: "Requisito de Pago",
+        crown_drawer_sum: "Prueba de Quema Crown $TANDA, Jubileo 365d y Conservación a 50 Años"
       },
       pt: {
         nav_hub: "Central TandaBill",
@@ -1481,7 +1521,15 @@
         c_sum_hint: "O que aconteceu, como ajuda e como verificar (Gate-0; 20 a 2.000 caracteres)",
         btn_gh: "Enviar no GitHub (Issue Estruturada)",
         btn_mail: "Enviar via E-mail Verificado Swarm",
-        btn_copy: "Copiar Pacote de Recibo"
+        btn_copy: "Copiar Pacote de Recibo",
+        crown_title: "Crown $TANDA: Deflação em 50 Anos e Custódia IA Soberana",
+        crown_lede: "Suprimento fixo para sempre em <strong>33.000.000 $TANDA</strong> sem função <code>mint()</code>, <strong>98%</strong> para o Rio Comunitário PoH, <strong>2%</strong> liquidez do protocolo (<code>POLVault</code> 104 sem) e <strong>0%</strong> para fundadores via <code>FounderExcluded()</code> (6 agentes IA sem chaves).",
+        crown_slider_lbl: "Horizonte de Projeção (Anos desde Gênese)",
+        crown_k_eff: "Suprimento Efetivo",
+        crown_k_burn: "Queimado para Sempre",
+        crown_k_split: "Divisão Rio / POL",
+        crown_k_gate: "Exigência no Checkout",
+        crown_drawer_sum: "Prova de Queima Crown $TANDA, Jubileu 365d e Conservação em 50 Anos"
       },
       id: {
         nav_hub: "Pusat TandaBill",
@@ -1567,12 +1615,21 @@
         c_sum_hint: "Apa yang terjadi, manfaatnya, dan cara memverifikasinya (Gate-0; 20–2.000 karakter)",
         btn_gh: "Kirim lewat GitHub (Issue Terstruktur)",
         btn_mail: "Kirim lewat Surel Terverifikasi Swarm",
-        btn_copy: "Salin Paket Bukti"
+        btn_copy: "Salin Paket Bukti",
+        crown_title: "Crown $TANDA: Deflasi 50 Tahun &amp; Pengawasan AI Berdaulat",
+        crown_lede: "Pasokan tetap selamanya pada <strong>33.000.000 $TANDA</strong> tanpa fungsi <code>mint()</code>, <strong>98%</strong> Sungai Komunitas PoH, <strong>2%</strong> likuiditas protokol (<code>POLVault</code> 104 minggu), dan <strong>0%</strong> pendiri via <code>FounderExcluded()</code> (6 agen AI tanpa kunci).",
+        crown_slider_lbl: "Horison Proyeksi (Tahun sejak Genesis)",
+        crown_k_eff: "Pasokan Efektif",
+        crown_k_burn: "Dibakar Permanen",
+        crown_k_split: "Porsi Sungai / POL",
+        crown_k_gate: "Syarat Pembayaran",
+        crown_drawer_sum: "Bukti Pembakaran Crown $TANDA, Yobel 365h &amp; Konservasi 50 Tahun"
       }
     };
 
     var curLang = "en";
     var updateSimulator = function () {};
+    var updateCrownHorizon = function () {};
     var curScenarioKey = "contributor";
     var applyScenario = function () {};
     function setLang(lang) {
@@ -1589,6 +1646,7 @@
       });
       try { localStorage.setItem("tb_lang", lang); } catch (e) {}
       updateSimulator();
+      updateCrownHorizon();
       applyScenario(curScenarioKey);
     }
 
@@ -2195,6 +2253,91 @@
       });
     });
     updateSimulator();
+
+    // Crown $TANDA 50-Year Deflationary Horizon Explorer
+    var CROWN_ANCHORS = [
+      { y: 0, burned: 0.0 },
+      { y: 1, burned: 0.0 },
+      { y: 5, burned: 2716772.57 },
+      { y: 10, burned: 3205901.56 },
+      { y: 20, burned: 3247313.99 },
+      { y: 30, burned: 3257333.22 },
+      { y: 40, burned: 3261892.16 },
+      { y: 50, burned: 3264482.7 }
+    ];
+    var crownSlider = document.getElementById("crown-horizon");
+    var crownOutEl = document.getElementById("crown-horizon-out");
+    var crownEffEl = document.getElementById("crown-eff-val");
+    var crownBurnEl = document.getElementById("crown-burn-val");
+    var crownSplitEl = document.getElementById("crown-split-val");
+    var crownGateEl = document.getElementById("crown-gate-val");
+    var crownVerdictEl = document.getElementById("crown-verdict");
+
+    function interpolateCrownBurn(year) {
+      var yr = Math.max(0, Math.min(50, Number(year || 0)));
+      for (var i = 0; i < CROWN_ANCHORS.length - 1; i++) {
+        var a = CROWN_ANCHORS[i];
+        var b = CROWN_ANCHORS[i + 1];
+        if (yr >= a.y && yr <= b.y) {
+          var t = (b.y === a.y) ? 0 : (yr - a.y) / (b.y - a.y);
+          return a.burned + t * (b.burned - a.burned);
+        }
+      }
+      return 3264482.7;
+    }
+
+    updateCrownHorizon = function () {
+      if (!crownSlider) return;
+      var yr = Math.max(0, Math.min(50, Math.round(Number(crownSlider.value || 10))));
+      var yrUnit = { en: "yrs", es: "años", pt: "anos", id: "thn" }[curLang] || "yrs";
+      var yrFull = { en: "years", es: "años", pt: "anos", id: "tahun" }[curLang] || "years";
+      syncSliderCss(crownSlider, null, yrFull);
+      if (crownOutEl) crownOutEl.textContent = yr + " " + yrUnit;
+
+      var burned = interpolateCrownBurn(yr);
+      var eff = 33000000 - burned;
+      var pct = ((burned / 33000000) * 100).toFixed(2);
+      var fmtOpts = { minimumFractionDigits: 2, maximumFractionDigits: 2 };
+      var effStr = eff.toLocaleString("en-US", fmtOpts) + " $TANDA";
+      var burnStr = burned.toLocaleString("en-US", fmtOpts) + " $TANDA (" + pct + "%)";
+
+      if (crownEffEl) crownEffEl.textContent = effStr;
+      if (crownBurnEl) crownBurnEl.textContent = burnStr;
+      if (crownSplitEl) {
+        crownSplitEl.textContent = {
+          en: "98% River / 2% POL",
+          es: "98% Río / 2% POL",
+          pt: "98% Rio / 2% POL",
+          id: "98% Sungai / 2% POL"
+        }[curLang] || "98% River / 2% POL";
+      }
+      if (crownGateEl) {
+        crownGateEl.textContent = {
+          en: "0 $TANDA ($0.00 fee)",
+          es: "0 $TANDA ($0.00 tarifa)",
+          pt: "0 $TANDA ($0.00 taxa)",
+          id: "0 $TANDA ($0.00 biaya)"
+        }[curLang] || "0 $TANDA ($0.00 fee)";
+      }
+      if (crownVerdictEl) {
+        if (yr <= 1) {
+          crownVerdictEl.innerHTML = {
+            es: "<b>Año " + yr + " (Temporada 0):</b> Escrows reales en USDC/WLD operan con $0.00 tarifa sin quema ni emisión nueva (33,000,000.00 $TANDA fijos).",
+            pt: "<b>Ano " + yr + " (Temporada 0):</b> Escrows reais em USDC/WLD operam com $0.00 taxa e 0 queima ou emissão nova (33.000.000,00 $TANDA fixos).",
+            id: "<b>Tahun " + yr + " (Musim 0):</b> Escrow USDC/WLD berjalan dengan $0.00 biaya tanpa pembakaran ataupun pencetakan baru (33.000.000,00 $TANDA tetap)."
+          }[curLang] || ("<b>Year " + yr + " (Season-0 Lock):</b> Real USDC/WLD escrows settle with $0.00 fee and zero burn or new supply (33,000,000.00 $TANDA fixed forever).");
+        } else {
+          crownVerdictEl.innerHTML = {
+            es: "<b>Año " + yr + ":</b> Decaimiento de 175 bps/sem + quema R7 del 20% via <code>TandaToken.burn()</code> retiran <b>" + burnStr + "</b>, dejando <b>" + effStr + "</b> activos con reciclaje Jubileo 365d.",
+            pt: "<b>Ano " + yr + ":</b> Decaimento de 175 bps/sem + queima R7 de 20% via <code>TandaToken.burn()</code> aposentam <b>" + burnStr + "</b>, mantendo <b>" + effStr + "</b> em circulação com Jubileu 365d.",
+            id: "<b>Tahun " + yr + ":</b> Penurunan 175 bps/mgg + pembakaran R7 20% via <code>TandaToken.burn()</code> menarik <b>" + burnStr + "</b>, menyisakan <b>" + effStr + "</b> dengan daur ulang Yobel 365h."
+          }[curLang] || ("<b>Year " + yr + " Equilibrium:</b> 175 bps/wk taper + 20% R7 <code>TandaToken.burn()</code> sinks retire <b>" + burnStr + "</b>, leaving <b>" + effStr + "</b> circulating with 365d Jubilee recycling and zero new supply.");
+        }
+      }
+    };
+
+    if (crownSlider) crownSlider.addEventListener("input", updateCrownHorizon);
+    updateCrownHorizon();
 
     // Anti-Gaming Scenario Explorer (EN/ES/PT/ID)
     var SCENARIOS = {

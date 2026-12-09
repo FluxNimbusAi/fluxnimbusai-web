@@ -108,6 +108,15 @@ export function auditBundle({ fluxFiles, tandabillWebsiteFiles = null, tandaMini
     check(html.includes('aria-current="page"'), `${sub}: missing aria-current="page"`);
     check(/href="(?:\/tandabill\/|\.\.\/)/.test(html), `${sub}: missing return link to TandaBill Hub`);
   }
+  // Rewards page HBS band logic (computeBandFrom) + simulator integrity: lock the band gates against regression.
+  {
+    const rewardsHtml = fluxFiles["tandabill/rewards/index.html"] || "";
+    check(rewardsHtml.includes("settled >= 3 && peers >= 2"), "rewards/index.html: computeBandFrom B2 gate (settled>=3, peers>=2) missing");
+    check(rewardsHtml.includes("settled >= 10 && peers >= 4"), "rewards/index.html: computeBandFrom B3 gate (settled>=10, peers>=4) missing");
+    check(rewardsHtml.includes("settled >= 25 && peers >= 8"), "rewards/index.html: computeBandFrom B4 gate (settled>=25, peers>=8) missing");
+    check(rewardsHtml.includes("settled >= 60 && peers >= 15"), "rewards/index.html: computeBandFrom B5 gate (settled>=60, peers>=15) missing");
+    check(/id="sim-settlements"[^>]*\bmax="65"/.test(rewardsHtml), "rewards/index.html: sim-settlements slider max must be 65");
+  }
   check((fluxFiles["tandabill/faq/index.html"] || "").includes("TandaBill Hub"), "tandabill/faq/index.html: missing standardized TandaBill Hub back label");
   const trustHtml = fluxFiles["tandabill/trust/index.html"] || "";
   check(/\.lang-btn\s*\{[^}]*min-height:\s*44px/i.test(trustHtml), "tandabill/trust/index.html: .lang-btn must enforce >=44px tap height");
@@ -292,6 +301,18 @@ function runSelfTest(baseFixtures) {
     const f = clone();
     f.fluxFiles["tandabill/rewards/index.html"] = f.fluxFiles["tandabill/rewards/index.html"].replace(/\[hidden\][^{]*\{[^}]*\}/gi, "");
     assert.ok(auditBundle(f).some((m) => m.includes("rewards/index.html: missing [hidden]")));
+  }
+  // 2b. Mutation: shift computeBandFrom B3 settled gate 10 -> 11 (must be caught).
+  {
+    const f = clone();
+    f.fluxFiles["tandabill/rewards/index.html"] = f.fluxFiles["tandabill/rewards/index.html"].replace("settled >= 10 && peers >= 4", "settled >= 11 && peers >= 4");
+    assert.ok(auditBundle(f).some((m) => m.includes("computeBandFrom B3 gate")));
+  }
+  // 2c. Mutation: lower sim-settlements slider max 65 -> 60 (must be caught).
+  {
+    const f = clone();
+    f.fluxFiles["tandabill/rewards/index.html"] = f.fluxFiles["tandabill/rewards/index.html"].replace('min="0" max="65"', 'min="0" max="60"');
+    assert.ok(auditBundle(f).some((m) => m.includes("sim-settlements slider max")));
   }
 
   // 3. Mutation: break .counter b nowrap in studio home.

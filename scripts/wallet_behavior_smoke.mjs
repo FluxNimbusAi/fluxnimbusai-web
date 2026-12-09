@@ -5,6 +5,7 @@ import handler, {
   resetQuotaForTests,
 } from "../api/wallet-behavior.js";
 import { renderTrustOgPng } from "../api/trust-og.js";
+import { scoreExtractionAnomaly } from "../lib/cso_hbs_shield.js";
 
 function jsonResp(obj, status = 200) {
   return new Response(JSON.stringify(obj), {
@@ -754,6 +755,256 @@ await assert.rejects(
     "wallet_hbs: 0.35",
   ]) {
     assert.equal(engineSrc.includes(secretSnippet), false, `Public stub leaked proprietary weight: ${secretSnippet}`);
+  }
+}
+
+// 6d. CSO Behavioral AI Model-Extraction & Sybil-Grid Shield + Authenticated Telemetry
+{
+  resetQuotaForTests();
+  const finePrecisionFetch = async (url) => {
+    const s = String(url);
+    if (s.includes("usernames.worldcoin.org")) return jsonResp([]);
+    if (s.includes("bills-for")) return jsonResp({ bills: [] });
+    if (s.includes("worldchain")) {
+      return jsonResp([
+        { jsonrpc: "2.0", id: 1, result: "0x7" },
+        { jsonrpc: "2.0", id: 2, result: "0x" },
+        { jsonrpc: "2.0", id: 3, result: "0x2386f26fc10000" },
+        { jsonrpc: "2.0", id: 4, result: "0x17d7840" },
+        { jsonrpc: "2.0", id: 5, result: "0x0" },
+      ]);
+    }
+    if (s.includes("ethereum-rpc") || s.includes("base-rpc")) {
+      return jsonResp([
+        { jsonrpc: "2.0", id: 1, result: "0xb" },
+        { jsonrpc: "2.0", id: 2, result: "0x" },
+        { jsonrpc: "2.0", id: 3, result: "0x2386f26fc10000" },
+        { jsonrpc: "2.0", id: 4, result: "0x0" },
+      ]);
+    }
+    return jsonResp([
+      { jsonrpc: "2.0", id: 1, result: "0x0" },
+      { jsonrpc: "2.0", id: 2, result: "0x" },
+      { jsonrpc: "2.0", id: 3, result: "0x0" },
+      { jsonrpc: "2.0", id: 4, result: "0x0" },
+    ]);
+  };
+
+  const makeHttpRes = () => {
+    let statusCode = 0;
+    let payload = null;
+    return {
+      setHeader() {},
+      status(c) {
+        statusCode = c;
+        return this;
+      },
+      json(j) {
+        payload = j;
+        return this;
+      },
+      getStatus: () => statusCode,
+      getBody: () => payload,
+    };
+  };
+
+  // Canonical Permit2 (0x000000000022...) is exempted from synthetic zero-padding penalty
+  assert.equal(
+    scoreExtractionAnomaly({
+      ipKey: "organic-permit2-check",
+      target: "0x000000000022d473030f116ddee9f6b43ac78ba3",
+      dryRun: true,
+    }),
+    0,
+  );
+
+  // (1) Normal organic wallet lookup gets untouched full precision (tier: "clean")
+  const organicAddr = "0x8a9c4b7f1e23d56c89a0f12b34c56d78e9012f3a";
+  const organicHttp = makeHttpRes();
+  await handler(
+    {
+      method: "GET",
+      headers: { "x-vercel-forwarded-for": "203.0.113.10" },
+      query: { address: organicAddr },
+    },
+    organicHttp,
+    { fetch: finePrecisionFetch, useCache: false },
+  );
+  assert.equal(organicHttp.getStatus(), 200);
+  const organicBody = organicHttp.getBody();
+  assert.equal(organicBody.cso_shield.tier, "clean");
+  assert.equal(organicBody.cso_shield.gradient_masked, false);
+  const rawFineScore = organicBody.trust_score.score_100;
+  assert.notEqual(rawFineScore % 5, 0, `expected non-5-multiple raw score, got ${rawFineScore}`);
+  const rawSubScores = organicBody.two_part_score.part1_wallet_usage.subcategories.map(
+    (s) => s.score_100,
+  );
+  assert.ok(new Set(rawSubScores).size > 1, "expected differentiated subscores on clean lookup");
+
+  // (2) Distributed multi-IP synthetic/sequential sweep triggers gradient_masked and then 429 cso_model_extraction_shield
+  const sweepIps = ["198.51.100.11", "198.51.100.12", "198.51.100.13", "198.51.100.14"];
+  const sweepOutcomes = [];
+  for (let idx = 0; idx < sweepIps.length; idx += 1) {
+    const seqAddr = `0x000000000000000000000000000000000000010${idx + 1}`;
+    const r = makeHttpRes();
+    await handler(
+      {
+        method: "GET",
+        headers: { "x-vercel-forwarded-for": sweepIps[idx] },
+        query: { address: seqAddr },
+      },
+      r,
+      { fetch: finePrecisionFetch, useCache: false },
+    );
+    sweepOutcomes.push({ status: r.getStatus(), body: r.getBody() });
+  }
+
+  // Probe #1 is clean; Probe #3 enters gradient_masked (quantized 5pt steps, 0 subcategory delta); Probe #4 is blocked 429
+  assert.equal(sweepOutcomes[0].status, 200);
+  assert.equal(sweepOutcomes[0].body.cso_shield.tier, "clean");
+  assert.equal(sweepOutcomes[0].body.trust_score.score_100, rawFineScore);
+
+  const maskedProbe = sweepOutcomes[2];
+  assert.equal(maskedProbe.status, 200);
+  assert.equal(maskedProbe.body.cso_shield.tier, "gradient_masked");
+  assert.equal(maskedProbe.body.cso_shield.gradient_masked, true);
+  assert.equal(maskedProbe.body.trust_score.score_100 % 5, 0);
+  assert.notEqual(maskedProbe.body.trust_score.score_100, rawFineScore);
+  assert.equal(maskedProbe.body.two_part_score.part1_wallet_usage.score_100 % 5, 0);
+  assert.equal(maskedProbe.body.internal_hbs_rewards.composite_score_100 % 5, 0);
+  const maskedSubScores = maskedProbe.body.two_part_score.part1_wallet_usage.subcategories.map(
+    (s) => s.score_100,
+  );
+  assert.equal(new Set(maskedSubScores).size, 1, "expected subcategory deltas suppressed");
+  assert.equal(maskedProbe.body.preview_band, "B1");
+  assert.notEqual(
+    maskedProbe.body.swarm_evaluation.evidence_sha256,
+    sweepOutcomes[0].body.swarm_evaluation.evidence_sha256,
+  );
+
+  const blockedProbe = sweepOutcomes[3];
+  assert.equal(blockedProbe.status, 429);
+  assert.equal(blockedProbe.body.error, "cso_model_extraction_shield");
+  assert.equal(blockedProbe.body.code, "cso_model_extraction_shield");
+  assert.equal(blockedProbe.body.tier, "blocked");
+
+  // Organic user on an unrelated IP during an active attack still gets untouched clean precision
+  const bystanderOrganic = makeHttpRes();
+  await handler(
+    {
+      method: "GET",
+      headers: { "x-vercel-forwarded-for": "203.0.113.99" },
+      query: { address: "0x4e9f2c81a7b3d056e19c4a82f73b6d0195c8e241" },
+    },
+    bystanderOrganic,
+    { fetch: finePrecisionFetch, useCache: false },
+  );
+  assert.equal(bystanderOrganic.getStatus(), 200);
+  assert.equal(bystanderOrganic.getBody().cso_shield.tier, "clean");
+  assert.equal(bystanderOrganic.getBody().trust_score.score_100, rawFineScore);
+
+  // (2b) REST alternating A-vs-B pivot boundary hunting (A -> B1 -> A -> B2 -> A -> B3) triggers gradient_masked then 429
+  const restPivot = "0x9d1c4e82a7f3b056e19c4a82f73b6d0195c8e277";
+  const restSequence = [
+    restPivot,
+    "0x0000000000000000000000000000000000000301",
+    restPivot,
+    "0x0000000000000000000000000000000000000302",
+    restPivot,
+    "0x0000000000000000000000000000000000000303",
+  ];
+  const restPivotStatuses = [];
+  for (const addr of restSequence) {
+    const r = makeHttpRes();
+    await handler(
+      {
+        method: "GET",
+        headers: { "x-vercel-forwarded-for": "198.51.100.55" },
+        query: { address: addr },
+      },
+      r,
+      { fetch: finePrecisionFetch, useCache: false },
+    );
+    restPivotStatuses.push({ status: r.getStatus(), body: r.getBody() });
+  }
+  assert.equal(
+    restPivotStatuses.some((x) => x.status === 200 && x.body?.cso_shield?.tier === "gradient_masked"),
+    true,
+  );
+  assert.equal(restPivotStatuses[restPivotStatuses.length - 1].status, 429);
+  assert.equal(restPivotStatuses[restPivotStatuses.length - 1].body.error, "cso_model_extraction_shield");
+
+  // (3) CSO-Guru Authenticated Shield Telemetry (?cso_telemetry=1) vs Unauthenticated Refusal
+  const prevKey = process.env.HBS_INTERNAL_API_KEY;
+  try {
+    process.env.HBS_INTERNAL_API_KEY = "cso-telemetry-unit-gate";
+
+    const unauthTelemetry = makeHttpRes();
+    await handler(
+      {
+        method: "GET",
+        headers: { "x-vercel-forwarded-for": "198.51.100.200" },
+        query: { cso_telemetry: "1" },
+      },
+      unauthTelemetry,
+    );
+    assert.equal(unauthTelemetry.getStatus(), 403);
+    assert.equal(unauthTelemetry.getBody().error, "cso_telemetry_unauthorized");
+    assert.equal(unauthTelemetry.getBody().totalEvaluated, undefined);
+
+    const wrongBearerTelemetry = makeHttpRes();
+    await handler(
+      {
+        method: "GET",
+        url: "/api/wallet-behavior?cso_telemetry=1",
+        headers: {
+          "x-vercel-forwarded-for": "198.51.100.200",
+          authorization: "Bearer invalid-token",
+        },
+      },
+      wrongBearerTelemetry,
+    );
+    assert.equal(wrongBearerTelemetry.getStatus(), 403);
+    assert.equal(wrongBearerTelemetry.getBody().totalEvaluated, undefined);
+
+    const authTelemetry = makeHttpRes();
+    await handler(
+      {
+        method: "GET",
+        url: "/api/wallet-behavior?cso_telemetry=1",
+        headers: {
+          "x-vercel-forwarded-for": "198.51.100.201",
+          authorization: "Bearer cso-telemetry-unit-gate",
+        },
+      },
+      authTelemetry,
+    );
+    assert.equal(authTelemetry.getStatus(), 200);
+    const snap = authTelemetry.getBody();
+    assert.equal(snap.totalEvaluated >= 6, true);
+    assert.equal(snap.gradientMaskedCount >= 1, true);
+    assert.equal(snap.blockedCount >= 1, true);
+    assert.equal(Array.isArray(snap.recentThreatEvents), true);
+    assert.equal(snap.recentThreatEvents.length >= 1, true);
+    assert.equal(snap.recentThreatEvents[0].tag, "[CSO-HBS-SHIELD]");
+    assert.equal(snap.recentThreatEvents[0].tier, "blocked");
+    assert.match(snap.recentThreatEvents[0].ipHashPrefix, /^[0-9a-f]{8}$/);
+
+    const snapStr = JSON.stringify(snap);
+    for (const rawSecretOrIp of [
+      "cso-telemetry-unit-gate",
+      "198.51.100.11",
+      "198.51.100.12",
+      "198.51.100.13",
+      "198.51.100.14",
+      "203.0.113.10",
+    ]) {
+      assert.equal(snapStr.includes(rawSecretOrIp), false, `Telemetry leaked ${rawSecretOrIp}`);
+    }
+  } finally {
+    if (prevKey === undefined) delete process.env.HBS_INTERNAL_API_KEY;
+    else process.env.HBS_INTERNAL_API_KEY = prevKey;
+    resetQuotaForTests();
   }
 }
 

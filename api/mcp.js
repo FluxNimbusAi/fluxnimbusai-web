@@ -8,8 +8,14 @@ import {
   extractIpKey,
   hasValidInternalApiKey,
   inspectWalletBehavior,
+  parseWalletOrHandle,
   sanitizeHandleToken,
 } from "./wallet-behavior.js";
+import {
+  createShieldBlockError,
+  evaluateExtractionShield,
+  linkResolvedComparisonPair,
+} from "../lib/cso_hbs_shield.js";
 
 const SUPPORTED_VERSIONS = new Set(["2024-11-05", "2025-03-26", "2025-06-18"]);
 const ADDRESS_RE = /^0x[a-fA-F0-9]{40}$/;
@@ -522,6 +528,7 @@ export async function handleMcpRpc(msg, ctx = {}) {
       authenticatedRequester: isAuthenticated,
       callerKey,
       ipCallerKey: isAuthenticated ? null : ipCallerKey,
+      ipKey: ipCallerKey,
       source: "mcp",
       fetch: ctx.fetch,
       useCache: ctx.useCache,
@@ -529,7 +536,10 @@ export async function handleMcpRpc(msg, ctx = {}) {
 
     try {
       if (toolName === "tandahbs_check_wallet") {
-        const rawRes = await inspectWalletBehavior(String(args.query || ""), lookupDeps);
+        const rawRes = await inspectWalletBehavior(String(args.query || ""), {
+          ...lookupDeps,
+          shieldOperation: "check_wallet",
+        });
         const res = sanitizeWalletReportForMcp(rawRes);
         return {
           isNotification: false,
@@ -545,10 +555,36 @@ export async function handleMcpRpc(msg, ctx = {}) {
       }
 
       if (toolName === "tandahbs_compare_wallets") {
+        const parsedA = parseWalletOrHandle(String(args.wallet_a || ""));
+        const parsedB = parseWalletOrHandle(String(args.wallet_b || ""));
+        let pairShield = null;
+        if (parsedA && parsedB) {
+          const tokenA = parsedA.kind === "address" ? parsedA.address : `u:${parsedA.handle}`;
+          const tokenB = parsedB.kind === "address" ? parsedB.address : `u:${parsedB.handle}`;
+          pairShield = evaluateExtractionShield({
+            ipKey: ipCallerKey,
+            target: tokenA,
+            peerTarget: tokenB,
+            operation: "compare_wallets",
+            source: "mcp",
+          });
+          if (pairShield.blocked) {
+            throw createShieldBlockError(pairShield);
+          }
+        }
+        const compareDeps = {
+          ...lookupDeps,
+          shieldOperation: "compare_wallets",
+          skipShield: Boolean(pairShield),
+          preShieldDecision: pairShield,
+        };
         const [rawA, rawB] = await Promise.all([
-          inspectWalletBehavior(String(args.wallet_a || ""), lookupDeps),
-          inspectWalletBehavior(String(args.wallet_b || ""), lookupDeps),
+          inspectWalletBehavior(String(args.wallet_a || ""), compareDeps),
+          inspectWalletBehavior(String(args.wallet_b || ""), compareDeps),
         ]);
+        if (rawA?.address && rawB?.address && (parsedA?.kind === "username" || parsedB?.kind === "username")) {
+          linkResolvedComparisonPair(rawA.address, rawB.address, ipCallerKey);
+        }
         const a = sanitizeWalletReportForMcp(rawA);
         const b = sanitizeWalletReportForMcp(rawB);
         const summary = [
@@ -566,6 +602,10 @@ export async function handleMcpRpc(msg, ctx = {}) {
               structuredContent: {
                 wallet_a: a,
                 wallet_b: b,
+                cso_shield: a.cso_shield || {
+                  tier: pairShield?.tier || "clean",
+                  gradient_masked: pairShield?.tier === "gradient_masked",
+                },
                 comparison: {
                   higher_human_cap:
                     a.caps_usdc.human === b.caps_usdc.human
@@ -602,10 +642,10 @@ export async function handleMcpRpc(msg, ctx = {}) {
         )
           ? String(args.participant_mode)
           : "verified_human";
-        const rawCounterpartyData = await inspectWalletBehavior(
-          String(args.counterparty || ""),
-          lookupDeps,
-        );
+        const rawCounterpartyData = await inspectWalletBehavior(String(args.counterparty || ""), {
+          ...lookupDeps,
+          shieldOperation: "prepare_split",
+        });
         const counterpartyData = sanitizeWalletReportForMcp(rawCounterpartyData);
         const plan = buildPrepareSplit(counterpartyData, amount, mode);
         const text = [
@@ -636,11 +676,12 @@ export async function handleMcpRpc(msg, ctx = {}) {
           id,
           result: {
             isError: true,
-            content: [{ type: "text", text: err?.message || "TandaHBS lookup failed" }],
+            content: [{ type: "text", text: err?.detail || err?.message || "TandaHBS lookup failed" }],
             structuredContent: {
               error: err?.message || "lookup_failed",
               status: err?.statusCode || 500,
               code: err?.code || null,
+              ...(err?.tier ? { tier: err.tier } : {}),
               quota: err?.quota || null,
             },
           },
@@ -860,13 +901,32 @@ export default async function handler(req, res, deps = {}) {
       res.status(400).json({ jsonrpc: "2.0", id: null, error: { code: -32600, message: "Empty batch" } });
       return;
     }
-    const outcomes = await Promise.all(body.map((item) => handleMcpRpc(item, ctx)));
+    const outcomes = [];
+    if (body.length <= 4) {
+      outcomes.push(...(await Promise.all(body.map((item) => handleMcpRpc(item, ctx)))));
+    } else {
+      for (const item of body.slice(0, 20)) {
+        outcomes.push(await handleMcpRpc(item, ctx));
+      }
+    }
     const replies = outcomes.filter((o) => !o.isNotification && o.response).map((o) => o.response);
     if (replies.length === 0) {
       res.status(202).end?.();
       return;
     }
+    const shieldBlocked = replies.some(
+      (r) => r?.result?.structuredContent?.code === "cso_model_extraction_shield",
+    );
     res.setHeader("Content-Type", "application/json; charset=utf-8");
+    if (shieldBlocked) {
+      res.status(429).json({
+        error: "cso_model_extraction_shield",
+        code: "cso_model_extraction_shield",
+        tier: "blocked",
+        batch: replies,
+      });
+      return;
+    }
     res.status(200).json(replies);
     return;
   }
@@ -876,6 +936,16 @@ export default async function handler(req, res, deps = {}) {
     res.status(202).end?.();
     return;
   }
+  const blockedCode = outcome.response?.result?.structuredContent?.code;
   res.setHeader("Content-Type", "application/json; charset=utf-8");
+  if (blockedCode === "cso_model_extraction_shield") {
+    res.status(429).json({
+      ...outcome.response,
+      error: "cso_model_extraction_shield",
+      code: "cso_model_extraction_shield",
+      tier: "blocked",
+    });
+    return;
+  }
   res.status(200).json(outcome.response);
 }

@@ -4,6 +4,14 @@
 // Live proprietary weight matrices live exclusively in encrypted runtime env.
 
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
+import {
+  applyGradientMasking,
+  createShieldBlockError,
+  evaluateExtractionShield,
+  getCsoShieldTelemetry,
+  recordTargetActivityOutcome,
+  resetCsoHbsShield,
+} from "../lib/cso_hbs_shield.js";
 
 const BILLS_FOR_BASE = "https://app.tandabill.world/api/bills-for";
 const SNAPSHOT_URL = "https://raw.githubusercontent.com/FluxNimbusAi/tanda-miniapp/snapshots/bill_snapshot.json";
@@ -261,6 +269,7 @@ const _kaizenTelemetry = {
 export function resetQuotaForTests() {
   _quotaStore.clear();
   _cache.clear();
+  resetCsoHbsShield();
 }
 
 function recordKaizenObservation({ source, classification, chains, cautionIndicators }) {
@@ -1806,6 +1815,12 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
     ? deps.callerKey || (requesterLower ? `w:${requesterLower}` : ipFloorKey)
     : ipFloorKey;
   const scanSource = typeof deps.source === "string" ? deps.source.toLowerCase() : "api";
+  const shieldIpKey =
+    deps.skipShield === true || deps.consumeQuota === false
+      ? null
+      : deps.ipKey || ipFloorKey || callerKey;
+  const shieldOperation =
+    typeof deps.shieldOperation === "string" ? deps.shieldOperation : "check_wallet";
 
   const useCache = deps.useCache !== false && !deps.fetch;
   const cacheKey = parsed.kind === "address" ? parsed.address : `u:${parsed.handle}`;
@@ -1830,7 +1845,23 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
         selfLookupExempt,
         consume: deps.consumeQuota !== false,
       });
-      return { ...cached, cached: true, quota };
+      let cachedShield = deps.preShieldDecision || null;
+      if (shieldIpKey) {
+        cachedShield = evaluateExtractionShield({
+          ipKey: shieldIpKey,
+          target: cached.address,
+          peerTarget: deps.shieldPeerTarget || null,
+          operation: shieldOperation,
+          source: scanSource,
+          isZeroActivity:
+            cached.trust_score?.classification === "new" &&
+            (cached.multichain_scan?.total_verified_txs || 0) === 0,
+        });
+        if (cachedShield.blocked) {
+          throw createShieldBlockError(cachedShield);
+        }
+      }
+      return applyGradientMasking({ ...cached, cached: true, quota }, cachedShield);
     }
   }
 
@@ -1873,6 +1904,20 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
     });
   }
 
+  let shieldDecision = deps.preShieldDecision || null;
+  if (shieldIpKey) {
+    shieldDecision = evaluateExtractionShield({
+      ipKey: shieldIpKey,
+      target: lower,
+      peerTarget: deps.shieldPeerTarget || null,
+      operation: shieldOperation,
+      source: scanSource,
+    });
+    if (shieldDecision.blocked) {
+      throw createShieldBlockError(shieldDecision);
+    }
+  }
+
   const selfLookupExempt = Boolean(isAuthenticatedRequester && requesterLower && requesterLower === lower);
 
   const [billsRes, multichain, reverseRec, fetchedRequesterBand] = await Promise.all([
@@ -1896,6 +1941,26 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
     lower,
   );
   const billsTotal = normalizedBills.length;
+  const isZeroActivityTarget =
+    multichain.totalVerifiedTxs === 0 &&
+    !multichain.anyNativeNonzero &&
+    !multichain.anyStableNonzero &&
+    billsTotal === 0 &&
+    !worldUsername;
+  const activityIpKey = shieldIpKey || deps.ipKey || null;
+  if (isZeroActivityTarget && activityIpKey && deps.consumeQuota !== false) {
+    shieldDecision = recordTargetActivityOutcome({
+      ipKey: activityIpKey,
+      target: lower,
+      isZeroActivity: true,
+      preDecision: shieldDecision,
+      operation: shieldOperation,
+      source: scanSource,
+    });
+    if (shieldDecision?.blocked) {
+      throw createShieldBlockError(shieldDecision);
+    }
+  }
   const chain480 = multichain.chain480;
   const chainTxCount = chain480.tx_count;
   const profile = loadProprietaryProfile();
@@ -2293,7 +2358,7 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
     writeCache(lower, cacheableResult);
     if (worldUsername) writeCache(`u:${worldUsername.toLowerCase()}`, cacheableResult);
   }
-  return { ...cacheableResult, quota };
+  return applyGradientMasking({ ...cacheableResult, quota }, shieldDecision);
 }
 
 export default async function handler(req, res, deps = {}) {
@@ -2307,14 +2372,21 @@ export default async function handler(req, res, deps = {}) {
   let rawAddress = "";
   let rawRequester = "";
   let rawSource = "api";
+  let rawCsoTelemetry = "";
   if (req?.query && typeof req.query === "object") {
     rawAddress = String(
       req.query.address || req.query.wallet || req.query.username || req.query.q || "",
     );
     rawRequester = String(req.query.requester || "").trim();
     rawSource = String(req.query.source || "api").trim();
+    if (req.query.cso_telemetry !== undefined && req.query.cso_telemetry !== null) {
+      rawCsoTelemetry = String(req.query.cso_telemetry).trim();
+    }
   }
-  if ((!rawAddress || !rawRequester || rawSource === "api") && typeof req?.url === "string") {
+  if (
+    (!rawAddress || !rawRequester || rawSource === "api" || !rawCsoTelemetry) &&
+    typeof req?.url === "string"
+  ) {
     try {
       const parsed = new URL(req.url, "https://fluxnimbusai.com");
       if (!rawAddress) {
@@ -2331,12 +2403,30 @@ export default async function handler(req, res, deps = {}) {
       if (parsed.searchParams.get("source")) {
         rawSource = String(parsed.searchParams.get("source")).trim();
       }
+      if (!rawCsoTelemetry && parsed.searchParams.get("cso_telemetry") !== null) {
+        rawCsoTelemetry = String(parsed.searchParams.get("cso_telemetry") || "").trim();
+      }
     } catch {
       rawAddress = rawAddress || "";
     }
   }
 
   const isAuthenticated = hasValidInternalApiKey(req);
+  const wantsCsoTelemetry = ["1", "true", "yes"].includes(rawCsoTelemetry.toLowerCase());
+  if (wantsCsoTelemetry) {
+    res.setHeader("Content-Type", "application/json; charset=utf-8");
+    res.setHeader("Cache-Control", "no-store");
+    if (!isAuthenticated) {
+      res.status(403).json({
+        error: "cso_telemetry_unauthorized",
+        code: "cso_telemetry_unauthorized",
+      });
+      return;
+    }
+    res.status(200).json(getCsoShieldTelemetry());
+    return;
+  }
+
   const ipCallerKey = `ip:${extractIpKey(req)}`;
   const requesterLower =
     isAuthenticated && ADDRESS_RE.test(rawRequester) ? rawRequester.toLowerCase() : null;
@@ -2348,6 +2438,7 @@ export default async function handler(req, res, deps = {}) {
       authenticatedRequester: isAuthenticated,
       callerKey,
       ipCallerKey: isAuthenticated ? null : ipCallerKey,
+      ipKey: ipCallerKey,
       source: rawSource,
       ...(deps.fetch ? { fetch: deps.fetch } : {}),
       ...(deps.useCache !== undefined ? { useCache: deps.useCache } : {}),
@@ -2364,6 +2455,8 @@ export default async function handler(req, res, deps = {}) {
       error: status === 500 ? "lookup failed" : err.message,
     };
     if (err?.code) payload.code = err.code;
+    if (err?.tier) payload.tier = err.tier;
+    if (err?.detail) payload.detail = err.detail;
     if (err?.quota) payload.quota = err.quota;
     res.status(status).json(payload);
   }

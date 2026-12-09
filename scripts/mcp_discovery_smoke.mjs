@@ -380,4 +380,126 @@ resetQuotaForTests();
   assert.equal(globalMap["access-control-allow-origin"], undefined);
 }
 
+// 5. CSO Behavioral AI Model-Extraction Shield on MCP tandahbs_check_wallet & tandahbs_compare_wallets
+resetQuotaForTests();
+{
+  const fineMcpFetch = async (url) => {
+    const s = String(url);
+    if (s.includes("usernames.worldcoin.org")) return jsonResp([]);
+    if (s.includes("bills-for")) return jsonResp({ bills: [] });
+    if (s.includes("worldchain")) {
+      return jsonResp([
+        { jsonrpc: "2.0", id: 1, result: "0x7" },
+        { jsonrpc: "2.0", id: 2, result: "0x" },
+        { jsonrpc: "2.0", id: 3, result: "0x2386f26fc10000" },
+        { jsonrpc: "2.0", id: 4, result: "0x17d7840" },
+        { jsonrpc: "2.0", id: 5, result: "0x0" },
+      ]);
+    }
+    if (s.includes("ethereum-rpc") || s.includes("base-rpc")) {
+      return jsonResp([
+        { jsonrpc: "2.0", id: 1, result: "0xb" },
+        { jsonrpc: "2.0", id: 2, result: "0x" },
+        { jsonrpc: "2.0", id: 3, result: "0x2386f26fc10000" },
+        { jsonrpc: "2.0", id: 4, result: "0x0" },
+      ]);
+    }
+    return jsonResp([
+      { jsonrpc: "2.0", id: 1, result: "0x0" },
+      { jsonrpc: "2.0", id: 2, result: "0x" },
+      { jsonrpc: "2.0", id: 3, result: "0x0" },
+      { jsonrpc: "2.0", id: 4, result: "0x0" },
+    ]);
+  };
+
+  // Normal organic check gets untouched precision (tier: "clean")
+  const organicCheck = await handleMcpRpc(
+    {
+      jsonrpc: "2.0",
+      id: 301,
+      method: "tools/call",
+      params: {
+        name: "tandahbs_check_wallet",
+        arguments: { query: "0x7c3e9a1b4f2d8065e1a4c93b72d08f56a3e19c4b" },
+      },
+    },
+    { fetch: fineMcpFetch, ipKey: "mcp-organic-user" },
+  );
+  const organicStruct = organicCheck.response.result.structuredContent;
+  assert.equal(organicStruct.cso_shield.tier, "clean");
+  assert.notEqual(organicStruct.trust_score.score_100 % 5, 0);
+
+  // Coordinated pivot-comparison boundary hunting (Pivot vs sequential synthetic B1, B2, B3 across rotating IPs)
+  const pivotAddr = "0x3e8f1a9c4b27d056e91a3c84f72b5d09e14c7a82";
+  const cmp1 = await handleMcpRpc(
+    {
+      jsonrpc: "2.0",
+      id: 302,
+      method: "tools/call",
+      params: {
+        name: "tandahbs_compare_wallets",
+        arguments: {
+          wallet_a: pivotAddr,
+          wallet_b: "0x0000000000000000000000000000000000000201",
+        },
+      },
+    },
+    { fetch: fineMcpFetch, ipKey: "mcp-pivot-bot-1" },
+  );
+  assert.equal(cmp1.response.result.structuredContent.cso_shield.tier, "clean");
+
+  // Pair #2 triggers gradient_masked precision quantization on both wallets
+  const cmp2 = await handleMcpRpc(
+    {
+      jsonrpc: "2.0",
+      id: 303,
+      method: "tools/call",
+      params: {
+        name: "tandahbs_compare_wallets",
+        arguments: {
+          wallet_a: pivotAddr,
+          wallet_b: "0x0000000000000000000000000000000000000202",
+        },
+      },
+    },
+    { fetch: fineMcpFetch, ipKey: "mcp-pivot-bot-2" },
+  );
+  const cmp2Struct = cmp2.response.result.structuredContent;
+  assert.equal(cmp2Struct.cso_shield.tier, "gradient_masked");
+  assert.equal(cmp2Struct.wallet_a.cso_shield.tier, "gradient_masked");
+  assert.equal(cmp2Struct.wallet_b.cso_shield.tier, "gradient_masked");
+  assert.equal(cmp2Struct.wallet_a.trust_score.score_100 % 5, 0);
+  assert.equal(cmp2Struct.wallet_b.trust_score.score_100 % 5, 0);
+
+  // Pair #3 triggers HTTP 429 cso_model_extraction_shield block on POST /mcp
+  const blockedHttpRes = makeMockRes();
+  await mcpHandler(
+    {
+      method: "POST",
+      headers: { "x-vercel-forwarded-for": "198.51.100.88" },
+      body: {
+        jsonrpc: "2.0",
+        id: 304,
+        method: "tools/call",
+        params: {
+          name: "tandahbs_compare_wallets",
+          arguments: {
+            wallet_a: pivotAddr,
+            wallet_b: "0x0000000000000000000000000000000000000203",
+          },
+        },
+      },
+    },
+    blockedHttpRes,
+    { fetch: fineMcpFetch },
+  );
+  assert.equal(blockedHttpRes.getStatus(), 429);
+  assert.equal(blockedHttpRes.getBody().error, "cso_model_extraction_shield");
+  assert.equal(blockedHttpRes.getBody().code, "cso_model_extraction_shield");
+  assert.equal(blockedHttpRes.getBody().result.isError, true);
+  assert.equal(blockedHttpRes.getBody().result.structuredContent.status, 429);
+  assert.equal(blockedHttpRes.getBody().result.structuredContent.error, "cso_model_extraction_shield");
+  resetQuotaForTests();
+}
+
 console.log("MCP & DISCOVERY SMOKE GREEN");

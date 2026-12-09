@@ -12,7 +12,15 @@ function readIfExists(absPath) {
 }
 
 function hasHiddenImportantCss(cssOrHtml) {
-  return /\[hidden\]\s*\{\s*display\s*:\s*none\s*!important\s*;?\s*\}/i.test(cssOrHtml);
+  return /\[hidden\](?::not\(\[hidden=["']until-found["']\]\))?\s*\{\s*display\s*:\s*none\s*!important\s*;?\s*\}/i.test(cssOrHtml);
+}
+
+function hasDarkCtaInk(html, selector) {
+  const esc = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const rule = html.match(new RegExp(`${esc}\\s*\\{([^}]*)\\}`, "i"));
+  if (!rule) return false;
+  if (/color:\s*#090B10/i.test(rule[1])) return true;
+  return /color:\s*var\(--nl-cta-ink/i.test(rule[1]) && /--nl-cta-ink:\s*#090B10/i.test(html);
 }
 
 function stripBaseLayer(css) {
@@ -67,7 +75,7 @@ export function auditBundle({ fluxFiles, tandabillWebsiteFiles = null, tandaMini
   check(/\.counter\s+b\s*\{[^}]*white-space:\s*nowrap/i.test(studioHtml), "fluxnimbusai-web/index.html: .counter b missing white-space: nowrap");
   check(studioHtml.includes(".replaceChildren("), "fluxnimbusai-web/index.html: must use .replaceChildren() for telemetry DOM clear");
   check(!/\.innerHTML\s*=\s*['"]['"]/.test(studioHtml), "fluxnimbusai-web/index.html: banned .innerHTML='' clear found");
-  check(/\.btn-explore\s*\{[^}]*color:\s*#090B10/i.test(studioHtml), "fluxnimbusai-web/index.html: .btn-explore must enforce #090B10 dark ink");
+  check(hasDarkCtaInk(studioHtml, ".btn-explore"), "fluxnimbusai-web/index.html: .btn-explore must enforce #090B10 dark ink");
   check(studioHtml.includes("Harley"), "fluxnimbusai-web/index.html: missing 6th agent Harley card");
   check(studioHtml.includes('data-testid="front-door-concierge"'), "fluxnimbusai-web/index.html: missing front-door-concierge section");
   check(studioHtml.includes('data-testid="swarm-friend-spotlight"'), "fluxnimbusai-web/index.html: missing swarm-friend-spotlight panel");
@@ -123,7 +131,7 @@ export function auditBundle({ fluxFiles, tandabillWebsiteFiles = null, tandaMini
     check(!/<script[^>]+src=/i.test(twIndex), "tandabill-website/index.html: external script banned");
     check(!/<iframe/i.test(twIndex), "tandabill-website/index.html: iframe banned");
     check(hasHiddenImportantCss(twIndex), "tandabill-website/index.html: missing [hidden]{display:none!important}");
-    check(/\.hc1\s*\{[^}]*color:\s*#090B10/i.test(twIndex), "tandabill-website/index.html: .hc1 must use #090B10 dark ink");
+    check(hasDarkCtaInk(twIndex, ".hc1"), "tandabill-website/index.html: .hc1 must use #090B10 dark ink");
     check(twIndex.includes('aria-controls="site-menu"'), "tandabill-website/index.html: nav button missing aria-controls=\"site-menu\"");
     check(twIndex.includes('popovertargetaction="toggle"'), "tandabill-website/index.html: nav button missing popovertargetaction=\"toggle\"");
     check(/:is\(:popover-open,\s*\\\.\:popover-open\)|:is\(:popover-open,\s*\.\:popover-open\)|:is\(:popover-open/.test(twIndex), "tandabill-website/index.html: missing :is(:popover-open,...) resilience CSS");
@@ -210,9 +218,10 @@ export function auditBundle({ fluxFiles, tandabillWebsiteFiles = null, tandaMini
   const orgReadme = fluxFiles["orgReadme"];
   if (orgReadme) {
     check(orgReadme.includes("Ecosystem Front Doors"), "FluxNimbusAi/README.md: missing Ecosystem Front Doors directory");
-    for (const member of ["Flux", "Nimbus", "Harley", "Xixi", "Aeye", "V3Guru"]) {
+    for (const member of ["Flux", "Nimbus", "Harley", "Xixi", "Aeye"]) {
       check(orgReadme.includes(`**${member}**`), `FluxNimbusAi/README.md: missing Swarm Team row for ${member}`);
     }
+    check(orgReadme.includes("**CIC Guru**") || orgReadme.includes("**V3Guru**"), "FluxNimbusAi/README.md: missing Swarm Team row for CIC Guru / V3Guru");
   }
 
   return failures;
@@ -276,7 +285,7 @@ function runSelfTest(baseFixtures) {
   // 2. Mutation: break [hidden] CSS defense on rewards page.
   {
     const f = clone();
-    f.fluxFiles["tandabill/rewards/index.html"] = f.fluxFiles["tandabill/rewards/index.html"].replace(/\[hidden\]\s*\{[^}]*\}/gi, "");
+    f.fluxFiles["tandabill/rewards/index.html"] = f.fluxFiles["tandabill/rewards/index.html"].replace(/\[hidden\][^{]*\{[^}]*\}/gi, "");
     assert.ok(auditBundle(f).some((m) => m.includes("rewards/index.html: missing [hidden]")));
   }
 

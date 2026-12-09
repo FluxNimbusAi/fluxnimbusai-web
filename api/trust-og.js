@@ -3,11 +3,63 @@
 import fs from "node:fs";
 import satori from "satori";
 import { Resvg } from "@resvg/resvg-js";
+import { CANONICAL_EXEMPT_ADDRESSES } from "../lib/cso_hbs_shield.js";
 import { qrSvg } from "../lib/qrSvg.js";
-import { inspectWalletBehavior } from "./wallet-behavior.js";
+import { extractIpKey, inspectWalletBehavior, registerTestResetHook } from "./wallet-behavior.js";
 
 const DEFAULT_SHOWCASE = "0x2cF606F6cA5a5159816AC3C55eed64c672e54a1b";
 const FONT = Promise.resolve(fs.readFileSync(new URL("./fonts/Inter-Regular.ttf", import.meta.url)).buffer);
+
+const OG_RATE_WINDOW_MS = 10 * 60 * 1000;
+const OG_RATE_MAX_DISTINCT = 24;
+const MAX_OG_RATE_BUCKETS = 2048;
+const CANONICAL_EXEMPT_HANDLES = new Set(["builder", "samaltman", "d3b0m3n", "harry"]);
+const _ogRateBuckets = new Map();
+
+registerTestResetHook(() => {
+  _ogRateBuckets.clear();
+});
+
+export function resetTrustOgRateForTests() {
+  _ogRateBuckets.clear();
+}
+
+function isExemptOgTarget(rawQuery) {
+  const q = String(rawQuery || "").trim().toLowerCase();
+  if (!q) return true;
+  if (CANONICAL_EXEMPT_ADDRESSES.has(q)) return true;
+  const handle = q.replace(/^@+/, "");
+  return CANONICAL_EXEMPT_HANDLES.has(handle);
+}
+
+function enforceTrustOgRateFloor(ipKey, query, now = Date.now()) {
+  if (!ipKey || isExemptOgTarget(query)) return;
+  const normalizedTarget = String(query || "").trim().toLowerCase();
+  const prev = _ogRateBuckets.get(ipKey);
+  const active = new Map();
+  if (prev) {
+    for (const [target, ts] of prev.entries()) {
+      if (now - ts < OG_RATE_WINDOW_MS) {
+        active.set(target, ts);
+      }
+    }
+  }
+  if (!active.has(normalizedTarget) && active.size >= OG_RATE_MAX_DISTINCT) {
+    _ogRateBuckets.set(ipKey, active);
+    const err = new Error("OG badge render rate limit reached — retry in a few minutes.");
+    err.statusCode = 429;
+    err.code = "trust_og_rate_limited";
+    throw err;
+  }
+  active.set(normalizedTarget, now);
+  if (_ogRateBuckets.has(ipKey)) {
+    _ogRateBuckets.delete(ipKey);
+  } else if (_ogRateBuckets.size >= MAX_OG_RATE_BUCKETS) {
+    const oldest = _ogRateBuckets.keys().next().value;
+    if (oldest !== undefined) _ogRateBuckets.delete(oldest);
+  }
+  _ogRateBuckets.set(ipKey, active);
+}
 
 function shortAddr(addr) {
   const s = String(addr || "");
@@ -173,8 +225,11 @@ function cardTree(data) {
   };
 }
 
-export async function renderTrustOgPng(rawQuery, deps = {}, width = 1200) {
+export async function renderTrustOgCard(rawQuery, deps = {}, width = 1200) {
   const query = String(rawQuery || "").trim() || DEFAULT_SHOWCASE;
+  if (deps.ipKey) {
+    enforceTrustOgRateFloor(deps.ipKey, query, deps.now);
+  }
   const data = await inspectWalletBehavior(query, {
     ...deps,
     callerKey: null,
@@ -193,10 +248,20 @@ export async function renderTrustOgPng(rawQuery, deps = {}, width = 1200) {
     "</svg>",
     `<g transform="translate(${qrX},${qrY})"><rect x="-10" y="-10" width="${q.size + 20}" height="${q.size + 20}" rx="14" fill="#ffffff"/>${q.svg}</g></svg>`,
   );
-  return Buffer.from(new Resvg(withQr, { fitTo: { mode: "width", value: width } }).render().asPng());
+  const png = Buffer.from(new Resvg(withQr, { fitTo: { mode: "width", value: width } }).render().asPng());
+  return {
+    png,
+    gradientMasked: Boolean(data?.cso_shield?.gradient_masked),
+    degraded: Boolean(data?.degraded),
+  };
 }
 
-export default async function handler(req, res) {
+export async function renderTrustOgPng(rawQuery, deps = {}, width = 1200) {
+  const { png } = await renderTrustOgCard(rawQuery, deps, width);
+  return png;
+}
+
+export default async function handler(req, res, deps = {}) {
   let raw = "";
   if (req?.query && typeof req.query === "object") {
     raw = String(req.query.q || req.query.address || req.query.wallet || req.query.username || "");
@@ -214,13 +279,28 @@ export default async function handler(req, res) {
       raw = "";
     }
   }
+  const ipKey = `ip:${extractIpKey(req)}`;
   try {
-    const png = await renderTrustOgPng(raw);
+    const { png, gradientMasked, degraded } = await renderTrustOgCard(raw, {
+      ...deps,
+      ipKey,
+      source: "trust-og",
+    });
     res.setHeader("Content-Type", "image/png");
-    res.setHeader("Cache-Control", "public, max-age=120, s-maxage=300, stale-while-revalidate=600");
+    res.setHeader(
+      "Cache-Control",
+      gradientMasked || degraded
+        ? "private, no-store"
+        : "public, max-age=120, s-maxage=300, stale-while-revalidate=600",
+    );
     res.status(200).send(png);
   } catch (err) {
-    const status = err?.statusCode === 400 || err?.statusCode === 404 || err?.statusCode === 502 ? err.statusCode : 500;
-    res.status(status).json({ error: status === 500 ? "render_failed" : err.message });
+    res.setHeader("Cache-Control", "no-store");
+    const allowed = new Set([400, 404, 429, 502]);
+    const status = allowed.has(err?.statusCode) ? err.statusCode : 500;
+    const payload = { error: status === 500 ? "render_failed" : err.message };
+    if (err?.code) payload.code = err.code;
+    if (err?.tier) payload.tier = err.tier;
+    res.status(status).json(payload);
   }
 }

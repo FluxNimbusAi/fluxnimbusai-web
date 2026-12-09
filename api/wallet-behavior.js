@@ -9,6 +9,7 @@ import {
   createShieldBlockError,
   evaluateExtractionShield,
   getCsoShieldTelemetry,
+  normalizeClientIpToSubnet,
   recordTargetActivityOutcome,
   resetCsoHbsShield,
 } from "../lib/cso_hbs_shield.js";
@@ -24,15 +25,41 @@ const MAX_CACHE_ENTRIES = 256;
 const QUOTA_WINDOW_MS = 24 * 60 * 60 * 1000;
 const DEDUPE_WINDOW_MS = 30_000;
 const MAX_QUOTA_KEYS = 2048;
+const HANDLE_MISS_WINDOW_MS = 10 * 60 * 1000;
+const MAX_HANDLE_MISSES_PER_WINDOW = 8;
 const PUBLIC_EARN_TO_BURN_BOUND = 2.4;
+
+export const ALLOWED_CORS_ORIGINS = Object.freeze(
+  new Set([
+    "https://fluxnimbusai.com",
+    "https://www.fluxnimbusai.com",
+    "https://tandabill.world",
+    "https://www.tandabill.world",
+    "https://app.tandabill.world",
+  ]),
+);
 
 const ADDRESS_RE = /^0x[a-fA-F0-9]{40}$/;
 const HANDLE_RE = /^(?!-)[a-z0-9_.-]{1,32}(?<!-)$/;
 const EIP7702_PREFIX = "0xef0100";
 const SAFE_NONCE_DATA = "0xaffed0e0";
 const ENTRYPOINT_V07 = "0x0000000071727De22E5E9d8BAf0edAc6f37da032";
+const ENTRYPOINT_V06 = "0x5FF137D4b0FDCD49DcA30c7CF57E578a026d2789";
 const ENTRYPOINT_GET_NONCE_SELECTOR = "0x35567e1a";
 const STRICT_ABI_UINT64_RE = /^0x0{48}([0-9a-fA-F]{16})$/;
+const STRICT_STORAGE_ADDR_RE = /^0x0{24}([0-9a-fA-F]{40})$/;
+const EIP1167_CLONE_RE = /^0x363d3d373d3d3d363d73([0-9a-f]{40})5af43d82803e903d91602b57fd5bf3$/;
+const MAX_SAFE_AA_NONCE = 10_000_000;
+const CANONICAL_SAFE_SINGLETONS = Object.freeze(
+  new Set([
+    "0xd9db270c1b5e3bd161e8c8503c55ceabee709552", // Safe v1.3.0 Singleton
+    "0x3e5c63644e683549055b9be8653de26e0b4cd36e", // SafeL2 v1.3.0
+    "0x69f4d1788e39c87893c980c06edf4b7f686e2938", // Safe v1.3.0 EIP-155
+    "0xfb1bffc9d739b8d520daf37df666da4c687191ea", // SafeL2 v1.3.0 EIP-155
+    "0x41675c099f32341bf84bfc5382af534df5c7461a", // Safe v1.4.1 Singleton
+    "0x29fcb43b46531bca003ddc8fcb67ffe91900c762", // SafeL2 v1.4.1 (World App Safe)
+  ]),
+);
 const CANONICAL_PERMIT2 = "0x000000000022D473030F116dDEE9F6B43aC78BA3";
 const PERMIT2_UNLIMITED_THRESHOLD = 1n << 128n;
 const _dynamicArchiveCache = new Map();
@@ -175,7 +202,7 @@ const _CI_STUB_PROFILE = Object.freeze({
     hba_sponsored: 0.15,
     standalone_bot: 0.0,
   }),
-  earn_to_burn_alpha_max: 2.4,
+  earn_to_burn_alpha_max: 2.0,
   risk_deductions: Object.freeze({
     quarantined_dust_contract: 50,
     eip7702_delegation_caution: 30,
@@ -258,6 +285,7 @@ function loadProprietaryProfile() {
 
 const _cache = new Map();
 const _quotaStore = new Map();
+const _handleMissStore = new Map();
 const _kaizenTelemetry = {
   started_utc: new Date().toISOString(),
   scans_total: 0,
@@ -268,10 +296,23 @@ const _kaizenTelemetry = {
   last_scan_utc: null,
 };
 
+const _extraTestResetHooks = new Set();
+export function registerTestResetHook(fn) {
+  if (typeof fn === "function") _extraTestResetHooks.add(fn);
+}
+
 export function resetQuotaForTests() {
   _quotaStore.clear();
+  _handleMissStore.clear();
   _cache.clear();
   resetCsoHbsShield();
+  for (const fn of _extraTestResetHooks) {
+    try {
+      fn();
+    } catch {
+      /* ignore */
+    }
+  }
 }
 
 function recordKaizenObservation({ source, classification, chains, cautionIndicators }) {
@@ -537,15 +578,31 @@ function deriveFromSnapshot(snapshot, lower) {
       const creator = String(b.creator || "").toLowerCase();
       const legPeers = b.legs.map((l) => String(l?.who || "").toLowerCase()).find((w) => w && w !== lower);
       const counterparty = creator && creator !== lower ? creator : legPeers || null;
+      const token = typeof b.token === "string" ? b.token : null;
+      let amountUnits = null;
+      if (hits.length > 0) {
+        const latest = hits[hits.length - 1];
+        const rawAmt = latest?.total_amount ?? latest?.amount_units;
+        if (rawAmt !== undefined && rawAmt !== null && Number(rawAmt) > 0) {
+          amountUnits = String(rawAmt);
+        }
+      }
+      if (!amountUnits && Array.isArray(b.legs)) {
+        const legSum = b.legs.reduce(
+          (acc, l) => acc + (typeof l?.amount_units === "number" && l.amount_units > 0 ? l.amount_units : 0),
+          0,
+        );
+        if (legSum > 0) amountUnits = String(legSum);
+      }
       if (!hits.length) {
         const rawStatus = String(b.status || "").toLowerCase();
         if (rawStatus === "refunded" || billId === D1_REFUNDED_BILL) {
-          return { bill_id: billId, status: "refunded", counterparty };
+          return { bill_id: billId, status: "refunded", counterparty, amount_units: amountUnits, token };
         }
-        return { bill_id: billId, status: "joined", counterparty };
+        return { bill_id: billId, status: "joined", counterparty, amount_units: amountUnits, token };
       }
       const status = hits.some((s) => Boolean(s.refunded)) ? "refunded" : "executed";
-      return { bill_id: billId, status, counterparty };
+      return { bill_id: billId, status, counterparty, amount_units: amountUnits, token };
     });
 }
 
@@ -612,19 +669,47 @@ function parseStrictAbiUint64(hexStr) {
   if (typeof hexStr !== "string") return null;
   const m = STRICT_ABI_UINT64_RE.exec(hexStr.trim());
   if (!m) return null;
-  return parseInt(m[1], 16);
+  try {
+    const big = BigInt(`0x${m[1]}`);
+    if (big < 0n) return null;
+    if (big > BigInt(MAX_SAFE_AA_NONCE)) return MAX_SAFE_AA_NONCE;
+    return Number(big);
+  } catch {
+    return null;
+  }
 }
 
-function classifyContractSubtype(codeHex, eip7702Delegated) {
+function isVerifiedSafeProxy(codeHex, slot0Hex) {
+  if (!codeHex || typeof codeHex !== "string") return false;
+  const cloneMatch = EIP1167_CLONE_RE.exec(codeHex);
+  if (cloneMatch) {
+    return CANONICAL_SAFE_SINGLETONS.has(`0x${cloneMatch[1].toLowerCase()}`);
+  }
+  if (typeof slot0Hex !== "string") return false;
+  const slotMatch = STRICT_STORAGE_ADDR_RE.exec(slot0Hex.trim());
+  if (!slotMatch) return false;
+  const singleton = `0x${slotMatch[1].toLowerCase()}`;
+  if (!CANONICAL_SAFE_SINGLETONS.has(singleton)) return false;
+  // Canonical SafeProxy runtime bytecode (~171 bytes) only checks masterCopy selector a619486e
+  // and delegatecalls (5af4) slot 0 — never embeds a custom 0xaffed0e0 nonce() override.
+  return (
+    codeHex.length <= 520 &&
+    codeHex.includes("a619486e") &&
+    codeHex.includes("5af4") &&
+    !codeHex.includes("affed0e0")
+  );
+}
+
+function classifyContractSubtype(codeHex, eip7702Delegated, verifiedSafeProxy = false) {
   if (!codeHex || codeHex === "0x" || codeHex === "0x0") return "eoa";
   if (eip7702Delegated) return "eip7702_delegated";
   if (/^0x363d3d373d3d3d363d73[0-9a-f]{40}5af4/.test(codeHex)) return "eip1167_minimal_proxy";
-  if (codeHex.includes("a619486e")) return "safe_proxy_aa";
+  if (verifiedSafeProxy) return "safe_proxy_aa";
   return "smart_contract";
 }
 
 function isAaNetwork(n) {
-  return Boolean(n && (n.has_contract_code === true || (n.smart_account_txs ?? 0) > 0));
+  return Boolean(n && (n.verified_aa === true || (n.smart_account_txs ?? 0) > 0));
 }
 
 function computeEpistemicAssurance01({
@@ -742,6 +827,8 @@ async function scanSingleChain(chain, lower, fetchImpl, timeoutMs) {
   payload.push(
     { jsonrpc: "2.0", id: 8, method: "eth_call", params: [{ to: lower, data: SAFE_NONCE_DATA }, "latest"] },
     { jsonrpc: "2.0", id: 9, method: "eth_call", params: [{ to: ENTRYPOINT_V07, data: getNonceData }, "latest"] },
+    { jsonrpc: "2.0", id: 13, method: "eth_getStorageAt", params: [lower, "0x0", "latest"] },
+    { jsonrpc: "2.0", id: 14, method: "eth_call", params: [{ to: ENTRYPOINT_V06, data: getNonceData }, "latest"] },
   );
   if (chain.archive_blocks) {
     payload.push({ jsonrpc: "2.0", id: 10, method: "eth_blockNumber", params: [] });
@@ -763,6 +850,7 @@ async function scanSingleChain(chain, lower, fetchImpl, timeoutMs) {
     tx_count: null,
     eoa_tx_count: null,
     smart_account_txs: 0,
+    verified_aa: false,
     contract_subtype: null,
     tx_tier: "unavailable",
     active: false,
@@ -820,16 +908,25 @@ async function scanSingleChain(chain, lower, fetchImpl, timeoutMs) {
       }
     }
 
-    const safeNonce = hasContractCode === true ? parseStrictAbiUint64(byId.get(8)?.result) : null;
-    const epNonce = hasContractCode === true ? parseStrictAbiUint64(byId.get(9)?.result) : null;
-    const smartAccountTxs = hasContractCode === true ? Math.max(safeNonce ?? 0, epNonce ?? 0) : 0;
+    const verifiedSafeProxy = hasContractCode === true && isVerifiedSafeProxy(codeHex, byId.get(13)?.result);
+    const safeNonce = verifiedSafeProxy ? parseStrictAbiUint64(byId.get(8)?.result) : null;
+    const epV07Nonce = hasContractCode === true ? parseStrictAbiUint64(byId.get(9)?.result) : null;
+    const epV06Nonce = hasContractCode === true ? parseStrictAbiUint64(byId.get(14)?.result) : null;
+    const epNonce =
+      epV07Nonce !== null || epV06Nonce !== null
+        ? Math.max(epV07Nonce ?? 0, epV06Nonce ?? 0)
+        : null;
+    const verifiedAa = Boolean(verifiedSafeProxy || (epNonce !== null && epNonce > 0));
+    const smartAccountTxs = verifiedAa ? Math.max(safeNonce ?? 0, epNonce ?? 0) : 0;
     const txCount =
       eoaTxCount !== null
         ? Math.max(eoaTxCount, smartAccountTxs)
-        : hasContractCode === true && (safeNonce !== null || epNonce !== null)
+        : verifiedAa && (safeNonce !== null || epNonce !== null)
           ? smartAccountTxs
           : null;
-    const contractSubtype = codeHex !== null ? classifyContractSubtype(codeHex, eip7702Delegated) : null;
+    const contractSubtype = codeHex !== null
+      ? classifyContractSubtype(codeHex, eip7702Delegated, verifiedSafeProxy)
+      : null;
 
     const nativeBalance = balWei !== null ? parseTokenUnits(balWei, 18) : null;
     const usdcBal = chain.usdc_address ? parseHexBigInt(byId.get(4)?.result) : null;
@@ -866,6 +963,7 @@ async function scanSingleChain(chain, lower, fetchImpl, timeoutMs) {
       tx_count: txCount,
       eoa_tx_count: eoaTxCount,
       smart_account_txs: smartAccountTxs,
+      verified_aa: verifiedAa,
       contract_subtype: contractSubtype,
       tx_tier: classifyTxTier(txCount),
       active: txCount !== null && txCount > 0,
@@ -994,7 +1092,7 @@ function evaluateCautionSignals({ lower, multichain, settled, open, billsTotal, 
   const allBalancesKnown = eoaActiveNets.length > 0 && eoaActiveNets.every((n) => n.balance_known);
   const allZeroNative = allBalancesKnown && eoaActiveNets.every((n) => n.balance_nonzero === false);
   if (
-    multichain.chain480?.has_contract_code !== true &&
+    !isAaNetwork(multichain.chain480) &&
     multichain.totalVerifiedTxs >= thresholds.swept_burner_min_tx &&
     allZeroNative &&
     !multichain.anyStableNonzero &&
@@ -1459,6 +1557,7 @@ function deriveBehaviorSummary({
   refunded,
   open = 0,
   distinctCounterparties,
+  earnedStandingUsdc = 0,
   billsTotal,
   worldUsername,
   verified = false,
@@ -1498,7 +1597,8 @@ function deriveBehaviorSummary({
     };
   }
 
-  if (lower === QUARANTINED_DUST) {
+  const quarantinedSet = new Set(profile?.quarantined_addresses || [QUARANTINED_DUST]);
+  if (lower === QUARANTINED_DUST || quarantinedSet.has(lower)) {
     const qTwoPart = buildTwoPartAndRewards({
       lower,
       isFounder: false,
@@ -1530,31 +1630,36 @@ function deriveBehaviorSummary({
     };
   }
 
+  const safeStandingUsdc =
+    typeof earnedStandingUsdc === "number" && Number.isFinite(earnedStandingUsdc)
+      ? Math.max(0, earnedStandingUsdc)
+      : 0;
+
   let previewBand = "B1";
   let posture = "fresh_start";
   let bandTitle = "Band 1 · first trust (zero history)";
   let guidance =
     "Brand-new or zero-activity wallet starts calmly at Band 1 (50 USDC human cap, 25 USDC BiStander cap). Zero stigma and zero bans.";
 
-  if (settled >= 60 && distinctCounterparties >= 15) {
+  if (settled >= 60 && distinctCounterparties >= 15 && safeStandingUsdc > BAND_CAPS.B5.human) {
     previewBand = "B5";
     posture = "anchor_steward";
     bandTitle = "Band 5 · full faith (preview)";
     guidance =
       "Deep multi-epoch settlement longevity across broad distinct peers unlocks Band 5 reach (15,000 USDC Human / 500 USDC Guest ceiling).";
-  } else if (settled >= 25 && distinctCounterparties >= 8) {
+  } else if (settled >= 25 && distinctCounterparties >= 8 && safeStandingUsdc > BAND_CAPS.B4.human) {
     previewBand = "B4";
     posture = "anchor_steward";
     bandTitle = "Band 4 · anchor status (preview)";
     guidance =
       "Sustained clean closes across many distinct peers unlock Band 4 anchor reach (5,000 USDC Human / 500 USDC Guest ceiling).";
-  } else if (settled >= 10 && distinctCounterparties >= 4) {
+  } else if (settled >= 10 && distinctCounterparties >= 4 && safeStandingUsdc > BAND_CAPS.B3.human) {
     previewBand = "B3";
     posture = "proven_closer";
     bandTitle = "Band 3 · proven pattern (preview)";
     guidance =
       "Reliable multi-epoch settlements across distinct counterparties unlock Band 3 reach (1,500 USDC Human / 300 USDC Guest).";
-  } else if (settled >= 3 && distinctCounterparties >= 2) {
+  } else if (settled >= 3 && distinctCounterparties >= 2 && safeStandingUsdc > BAND_CAPS.B2.human) {
     previewBand = "B2";
     posture = "consistent_contributor";
     bandTitle = "Band 2 · steady hands (preview)";
@@ -1565,7 +1670,7 @@ function deriveBehaviorSummary({
     bandTitle = "Band 1 · first trust (building)";
     guidance =
       settled >= 1
-        ? "Verified TandaBill contribution detected on World Chain 480. Additional settled circles with distinct peers unlock Band 2+ reach."
+        ? "Verified TandaBill contribution detected on World Chain 480. Additional settled circles and PSTI volume with distinct peers unlock Band 2+ reach."
         : multichain.chainsActive > 0
           ? `Organic multi-chain activity scanned across ${multichain.chainsActive} chain${multichain.chainsActive === 1 ? "" : "s"}. TandaBill escrow ceilings remain anchored to World Proof-of-Human starting at Band 1.`
           : "Active wallet history detected. Settled circles and clean confirmations advance standing from Band 1 toward Band 2.";
@@ -1673,42 +1778,74 @@ function buildPositiveIndicators({ multichain, settled, refunded, distinctCounte
   return out;
 }
 
+function parseSettledBillUsdc(b) {
+  if (!b || typeof b !== "object") return 0;
+  if (typeof b.amount_usdc === "number" && Number.isFinite(b.amount_usdc) && b.amount_usdc > 0) {
+    return b.amount_usdc;
+  }
+  const rawUnits = b.amount_units ?? b.total_amount;
+  if (rawUnits === undefined || rawUnits === null || rawUnits === "") return 0;
+  const isWld = String(b.token || "").toLowerCase() === WLD_CHAIN_480.toLowerCase();
+  const s = String(rawUnits).trim();
+  if (/^\d+$/.test(s)) {
+    try {
+      const big = BigInt(s);
+      if (big <= 0n) return 0;
+      return isWld ? Number(big / 10n ** 12n) / 1e6 : Number(big) / 1e6;
+    } catch {
+      return 0;
+    }
+  }
+  const n = Number(rawUnits);
+  if (!Number.isFinite(n) || n <= 0) return 0;
+  return isWld ? n / 1e18 : n / 1e6;
+}
+
 function summarizeBillStats(bills, lower) {
   let settled = 0;
   let refunded = 0;
   let open = 0;
+  let earnedStandingUsdc = 0;
   const counterparties = new Set();
-  const normalizedBills = bills
-    .filter((b) => b && typeof b.bill_id === "string" && ADDRESS_RE.test(b.bill_id))
-    .map((b) => {
-      const billId = String(b.bill_id).toLowerCase();
-      const status = normalizeBillStatus(b);
-      const counterparty =
-        typeof b.counterparty === "string" && ADDRESS_RE.test(b.counterparty)
-          ? b.counterparty.toLowerCase()
-          : null;
-      return {
-        bill_id: billId,
-        status,
-        counterparty,
-        worldscan_url: `https://worldscan.org/address/${billId}`,
-      };
-    });
+  const seenBills = new Set();
+  const normalizedBills = [];
 
-  for (const b of normalizedBills) {
-    if (b.status === "executed" || b.status === "settled") settled += 1;
-    else if (b.status === "refunded") refunded += 1;
-    else open += 1;
-    if (b.counterparty && b.counterparty !== lower) {
-      counterparties.add(b.counterparty);
+  for (const b of bills) {
+    if (!b || typeof b.bill_id !== "string" || !ADDRESS_RE.test(b.bill_id)) continue;
+    const billId = String(b.bill_id).toLowerCase();
+    if (seenBills.has(billId)) continue;
+    seenBills.add(billId);
+    const status = normalizeBillStatus(b);
+    const counterparty =
+      typeof b.counterparty === "string" && ADDRESS_RE.test(b.counterparty)
+        ? b.counterparty.toLowerCase()
+        : null;
+    if (status === "executed" || status === "settled") {
+      settled += 1;
+      earnedStandingUsdc += parseSettledBillUsdc(b);
+    } else if (status === "refunded") {
+      refunded += 1;
+    } else {
+      open += 1;
     }
+    if (counterparty && counterparty !== lower) {
+      counterparties.add(counterparty);
+    }
+    normalizedBills.push({
+      bill_id: billId,
+      status,
+      counterparty,
+      worldscan_url: `https://worldscan.org/address/${billId}`,
+    });
   }
+
   return {
     normalizedBills,
     settled,
     refunded,
     open,
     distinctCounterparties: counterparties.size,
+    earnedStandingUsdc: Math.floor(earnedStandingUsdc * 100) / 100,
   };
 }
 
@@ -1722,10 +1859,10 @@ async function resolveRequesterBand(requesterLower, fetchImpl, timeoutMs) {
   try {
     const billsRes = await fetchBillsFor(requesterLower, fetchImpl, Math.min(timeoutMs, 1800));
     const stats = summarizeBillStats(billsRes.bills, requesterLower);
-    if (stats.settled >= 60 && stats.distinctCounterparties >= 15) return "B5";
-    if (stats.settled >= 25 && stats.distinctCounterparties >= 8) return "B4";
-    if (stats.settled >= 10 && stats.distinctCounterparties >= 4) return "B3";
-    if (stats.settled >= 3 && stats.distinctCounterparties >= 2) return "B2";
+    if (stats.settled >= 60 && stats.distinctCounterparties >= 15 && stats.earnedStandingUsdc > BAND_CAPS.B5.human) return "B5";
+    if (stats.settled >= 25 && stats.distinctCounterparties >= 8 && stats.earnedStandingUsdc > BAND_CAPS.B4.human) return "B4";
+    if (stats.settled >= 10 && stats.distinctCounterparties >= 4 && stats.earnedStandingUsdc > BAND_CAPS.B3.human) return "B3";
+    if (stats.settled >= 3 && stats.distinctCounterparties >= 2 && stats.earnedStandingUsdc > BAND_CAPS.B2.human) return "B2";
     return "B1";
   } catch {
     return "B1";
@@ -2288,13 +2425,26 @@ function extractLastHopIp(headerVal) {
 }
 
 export function extractIpKey(req) {
-  const trustedIp =
+  const rawIp =
     extractLastHopIp(readHeaderValue(req, "x-vercel-forwarded-for")) ||
     extractLastHopIp(readHeaderValue(req, "x-real-ip")) ||
     extractLastHopIp(readHeaderValue(req, "x-forwarded-for")) ||
     String(req?.socket?.remoteAddress || "").trim() ||
     "anon";
-  return createHash("sha256").update(trustedIp).digest("hex").slice(0, 16);
+  const normalizedSubnet = normalizeClientIpToSubnet(rawIp);
+  return createHash("sha256").update(normalizedSubnet).digest("hex").slice(0, 16);
+}
+
+export function applyAllowlistedCors(req, res, methods = "GET, HEAD, OPTIONS") {
+  const origin = readHeaderValue(req, "origin").trim();
+  res.setHeader("Vary", "Origin");
+  if (!origin) {
+    res.setHeader("Access-Control-Allow-Origin", "https://fluxnimbusai.com");
+  } else if (ALLOWED_CORS_ORIGINS.has(origin)) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+  }
+  res.setHeader("Access-Control-Allow-Methods", methods);
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Accept, Authorization");
 }
 
 export function hasValidInternalApiKey(req) {
@@ -2343,7 +2493,7 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
     : ipFloorKey;
   const scanSource = typeof deps.source === "string" ? deps.source.toLowerCase() : "api";
   const shieldIpKey =
-    deps.skipShield === true || deps.consumeQuota === false
+    deps.skipShield === true
       ? null
       : deps.ipKey || ipFloorKey || callerKey;
   const shieldOperation =
@@ -2380,6 +2530,7 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
           peerTarget: deps.shieldPeerTarget || null,
           operation: shieldOperation,
           source: scanSource,
+          isAuthenticated: isAuthenticatedRequester,
           isZeroActivity:
             cached.trust_score?.classification === "new" &&
             (cached.multichain_scan?.total_verified_txs || 0) === 0,
@@ -2397,12 +2548,17 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
   let profilePictureUrl = null;
 
   if (parsed.kind === "username") {
+    const handleToken = `u:${parsed.handle}`;
     if (!isAuthenticatedRequester && callerKey && deps.consumeQuota !== false) {
       const now = Date.now();
       const active = (_quotaStore.get(callerKey) || []).filter((item) => now - item.ts < QUOTA_WINDOW_MS);
       if (
         active.length >= DAILY_LOOKUP_LIMITS.open_guest &&
-        !active.some((item) => now - item.ts < DEDUPE_WINDOW_MS)
+        !active.some(
+          (item) =>
+            (item.target === handleToken || item.handleTarget === handleToken) &&
+            now - item.ts < DEDUPE_WINDOW_MS,
+        )
       ) {
         evaluateQuota({
           callerKey,
@@ -2414,10 +2570,46 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
         });
       }
     }
-    const rec = await resolveWorldHandle(parsed.handle, fetchImpl, timeoutMs);
-    lower = rec.address;
-    worldUsername = rec.username;
-    profilePictureUrl = rec.profile_picture_url;
+
+    const handleMissKey = !isAuthenticatedRequester
+      ? shieldIpKey || ipFloorKey || callerKey || "anon"
+      : null;
+    if (handleMissKey) {
+      const now = Date.now();
+      const recentMisses = (_handleMissStore.get(handleMissKey) || []).filter(
+        (ts) => now - ts < HANDLE_MISS_WINDOW_MS,
+      );
+      if (recentMisses.length > 0) _handleMissStore.set(handleMissKey, recentMisses);
+      else _handleMissStore.delete(handleMissKey);
+      if (recentMisses.length >= MAX_HANDLE_MISSES_PER_WINDOW) {
+        const err = new Error(
+          "Too many unresolved @username lookups from this network; wait a few minutes or paste a 0x address.",
+        );
+        err.statusCode = 429;
+        err.code = "username_lookup_throttled";
+        throw err;
+      }
+    }
+
+    try {
+      const rec = await resolveWorldHandle(parsed.handle, fetchImpl, timeoutMs);
+      lower = rec.address;
+      worldUsername = rec.username;
+      profilePictureUrl = rec.profile_picture_url;
+    } catch (err) {
+      if (err?.statusCode === 404 && handleMissKey) {
+        const now = Date.now();
+        const prev = (_handleMissStore.get(handleMissKey) || []).filter(
+          (ts) => now - ts < HANDLE_MISS_WINDOW_MS,
+        );
+        if (_handleMissStore.size >= MAX_QUOTA_KEYS && !_handleMissStore.has(handleMissKey)) {
+          const oldest = _handleMissStore.keys().next().value;
+          if (oldest !== undefined) _handleMissStore.delete(oldest);
+        }
+        _handleMissStore.set(handleMissKey, [...prev, now]);
+      }
+      throw err;
+    }
   }
 
   let preEvaluatedQuota = null;
@@ -2429,6 +2621,12 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
       selfLookupExempt: false,
       consume: deps.consumeQuota !== false,
     });
+    if (parsed.kind === "username" && callerKey && deps.consumeQuota !== false) {
+      const entries = _quotaStore.get(callerKey);
+      if (Array.isArray(entries) && entries.length > 0) {
+        entries[entries.length - 1].handleTarget = `u:${parsed.handle}`;
+      }
+    }
   }
 
   let shieldDecision = deps.preShieldDecision || null;
@@ -2439,6 +2637,7 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
       peerTarget: deps.shieldPeerTarget || null,
       operation: shieldOperation,
       source: scanSource,
+      isAuthenticated: isAuthenticatedRequester,
     });
     if (shieldDecision.blocked) {
       throw createShieldBlockError(shieldDecision);
@@ -2463,10 +2662,12 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
     profilePictureUrl = reverseRec.profile_picture_url;
   }
 
-  const { normalizedBills, settled, refunded, open, distinctCounterparties } = summarizeBillStats(
-    billsRes.bills,
-    lower,
-  );
+  const { normalizedBills, settled, refunded, open, distinctCounterparties, earnedStandingUsdc } =
+    summarizeBillStats(billsRes.bills, lower);
+  const effectiveStandingUsdc =
+    typeof deps.earnedStandingUsdc === "number" && Number.isFinite(deps.earnedStandingUsdc)
+      ? Math.max(0, deps.earnedStandingUsdc)
+      : earnedStandingUsdc;
   const billsTotal = normalizedBills.length;
   const isZeroActivityTarget =
     multichain.totalVerifiedTxs === 0 &&
@@ -2475,7 +2676,7 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
     billsTotal === 0 &&
     !worldUsername;
   const activityIpKey = shieldIpKey || deps.ipKey || null;
-  if (isZeroActivityTarget && activityIpKey && deps.consumeQuota !== false) {
+  if (isZeroActivityTarget && activityIpKey && deps.skipShield !== true) {
     shieldDecision = recordTargetActivityOutcome({
       ipKey: activityIpKey,
       target: lower,
@@ -2518,6 +2719,7 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
     refunded,
     open,
     distinctCounterparties,
+    earnedStandingUsdc: effectiveStandingUsdc,
     billsTotal,
     worldUsername,
     verified: deps.verified === true,
@@ -2942,7 +3144,13 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
 }
 
 export default async function handler(req, res, deps = {}) {
+  applyAllowlistedCors(req, res, "GET, HEAD, OPTIONS");
   const method = String(req?.method || "GET").toUpperCase();
+  if (method === "OPTIONS") {
+    res.setHeader("Cache-Control", "no-store");
+    res.status(204).end?.();
+    return;
+  }
   if (method !== "GET" && method !== "HEAD") {
     res.setHeader("Content-Type", "application/json; charset=utf-8");
     res.status(405).json({ error: "method not allowed" });

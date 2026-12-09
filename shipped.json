@@ -1,89 +1,89 @@
 {
  "items": [
   {
+   "repo": "tanda-miniapp",
+   "number": 344,
+   "title": "feat(circles): add World Circles, Crypto Red-Team & ERC-8004 Agent Leash studio",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/344",
+   "mergedAt": "2026-12-09T12:33:03Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
+   "number": 77,
+   "title": "feat(welcome): VPGU welcome studio hub",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/77",
+   "mergedAt": "2026-12-09T12:32:59Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
+   "number": 75,
+   "title": "feat(circles): add /tandabill/circles/ interactive World.com, Red-Team & HBA studio",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/75",
+   "mergedAt": "2026-12-09T12:32:55Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 57,
+   "title": "feat(vpgvd): harmonize Night Ledger v2 tokens across root & v3-flagship",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/57",
+   "mergedAt": "2026-12-09T06:10:38Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 343,
+   "title": "feat(vpgu): add dual-door /welcome route, personal retention concierge & feedback loop",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/343",
+   "mergedAt": "2026-12-09T06:10:34Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 341,
+   "title": "feat(home): guided 3-door progressive disclosure, dark-ink CTA contrast & subpage containment",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/341",
+   "mergedAt": "2026-12-09T06:10:18Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 338,
+   "title": "feat(web3): unify multi-rail Bill & Create connectivity, AA/Router receipt decode & preflight guards",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/338",
+   "mergedAt": "2026-12-09T06:10:14Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 382,
+   "title": "feat(design): upgrade Night Ledger v2 token sheet and WCAG AA specimen",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/382",
+   "mergedAt": "2026-12-09T06:10:10Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
+   "number": 68,
+   "title": "feat(vpgvd): Night Ledger v2, fold-first Trust scanner & 3-tab River UX",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/68",
+   "mergedAt": "2026-12-09T06:09:47Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 345,
+   "title": "feat(try): add interactive TandaHBS Pathfinder lab, Contribution Passport, and /try OG card",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/345",
+   "mergedAt": "2026-12-09T04:01:24Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 339,
+   "title": "feat(try): 5-pillar VPG CYOA tutorial, split sandbox, peer trust preview & symbiotic Kaizen",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/339",
+   "mergedAt": "2026-12-09T03:22:15Z"
+  },
+  {
    "repo": "tandabill-website",
    "number": 58,
    "title": "feat(playground): add direct persona & locale Try TandaBill CYOA deep links",
    "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/58",
    "mergedAt": "2026-12-09T03:16:32Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 71,
-   "title": "feat(tandabill): propagate CYOA locale, MCP lang param & KZ-SHIPPED-05 parity",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/71",
-   "mergedAt": "2026-12-09T03:16:27Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 381,
-   "title": "feat(contracts): add zero-admin TandaRiverVault and deprecate legacy TandaRewards",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/381",
-   "mergedAt": "2026-12-09T02:48:14Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 380,
-   "title": "feat(river): re-pin 98/2 token receipt, add EVM Merkle proofs, 480 adapter & GPO watchdog",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/380",
-   "mergedAt": "2026-12-09T02:48:10Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 336,
-   "title": "feat(ssot): align REWARDS_TRUST_SSOT with River v2.1 and lock HBS band vectors",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/336",
-   "mergedAt": "2026-12-09T02:47:49Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 337,
-   "title": "feat(trust): World App Safe/ERC-4337 AA nonces, paymaster neutrality & F2 parity",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/337",
-   "mergedAt": "2026-12-09T02:44:57Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 70,
-   "title": "feat(trust): World App Safe/ERC-4337 AA nonces, paymaster neutrality & F2 parity",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/70",
-   "mergedAt": "2026-12-09T02:32:40Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 67,
-   "title": "feat(trust): shield public stub IP weights and add entity-aware AA guidance (FB-20261209-UX-29CCE0)",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/67",
-   "mergedAt": "2026-12-09T02:09:16Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 334,
-   "title": "feat(create,trust): fix /create B1 cold start, inline caution alert, World AA guard & IP stub shield",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/334",
-   "mergedAt": "2026-12-09T01:43:07Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 378,
-   "title": "chore(bridge): refresh SWARM_TRUTH anchor post-Wave-25 merges",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/378",
-   "mergedAt": "2026-12-09T01:19:34Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 333,
-   "title": "fix(hbs): Contributions Portal CTA in HbsTrustCard next-steps (FB-20261209-UX-246F00)",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/333",
-   "mergedAt": "2026-12-09T01:17:45Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 377,
-   "title": "fix(token): ratify 98/2 genesis split per council#352 Round-4B ruling",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/377",
-   "mergedAt": "2026-12-09T01:16:59Z"
   }
  ],
- "generatedAt": "2026-12-09T03:16:36.310493+00:00"
+ "generatedAt": "2026-12-09T12:33:09.248016+00:00"
 }

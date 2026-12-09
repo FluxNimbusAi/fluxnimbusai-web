@@ -62,7 +62,7 @@
       principalBody: "Held safely until everyone settles; 1-tap 100% pull-back if stalled past 72h.",
       feeTitle: "Everyday Split · no platform fee",
       feeBadge: "Fee-free MVP",
-      feeBody: "Added cleanly above your share - never skimmed from payouts or refunds.",
+      feeBody: "Added cleanly above your share — never skimmed from payouts or refunds.",
       poolTitle: "Community Payback Pool",
       poolBadge: "Never self-paid",
       poolBody: "Routed across active verified community members; never paid back to yourself."
@@ -217,7 +217,7 @@
       el(
         "p",
         { className: "widget-subtitle" },
-        `Live audited receipts from ${snap.totals.verified_runs} Swarm runs, ${snap.totals.verified_artifacts} SHA-256 verified artifacts, and ${snap.settled_proofs} settled World Chain (${snap.chain_id}) proofs.`
+        `Live audited receipts from ${snap.totals.verified_runs} Swarm ${snap.totals.verified_runs === 1 ? "run" : "runs"}, ${snap.totals.verified_artifacts} SHA-256 verified ${snap.totals.verified_artifacts === 1 ? "artifact" : "artifacts"}, and ${snap.settled_proofs} settled World Chain (${snap.chain_id}) ${snap.settled_proofs === 1 ? "proof" : "proofs"}.`
       )
     );
 
@@ -416,16 +416,35 @@
   }
 
   async function init() {
+    const [snapRes, liveRes] = await Promise.allSettled([
+      fetch("./proof_snapshot.json", { cache: "no-store" }),
+      fetch("/api/live", { cache: "no-store" })
+    ]);
     try {
-      const resp = await fetch("./proof_snapshot.json", { cache: "no-store" });
-      if (resp.ok) {
-        const data = await resp.json();
+      if (snapRes.status === "fulfilled" && snapRes.value.ok) {
+        const data = await snapRes.value.json();
         if (data && data.totals && Array.isArray(data.recent_runs)) {
           state.snapshot = data;
         }
       }
     } catch (_) {
       // Fall back cleanly to inline verified snapshot when opened via file://
+    }
+    try {
+      if (liveRes.status === "fulfilled" && liveRes.value.ok) {
+        const live = await liveRes.value.json();
+        if (live && typeof live === "object") {
+          const liveSettled = Number(live.settled_count ?? live.bills_resolved ?? live.bills_settled);
+          if (Number.isFinite(liveSettled) && liveSettled > 0) {
+            state.snapshot = Object.assign({}, state.snapshot, {
+              chain_id: Number(live.chain_id) || state.snapshot.chain_id,
+              settled_proofs: Math.max(Number(state.snapshot.settled_proofs || 0), liveSettled)
+            });
+          }
+        }
+      }
+    } catch (_) {
+      // Keep static snapshot count if /api/live is unreachable (e.g. file:// preview)
     }
     render();
   }

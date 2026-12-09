@@ -388,16 +388,29 @@ resetQuotaForTests();
   assert.equal(mcpOver.response.result.structuredContent.status, 429);
   assert.equal(mcpOver.response.result.structuredContent.code, "hbs_daily_quota_reached");
 
-  // Verify vercel.json global security headers & non-wildcard CORS on HTML routes
+  // Verify vercel.json global security headers & non-wildcard CORS on HTML and /api/* routes
   const globalRule = (vercelCfg.headers || []).find((h) => h.source === "/(.*)");
   assert.ok(globalRule, "Missing global /(.*) security headers rule in vercel.json");
   const globalMap = Object.fromEntries((globalRule.headers || []).map((h) => [h.key.toLowerCase(), h.value]));
+  assert.equal(
+    globalMap["strict-transport-security"],
+    "max-age=63072000; includeSubDomains; preload",
+  );
   assert.equal(globalMap["x-content-type-options"], "nosniff");
   assert.equal(globalMap["x-frame-options"], "DENY");
   assert.equal(globalMap["referrer-policy"], "strict-origin-when-cross-origin");
   assert.match(globalMap["permissions-policy"] || "", /camera=\(\)/);
   assert.match(globalMap["content-security-policy"] || "", /frame-ancestors 'none'/);
+  assert.match(
+    globalMap["content-security-policy"] || "",
+    /https:\/\/static\.usernames\.app-backend\.toolsforhumanity\.com/,
+  );
   assert.equal(globalMap["access-control-allow-origin"], undefined);
+  assert.equal(
+    (vercelCfg.headers || []).some((h) => h.source === "/api/(.*)"),
+    false,
+    "Wildcard /api/(.*) CORS rule must not exist in vercel.json",
+  );
 }
 
 // 5. CSO Behavioral AI Model-Extraction Shield on MCP tandahbs_check_wallet & tandahbs_compare_wallets
@@ -514,11 +527,43 @@ resetQuotaForTests();
     { fetch: fineMcpFetch },
   );
   assert.equal(blockedHttpRes.getStatus(), 429);
+  assert.equal(blockedHttpRes.getHeaders()["cache-control"], "no-store");
   assert.equal(blockedHttpRes.getBody().error, "cso_model_extraction_shield");
   assert.equal(blockedHttpRes.getBody().code, "cso_model_extraction_shield");
   assert.equal(blockedHttpRes.getBody().result.isError, true);
   assert.equal(blockedHttpRes.getBody().result.structuredContent.status, 429);
   assert.equal(blockedHttpRes.getBody().result.structuredContent.error, "cso_model_extraction_shield");
+
+  // RT-WEB-16: >32 KB body rejected with 413 & >4 tools/call batch rejected with 400
+  const oversizeRes = makeMockRes();
+  await mcpHandler(
+    {
+      method: "POST",
+      headers: { "x-vercel-forwarded-for": "198.51.100.180" },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "ping", pad: "x".repeat(33000) }),
+    },
+    oversizeRes,
+  );
+  assert.equal(oversizeRes.getStatus(), 413);
+  assert.equal(oversizeRes.getHeaders()["cache-control"], "no-store");
+
+  const overBatchRes = makeMockRes();
+  const fiveCalls = Array.from({ length: 5 }, (_, i) => ({
+    jsonrpc: "2.0",
+    id: i + 1,
+    method: "tools/call",
+    params: { name: "tandabill_code_is_code_facts", arguments: {} },
+  }));
+  await mcpHandler(
+    {
+      method: "POST",
+      headers: { "x-vercel-forwarded-for": "198.51.100.181", origin: "https://evil.example" },
+      body: fiveCalls,
+    },
+    overBatchRes,
+  );
+  assert.equal(overBatchRes.getStatus(), 400);
+  assert.equal(overBatchRes.getHeaders()["access-control-allow-origin"], undefined);
   resetQuotaForTests();
 }
 

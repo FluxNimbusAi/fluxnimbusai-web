@@ -4,6 +4,7 @@
 // and verify "Code is Code" Chain-480 invariants with $0 paywalls and 0 API keys.
 
 import {
+  ALLOWED_CORS_ORIGINS,
   DAILY_LOOKUP_LIMITS,
   extractIpKey,
   hasValidInternalApiKey,
@@ -19,6 +20,8 @@ import {
 
 const SUPPORTED_VERSIONS = new Set(["2024-11-05", "2025-03-26", "2025-06-18"]);
 const ADDRESS_RE = /^0x[a-fA-F0-9]{40}$/;
+const MAX_MCP_BODY_BYTES = 32768;
+const MAX_MCP_TOOL_BATCH = 4;
 
 const CANONICAL_CONTRACTS = {
   chain_id: 480,
@@ -250,8 +253,30 @@ const CODE_IS_CODE_MARKDOWN = `# TandaHBS Wallet Trust Bureau — Code is Code V
 - Tools: \`tandahbs_check_wallet\`, \`tandahbs_compare_wallets\`, \`tandabill_prepare_escrow_split\`, \`tandabill_code_is_code_facts\`
 `;
 
-function setCorsHeaders(res) {
-  res.setHeader("Access-Control-Allow-Origin", "*");
+function readReqOrigin(req) {
+  const headers = req?.headers;
+  if (!headers || typeof headers !== "object") return "";
+  if (typeof headers.origin === "string") return headers.origin.trim();
+  for (const k of Object.keys(headers)) {
+    if (k.toLowerCase() === "origin") return String(headers[k] || "").trim();
+  }
+  return "";
+}
+
+function setCorsHeaders(req, res) {
+  const method = String(req?.method || "GET").toUpperCase();
+  const origin = readReqOrigin(req);
+  res.setHeader("Cache-Control", "no-store");
+  if (!origin) {
+    res.setHeader("Access-Control-Allow-Origin", "*");
+  } else if (ALLOWED_CORS_ORIGINS.has(origin)) {
+    res.setHeader("Vary", "Origin");
+    res.setHeader("Access-Control-Allow-Origin", origin);
+  } else if (method === "GET") {
+    res.setHeader("Access-Control-Allow-Origin", "*");
+  } else {
+    res.setHeader("Vary", "Origin");
+  }
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS");
   res.setHeader(
     "Access-Control-Allow-Headers",
@@ -407,11 +432,26 @@ function buildPrepareSplit(data, amountUsdc, mode) {
 async function readJsonBody(req) {
   if (req?.body !== undefined && req.body !== null) {
     if (typeof req.body === "object") return req.body;
-    if (typeof req.body === "string") return JSON.parse(req.body);
+    if (typeof req.body === "string") {
+      if (Buffer.byteLength(req.body, "utf8") > MAX_MCP_BODY_BYTES) {
+        const err = new Error("payload_too_large");
+        err.statusCode = 413;
+        throw err;
+      }
+      return JSON.parse(req.body);
+    }
   }
   const chunks = [];
+  let total = 0;
   for await (const ch of req) {
-    chunks.push(typeof ch === "string" ? Buffer.from(ch) : ch);
+    const buf = typeof ch === "string" ? Buffer.from(ch) : ch;
+    total += buf.length;
+    if (total > MAX_MCP_BODY_BYTES) {
+      const err = new Error("payload_too_large");
+      err.statusCode = 413;
+      throw err;
+    }
+    chunks.push(buf);
   }
   const raw = Buffer.concat(chunks).toString("utf8").trim();
   return raw ? JSON.parse(raw) : null;
@@ -877,7 +917,7 @@ export async function handleMcpRpc(msg, ctx = {}) {
 }
 
 export default async function handler(req, res, deps = {}) {
-  setCorsHeaders(res);
+  setCorsHeaders(req, res);
   const method = String(req?.method || "GET").toUpperCase();
 
   if (method === "OPTIONS" || method === "DELETE") {
@@ -917,8 +957,16 @@ export default async function handler(req, res, deps = {}) {
   let body;
   try {
     body = await readJsonBody(req);
-  } catch {
+  } catch (err) {
     res.setHeader("Content-Type", "application/json; charset=utf-8");
+    if (err?.statusCode === 413) {
+      res.status(413).json({
+        jsonrpc: "2.0",
+        id: null,
+        error: { code: -32600, message: "Payload exceeds 32 KB safety ceiling" },
+      });
+      return;
+    }
     res.status(400).json({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "Parse error" } });
     return;
   }
@@ -937,14 +985,22 @@ export default async function handler(req, res, deps = {}) {
       res.status(400).json({ jsonrpc: "2.0", id: null, error: { code: -32600, message: "Empty batch" } });
       return;
     }
-    const outcomes = [];
-    if (body.length <= 4) {
-      outcomes.push(...(await Promise.all(body.map((item) => handleMcpRpc(item, ctx)))));
-    } else {
-      for (const item of body.slice(0, 20)) {
-        outcomes.push(await handleMcpRpc(item, ctx));
-      }
+    const toolsCallCount = body.filter(
+      (item) => item && typeof item === "object" && item.method === "tools/call",
+    ).length;
+    if (toolsCallCount > MAX_MCP_TOOL_BATCH || body.length > 8) {
+      res.setHeader("Content-Type", "application/json; charset=utf-8");
+      res.status(400).json({
+        jsonrpc: "2.0",
+        id: null,
+        error: {
+          code: -32600,
+          message: `Batch limit exceeded: max ${MAX_MCP_TOOL_BATCH} tools/call items (8 total messages) per request`,
+        },
+      });
+      return;
     }
+    const outcomes = await Promise.all(body.map((item) => handleMcpRpc(item, ctx)));
     const replies = outcomes.filter((o) => !o.isNotification && o.response).map((o) => o.response);
     if (replies.length === 0) {
       res.status(202).end?.();

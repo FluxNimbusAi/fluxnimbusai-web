@@ -30,6 +30,9 @@
 - [TandaBill Live App](https://app.tandabill.world/): World App Mini App & Web Escrow App (`/`, `/bills`, `/create`, `/proofs`, `/profile`)
 - [3-Level CYOA Quest Walkthrough](https://app.tandabill.world/try?invited=1): Zero-wallet interactive walkthrough for humans, guests, and AI agents
 - [Wallet Trust Bureau UI](https://fluxnimbusai.com/tandabill/trust/): 6-chain behavioral wallet scanner and Fair Escrow Comfort caps
+- [Circle Compatibility Oracle](https://fluxnimbusai.com/tandabill/trust/compare/): Multi-seat roster readiness checker and EIP-712 attestation verifier
+- [World Circles & Red-Team Studio](https://fluxnimbusai.com/tandabill/circles/): Community bill circles, Red-Team stress tests, and ERC-8004 agent league studio
+- [Dual-Door Welcome Concierge](https://fluxnimbusai.com/tandabill/welcome/): Personalized first-time visitor routing across TandaBill and TandaHBS Trust
 - [Rewards & Community River Guide](https://fluxnimbusai.com/tandabill/rewards/): TandaHBS trust bands, Positive-Sum simulator, and Gate-0 Contributions Portal
 - [V3 Trust & Cap Simulator](https://tandabill.world/v3-flagship/): Interactive 5-band cap calculator and red-team Sybil defense simulator
 - [Security & Technical FAQ](https://fluxnimbusai.com/tandabill/faq/): Non-custodial escrow architecture, Permit2 bounds, and verified Chain-480 contracts

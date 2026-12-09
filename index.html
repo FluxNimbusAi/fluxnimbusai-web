@@ -15,18 +15,18 @@
 <meta property="og:image:alt" content="Settled TandaBill Living Receipt on World Chain (480) with scannable Worldscan QR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="is-agentic-site-type" content="business">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="alternate" type="text/markdown" href="/llms.txt" title="Agent & LLM Reference">
 <link rel="service-desc" href="/openapi.json">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" href="/favicon.ico" sizes="32x32">
 <style>
-  :root { --ink:#0a0e14; --panel:rgba(255,255,255,.035); --line:rgba(0,174,239,.25); --zumba:#00AEEF; --pink:#FF3E8A; --text:#e6edf3; --dim:#8b98a5; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
+  :root { color-scheme:dark; --nl-canvas:#090b10; --nl-surface:#111520; --nl-surface-2:#171c2b; --nl-line:rgba(255,255,255,.08); --nl-ink:#f1f5f9; --nl-muted:#a7adc0; --nl-blue:#3ec8ff; --nl-pink:#ff3e7f; --nl-cta-ink:#090b10; --nl-btc:#f7931a; --nl-mint:#4de2a8; --ink:var(--nl-canvas); --panel:var(--nl-surface); --line:rgba(62,200,255,.24); --zumba:var(--nl-blue); --pink:var(--nl-pink); --text:var(--nl-ink); --dim:var(--nl-muted); --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
   * { margin:0; padding:0; box-sizing:border-box; }
   [hidden] { display:none !important; }
   .skip-link { position:absolute; left:-9999px; top:0; background:var(--ink); color:var(--text); padding:8px 14px; z-index:20; border-radius:0 0 10px 0; }
   .skip-link:focus { left:8px; }
   :focus-visible { outline:2px solid var(--zumba); outline-offset:2px; }
-  body { background:radial-gradient(1200px 600px at 80% -10%, rgba(0,174,239,.08), transparent 60%), radial-gradient(900px 500px at -10% 30%, rgba(255,62,138,.05), transparent 55%), var(--ink); color:var(--text); font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; -webkit-font-smoothing:antialiased; overflow-wrap:break-word; }
+  body { background:radial-gradient(1200px 600px at 80% -10%, rgba(62,200,255,.08), transparent 60%), radial-gradient(900px 500px at -10% 30%, rgba(255,62,127,.05), transparent 55%), var(--ink); color:var(--text); font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; -webkit-font-smoothing:antialiased; overflow-wrap:break-word; }
   header.site-head { width:100%; max-width:760px; margin:0 auto; padding:14px 16px 0; }
   main { width:100%; max-width:760px; margin:0 auto; padding:16px 16px 64px; }
   .top { display:flex; align-items:center; justify-content:space-between; gap:8px 12px; flex-wrap:wrap; margin-bottom:4px; }
@@ -93,7 +93,7 @@
   footer a:hover { text-decoration:underline; }
   @media (min-width:600px) { header.site-head { padding-top:34px; } main { padding-top:24px; } .cards { grid-template-columns:repeat(3,1fr); } .card { flex-direction:column; } }
 
-.btn-explore { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:44px; padding:0 15px; border-radius:14px; background:var(--pink); color:#090B10; font-size:14px; font-weight:700; text-decoration:none; white-space:nowrap; }
+.btn-explore { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:44px; padding:0 15px; border-radius:14px; background:var(--pink); color:var(--nl-cta-ink); font-size:14px; font-weight:700; text-decoration:none; white-space:nowrap; }
 .btn-explore:hover { filter:brightness(1.08); }
 .btn-secondary { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:44px; padding:0 13px; border-radius:14px; border:1px solid var(--line); color:var(--zumba); font-size:14px; font-weight:600; text-decoration:none; white-space:nowrap; }
 .btn-secondary:hover { border-color:var(--zumba); }
@@ -105,25 +105,25 @@
 .pulse-link:hover { border-color:var(--zumba); }
 .studio-bar { display:flex; flex-wrap:wrap; justify-content:center; gap:8px 14px; }
 
-.trust-cornerstone { border:1px solid rgba(0,174,239,.38); border-radius:18px; background:linear-gradient(160deg, rgba(0,174,239,.09), rgba(255,62,138,.04), rgba(10,14,20,.65)); padding:20px 18px; margin-top:24px; }
+.trust-cornerstone { border:1px solid rgba(62,200,255,.38); border-radius:18px; background:linear-gradient(160deg, rgba(62,200,255,.09), rgba(255,62,127,.04), rgba(9,11,16,.65)); padding:20px 18px; margin-top:24px; }
 .trust-cornerstone-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
 .trust-cornerstone h2 { margin:0; font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--zumba); }
-.crown-pill { font:11.5px/1.2 var(--mono); padding:5px 10px; border-radius:999px; border:1px solid rgba(255,62,138,.35); color:#ff9ec3; background:rgba(255,62,138,.08); }
+.crown-pill { font:11.5px/1.2 var(--mono); padding:5px 10px; border-radius:999px; border:1px solid rgba(255,62,127,.35); color:#ff9ec3; background:rgba(255,62,127,.08); }
 .trust-cornerstone .sub { color:var(--text); font-size:18px; font-weight:700; line-height:1.3; margin-bottom:6px; }
 .trust-cornerstone p.desc { color:var(--dim); font-size:14.5px; margin-bottom:14px; }
 .scan-presets { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; }
 .scan-chip { min-height:44px; padding:6px 12px; border-radius:999px; border:1px solid var(--line); background:var(--panel); color:var(--zumba); font-size:13px; font-weight:600; cursor:pointer; }
-.scan-chip:hover { border-color:var(--zumba); background:rgba(0,174,239,.12); }
+.scan-chip:hover { border-color:var(--zumba); background:rgba(62,200,255,.12); }
 .scan-form { display:grid; gap:10px; }
 @media (min-width:600px) { .scan-form { grid-template-columns:1fr auto; align-items:end; } }
 .scan-field { min-width:0; }
 .scan-field label { display:block; font-size:13.5px; font-weight:700; margin-bottom:4px; color:var(--text); }
-.scan-field input { width:100%; font:inherit; font-size:max(1rem,1em); min-height:48px; padding:10px 13px; border-radius:12px; border:1px solid rgba(139,152,165,.35); background:rgba(10,14,20,.78); color:var(--text); }
+.scan-field input { width:100%; font:inherit; font-size:max(1rem,1em); min-height:48px; padding:10px 13px; border-radius:12px; border:1px solid rgba(167,173,192,.35); background:rgba(9,11,16,.78); color:var(--text); }
 .scan-field input:focus-visible { outline:2px solid var(--zumba); outline-offset:2px; }
-.scan-field :is(input:user-invalid, .user-invalid-fallback) { border-color:#ff7b9c; background:rgba(255,62,138,.10); }
+.scan-field :is(input:user-invalid, .user-invalid-fallback) { border-color:#ff7b9c; background:rgba(255,62,127,.10); }
 .scan-err { display:none; color:#ff9eb8; font-size:13px; margin-top:6px; font-weight:600; }
 .scan-field :is(input:user-invalid, .user-invalid-fallback) ~ .scan-err { display:block; }
-.scan-submit { min-height:48px; padding:0 20px; border-radius:12px; border:0; background:var(--zumba); color:#04121a; font:700 15px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; cursor:pointer; white-space:nowrap; }
+.scan-submit { min-height:48px; padding:0 20px; border-radius:12px; border:0; background:var(--zumba); color:var(--nl-cta-ink); font:700 15px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; cursor:pointer; white-space:nowrap; }
 .scan-submit:hover { filter:brightness(1.08); }
 .scan-preview { margin-top:14px; border:1px solid rgba(139,152,165,.22); border-radius:14px; background:rgba(10,14,20,.72); padding:14px; display:grid; gap:10px; }
 .scan-preview-top { display:flex; flex-wrap:wrap; align-items:center; gap:8px; justify-content:space-between; }
@@ -211,7 +211,7 @@
     <span aria-hidden="true">&middot;</span>
     <a href="/tandabill/trust/" data-testid="hero-trust-cta">TandaHBS Trust Score &rarr;</a>
   </div>
-  <a class="pulse pulse-link" aria-label="Live ledger status - open the public proofs page" href="https://app.tandabill.world/proofs" rel="noopener">
+  <a class="pulse pulse-link" href="https://app.tandabill.world/proofs" rel="noopener">
     <div class="pulse-head">
       <span class="dot" aria-hidden="true"></span>
       <span class="pulse-cap">Live on World Chain (Chain 480)</span>

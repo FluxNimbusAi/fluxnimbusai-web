@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TandaHBS Circle Oracle &amp; EIP-712 Receipt Verifier — FluxNimbusAi</title>
+<meta name="description" content="Pre-check a 2–8 wallet TandaBill circle roster for PSTI escrow comfort and independence, or cryptographically verify any signed TandaHBS EIP-712 TrustAttestation receipt." />
+<meta name="theme-color" content="#0a0e14" />
+<link rel="canonical" href="https://fluxnimbusai.com/tandabill/trust/compare/" />
+<style>
+  :root {
+    color-scheme:dark;
+    --ink:#0a0e14; --zumba:#00AEEF; --pink:#FF3E8A; --orange:#F7931A; --mint:#4de2a8;
+    --line:rgba(0,174,239,.24); --panel:rgba(255,255,255,.032);
+    --text:#e6edf3; --dim:#94a3b8; --body:#c7d2dc;
+  }
+  *, *::before, *::after { box-sizing:border-box; margin:0; padding:0; }
+  html { scroll-behavior:smooth; background:var(--ink); }
+  body {
+    min-height:100dvh; font:400 16px/1.62 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    color:var(--text); -webkit-font-smoothing:antialiased; overflow-x:clip;
+    background:
+      radial-gradient(880px 520px at 14% -8%, rgba(0,174,239,.14), transparent 62%),
+      radial-gradient(760px 480px at 88% 8%, rgba(255,62,138,.12), transparent 60%),
+      var(--ink);
+  }
+  main { max-width:860px; margin:0 auto; padding:20px 16px 64px; min-width:0; }
+
+  .top { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:22px; flex-wrap:wrap; }
+  .mark { display:inline-flex; align-items:center; gap:9px; color:var(--text); text-decoration:none; font-weight:800; letter-spacing:-.01em; font-size:16px; }
+  .mark svg { width:26px; height:26px; }
+  .top-links { display:flex; gap:8px; flex-wrap:wrap; }
+  .back {
+    display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:0 13px; border-radius:999px;
+    border:1px solid var(--line); background:var(--panel); color:var(--zumba); font-size:13.5px; font-weight:600; text-decoration:none;
+  }
+  .back:hover { background:rgba(0,174,239,.12); border-color:var(--zumba); }
+
+  .lang-bar { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:16px; }
+  .lang-btn {
+    min-height:44px; padding:8px 13px; border-radius:999px; border:1px solid var(--line);
+    background:var(--panel); color:var(--body); font:600 13px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    cursor:pointer;
+  }
+  .lang-btn[aria-pressed="true"] { border-color:var(--zumba); color:var(--text); background:rgba(0,174,239,.18); }
+
+  h1 { font-size:clamp(26px,5.2vw,40px); line-height:1.12; letter-spacing:-.03em; margin-bottom:10px; }
+  h1 em { font-style:normal; color:var(--zumba); }
+  .lede { font-size:clamp(15px,2.5vw,17.5px); color:var(--body); margin-bottom:16px; max-width:68ch; }
+  .pill-bar { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:18px; }
+  .tag {
+    display:inline-flex; align-items:center; padding:6px 12px; border-radius:999px; font-size:12.5px; font-weight:700;
+    border:1px solid var(--line); background:var(--panel); color:var(--text);
+  }
+  .tag.mint { border-color:rgba(77,226,168,.4); background:rgba(77,226,168,.12); color:var(--mint); }
+  .tag.orange { border-color:rgba(247,147,26,.45); background:rgba(247,147,26,.12); color:#ffc978; }
+  .tag.pink { border-color:rgba(255,62,138,.45); background:rgba(255,62,138,.12); color:#ff9ac2; }
+
+  .law {
+    border-left:3px solid var(--orange); background:rgba(247,147,26,.08);
+    padding:12px 15px; border-radius:0 12px 12px 0; color:var(--body); font-size:14px; margin-bottom:20px;
+  }
+
+  /* Accessible single-row Tabs (Modern Web Guidance) */
+  .tablist-wrap {
+    display:flex; overflow-x:auto; gap:8px; border-bottom:1px solid rgba(148,163,184,.2);
+    margin-bottom:18px; padding-bottom:2px; scrollbar-width:none;
+  }
+  .tablist-wrap::-webkit-scrollbar { display:none; }
+  .tab-btn {
+    flex:none; min-block-size:44px; padding:10px 18px; border:0; border-bottom:3px solid transparent;
+    background:transparent; color:var(--dim); font:700 14.5px/1.25 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    cursor:pointer; white-space:nowrap; transition:color .15s ease, border-color .15s ease;
+  }
+  .tab-btn:hover { color:var(--text); }
+  .tab-btn:focus-visible { outline:2px solid var(--zumba); outline-offset:-2px; border-radius:8px; }
+  .tab-btn[aria-selected="true"] {
+    color:var(--zumba); border-bottom-color:var(--zumba);
+  }
+
+  section.card {
+    border:1px solid var(--line); border-radius:18px;
+    background:linear-gradient(165deg, rgba(0,174,239,.055), rgba(10,14,20,.52));
+    padding:20px 18px; margin-bottom:20px; min-width:0;
+  }
+  section h2 { font-size:19.5px; line-height:1.3; margin-bottom:10px; display:flex; gap:10px; align-items:baseline; }
+  section h2 i { font-style:normal; color:var(--pink); font-weight:800; font-size:14.5px; flex:none; }
+
+  .field { margin:12px 0; min-width:0; }
+  label { display:block; font-size:14px; font-weight:700; margin-bottom:4px; color:var(--text); }
+  .hint { display:block; color:var(--dim); font-size:13px; margin-bottom:6px; }
+  input, textarea {
+    width:100%; background:rgba(10,14,20,.76); border:1px solid rgba(148,163,184,.34); border-radius:12px;
+    color:var(--text); font:inherit; font-size:max(1rem,1em); line-height:1.5; padding:11px 13px; min-height:46px;
+  }
+  textarea { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:13px; min-height:140px; }
+  input:focus, textarea:focus { outline:2px solid rgba(0,174,239,.65); outline-offset:1px; }
+
+  .form-grid { display:grid; gap:12px; }
+  @media (min-width:640px) { .form-grid { grid-template-columns:1fr 210px; align-items:end; } }
+
+  .btn-row { display:flex; flex-wrap:wrap; align-items:center; gap:9px; margin:10px 0; }
+  .btn {
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    min-inline-size:24px; min-block-size:44px; padding:10px 17px; border-radius:999px; border:0;
+    background:var(--zumba); color:#04121a; font:700 14px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    cursor:pointer; text-decoration:none;
+  }
+  .btn:hover { filter:brightness(1.08); }
+  .btn.pink { background:var(--pink); color:#14030c; }
+  .btn.ghost { background:transparent; color:var(--zumba); border:1px solid var(--line); }
+  .btn.sm { min-block-size:44px; padding:8px 13px; font-size:13px; }
+  .btn:focus-visible { outline:2px solid var(--text); outline-offset:2px; }
+
+  .status-msg { font-size:13px; color:var(--mint); font-weight:600; min-height:1.2em; }
+  .err-box {
+    border:1px solid rgba(255,62,138,.45); border-radius:14px; background:rgba(255,62,138,.09);
+    padding:13px 15px; margin:12px 0; color:var(--body); font-size:14px;
+  }
+
+  .verdict-hero {
+    display:grid; gap:14px; border:1px solid rgba(0,174,239,.28); border-radius:14px;
+    background:rgba(10,14,20,.65); padding:16px; margin-top:14px;
+  }
+  @media (min-width:620px) { .verdict-hero { grid-template-columns:1fr auto; align-items:center; } }
+  .score-pill {
+    display:inline-flex; flex-direction:column; align-items:center; justify-content:center;
+    min-width:116px; padding:12px 16px; border-radius:14px; border:1px solid var(--line);
+    background:rgba(0,174,239,.1);
+  }
+  .score-pill strong { font:800 30px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; color:var(--zumba); }
+  .score-pill small { font-size:11.5px; color:var(--dim); text-transform:uppercase; letter-spacing:.05em; margin-top:4px; }
+
+  .kpi-row { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px; margin:14px 0; }
+  .kpi {
+    border:1px solid rgba(148,163,184,.2); border-radius:12px; background:rgba(255,255,255,.025); padding:11px 13px;
+  }
+  .kpi small { display:block; font-size:11px; color:var(--dim); text-transform:uppercase; letter-spacing:.04em; }
+  .kpi strong { display:block; font-size:16px; color:var(--text); margin-top:3px; font-variant-numeric:tabular-nums; }
+
+  .rec-list { list-style:none; display:grid; gap:7px; margin:10px 0 0; font-size:13.5px; color:var(--body); }
+  .rec-list li {
+    padding:9px 12px; border-radius:10px; border:1px solid rgba(148,163,184,.18); background:rgba(255,255,255,.02);
+  }
+
+  .table-wrapper {
+    overflow-x:auto; max-inline-size:100%; border:1px solid rgba(148,163,184,.22);
+    border-radius:12px; background:rgba(8,12,18,.78); margin:14px 0;
+  }
+  table { width:100%; border-collapse:collapse; font-size:13.5px; text-align:left; }
+  th, td { padding:10px 12px; border-bottom:1px solid rgba(148,163,184,.14); vertical-align:top; }
+  thead th { color:var(--zumba); font-size:11.5px; text-transform:uppercase; letter-spacing:.05em; }
+  td a { color:var(--zumba); font-weight:600; text-decoration:none; }
+  td a:hover { text-decoration:underline; }
+
+  .code-block {
+    border:1px solid rgba(148,163,184,.24); border-radius:12px; background:#0b1119;
+    padding:12px 14px; font:12.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    color:#cbe8f6; overflow-x:auto; word-break:break-word;
+  }
+
+  footer {
+    max-width:860px; margin:0 auto; padding:24px 18px 48px; color:var(--dim); font-size:14px;
+    border-top:1px solid rgba(148,163,184,.16); display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between;
+  }
+  footer a { color:var(--zumba); text-decoration:none; font-weight:600; }
+  footer a:hover { text-decoration:underline; }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior:auto; }
+    * { animation:none !important; transition:none !important; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <a class="mark" href="/">
+      <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+        <path d="M20 3 L34 9 V21 C34 30 28 35 20 38 C12 35 6 30 6 21 V9 Z" stroke="#00AEEF" stroke-width="2.4"/>
+        <path d="M20 8 L30 12.5 V21 C30 27.5 25.5 31.5 20 33.8 C14.5 31.5 10 27.5 10 21 V12.5 Z" stroke="#FF3E8A" stroke-width="2"/>
+        <path d="M27 6 l1.6 3.4 3.4 1.2 -2.6 2.4 -1.4 3.6 -2.2-3 -3.4-1 2-3z" fill="#00AEEF"/>
+      </svg>
+      <span>FluxNimbusAi</span>
+    </a>
+    <nav class="top-links" aria-label="Primary">
+      <a class="back" href="/" data-i18n="nav_home">Home</a>
+      <a class="back" href="/tandabill/" data-i18n="nav_hub">TandaBill Hub</a>
+      <a class="back" href="/tandabill/trust/" data-i18n="nav_trust">Trust Scan</a>
+      <a class="back" href="/tandabill/rewards/" data-i18n="nav_rewards">Rewards &amp; River</a>
+      <a class="back" href="https://app.tandabill.world" rel="noopener" data-i18n="nav_app">Launch TandaBill</a>
+    </nav>
+  </div>
+
+  <div class="lang-bar" role="group" aria-label="Language" data-testid="lang-switcher">
+    <button type="button" class="lang-btn" data-lang="en" aria-pressed="true">English</button>
+    <button type="button" class="lang-btn" data-lang="es" aria-pressed="false">Espa&ntilde;ol</button>
+    <button type="button" class="lang-btn" data-lang="pt" aria-pressed="false">Portugu&ecirc;s</button>
+    <button type="button" class="lang-btn" data-lang="id" aria-pressed="false">Bahasa Indonesia</button>
+  </div>
+
+  <h1 data-i18n="hero_h1">Circle <em>Compatibility Oracle</em> &amp; Receipt Verifier</h1>
+  <p class="lede" data-i18n="hero_lede">Pre-check any 2&ndash;8 wallet TandaBill circle for PSTI escrow comfort, wash-cycle independence, and cold-start fairness &mdash; or cryptographically verify any signed TandaHBS EIP-712 <code>TrustAttestation</code> receipt.</p>
+
+  <div class="pill-bar">
+    <span class="tag mint">PSTI Caps: 50 / 250 / 1,500 / 5,000 / 15,000 USDC</span>
+    <span class="tag">Guest / BiStander: 25 / 100 / 300 / 500 / 500</span>
+    <span class="tag orange">0 bps MVP Fee · 72h refundExpired()</span>
+  </div>
+
+  <p class="law">HBR Fairness Law: New clean wallets begin calmly at Band 1 (50 USDC human comfort) with zero penalty. Large bills involving growing seats smoothly recommend clean milestone splits rather than shaming or exclusion, and claimSettlement() pulls remain 100% self-custodial on World Chain (480).</p>
+
+  <div class="tablist-wrap" role="tablist" aria-label="TandaHBS Compare Tools">
+    <button type="button" class="tab-btn" id="tab-circle" role="tab" aria-selected="true" aria-controls="panel-circle" data-i18n="tab_circle">1. Circle Compatibility Oracle (2–8 Seats)</button>
+    <button type="button" class="tab-btn" id="tab-verifier" role="tab" aria-selected="false" aria-controls="panel-verifier" tabindex="-1" data-i18n="tab_verifier">2. EIP-712 Receipt Verifier</button>
+  </div>
+
+  <div id="panel-circle" role="tabpanel" aria-labelledby="tab-circle">
+    <section class="card">
+      <h2><i>1.</i> <span data-i18n="circle_title">Check Circle Roster Independence &amp; PSTI Comfort</span></h2>
+      <div class="btn-row">
+        <button type="button" class="btn ghost sm preset-circle" data-wallets="@samaltman, 0x2cF606F6cA5a5159816AC3C55eed64c672e54a1b" data-bill="120">2-Seat Check (@samaltman + 0x2cF6…)</button>
+        <button type="button" class="btn ghost sm preset-circle" data-wallets="0x2cF606F6cA5a5159816AC3C55eed64c672e54a1b, 0x0000000000000000000000000000000000000001" data-bill="150">Healthy + New B1 Seat ($150 Split Guide)</button>
+        <button type="button" class="btn ghost sm preset-circle" data-wallets="@d3b0m3n, @samaltman" data-bill="50">Founder Neutral Pair (@d3b0m3n)</button>
+      </div>
+
+      <form id="circle-form">
+        <div class="form-grid">
+          <div class="field">
+            <label for="circle-wallets">Participant Wallets or World @usernames (2&ndash;8 seats)</label>
+            <span class="hint">Separate addresses (0x + 40 hex) or @handles with commas or new lines.</span>
+            <input id="circle-wallets" name="wallets" type="text" required value="@samaltman, 0x2cF606F6cA5a5159816AC3C55eed64c672e54a1b" placeholder="@alice, 0x1234…abcd" />
+          </div>
+          <div class="field">
+            <label for="circle-bill">Total Bill (USDC)</label>
+            <span class="hint">Positive amount up to 1,000,000</span>
+            <input id="circle-bill" name="bill_total_usdc" type="number" min="1" max="1000000" step="0.01" required value="120" />
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="submit" class="btn" id="circle-submit-btn">Run Circle Pre-Check</button>
+          <a class="btn pink" href="https://app.tandabill.world/create" rel="noopener">Open in TandaBill Escrow</a>
+        </div>
+      </form>
+
+      <div id="circle-err" class="err-box" hidden></div>
+      <div id="circle-output" hidden>
+        <div class="verdict-hero">
+          <div>
+            <div class="pill-bar" style="margin-bottom:8px;">
+              <span class="tag mint" id="circle-verdict-badge">ready_within_comfort</span>
+              <span class="tag" id="circle-seats-badge">2 / 2 independent seats</span>
+            </div>
+            <p id="circle-headline" style="color:var(--text); font-weight:700; font-size:15.5px;"></p>
+          </div>
+          <div class="score-pill">
+            <strong id="circle-score">--</strong>
+            <small>Readiness / 100</small>
+          </div>
+        </div>
+
+        <div class="kpi-row">
+          <div class="kpi"><small>Weakest-Link Comfort</small><strong id="kpi-weakest">-- USDC</strong></div>
+          <div class="kpi"><small>Effective Independent</small><strong id="kpi-neff">--</strong></div>
+          <div class="kpi"><small>Suggested Milestones</small><strong id="kpi-milestones">--</strong></div>
+          <div class="kpi"><small>Caution Seats</small><strong id="kpi-cautions">--</strong></div>
+        </div>
+
+        <ul class="rec-list" id="circle-recs"></ul>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Seat</th>
+                <th>Score (90% CI)</th>
+                <th>PSTI Band &amp; Cap</th>
+                <th>Behavioral Archetype</th>
+                <th>Full Scan</th>
+              </tr>
+            </thead>
+            <tbody id="circle-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" class="btn ghost sm" id="copy-circle-json-btn">Copy Circle Readiness Receipt</button>
+          <span class="status-msg" id="copy-circle-status" role="status" aria-live="polite"></span>
+        </div>
+        <pre class="code-block" id="circle-att-digest"></pre>
+      </div>
+    </section>
+  </div>
+
+  <div id="panel-verifier" role="tabpanel" aria-labelledby="tab-verifier" hidden>
+    <section class="card">
+      <h2><i>2.</i> <span data-i18n="verifier_title">Cryptographic EIP-712 TrustAttestation Verifier</span></h2>
+      <p style="color:var(--body); font-size:14.5px; margin-bottom:12px;">Recomputes sorted-key canonical JSON + SHA-256 digest (and HMAC <code>oracle_seal</code> when keyed), verifies domain binding to <code>TandaHBS Trust Oracle</code> on <strong>World Chain (480)</strong>, validates TTL expiry, and decodes Chain &amp; Caution bitmasks.</p>
+
+      <div class="btn-row">
+        <button type="button" class="btn ghost sm" id="fetch-sample-att-btn">Fetch Live @samaltman Receipt</button>
+        <button type="button" class="btn ghost sm" id="tamper-sample-btn">Simulate Score Tamper</button>
+      </div>
+
+      <form id="verifier-form">
+        <div class="field">
+          <label for="att-json-input">Signed <code>TrustAttestation</code> Envelope JSON</label>
+          <span class="hint">Accepts camelCase (<code>typedData</code>, <code>digestSha256</code>) or snake_case (<code>typed_data</code>, <code>digest_sha256</code>).</span>
+          <textarea id="att-json-input" required placeholder='{"schema":"tandahbs-eip712-attestation/v3","typed_data":{...},"digest_sha256":"..."}'></textarea>
+        </div>
+        <div class="btn-row">
+          <button type="submit" class="btn" id="verify-att-submit">Verify Receipt Authenticity</button>
+        </div>
+      </form>
+
+      <div id="verify-err" class="err-box" hidden></div>
+      <div id="verify-output" hidden>
+        <div class="kpi-row">
+          <div class="kpi"><small>Authenticity</small><strong id="v-valid">--</strong></div>
+          <div class="kpi"><small>Digest Match</small><strong id="v-digest">--</strong></div>
+          <div class="kpi"><small>Domain (Chain 480)</small><strong id="v-domain">--</strong></div>
+          <div class="kpi"><small>Band / Score</small><strong id="v-score">--</strong></div>
+          <div class="kpi"><small>Oracle Seal</small><strong id="v-seal">--</strong></div>
+          <div class="kpi"><small>TTL Remaining</small><strong id="v-ttl">--</strong></div>
+        </div>
+        <div class="pill-bar" id="v-chains-pills"></div>
+        <pre class="code-block" id="v-raw-result"></pre>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer>
+  <span>FluxNimbusAi Sovereign Swarm · HBR Code of Ethics · World Chain 480 Non-Custodial Escrow</span>
+  <span>Ideated by @d3b0m3n · <a href="/tandabill/trust/">Single-Wallet Scan</a> · <a href="mailto:support@fluxnimbusai.com">support@fluxnimbusai.com</a></span>
+</footer>
+
+<script>
+  (function () {
+    var LANG_COPY = {
+      en: {
+        nav_home: "Home", nav_hub: "TandaBill Hub", nav_trust: "Trust Scan", nav_rewards: "Rewards & River", nav_app: "Launch TandaBill",
+        hero_h1: "Circle <em>Compatibility Oracle</em> & Receipt Verifier",
+        tab_circle: "1. Circle Compatibility Oracle (2–8 Seats)",
+        tab_verifier: "2. EIP-712 Receipt Verifier",
+        circle_title: "Check Circle Roster Independence & PSTI Comfort",
+        verifier_title: "Cryptographic EIP-712 TrustAttestation Verifier"
+      },
+      es: {
+        nav_home: "Inicio", nav_hub: "Centro TandaBill", nav_trust: "Escáner HBS", nav_rewards: "Recompensas", nav_app: "Abrir TandaBill",
+        hero_h1: "Oráculo de <em>Compatibilidad</em> y Verificador EIP-712",
+        tab_circle: "1. Oráculo de Círculo (2–8 Asientos)",
+        tab_verifier: "2. Verificador de Recibos EIP-712",
+        circle_title: "Evaluar Independencia del Círculo y Límites PSTI",
+        verifier_title: "Verificador Criptográfico EIP-712 TrustAttestation"
+      },
+      pt: {
+        nav_home: "Início", nav_hub: "Hub TandaBill", nav_trust: "Scan HBS", nav_rewards: "Recompensas", nav_app: "Abrir TandaBill",
+        hero_h1: "Oráculo de <em>Compatibilidade</em> e Verificador EIP-712",
+        tab_circle: "1. Oráculo do Círculo (2–8 Lugares)",
+        tab_verifier: "2. Verificador EIP-712",
+        circle_title: "Verificar Independência do Círculo e Limites PSTI",
+        verifier_title: "Verificador Criptográfico EIP-712 TrustAttestation"
+      },
+      id: {
+        nav_home: "Beranda", nav_hub: "Hub TandaBill", nav_trust: "Pindai HBS", nav_rewards: "Imbalan", nav_app: "Buka TandaBill",
+        hero_h1: "Orakel <em>Kompatibilitas Lingkaran</em> & Verifikator EIP-712",
+        tab_circle: "1. Orakel Lingkaran (2–8 Kursi)",
+        tab_verifier: "2. Verifikator Tanda Terima EIP-712",
+        circle_title: "Periksa Independensi Lingkaran & Kenyamanan PSTI",
+        verifier_title: "Verifikator Kriptografis EIP-712 TrustAttestation"
+      }
+    };
+
+    var params = new URLSearchParams(window.location.search);
+    var activeLang = LANG_COPY[params.get("lang")] ? params.get("lang") : "en";
+    function applyLang(lang) {
+      activeLang = LANG_COPY[lang] ? lang : "en";
+      var dict = LANG_COPY[activeLang];
+      document.querySelectorAll(".lang-btn").forEach(function (btn) {
+        btn.setAttribute("aria-pressed", btn.dataset.lang === activeLang ? "true" : "false");
+      });
+      document.querySelectorAll("[data-i18n]").forEach(function (el) {
+        var key = el.getAttribute("data-i18n");
+        if (dict[key]) el.innerHTML = dict[key];
+      });
+      document.querySelectorAll("a[href^='/tandabill']").forEach(function (a) {
+        try {
+          var u = new URL(a.getAttribute("href"), window.location.origin);
+          if (activeLang !== "en") u.searchParams.set("lang", activeLang);
+          else u.searchParams.delete("lang");
+          a.setAttribute("href", u.pathname + u.search);
+        } catch (_) {}
+      });
+    }
+    document.querySelectorAll(".lang-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        applyLang(btn.dataset.lang);
+      });
+    });
+    applyLang(activeLang);
+
+    // Accessible Tabs (Modern Web Guidance pattern)
+    var tabButtons = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+    function selectTab(nextTab) {
+      tabButtons.forEach(function (tb) {
+        var selected = tb === nextTab;
+        tb.setAttribute("aria-selected", selected ? "true" : "false");
+        tb.tabIndex = selected ? 0 : -1;
+        var panel = document.getElementById(tb.getAttribute("aria-controls"));
+        if (panel) panel.hidden = !selected;
+      });
+      nextTab.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
+    tabButtons.forEach(function (btn, idx) {
+      btn.addEventListener("click", function () { selectTab(btn); });
+      btn.addEventListener("keydown", function (e) {
+        var nextIdx = idx;
+        if (e.key === "ArrowRight") nextIdx = (idx + 1) % tabButtons.length;
+        else if (e.key === "ArrowLeft") nextIdx = (idx - 1 + tabButtons.length) % tabButtons.length;
+        else if (e.key === "Home") nextIdx = 0;
+        else if (e.key === "End") nextIdx = tabButtons.length - 1;
+        else return;
+        e.preventDefault();
+        tabButtons[nextIdx].focus();
+        selectTab(tabButtons[nextIdx]);
+      });
+    });
+
+    var lastCircleJson = null;
+    function renderCircle(data) {
+      lastCircleJson = data;
+      document.getElementById("circle-err").hidden = true;
+      document.getElementById("circle-output").hidden = false;
+      var badge = document.getElementById("circle-verdict-badge");
+      badge.textContent = data.readiness_verdict;
+      badge.className = "tag " + (data.readiness_verdict === "ready_within_comfort" ? "mint" : data.readiness_verdict === "milestone_split_recommended" ? "orange" : "pink");
+      document.getElementById("circle-seats-badge").textContent = String(data.effective_independent_seats) + " / " + String(data.seat_count) + " independent seats";
+      document.getElementById("circle-score").textContent = String(data.readiness_score_100);
+      document.getElementById("circle-headline").textContent = (data.recommendations && data.recommendations[0]) || "";
+      document.getElementById("kpi-weakest").textContent = "$" + Number(data.weakest_link_cap_usdc).toLocaleString("en-US") + " USDC";
+      document.getElementById("kpi-neff").textContent = String(data.effective_independent_seats) + " / " + String(data.seat_count);
+      document.getElementById("kpi-milestones").textContent = data.suggested_milestone_count > 1 ? String(data.suggested_milestone_count) + " x $" + Number(data.suggested_milestone_usdc).toFixed(2) : "1 Split ($" + Number(data.bill_total_usdc).toFixed(2) + ")";
+      document.getElementById("kpi-cautions").textContent = String(data.caution_seat_count) + " / " + String(data.seat_count);
+
+      var recsUl = document.getElementById("circle-recs");
+      recsUl.innerHTML = "";
+      (data.recommendations || []).forEach(function (r) {
+        var li = document.createElement("li");
+        li.textContent = r;
+        recsUl.appendChild(li);
+      });
+
+      var tbody = document.getElementById("circle-tbody");
+      tbody.innerHTML = "";
+      (data.seats || []).forEach(function (s) {
+        var tr = document.createElement("tr");
+        var cells = [
+          s.world_handle || (s.address.slice(0, 8) + "…" + s.address.slice(-4)),
+          String(s.score_100) + "/100 (±" + String(s.ci90_halfwidth) + ")",
+          s.band_id + " · $" + Number(s.human_cap_usdc).toLocaleString("en-US") + " / $" + Number(s.bistander_cap_usdc).toLocaleString("en-US"),
+          s.archetype_label + " (" + s.classification_label + ")",
+          null
+        ];
+        cells.forEach(function (val, i) {
+          var td = document.createElement("td");
+          if (i === 4) {
+            var a = document.createElement("a");
+            a.href = s.report_url || ("/tandabill/trust/?q=" + encodeURIComponent(s.address));
+            a.textContent = "Inspect →";
+            td.appendChild(a);
+          } else {
+            td.textContent = val;
+          }
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+
+      document.getElementById("circle-att-digest").textContent =
+        "CircleReadinessAttestation SHA-256: " + String(data.attestation?.digest_sha256 || "--") +
+        "\nRoster Root: " + String(data.attestation?.typed_data?.message?.rosterRoot || "--");
+    }
+
+    function submitCircleCheck() {
+      var walletsRaw = document.getElementById("circle-wallets").value.trim();
+      var billTotal = Number(document.getElementById("circle-bill").value || 100);
+      var btn = document.getElementById("circle-submit-btn");
+      btn.disabled = true;
+      fetch("/api/trust-circle", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ wallets: walletsRaw, bill_total_usdc: billTotal, source: "compare_web_ui" })
+      })
+        .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || "Circle check failed"); return j; }); })
+        .then(renderCircle)
+        .catch(function (err) {
+          document.getElementById("circle-output").hidden = true;
+          var errEl = document.getElementById("circle-err");
+          errEl.textContent = err.message || "Circle evaluation failed.";
+          errEl.hidden = false;
+        })
+        .finally(function () { btn.disabled = false; });
+    }
+
+    document.getElementById("circle-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      submitCircleCheck();
+    });
+    document.querySelectorAll(".preset-circle").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        document.getElementById("circle-wallets").value = btn.dataset.wallets || "";
+        document.getElementById("circle-bill").value = btn.dataset.bill || "120";
+        submitCircleCheck();
+      });
+    });
+    document.getElementById("copy-circle-json-btn").addEventListener("click", function () {
+      if (!lastCircleJson || !navigator.clipboard) return;
+      navigator.clipboard.writeText(JSON.stringify(lastCircleJson, null, 2)).then(function () {
+        var st = document.getElementById("copy-circle-status");
+        st.textContent = "Copied Circle Readiness JSON receipt";
+        setTimeout(function () { st.textContent = ""; }, 2600);
+      }).catch(function () {});
+    });
+
+    function runVerify(envelopeText) {
+      var errEl = document.getElementById("verify-err");
+      errEl.hidden = true;
+      fetch("/api/trust-circle", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "verify_attestation", attestation: envelopeText })
+      })
+        .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || "Verification failed"); return j; }); })
+        .then(function (v) {
+          document.getElementById("verify-output").hidden = false;
+          document.getElementById("v-valid").textContent = v.valid ? "VERIFIED" : "FAILED (" + (v.reasons || []).join(", ") + ")";
+          document.getElementById("v-digest").textContent = v.digest_match ? "Exact SHA-256 Match" : "TAMPERED / Mismatch";
+          document.getElementById("v-domain").textContent = v.domain_ok ? "TandaHBS Oracle · 480" : "Domain Mismatch";
+          document.getElementById("v-score").textContent = (v.band_id || "--") + " · " + String(v.score_100 ?? "--") + "/100";
+          document.getElementById("v-seal").textContent = v.seal_status;
+          document.getElementById("v-ttl").textContent = v.expired ? "Expired" : String(v.remaining_ttl_sec) + "s";
+
+          var pills = document.getElementById("v-chains-pills");
+          pills.innerHTML = "";
+          (v.active_chains || []).forEach(function (c) {
+            var span = document.createElement("span");
+            span.className = "tag mint";
+            span.textContent = c.name + " (" + String(c.chain_id) + ")";
+            pills.appendChild(span);
+          });
+          (v.decoded_cautions || []).forEach(function (c) {
+            var span = document.createElement("span");
+            span.className = "tag pink";
+            span.textContent = "Caution: " + c;
+            pills.appendChild(span);
+          });
+          document.getElementById("v-raw-result").textContent = JSON.stringify(v, null, 2);
+        })
+        .catch(function (err) {
+          document.getElementById("verify-output").hidden = true;
+          errEl.textContent = err.message || "Attestation verification failed.";
+          errEl.hidden = false;
+        });
+    }
+
+    document.getElementById("verifier-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      runVerify(document.getElementById("att-json-input").value.trim());
+    });
+    document.getElementById("fetch-sample-att-btn").addEventListener("click", function () {
+      fetch("/api/wallet-behavior?address=%40samaltman&source=compare_verifier", { cache: "no-store" })
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          var txt = JSON.stringify(data.trust_attestation, null, 2);
+          document.getElementById("att-json-input").value = txt;
+          runVerify(txt);
+        })
+        .catch(function () {});
+    });
+    document.getElementById("tamper-sample-btn").addEventListener("click", function () {
+      try {
+        var obj = JSON.parse(document.getElementById("att-json-input").value);
+        if (obj && obj.typed_data && obj.typed_data.message) {
+          obj.typed_data.message.score100 = 99;
+        } else if (obj && obj.typedData && obj.typedData.message) {
+          obj.typedData.message.score100 = 99;
+        }
+        var txt = JSON.stringify(obj, null, 2);
+        document.getElementById("att-json-input").value = txt;
+        runVerify(txt);
+      } catch (_) {}
+    });
+  })();
+</script>
+</body>
+</html>

@@ -14,23 +14,35 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="is-agentic-site-type" content="app">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="alternate" type="text/markdown" href="/llms.txt" title="Agent & LLM Reference">
 <link rel="service-desc" href="/openapi.json">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" href="/favicon.ico" sizes="32x32">
 <style>
   :root {
-    --ink:#0a0e14;
-    --panel:rgba(255,255,255,.035);
-    --line:rgba(0,174,239,.26);
-    --line2:rgba(255,62,138,.36);
+    color-scheme:dark;
+    --nl-canvas:#090b10;
+    --nl-surface:#111520;
+    --nl-surface-2:#171c2b;
+    --nl-line:rgba(255,255,255,.08);
+    --nl-ink:#f1f5f9;
+    --nl-muted:#a7adc0;
+    --nl-blue:#3ec8ff;
+    --nl-pink:#ff3e7f;
+    --nl-cta-ink:#090b10;
+    --nl-btc:#f7931a;
+    --nl-mint:#4de2a8;
+    --ink:var(--nl-canvas);
+    --panel:var(--nl-surface);
+    --line:rgba(62,200,255,.26);
+    --line2:rgba(255,62,127,.36);
     --line3:rgba(247,147,26,.38);
-    --zumba:#00AEEF;
-    --pink:#FF3E8A;
-    --orange:#F7931A;
-    --mint:#4de2a8;
-    --text:#e6edf3;
-    --dim:#94a3b8;
+    --zumba:var(--nl-blue);
+    --pink:var(--nl-pink);
+    --orange:var(--nl-btc);
+    --mint:var(--nl-mint);
+    --text:var(--nl-ink);
+    --dim:var(--nl-muted);
     --body:#c7d2dc;
   }
   @property --value {
@@ -46,67 +58,67 @@
   :focus-visible { outline:2px solid var(--zumba); outline-offset:2px; }
   body {
     background:
-      radial-gradient(1100px 580px at 84% -10%, rgba(0,174,239,.11), transparent 60%),
-      radial-gradient(850px 480px at -8% 28%, rgba(255,62,138,.07), transparent 55%),
+      radial-gradient(1100px 580px at 84% -10%, rgba(62,200,255,.10), transparent 60%),
+      radial-gradient(850px 480px at -8% 28%, rgba(255,62,127,.06), transparent 55%),
       var(--ink);
     color:var(--text);
-    font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
     -webkit-font-smoothing:antialiased;
     overflow-x:hidden;
   }
-  main { width:100%; max-width:820px; margin:0 auto; padding:36px 18px 64px; }
-  .top { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; flex-wrap:wrap; }
+  main { width:100%; max-width:820px; margin:0 auto; padding:16px 16px 56px; }
+  .top { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; flex-wrap:wrap; }
   .mark { display:flex; align-items:center; gap:10px; text-decoration:none; min-height:44px; }
-  .mark svg { width:30px; height:30px; flex:none; }
+  .mark svg { width:28px; height:28px; flex:none; }
   .mark span { font-weight:700; letter-spacing:.02em; color:var(--text); }
-  .top-links { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
-  .back { color:var(--dim); text-decoration:none; font-size:14px; display:inline-flex; align-items:center; gap:6px; min-height:44px; border-bottom:2px solid transparent; }
+  .top-links { display:flex; align-items:center; column-gap:12px; row-gap:2px; flex-wrap:wrap; max-width:100%; }
+  .back { color:var(--dim); text-decoration:none; font-size:13.5px; display:inline-flex; align-items:center; gap:6px; min-height:44px; flex:none; white-space:nowrap; border-bottom:2px solid transparent; }
   .back:hover { color:var(--zumba); }
   .back[aria-current="page"] { color:var(--zumba); font-weight:700; border-bottom-color:var(--zumba); }
-  .breadcrumb { margin-bottom:14px; }
+  .breadcrumb { margin-bottom:12px; }
   .breadcrumb ol { list-style:none; display:flex; flex-wrap:wrap; align-items:center; gap:6px; font-size:13.5px; }
   .breadcrumb li { display:inline-flex; align-items:center; gap:6px; }
   .breadcrumb li + li::before { content:"›" / ""; color:var(--dim); }
   .breadcrumb a { color:var(--dim); text-decoration:none; min-height:44px; display:inline-flex; align-items:center; }
   .breadcrumb a:hover { color:var(--zumba); text-decoration:underline; }
   .breadcrumb a[aria-current="page"] { color:var(--zumba); font-weight:700; text-decoration:underline; text-underline-offset:4px; }
-  .lang-bar { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:18px; }
+  .lang-bar { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
   .lang-btn {
-    min-height:38px; padding:6px 13px; border-radius:999px;
+    flex:none; white-space:nowrap; min-height:40px; padding:6px 10px; border-radius:999px;
     border:1px solid var(--line); background:var(--panel);
-    color:var(--dim); font-size:13px; font-weight:600; cursor:pointer;
+    color:var(--dim); font-size:12.5px; font-weight:600; cursor:pointer;
   }
   .lang-btn:hover { border-color:var(--zumba); color:var(--text); }
-  .lang-btn[aria-pressed="true"] { border-color:var(--zumba); color:var(--text); background:rgba(0,174,239,.16); }
+  .lang-btn[aria-pressed="true"] { border-color:var(--zumba); color:var(--text); background:rgba(62,200,255,.16); }
 
-  h1 { font-size:clamp(26px,6.6vw,38px); line-height:1.15; font-weight:800; margin-bottom:10px; }
+  h1 { font-size:clamp(24px,6.2vw,36px); line-height:1.15; font-weight:800; margin-bottom:6px; }
   h1 em { font-style:normal; color:var(--zumba); }
-  .lede { color:var(--dim); font-size:16.5px; margin-bottom:16px; }
+  .lede { color:var(--dim); font-size:14.5px; line-height:1.48; margin-bottom:8px; }
   .lede strong { color:var(--text); font-weight:600; }
 
-  .pill-bar { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:20px; }
+  .pill-bar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:12px; }
   .live {
     display:inline-flex; align-items:center; gap:9px;
     border:1px solid var(--line); border-radius:999px;
-    background:rgba(10,14,20,.65); padding:7px 14px;
-    font:13px/1.4 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    background:rgba(9,11,16,.72); padding:6px 12px;
+    font:12.5px/1.35 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
     color:var(--body); max-width:100%;
   }
   .live .dot { width:8px; height:8px; border-radius:50%; background:var(--zumba); flex:none; animation:pulse 2.2s infinite; }
-  @keyframes pulse { 0%{box-shadow:0 0 0 0 rgba(0,174,239,.45);} 70%{box-shadow:0 0 0 8px rgba(0,174,239,0);} 100%{box-shadow:0 0 0 0 rgba(0,174,239,0);} }
+  @keyframes pulse { 0%{box-shadow:0 0 0 0 rgba(62,200,255,.45);} 70%{box-shadow:0 0 0 8px rgba(62,200,255,0);} 100%{box-shadow:0 0 0 0 rgba(62,200,255,0);} }
 
   .law {
-    border:1px solid var(--line2); border-radius:16px;
-    background:linear-gradient(160deg, rgba(255,62,138,.08), rgba(10,14,20,.25));
-    padding:14px 16px; margin-bottom:20px; font-weight:600; font-size:14.5px; line-height:1.55;
+    border:1px solid var(--line2); border-radius:14px;
+    background:linear-gradient(160deg, rgba(255,62,127,.08), rgba(9,11,16,.25));
+    padding:12px 14px; margin-bottom:14px; font-weight:600; font-size:14px; line-height:1.5;
   }
 
   section.card {
     border:1px solid var(--line); border-radius:18px;
-    background:linear-gradient(165deg, rgba(0,174,239,.055), rgba(10,14,20,.48));
-    padding:20px 18px; margin-bottom:20px; min-width:0;
+    background:linear-gradient(165deg, rgba(62,200,255,.055), rgba(9,11,16,.52));
+    padding:16px; margin-bottom:16px; min-width:0;
   }
-  section h2 { font-size:19.5px; line-height:1.3; margin-bottom:10px; display:flex; gap:10px; align-items:baseline; }
+  section h2 { font-size:18.5px; line-height:1.3; margin-bottom:8px; display:flex; gap:8px; align-items:baseline; }
   section h2 i { font-style:normal; color:var(--pink); font-weight:800; font-size:14.5px; flex:none; }
   section p { color:var(--body); margin-bottom:10px; overflow-wrap:break-word; }
   section p:last-child { margin-bottom:0; }
@@ -114,32 +126,34 @@
   /* Zero-Paywall Give-and-Take Meter */
   .quota-strip {
     border:1px solid rgba(77,226,168,.35); border-radius:14px;
-    background:rgba(77,226,168,.06); padding:13px 15px; margin-bottom:16px;
-    display:grid; gap:10px;
+    background:rgba(77,226,168,.06); padding:12px 14px; margin:12px 0;
+    display:grid; gap:8px;
   }
   .quota-top { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; }
-  .quota-meta { font-size:14px; color:var(--body); }
+  .quota-meta { font-size:13.5px; color:var(--body); }
   .quota-meta strong { color:var(--mint); font-variant-numeric:tabular-nums; }
   .quota-err {
-    border:1px solid rgba(255,62,138,.45); border-radius:14px;
-    background:rgba(255,62,138,.08); padding:14px 16px; margin:12px 0;
+    border:1px solid rgba(255,62,127,.45); border-radius:14px;
+    background:rgba(255,62,127,.08); padding:14px 16px; margin:12px 0;
     color:var(--body); font-size:14.5px;
   }
 
   /* Buttons, inputs, validation */
-  .btn-row { display:flex; flex-wrap:wrap; gap:9px; margin:10px 0; }
+  .btn-row { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
+  .preset-strip { flex-wrap:wrap; overflow-x:visible; padding-bottom:0; margin:8px 0 4px; }
+  .preset-strip .preset-btn { flex:none; white-space:nowrap; }
   .btn {
     display:inline-flex; align-items:center; justify-content:center; gap:8px;
     min-inline-size:24px; min-block-size:44px; padding:10px 17px; border-radius:999px; border:0;
-    background:var(--zumba); color:#04121a; font:700 14px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    background:var(--zumba); color:var(--nl-cta-ink); font:700 14px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
     cursor:pointer; text-decoration:none; transition:filter .15s ease;
   }
   .btn:hover { filter:brightness(1.08); }
-  .btn.pink { background:var(--pink); color:#14030c; }
+  .btn.pink { background:var(--pink); color:var(--nl-cta-ink); }
   .btn.ghost { background:transparent; color:var(--zumba); border:1px solid var(--line); }
   .btn.sm { min-block-size:44px; padding:8px 13px; font-size:13px; }
 
-  .field { margin:12px 0; min-width:0; }
+  .field { margin:8px 0; min-width:0; }
   label { display:block; font-size:14px; font-weight:700; margin-bottom:4px; color:var(--text); }
   .hint { display:block; color:var(--dim); font-size:13px; margin-bottom:6px; }
   input {
@@ -157,10 +171,24 @@
 
   /* Progress Ring (Modern Web Guidance retrieved progress-ring) */
   .report-hero {
-    display:flex; flex-wrap:wrap; align-items:center; gap:16px;
+    display:flex; flex-wrap:wrap; align-items:flex-start; gap:16px;
     border-bottom:1px solid rgba(148,163,184,.16); padding-bottom:16px; margin-bottom:16px;
   }
-  .progress-ring-wrapper { position:relative; display:grid; place-items:center; flex:none; }
+  .progress-ring-wrapper { position:relative; display:grid; place-items:center; flex:none; padding-top:2px; }
+  .btn.ghost[aria-pressed="true"], .preset-btn[aria-pressed="true"] {
+    background:rgba(62,200,255,.16); color:var(--text); border-color:var(--zumba);
+  }
+  .scan-status-bar {
+    display:inline-flex; align-items:center; gap:8px; margin-top:10px;
+    padding:7px 12px; border-radius:999px; border:1px solid rgba(62,200,255,.35);
+    background:rgba(62,200,255,.10); color:var(--zumba); font-size:13px; font-weight:700;
+  }
+  .scan-status-bar[hidden] { display:none; }
+  .scan-dot {
+    width:8px; height:8px; border-radius:50%; background:var(--zumba);
+    box-shadow:0 0 0 0 rgba(62,200,255,.55); animation:pulse 1.2s infinite; flex:none;
+  }
+  #trust-report.is-scanning { opacity:.76; transition:opacity .15s ease; }
   progress.progress-ring {
     --size:86px;
     --thickness:9px;
@@ -398,6 +426,7 @@
       <a class="back" href="/" data-i18n="nav_home">Home</a>
       <a class="back" href="/tandabill/" data-i18n="nav_hub">TandaBill Hub</a>
       <a class="back" href="/tandabill/trust/" aria-current="page">Trust Score</a>
+      <a class="back" href="/tandabill/trust/compare/">Circle Oracle</a>
       <a class="back" href="/tandabill/rewards/" data-i18n="nav_rewards">Rewards &amp; River</a>
       <a class="back" href="/tandabill/faq/">Security FAQ</a>
       <a class="back" href="/tandabill/support/">Support</a>
@@ -428,52 +457,8 @@
     <span class="tag mint" data-i18n="tag_zero_paywall">6 Chains · 0 Paywalls · 0 Bans</span>
   </div>
 
-  <p class="law" data-i18n="sacred_law">HBR Code of Ethics &amp; Proprietary IP Shield: Internal TandaHBS algorithms and weighting formulas remain strictly private IP under sovereign AI governance to prevent gaming. Nobody can buy a higher band; fresh zero-activity starts calmly at Band 1; settlement stays non-custodial in USDC &amp; WLD ($0.00 / 0 bps MVP fee).</p>
-
   <section class="card" id="bureau-search">
     <h2><i>1.</i> <span data-i18n="s1_title">Scan Any Wallet or World @username Across 6 Chains</span></h2>
-
-    <div class="quota-strip" id="quota-bar" data-testid="quota-bar">
-      <div class="quota-top">
-        <div class="quota-meta" id="quota-text">
-          Remaining daily checks: <strong>15 / 15</strong> (Open Guest · $0 paywall)
-        </div>
-        <div class="btn-row" style="margin:0;">
-          <button type="button" class="btn sm ghost" id="quota-connect-btn" data-testid="quota-connect-btn" data-i18n="ui_connect_wallet_btn">Connect Wallet (Unlock 40–2,500/day · 0 Signatures)</button>
-          <button type="button" class="btn sm ghost" id="quota-disconnect-btn" hidden>Disconnect</button>
-        </div>
-      </div>
-      <details class="disclosure" style="margin-top:0;">
-        <summary>How HBS Give-and-Take Daily Metering Works ($0 Paywall)</summary>
-        <div class="inner">
-          <p style="margin-bottom:8px;">No subscriptions or API paywalls: anyone can scan up to 15 wallets per day as an Open Guest. Connecting a wallet unlocks higher daily throughput based strictly on your earned TandaHBS band — and checking your own wallet is always unlimited.</p>
-          <div class="table-wrapper">
-            <table>
-              <thead>
-                <tr><th data-i18n="th_tier">Caller Tier</th><th data-i18n="th_daily">Daily Checks (24h)</th><th data-i18n="th_unlock">How to Unlock</th></tr>
-              </thead>
-              <tbody>
-                <tr><td data-i18n="td_own_wallet">Own Wallet Self-Check</td><td data-i18n="td_unlimited">Unlimited</td><td data-i18n="td_connect_wallet">Connect wallet or inspect matching address</td></tr>
-                <tr><td data-i18n="td_open_guest">Open Guest (No Wallet)</td><td data-i18n="td_15_day">15 / day</td><td data-i18n="td_zero_login">Zero login required</td></tr>
-                <tr><td data-i18n="td_band1">Band 1 · First Trust</td><td data-i18n="td_40_day">40 / day</td><td data-i18n="td_connect_readonly">Connect wallet (read-only)</td></tr>
-                <tr><td data-i18n="td_band2">Band 2 · Steady Hands</td><td data-i18n="td_120_day">120 / day</td><td>Clean settled circles</td></tr>
-                <tr><td>Band 3 · Proven Pattern</td><td>400 / day</td><td>Sustained peer settlements</td></tr>
-                <tr><td>Band 4 · Anchor Status</td><td>1,000 / day</td><td>Multi-epoch stewardship</td></tr>
-                <tr><td>Band 5 · Full Faith</td><td>2,500 / day</td><td>Anchor reputation + community value</td></tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </details>
-    </div>
-
-    <div class="btn-row">
-      <button type="button" class="btn ghost sm preset-btn" data-preset="0x2cF606F6cA5a5159816AC3C55eed64c672e54a1b">Contribution Use (0x2cF6…4a1b)</button>
-      <button type="button" class="btn ghost sm preset-btn" data-preset="@samaltman">World Handle (@samaltman)</button>
-      <button type="button" class="btn ghost sm preset-btn" data-preset="0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045">Caution · vitalik.eth</button>
-      <button type="button" class="btn ghost sm preset-btn" data-preset="0x0000000000000000000000000000000000000001">New · Zero Activity (B1)</button>
-      <button type="button" class="btn ghost sm preset-btn" data-preset="@d3b0m3n">Founder Neutral (@d3b0m3n)</button>
-    </div>
 
     <search>
       <form id="trust-form" novalidate>
@@ -503,30 +488,22 @@
       </form>
     </search>
 
+    <div class="btn-row preset-strip">
+      <button type="button" class="btn ghost sm preset-btn" data-preset="0x2cF606F6cA5a5159816AC3C55eed64c672e54a1b">Contribution Use (0x2cF6…4a1b)</button>
+      <button type="button" class="btn ghost sm preset-btn" data-preset="@samaltman">World Handle (@samaltman)</button>
+      <button type="button" class="btn ghost sm preset-btn" data-preset="0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045">Caution · vitalik.eth</button>
+      <button type="button" class="btn ghost sm preset-btn" data-preset="0x0000000000000000000000000000000000000001">New · Zero Activity (B1)</button>
+      <button type="button" class="btn ghost sm preset-btn" data-preset="@d3b0m3n">Founder Neutral (@d3b0m3n)</button>
+    </div>
+
+    <div class="scan-status-bar" id="scan-status-bar" role="status" aria-live="polite" hidden>
+      <span class="scan-dot" aria-hidden="true"></span>
+      <span id="scan-status-text">Scanning 6 blockchains…</span>
+    </div>
+
     <div class="quota-err" id="quota-429-box" hidden>
       <strong>Fair-use daily allowance reached ($0 paywall):</strong> Connect your wallet above or contribute to strengthen TandaHBS standing for 40–2,500 daily checks. <a href="/tandabill/rewards/#contribute" style="color:var(--zumba);font-weight:700;">Open Community Contribution Guide →</a>
     </div>
-
-    <details class="disclosure" id="compare-drawer">
-      <summary>Check Another Seat for Multi-Seat Escrow Readiness (Optional)</summary>
-      <div class="inner">
-        <form id="compare-form" class="inline-form" novalidate>
-          <div>
-            <label for="compare-input">Second World @username or 0x address</label>
-            <input id="compare-input" type="text" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="@username or 0x..." pattern="^(0x[a-fA-F0-9]{40}|@?[a-zA-Z0-9][a-zA-Z0-9_.\-]{0,31})$">
-          </div>
-          <button type="submit" class="btn sm ghost" id="compare-btn">Inspect Second Seat</button>
-        </form>
-        <div class="table-wrapper" id="compare-table-wrap" hidden>
-          <table>
-            <thead>
-              <tr><th>Metric</th><th id="cmp-col-a">Seat 1</th><th id="cmp-col-b">Seat 2</th></tr>
-            </thead>
-            <tbody id="cmp-tbody"></tbody>
-          </table>
-        </div>
-      </div>
-    </details>
   </section>
 
   <section class="card" id="trust-report" data-testid="trust-report" aria-live="polite">
@@ -648,6 +625,70 @@
     </div>
   </section>
 
+  <section class="card" id="quota-compare-card" style="padding:14px 16px;">
+    <div class="quota-strip" id="quota-bar" data-testid="quota-bar" style="margin-top:0;">
+      <div class="quota-top">
+        <div class="quota-meta" id="quota-text">
+          Remaining daily checks: <strong>15 / 15</strong> (Open Guest · $0 paywall)
+        </div>
+        <div class="btn-row" style="margin:0;">
+          <button type="button" class="btn sm ghost" id="quota-connect-btn" data-testid="quota-connect-btn" data-i18n="ui_connect_wallet_btn">Connect Wallet (Unlock 40–2,500/day · 0 Signatures)</button>
+          <button type="button" class="btn sm ghost" id="quota-disconnect-btn" hidden>Disconnect</button>
+        </div>
+      </div>
+      <details class="disclosure" style="margin-top:0;">
+        <summary>How HBS Give-and-Take Daily Metering Works ($0 Paywall)</summary>
+        <div class="inner">
+          <p style="margin-bottom:8px;">No subscriptions or API paywalls: anyone can scan up to 15 wallets per day as an Open Guest. Connecting a wallet unlocks higher daily throughput based strictly on your earned TandaHBS band — and checking your own wallet is always unlimited.</p>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr><th data-i18n="th_tier">Caller Tier</th><th data-i18n="th_daily">Daily Checks (24h)</th><th data-i18n="th_unlock">How to Unlock</th></tr>
+              </thead>
+              <tbody>
+                <tr><td data-i18n="td_own_wallet">Own Wallet Self-Check</td><td data-i18n="td_unlimited">Unlimited</td><td data-i18n="td_connect_wallet">Connect wallet or inspect matching address</td></tr>
+                <tr><td data-i18n="td_open_guest">Open Guest (No Wallet)</td><td data-i18n="td_15_day">15 / day</td><td data-i18n="td_zero_login">Zero login required</td></tr>
+                <tr><td data-i18n="td_band1">Band 1 · First Trust</td><td data-i18n="td_40_day">40 / day</td><td data-i18n="td_connect_readonly">Connect wallet (read-only)</td></tr>
+                <tr><td data-i18n="td_band2">Band 2 · Steady Hands</td><td data-i18n="td_120_day">120 / day</td><td>Clean settled circles</td></tr>
+                <tr><td>Band 3 · Proven Pattern</td><td>400 / day</td><td>Sustained peer settlements</td></tr>
+                <tr><td>Band 4 · Anchor Status</td><td>1,000 / day</td><td>Multi-epoch stewardship</td></tr>
+                <tr><td>Band 5 · Full Faith</td><td>2,500 / day</td><td>Anchor reputation + community value</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <details class="disclosure" id="compare-drawer">
+      <summary>Check Another Seat for Multi-Seat Escrow Readiness (Optional)</summary>
+      <div class="inner">
+        <form id="compare-form" class="inline-form" novalidate>
+          <div>
+            <label for="compare-input">Second World @username or 0x address</label>
+            <input id="compare-input" type="text" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="@username or 0x..." pattern="^(0x[a-fA-F0-9]{40}|@?[a-zA-Z0-9][a-zA-Z0-9_.\-]{0,31})$">
+          </div>
+          <button type="submit" class="btn sm ghost" id="compare-btn">Inspect Second Seat</button>
+        </form>
+        <div class="table-wrapper" id="compare-table-wrap" hidden>
+          <table>
+            <thead>
+              <tr><th>Metric</th><th id="cmp-col-a">Seat 1</th><th id="cmp-col-b">Seat 2</th></tr>
+            </thead>
+            <tbody id="cmp-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <details class="disclosure" id="hbr-shield-drawer" style="margin-bottom:16px;">
+    <summary>HBR Code of Ethics &amp; Proprietary IP Shield ($0.00 / 0 bps MVP)</summary>
+    <div class="inner">
+      <p class="law" style="margin:0;" data-i18n="sacred_law">HBR Code of Ethics &amp; Proprietary IP Shield: Internal TandaHBS algorithms and weighting formulas remain strictly private IP under sovereign AI governance to prevent gaming. Nobody can buy a higher band; fresh zero-activity starts calmly at Band 1; settlement stays non-custodial in USDC &amp; WLD ($0.00 / 0 bps MVP fee).</p>
+    </div>
+  </details>
+
   <section class="card" id="code-is-code" data-testid="code-is-code-card" aria-labelledby="s2-heading">
     <h2 id="s2-heading"><i>2.</i> <span data-i18n="s2_title">Code is Code · Sovereign AI &amp; HBR Code of Ethics</span></h2>
     <p data-i18n="s2_lede"><strong>d3b0m3n</strong> ideates for the FluxNimbusAi Swarm and holds zero escrow funds or score overrides. TandaHBS operates under the <strong>HBR Code of Ethics</strong> (Honest Behavioral Reciprocity) as private proprietary IP of TandaHBS, TandaBill &amp; FluxNimbusAi, while TandaBill escrows execute 100% by immutable World Chain 480 contracts.</p>
@@ -711,6 +752,7 @@ Impl: 0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a</div>
     <a href="/">FluxNimbusAi Home</a> ·
     <a href="/tandabill/">TandaBill Hub</a> ·
     <a href="https://tandabill.world" rel="noopener">tandabill.world</a> ·
+    <a href="/tandabill/trust/compare/">Circle Oracle</a> ·
     <a href="/tandabill/rewards/">Rewards &amp; River</a> ·
     <a href="/tandabill/faq/">Security FAQ</a> ·
     <a href="/tandabill/support/">Support Center</a> ·
@@ -1015,14 +1057,17 @@ Impl: 0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a</div>
         : q.requester_tier === "open_guest"
           ? "Open Guest · 0 paywall"
           : q.requester_tier + " Contributor · 0 paywall";
-      quotaText.innerHTML =
-        "Remaining daily checks: <strong>" +
-        String(q.remaining_24h) + " / " + String(q.daily_limit) +
-        "</strong> (" + tierLabel + ")";
+      var strong = document.createElement("strong");
+      strong.textContent = String(q.remaining_24h) + " / " + String(q.daily_limit);
+      quotaText.replaceChildren(
+        document.createTextNode("Remaining daily checks: "),
+        strong,
+        document.createTextNode(" (" + tierLabel + ")")
+      );
     }
 
     function renderSubcategoryList(container, items) {
-      container.innerHTML = "";
+      container.replaceChildren();
       (Array.isArray(items) ? items : []).forEach(function (sub) {
         var wrap = document.createElement("div");
         wrap.className = "subscore-item";
@@ -1053,6 +1098,7 @@ Impl: 0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a</div>
     }
 
     function renderReport(d) {
+      if (typeof endScanFeedback === "function") endScanFeedback();
       currentData = d;
       quota429Box.hidden = true;
       updateQuotaBar(d.quota);
@@ -1098,18 +1144,29 @@ Impl: 0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a</div>
             : "Part II · Uninitiated on Chain 480";
       repP2Score.textContent = String(p2.score_100 !== undefined ? p2.score_100 : 50) + "/100";
       renderSubcategoryList(repP2Subs, p2.subcategories || []);
+      var rawRiverStatus = String(ir.river_status || "b1_poh_gate_required");
+      var riverStatusMap = {
+        b1_poh_gate_required: "World ID PoH Verification Needed",
+        poh_gate_required: "World ID PoH Verification Needed",
+        poh_required: "World ID PoH Verification Needed",
+        river_active: "Community River Active",
+        active: "Community River Active",
+        eligible: "Eligible for Community River",
+        neutral_founder_pinned: "Founder Neutral Band 1"
+      };
+      var humanRiverStatus = riverStatusMap[rawRiverStatus] || rawRiverStatus.replace(/\bb1\b/gi, "B1").replace(/\bpoh\b/gi, "PoH").replace(/_/g, " ");
       repIrHeadline.textContent =
         "Composite " +
         String(ir.composite_score_100 !== undefined ? ir.composite_score_100 : scoreVal) +
         "/100 · " +
         String(ir.internal_band || bandId) +
         " (" +
-        String(ir.river_status || "b1_poh_gate_required").replace(/_/g, " ") +
+        humanRiverStatus +
         ")";
       repIrNote.textContent = ir.synthesis_note || "";
 
       // Render 6-Chain Footprint Grid
-      repMultichainGrid.innerHTML = "";
+      repMultichainGrid.replaceChildren();
       (Array.isArray(mc.networks) ? mc.networks : []).forEach(function (n) {
         var box = document.createElement("div");
         box.className = "chain-card" + (n.eip7702_delegated ? " caution" : n.active ? " active" : "");
@@ -1142,7 +1199,7 @@ Impl: 0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a</div>
       repIndTitle.textContent = cautions.length > 0
         ? "Caution · Risk & Behavioral Signals Detected"
         : "Observable Behavioral Indicators (0 Adverse Signals)";
-      repIndList.innerHTML = "";
+      repIndList.replaceChildren();
       cautions.forEach(function (c) {
         var li = document.createElement("li");
         var b = document.createElement("strong");
@@ -1169,7 +1226,7 @@ Impl: 0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a</div>
       comfortFirst.textContent = (g.first_split_suggestion_usdc !== undefined ? g.first_split_suggestion_usdc : 10) + " USDC";
       comfortVerdict.textContent = g.comfort_verdict || d.guidance || "";
 
-      repPillars.innerHTML = "";
+      repPillars.replaceChildren();
       (Array.isArray(d.standing_pillars) ? d.standing_pillars : []).forEach(function (p) {
         var card = document.createElement("div");
         card.className = "pillar-card";
@@ -1196,7 +1253,7 @@ Impl: 0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a</div>
         repPillars.appendChild(card);
       });
 
-      repNextList.innerHTML = "";
+      repNextList.replaceChildren();
       (Array.isArray(d.next_steps) ? d.next_steps : []).forEach(function (step) {
         var li = document.createElement("li");
         li.textContent = step;
@@ -1216,7 +1273,7 @@ Impl: 0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a</div>
         ["Adverse Flags", (bg.adverse_flags && bg.adverse_flags.length) ? bg.adverse_flags.join(", ") : "None (0 bans)"],
         ["Swarm SHA-256 Proof", sw.evidence_sha256 ? sw.evidence_sha256.slice(0, 24) + "…" : "pending"]
       ];
-      repBgGrid.innerHTML = "";
+      repBgGrid.replaceChildren();
       bgItems.forEach(function (pair) {
         var box = document.createElement("div");
         box.className = "bg-item";
@@ -1417,9 +1474,86 @@ Impl: 0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a</div>
       });
     }
 
+    var scanStatusBar = document.getElementById("scan-status-bar");
+    var scanStatusText = document.getElementById("scan-status-text");
+    var trustReportEl = document.getElementById("trust-report");
+    var trustSubmitBtn = document.getElementById("trust-submit-btn");
+    var scanResetTimer = 0;
+
+    function endScanFeedback() {
+      clearTimeout(scanResetTimer);
+      if (trustReportEl) {
+        trustReportEl.classList.remove("is-scanning");
+        trustReportEl.removeAttribute("aria-busy");
+      }
+      if (trustSubmitBtn) {
+        trustSubmitBtn.removeAttribute("aria-busy");
+        trustSubmitBtn.textContent = "Run 6-Chain Scan";
+      }
+      if (scanStatusBar) scanStatusBar.hidden = true;
+    }
+
+    function beginScanFeedback(q, shouldScroll) {
+      clearTimeout(scanResetTimer);
+      var cleaned = String(q || "").trim();
+      var low = cleaned.toLowerCase();
+      Array.prototype.forEach.call(document.querySelectorAll(".preset-btn"), function (b) {
+        b.setAttribute("aria-pressed", String(b.getAttribute("data-preset") || "").trim().toLowerCase() === low ? "true" : "false");
+      });
+      if (trustReportEl) {
+        trustReportEl.classList.add("is-scanning");
+        trustReportEl.setAttribute("aria-busy", "true");
+      }
+      if (trustSubmitBtn) {
+        trustSubmitBtn.setAttribute("aria-busy", "true");
+        trustSubmitBtn.textContent = "Scanning…";
+      }
+      if (scanStatusBar && scanStatusText) {
+        scanStatusText.textContent = cleaned ? "Scanning 6 chains for " + cleaned + "…" : "Scanning 6 blockchains…";
+        scanStatusBar.hidden = false;
+      }
+      if (cleaned && repSubjectLine) repSubjectLine.textContent = cleaned;
+      if (repGuidance) repGuidance.textContent = "Scanning 6 blockchains under sovereign HBR Ethics…";
+      scanResetTimer = setTimeout(endScanFeedback, 10000);
+      if (shouldScroll && trustReportEl) {
+        var rect = trustReportEl.getBoundingClientRect();
+        if (rect.top > window.innerHeight * 0.72 || rect.top < 0) {
+          var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          trustReportEl.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "nearest" });
+        }
+      }
+    }
+
+    if (trustForm) {
+      trustForm.addEventListener("submit", function () {
+        var q = trustInput.value.trim();
+        if (QUERY_RE.test(q)) beginScanFeedback(q, true);
+      });
+    }
+    Array.prototype.forEach.call(document.querySelectorAll(".preset-btn"), function (btn) {
+      btn.addEventListener("click", function () {
+        var p = btn.getAttribute("data-preset") || "";
+        if (QUERY_RE.test(p)) beginScanFeedback(p, true);
+      });
+    });
+    if (typeof MutationObserver === "function") {
+      if (quota429Box) {
+        new MutationObserver(function () {
+          if (!quota429Box.hidden) endScanFeedback();
+        }).observe(quota429Box, { attributes: true, attributeFilter: ["hidden"] });
+      }
+      if (repGuidance) {
+        new MutationObserver(function () {
+          var txt = repGuidance.textContent || "";
+          if (txt && txt.indexOf("Scanning 6 blockchains") === -1) endScanFeedback();
+        }).observe(repGuidance, { childList: true, characterData: true, subtree: true });
+      }
+    }
+
     if (verifyFounderBtn) {
       verifyFounderBtn.addEventListener("click", function () {
         trustInput.value = "@d3b0m3n";
+        beginScanFeedback("@d3b0m3n", true);
         runCheck("@d3b0m3n");
         window.scrollTo({ top: 0, behavior: "smooth" });
       });
@@ -1447,7 +1581,7 @@ Impl: 0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a</div>
             ["72h Self-Rescues", String(currentData.metrics.bills_refunded) + " (0 pen.)", String(bData.metrics.bills_refunded) + " (0 pen.)"]
           ];
           var tbody = document.getElementById("cmp-tbody");
-          tbody.innerHTML = "";
+          tbody.replaceChildren();
           rows.forEach(function (r) {
             var tr = document.createElement("tr");
             r.forEach(function (cell, idx) {
@@ -1461,7 +1595,9 @@ Impl: 0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a</div>
         .catch(function () {});
     });
 
-    runCheck(trustInput.value.trim() || "0x2cF606F6cA5a5159816AC3C55eed64c672e54a1b");
+    var initTarget = trustInput.value.trim() || "0x2cF606F6cA5a5159816AC3C55eed64c672e54a1b";
+    beginScanFeedback(initTarget, false);
+    runCheck(initTarget);
   })();
 </script>
 </body>

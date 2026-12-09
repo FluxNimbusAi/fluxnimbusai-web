@@ -6,6 +6,9 @@ on:
     branches: [main]
     paths: ["**/*.html", ".github/workflows/html-js-check.yml"]
 
+permissions:
+  contents: read
+
 jobs:
   html-inline-js:
     runs-on: ubuntu-latest

@@ -120,6 +120,12 @@ export const SHIPPED_KAIZEN_LOOPS = [
     summary: "Upgraded /try with EN/ES/PT/ID framing, real split math presets, zero-wallet @peer standing preview, Chain-480 DF1/D1 proofs, and /api/ce-kaizen hotspot routing.",
     source: "Swarm-Card t_9cf50101 · VPG-Try-TandaBill",
   },
+  {
+    id: "KZ-SHIPPED-06",
+    title: "Interactive TandaHBS Growth & Contribution Lab + /try Share Card",
+    summary: "Added live B1-B5 (3/10/25/60) & [A4] zero-penalty simulator, 4 contribution lanes, copyable KZ receipt passport, and 1200x630 /try OG card.",
+    source: "Swarm-Card t_9cf50102 · VPG-Try-TandaBill",
+  },
 ];
 
 const INJECTION_PATTERNS = [

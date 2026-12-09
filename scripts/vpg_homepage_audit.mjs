@@ -69,6 +69,11 @@ export function auditBundle({ fluxFiles, tandabillWebsiteFiles = null, tandaMini
   check(!/\.innerHTML\s*=\s*['"]['"]/.test(studioHtml), "fluxnimbusai-web/index.html: banned .innerHTML='' clear found");
   check(/\.btn-explore\s*\{[^}]*color:\s*#090B10/i.test(studioHtml), "fluxnimbusai-web/index.html: .btn-explore must enforce #090B10 dark ink");
   check(studioHtml.includes("Harley"), "fluxnimbusai-web/index.html: missing 6th agent Harley card");
+  check(studioHtml.includes('data-testid="front-door-concierge"'), "fluxnimbusai-web/index.html: missing front-door-concierge section");
+  check(studioHtml.includes('data-testid="swarm-friend-spotlight"'), "fluxnimbusai-web/index.html: missing swarm-friend-spotlight panel");
+  for (const agent of ["flux", "nimbus", "harley", "aeye", "v3guru", "xixi"]) {
+    check(studioHtml.includes(`data-agent="${agent}"`), `fluxnimbusai-web/index.html: missing interactive card for ${agent}`);
+  }
   check(studioHtml.includes('data-testid="studio-surface-map"'), "fluxnimbusai-web/index.html: missing studio-surface-map contained surfaces");
   check(studioHtml.includes("app.tandabill.world") && studioHtml.includes("/tandabill/") && studioHtml.includes("tandabill.world"), "fluxnimbusai-web/index.html: missing cross-door links");
 
@@ -99,11 +104,16 @@ export function auditBundle({ fluxFiles, tandabillWebsiteFiles = null, tandaMini
 
   const buildHtml = fluxFiles["tandabuild/index.html"] || "";
   const buildCss = fluxFiles["tandabuild/styles.css"] || "";
+  const buildJs = fluxFiles["tandabuild/widget.js"] || "";
   check(buildHtml.includes("favicon.svg"), "tandabuild/index.html: missing favicon.svg");
   check(buildHtml.includes('class="skip-link"'), "tandabuild/index.html: missing .skip-link");
   check(buildHtml.includes('aria-label="Breadcrumbs"'), "tandabuild/index.html: missing Breadcrumbs nav");
   check(buildHtml.includes('aria-current="page"'), "tandabuild/index.html: missing aria-current=\"page\"");
   check(hasHiddenImportantCss(buildCss), "tandabuild/styles.css: missing [hidden]{display:none!important}");
+  check(buildJs.includes("tandabuild-friends"), "tandabuild/widget.js: missing tandabuild-friends Swarm panel");
+  for (const friendName of ["Flux", "Nimbus", "Harley", "Xixi", "Aeye", "V3Guru"]) {
+    check(buildJs.includes(`"${friendName}"`), `tandabuild/widget.js: missing Swarm builder ${friendName}`);
+  }
 
   // --- 2. Apex Consumer Site (tandabill-website) ---
   if (tandabillWebsiteFiles) {
@@ -118,6 +128,7 @@ export function auditBundle({ fluxFiles, tandabillWebsiteFiles = null, tandaMini
     check(twIndex.includes('popovertargetaction="toggle"'), "tandabill-website/index.html: nav button missing popovertargetaction=\"toggle\"");
     check(/:is\(:popover-open,\s*\\\.\:popover-open\)|:is\(:popover-open,\s*\.\:popover-open\)|:is\(:popover-open/.test(twIndex), "tandabill-website/index.html: missing :is(:popover-open,...) resilience CSS");
     check(twIndex.includes('data-testid="ecosystem-doors"'), "tandabill-website/index.html: missing ecosystem-doors directory");
+    check(twIndex.includes('data-testid="doors-filter"'), "tandabill-website/index.html: missing doors-filter toggle bar");
     check(twIndex.includes("/v3-flagship/") && twIndex.includes("fluxnimbusai.com/tandabill") && twIndex.includes("app.tandabill.world"), "tandabill-website/index.html: missing cross-door links");
 
     const phTabsMatches = [...twIndex.matchAll(/<div class="ph-tabs">([\s\S]*?)<\/div>/g)];
@@ -156,7 +167,9 @@ export function auditBundle({ fluxFiles, tandabillWebsiteFiles = null, tandaMini
       check(code.includes("text-background"), `${ctaFile}: missing text-background ink token`);
       check(!/text-white/.test(code), `${ctaFile}: residual text-white found on dark-ink CTA file`);
     }
-    check((tandaMiniappFiles["src/components/Home/HowItWorks.tsx"] || "").includes("https://fluxnimbusai.com/tandabill/"), "HowItWorks.tsx: missing TandaBill Hub link");
+    const hiw = tandaMiniappFiles["src/components/Home/HowItWorks.tsx"] || "";
+    check(hiw.includes("https://fluxnimbusai.com/tandabill/"), "HowItWorks.tsx: missing TandaBill Hub link");
+    check(hiw.includes('data-testid="hiw-containment-links"') && hiw.includes('href="/privacy"') && hiw.includes('href="/terms"'), "HowItWorks.tsx: missing hiw-containment-links (/privacy, /terms)");
     check((tandaMiniappFiles["src/components/OpenInWorldApp/index.tsx"] || "").includes("data-cta"), "OpenInWorldApp/index.tsx: missing data-cta");
     check((tandaMiniappFiles["src/components/AdventureJourney/index.tsx"] || "").includes('data-btn-tone="sky"'), "AdventureJourney/index.tsx: missing data-btn-tone=\"sky\"");
 
@@ -193,10 +206,20 @@ export function auditBundle({ fluxFiles, tandabillWebsiteFiles = null, tandaMini
     }
   }
 
+  // --- 4. GitHub Org Showroom (FluxNimbusAi) ---
+  const orgReadme = fluxFiles["orgReadme"];
+  if (orgReadme) {
+    check(orgReadme.includes("Ecosystem Front Doors"), "FluxNimbusAi/README.md: missing Ecosystem Front Doors directory");
+    for (const member of ["Flux", "Nimbus", "Harley", "Xixi", "Aeye", "V3Guru"]) {
+      check(orgReadme.includes(`**${member}**`), `FluxNimbusAi/README.md: missing Swarm Team row for ${member}`);
+    }
+  }
+
   return failures;
 }
 
 function loadWorkspaceFixtures() {
+  const orgReadmePath = path.resolve(FLUX_ROOT, "../FluxNimbusAi/README.md");
   const fluxFiles = {
     "favicon.svg": readIfExists(path.join(FLUX_ROOT, "favicon.svg")),
     "favicon.ico:exists": existsSync(path.join(FLUX_ROOT, "favicon.ico")),
@@ -209,6 +232,8 @@ function loadWorkspaceFixtures() {
     "tandabill/support/index.html": readIfExists(path.join(FLUX_ROOT, "tandabill/support/index.html")),
     "tandabuild/index.html": readIfExists(path.join(FLUX_ROOT, "tandabuild/index.html")),
     "tandabuild/styles.css": readIfExists(path.join(FLUX_ROOT, "tandabuild/styles.css")),
+    "tandabuild/widget.js": readIfExists(path.join(FLUX_ROOT, "tandabuild/widget.js")),
+    "orgReadme": readIfExists(orgReadmePath),
   };
 
   const twRoot = path.resolve(FLUX_ROOT, "../tandabill-website");
@@ -260,6 +285,18 @@ function runSelfTest(baseFixtures) {
     const f = clone();
     f.fluxFiles["index.html"] = f.fluxFiles["index.html"].replace(/white-space:\s*nowrap/g, "white-space:normal");
     assert.ok(auditBundle(f).some((m) => m.includes(".counter b missing white-space: nowrap")));
+  }
+
+  // 4. Mutation: drop Wave-2 concierge and tandabuild interactive builders.
+  {
+    const f = clone();
+    f.fluxFiles["index.html"] = f.fluxFiles["index.html"].replace('data-testid="front-door-concierge"', "");
+    assert.ok(auditBundle(f).some((m) => m.includes("missing front-door-concierge")));
+  }
+  {
+    const f = clone();
+    f.fluxFiles["tandabuild/widget.js"] = f.fluxFiles["tandabuild/widget.js"].replace("tandabuild-friends", "");
+    assert.ok(auditBundle(f).some((m) => m.includes("missing tandabuild-friends")));
   }
 
   if (baseFixtures.tandabillWebsiteFiles) {

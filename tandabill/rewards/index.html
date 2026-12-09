@@ -72,13 +72,13 @@
   .mark { display:flex; align-items:center; gap:10px; text-decoration:none; }
   .mark svg { width:28px; height:28px; flex:none; }
   .mark span { font-weight:700; letter-spacing:.02em; color:var(--text); }
-  .top-links { display:flex; align-items:center; gap:12px; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; max-width:100%; }
+  .top-links { display:flex; align-items:center; column-gap:12px; row-gap:2px; flex-wrap:wrap; max-width:100%; }
   .back { color:var(--dim); text-decoration:none; font-size:13.5px; display:inline-flex; align-items:center; gap:6px; min-height:44px; flex:none; white-space:nowrap; }
   .back svg { width:14px; height:14px; }
   .back:hover { color:var(--zumba); }
-  .lang-bar { display:flex; flex-wrap:nowrap; overflow-x:auto; gap:6px; margin-bottom:12px; scrollbar-width:none; }
+  .lang-bar { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
   .lang-btn {
-    flex:none; white-space:nowrap; min-height:40px; padding:6px 11px; border-radius:999px;
+    flex:none; white-space:nowrap; min-height:40px; padding:6px 10px; border-radius:999px;
     border:1px solid var(--line); background:var(--panel);
     color:var(--dim); font-size:12.5px; font-weight:600; cursor:pointer;
   }
@@ -99,19 +99,19 @@
   @keyframes pulse { 0%{box-shadow:0 0 0 0 rgba(62,200,255,.45);} 70%{box-shadow:0 0 0 8px rgba(62,200,255,0);} 100%{box-shadow:0 0 0 0 rgba(62,200,255,0);} }
 
   .river-tablist {
-    display:flex; overflow-x:auto; flex-wrap:nowrap; gap:4px;
-    border-bottom:1px solid var(--nl-line); margin:10px 0 14px; scrollbar-width:none;
+    display:flex; flex-wrap:nowrap; gap:4px;
+    border-bottom:1px solid var(--nl-line); margin:10px 0 14px;
   }
   .river-tab {
-    position:relative; flex:1 0 auto; min-height:44px; padding:10px 12px;
+    position:relative; flex:1 1 0; min-width:0; min-height:44px; padding:10px 4px;
     border:0; background:transparent; color:var(--dim);
-    font:600 13.5px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-    cursor:pointer; white-space:nowrap;
+    font:600 13px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    cursor:pointer; white-space:nowrap; text-align:center;
   }
   .river-tab:hover { color:var(--text); }
   .river-tab[aria-selected="true"] { color:var(--zumba); }
   .river-tab[aria-selected="true"]::after {
-    content:""; position:absolute; inset:auto 8px 0;
+    content:""; position:absolute; inset:auto 6px 0;
     border-block-end:3px solid var(--zumba);
   }
   .river-tabpanel { min-width:0; }
@@ -587,9 +587,9 @@
   </details>
 
   <div class="river-tablist" role="tablist" aria-label="Community River and Governance Sections" data-testid="rewards-tablist">
-    <button type="button" role="tab" class="river-tab" id="rtab-river" data-rtab="river" aria-selected="true">1 · River &amp; 4 Springs</button>
-    <button type="button" role="tab" class="river-tab" id="rtab-sim" data-rtab="sim" aria-selected="false" tabindex="-1">2 · 5-Band &amp; Sim</button>
-    <button type="button" role="tab" class="river-tab" id="rtab-airlock" data-rtab="airlock" aria-selected="false" tabindex="-1">3 · Kaizen Airlock</button>
+    <button type="button" role="tab" class="river-tab" id="rtab-river" data-rtab="river" aria-selected="true">1 · River</button>
+    <button type="button" role="tab" class="river-tab" id="rtab-sim" data-rtab="sim" aria-selected="false" tabindex="-1">2 · 5-Band Sim</button>
+    <button type="button" role="tab" class="river-tab" id="rtab-airlock" data-rtab="airlock" aria-selected="false" tabindex="-1">3 · Airlock</button>
   </div>
 
   <!-- TAB PANEL 1: COMMUNITY RIVER & BIBLICAL ETHICS -->
@@ -640,33 +640,38 @@
       </section>
 
       <!-- SECTION 5: BIBLICAL ETHICS & LIVE STATUS -->
-      <section class="card" id="ethics" data-testid="ethics-section">
-        <h2><i>2.</i> <span data-i18n="s5_title">Biblical Ethics Principles &amp; Live Status Today</span></h2>
-        <p class="plain" data-i18n="s5_intro">Every rule in TandaHBS and the Community River is designed to pass plain moral scrutiny and survive across 5 users or 5,000,000 users without insider advantages.</p>
+      <details class="disclosure" id="ethics-drawer" style="margin-bottom:0;">
+        <summary>Biblical Ethics Principles &amp; Honest Live Reality Today</summary>
+        <div class="inner" style="padding:12px 10px;">
+          <section class="card" id="ethics" data-testid="ethics-section" style="margin-bottom:0;">
+            <h2><i>2.</i> <span data-i18n="s5_title">Biblical Ethics Principles &amp; Live Status Today</span></h2>
+            <p class="plain" data-i18n="s5_intro">Every rule in TandaHBS and the Community River is designed to pass plain moral scrutiny and survive across 5 users or 5,000,000 users without insider advantages.</p>
 
-        <details class="disclosure" name="ethics-pillars">
-          <summary>1. Honest Weights &amp; Measures (Zero Inflation, Zero Hidden Mint)</summary>
-          <div class="inner">Fixed reserve discipline with zero hidden mint switches, exact logarithmic settlement math, and public Worldscan verification for every claim and refund.</div>
-        </details>
-        <details class="disclosure" name="ethics-pillars">
-          <summary>2. Fair Return for Real Service (No Insider Pre-Mining or Idle Rent)</summary>
-          <div class="inner">Holding coins or letting a clock run adds zero reward. Only verified settlement work, fair confirmations, and helpful stewardship unlock recognition, with founders excluded from custody and privilege.</div>
-        </details>
-        <details class="disclosure" name="ethics-pillars">
-          <summary>3. Dignity for Newcomers &amp; Unverified Guests</summary>
-          <div class="inner">New wallets and unverified friends start cleanly at Band 1 with full smart-contract escrow safety and zero shame colors, never locked out of splitting everyday tabs.</div>
-        </details>
-        <details class="disclosure" name="ethics-pillars">
-          <summary>4. Mercy, Clean Exits &amp; the Comeback Arc</summary>
-          <div class="inner">Rescuing a stalled bill after the 72-hour lock window via <code>refundExpired()</code> carries zero TandaHBS penalty. A bad week never triggers permanent exile; clean future circles rebuild standing steadily.</div>
-        </details>
+            <details class="disclosure" name="ethics-pillars">
+              <summary>1. Honest Weights &amp; Measures (Zero Inflation, Zero Hidden Mint)</summary>
+              <div class="inner">Fixed reserve discipline with zero hidden mint switches, exact logarithmic settlement math, and public Worldscan verification for every claim and refund.</div>
+            </details>
+            <details class="disclosure" name="ethics-pillars">
+              <summary>2. Fair Return for Real Service (No Insider Pre-Mining or Idle Rent)</summary>
+              <div class="inner">Holding coins or letting a clock run adds zero reward. Only verified settlement work, fair confirmations, and helpful stewardship unlock recognition, with founders excluded from custody and privilege.</div>
+            </details>
+            <details class="disclosure" name="ethics-pillars">
+              <summary>3. Dignity for Newcomers &amp; Unverified Guests</summary>
+              <div class="inner">New wallets and unverified friends start cleanly at Band 1 with full smart-contract escrow safety and zero shame colors, never locked out of splitting everyday tabs.</div>
+            </details>
+            <details class="disclosure" name="ethics-pillars">
+              <summary>4. Mercy, Clean Exits &amp; the Comeback Arc</summary>
+              <div class="inner">Rescuing a stalled bill after the 72-hour lock window via <code>refundExpired()</code> carries zero TandaHBS penalty. A bad week never triggers permanent exile; clean future circles rebuild standing steadily.</div>
+            </details>
 
-        <div class="sub-h">Honest Live Reality Today</div>
-        <ul class="pt">
-          <li><b>Nothing claimable today:</b> No token balances or live claim buttons exist yet; post-V1 appreciation computes strictly from verifiable World Chain 480 receipts.</li>
-          <li><b>World Chain Mainnet (480) only:</b> Check <a class="inl" href="https://app.tandabill.world" rel="noopener">app.tandabill.world</a>, read the <a class="inl" href="/tandabill/support">4-step calm Support guide</a>, inspect the <a class="inl" href="/tandabill/faq">Security &amp; Technical FAQ</a>, or follow updates on <a class="inl" href="https://t.me/TandaBill" rel="noopener">@TandaBill on Telegram</a>.</li>
-        </ul>
-      </section>
+            <div class="sub-h">Honest Live Reality Today</div>
+            <ul class="pt">
+              <li><b>Nothing claimable today:</b> No token balances or live claim buttons exist yet; post-V1 appreciation computes strictly from verifiable World Chain 480 receipts.</li>
+              <li><b>World Chain Mainnet (480) only:</b> Check <a class="inl" href="https://app.tandabill.world" rel="noopener">app.tandabill.world</a>, read the <a class="inl" href="/tandabill/support">4-step calm Support guide</a>, inspect the <a class="inl" href="/tandabill/faq">Security &amp; Technical FAQ</a>, or follow updates on <a class="inl" href="https://t.me/TandaBill" rel="noopener">@TandaBill on Telegram</a>.</li>
+            </ul>
+          </section>
+        </div>
+      </details>
     </div>
   </div>
 
@@ -1514,8 +1519,12 @@
       } else if (hash === "contribute" || hash === "contrib-form" || hash === "shipped-kaizen-list" || hash === "swarm-defense-drawer") {
         tabKey = "airlock";
         if (hash === "swarm-defense-drawer" && swarmDefenseDrawer) swarmDefenseDrawer.open = true;
-      } else if (hash === "community-river" || hash === "ethics") {
+      } else if (hash === "community-river" || hash === "ethics" || hash === "ethics-drawer") {
         tabKey = "river";
+        if (hash === "ethics" || hash === "ethics-drawer") {
+          var ethicsDrawer = document.getElementById("ethics-drawer");
+          if (ethicsDrawer) ethicsDrawer.open = true;
+        }
       } else if (hasQueryTarget) {
         tabKey = "sim";
         if (walletLensDrawer) walletLensDrawer.open = true;

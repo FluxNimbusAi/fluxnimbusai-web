@@ -121,6 +121,9 @@ await assert.rejects(
       return jsonResp({ error: "not found" }, 404);
     }
     if (s.includes("bills-for") && s.includes("555555")) {
+      return jsonResp({ bills: makePeersBills(25) });
+    }
+    if (s.includes("bills-for") && s.includes("444444")) {
       return jsonResp({ bills: makePeersBills(20) });
     }
     if (s.includes("bills-for")) return jsonResp({ bills: [] });
@@ -133,6 +136,10 @@ await assert.rejects(
   assert.equal(byHandle.queried_as, "username");
   assert.equal(byHandle.world_username, "alice");
   assert.equal(byHandle.posture, "founder_excluded");
+
+  const b3 = await inspectWalletBehavior("0x4444444444444444444444444444444444444444", { fetch: mockFetch });
+  assert.equal(b3.preview_band, "B3");
+  assert.equal(b3.caps_usdc.human, 1500);
 
   const b4 = await inspectWalletBehavior("0x5555555555555555555555555555555555555555", { fetch: mockFetch });
   assert.equal(b4.preview_band, "B4");
@@ -456,7 +463,7 @@ await assert.rejects(
     if (String(url).includes("usernames.worldcoin.org")) return jsonResp([]);
     if (String(url).includes("bills-for")) {
       return jsonResp({
-        bills: Array.from({ length: 55 }, (_, idx) => ({
+        bills: Array.from({ length: 60 }, (_, idx) => ({
           bill_id: `0x${(idx + 1).toString(16).padStart(40, "c")}`,
           status: "executed",
           counterparty: `0x${(idx + 200).toString(16).padStart(40, "d")}`,
@@ -755,6 +762,51 @@ await assert.rejects(
     "wallet_hbs: 0.35",
   ]) {
     assert.equal(engineSrc.includes(secretSnippet), false, `Public stub leaked proprietary weight: ${secretSnippet}`);
+  }
+
+  // 6d. Cross-repo TandaHBS band golden vectors (3/10/25/60)
+  const vectorsPayload = JSON.parse(
+    fs.readFileSync(new URL("./hbs_band_vectors.json", import.meta.url), "utf8"),
+  );
+  assert.equal(vectorsPayload.schema, "tandahbs-band-vectors/v1");
+  for (const vec of vectorsPayload.vectors) {
+    if (vec.requires_psti_standing) continue;
+    const peersCount = Math.max(0, Number(vec.distinct_counterparties || 0));
+    const settledCount = Math.max(0, Number(vec.settled_bills || 0));
+    const refundCount = Math.max(0, Number(vec.victim_self_rescue_refunds || 0));
+    const bills = [];
+    for (let i = 0; i < settledCount; i += 1) {
+      const peerIdx = peersCount > 0 ? (i % peersCount) + 1 : 1;
+      bills.push({
+        bill_id: `0x${(i + 1).toString(16).padStart(40, "a")}`,
+        status: "executed",
+        counterparty: peersCount > 0 ? `0x${peerIdx.toString(16).padStart(40, "d")}` : null,
+      });
+    }
+    for (let r = 0; r < refundCount; r += 1) {
+      bills.push({
+        bill_id: `0x${(1000 + r).toString(16).padStart(40, "e")}`,
+        status: "refunded",
+        counterparty: peersCount > 0 ? `0x${(1).toString(16).padStart(40, "d")}` : null,
+      });
+    }
+    const vecRes = await inspectWalletBehavior(vec.address, {
+      useCache: false,
+      fetch: async (url) => {
+        const s = String(url);
+        if (s.includes("usernames.worldcoin.org")) return jsonResp([]);
+        if (s.includes("bills-for")) return jsonResp({ bills });
+        return jsonResp([
+          { jsonrpc: "2.0", id: 1, result: "0x5" },
+          { jsonrpc: "2.0", id: 2, result: "0x" },
+        ]);
+      },
+    });
+    assert.equal(
+      vecRes.preview_band,
+      vec.expected_band,
+      `Golden vector ${vec.id}: expected ${vec.expected_band}, got ${vecRes.preview_band}`,
+    );
   }
 }
 

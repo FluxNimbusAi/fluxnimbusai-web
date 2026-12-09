@@ -2,6 +2,13 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 70,
+   "title": "feat(trust): World App Safe/ERC-4337 AA nonces, paymaster neutrality & F2 parity",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/70",
+   "mergedAt": "2026-12-09T02:32:40Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 67,
    "title": "feat(trust): shield public stub IP weights and add entity-aware AA guidance (FB-20261209-UX-29CCE0)",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/67",
@@ -76,14 +83,7 @@
    "title": "feat(showcase): empty prompt, @samaltman & vitalik.eth caution benchmark",
    "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/331",
    "mergedAt": "2026-12-08T22:20:06Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 65,
-   "title": "feat(trust): empty prompt, @samaltman & vitalik.eth benchmark, public-sink rule",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/65",
-   "mergedAt": "2026-12-08T22:12:23Z"
   }
  ],
- "generatedAt": "2026-12-09T02:09:23.875732+00:00"
+ "generatedAt": "2026-12-09T02:32:48.546139+00:00"
 }

@@ -2,6 +2,20 @@
  "items": [
   {
    "repo": "tanda-miniapp",
+   "number": 359,
+   "title": "fix(vpgvd): enforce 44px touch floor across /create and /bill controls",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/359",
+   "mergedAt": "2026-12-09T20:29:09Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
+   "number": 87,
+   "title": "fix(vpgvd): lift TandaHBS Trust mobile fold & enforce 44px touch floor",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/87",
+   "mergedAt": "2026-12-09T20:29:05Z"
+  },
+  {
+   "repo": "tanda-miniapp",
    "number": 358,
    "title": "security(cso): deploy HBS Behavioral Shield, IPv6 /64 quota pin, Safe proxy verify & API/SIWE hardening",
    "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/358",
@@ -69,21 +83,7 @@
    "title": "fix(security): Gate-0 contributions durable KV backing (F1)",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/84",
    "mergedAt": "2026-12-09T16:17:14Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 355,
-   "title": "feat(ux): upgrade /welcome 1-tap trust check, printable QR kit, closed-receipt invites & 390px polish",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/355",
-   "mergedAt": "2026-12-09T16:12:41Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 352,
-   "title": "feat(vpgu): upgrade app.tandabill.world agent discovery, SKILL.md & Co-Builder ethos",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/352",
-   "mergedAt": "2026-12-09T15:59:29Z"
   }
  ],
- "generatedAt": "2026-12-09T17:07:56.441084+00:00"
+ "generatedAt": "2026-12-09T20:29:14.839181+00:00"
 }

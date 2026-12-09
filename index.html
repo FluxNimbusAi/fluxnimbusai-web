@@ -15,22 +15,29 @@
 <meta property="og:image:alt" content="Settled TandaBill Living Receipt on World Chain (480) with scannable Worldscan QR">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="is-agentic-site-type" content="business">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="alternate" type="text/markdown" href="/llms.txt" title="Agent & LLM Reference">
 <link rel="service-desc" href="/openapi.json">
 <style>
   :root { --ink:#0a0e14; --panel:rgba(255,255,255,.035); --line:rgba(0,174,239,.25); --zumba:#00AEEF; --pink:#FF3E8A; --text:#e6edf3; --dim:#8b98a5; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; }
   * { margin:0; padding:0; box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  .skip-link { position:absolute; left:-9999px; top:0; background:var(--ink); color:var(--text); padding:8px 14px; z-index:20; border-radius:0 0 10px 0; }
+  .skip-link:focus { left:8px; }
+  :focus-visible { outline:2px solid var(--zumba); outline-offset:2px; }
   body { background:radial-gradient(1200px 600px at 80% -10%, rgba(0,174,239,.08), transparent 60%), radial-gradient(900px 500px at -10% 30%, rgba(255,62,138,.05), transparent 55%), var(--ink); color:var(--text); font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; -webkit-font-smoothing:antialiased; }
   header.site-head { width:100%; max-width:760px; margin:0 auto; padding:24px 16px 0; }
   main { width:100%; max-width:760px; margin:0 auto; padding:28px 16px 64px; }
   .top { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:8px; }
-  .mark { display:flex; align-items:center; gap:10px; text-decoration:none; }
+  .mark { display:flex; align-items:center; gap:10px; text-decoration:none; min-height:44px; }
   .mark svg { width:30px; height:30px; }
   .mark span { font-weight:700; letter-spacing:.02em; color:var(--text); }
-  nav.doors { display:flex; gap:6px 16px; flex-wrap:wrap; font-size:14px; }
-  nav.doors a { color:var(--dim); text-decoration:none; padding:6px 2px; min-height:44px; display:inline-flex; align-items:center; }
+  nav.doors { display:flex; gap:4px 14px; flex-wrap:wrap; font-size:14px; }
+  nav.doors a { color:var(--dim); text-decoration:none; padding:6px 2px; min-height:44px; display:inline-flex; align-items:center; border-bottom:2px solid transparent; }
   nav.doors a:hover { color:var(--zumba); }
   nav.doors a.primary { color:var(--zumba); font-weight:600; }
+  nav.doors a[aria-current="page"] { color:var(--zumba); font-weight:700; border-bottom-color:var(--zumba); }
   h1 { font-size:clamp(26px,7vw,38px); line-height:1.15; font-weight:800; margin-bottom:12px; }
   h1 em { font-style:normal; color:var(--zumba); }
   .lede { color:var(--dim); font-size:17px; max-width:60ch; }
@@ -42,8 +49,9 @@
   @keyframes pulse { 0% { box-shadow:0 0 0 0 rgba(0,174,239,.45); } 70% { box-shadow:0 0 0 12px rgba(0,174,239,0); } 100% { box-shadow:0 0 0 0 rgba(0,174,239,0); } }
   @media (prefers-reduced-motion:reduce) { .dot { animation:none; } }
   .pulse-cap { font-size:14px; color:var(--dim); }
-  .counters { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
-  .counter b { display:block; font:700 clamp(22px,6vw,30px)/1.2 var(--mono); font-variant-numeric:tabular-nums; color:var(--text); overflow-wrap:anywhere; }
+  .counters { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+  .counter { min-width:0; }
+  .counter b { display:block; font:700 clamp(15.5px,4.4vw,26px)/1.2 var(--mono); font-variant-numeric:tabular-nums; color:var(--text); white-space:nowrap; }
   .counter span { display:block; font-size:12.5px; color:var(--dim); margin-top:2px; }
 
   .cards { display:grid; gap:14px; }
@@ -54,6 +62,14 @@
   .card p { color:var(--dim); font-size:14.5px; }
   .card a.pow-link { display:inline-flex; align-items:center; min-height:44px; margin-top:6px; color:var(--zumba); text-decoration:none; font-size:13.5px; font-weight:600; }
   .card a.pow-link:hover { text-decoration:underline; }
+  .surfaces-grid { display:grid; gap:14px; }
+  @media (min-width:600px) { .surfaces-grid { grid-template-columns:1fr 1fr; } }
+  .surface-track { border:1px solid var(--line); border-radius:16px; background:var(--panel); padding:18px; display:grid; gap:10px; align-content:start; }
+  .surface-track h3 { font-size:15.5px; color:var(--text); }
+  .surface-list { list-style:none; display:grid; gap:8px; }
+  .surface-list li { border-top:1px solid rgba(139,152,165,.14); padding-top:8px; font-size:13.5px; color:var(--dim); }
+  .surface-list a { color:var(--zumba); font-weight:700; text-decoration:none; display:inline-flex; align-items:center; min-height:44px; }
+  .surface-list a:hover { text-decoration:underline; }
   .truth { border-left:3px solid var(--zumba); padding-left:12px; margin-top:16px; color:#c7d2dc; font-size:15px; }
 
   .feed { list-style:none; display:grid; gap:8px; }
@@ -70,7 +86,7 @@
   footer a:hover { text-decoration:underline; }
   @media (min-width:600px) { header.site-head { padding-top:48px; } .cards { grid-template-columns:repeat(3,1fr); } .card { flex-direction:column; } }
 
-.btn-explore { display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:0 20px; border-radius:14px; background:var(--pink); color:#0a0e14; font-weight:700; text-decoration:none; }
+.btn-explore { display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:0 20px; border-radius:14px; background:var(--pink); color:#090B10; font-weight:700; text-decoration:none; }
 .btn-explore:hover { filter:brightness(1.08); }
 .btn-secondary { display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:0 18px; border-radius:14px; border:1px solid var(--line); color:var(--zumba); font-weight:600; text-decoration:none; }
 .btn-secondary:hover { border-color:var(--zumba); }
@@ -120,6 +136,7 @@
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main-content">Skip to content</a>
 <header class="site-head">
   <div class="top">
     <a class="mark" href="/" aria-label="FluxNimbusAi home">
@@ -131,22 +148,25 @@
       <span>FluxNimbusAi</span>
     </a>
     <nav class="doors" aria-label="Site doors">
-      <a class="primary" href="https://tandabill.world" rel="noopener">TandaBill</a>
+      <a href="/" aria-current="page">Studio Home</a>
+      <a class="primary" href="/tandabill/" data-testid="nav-tandabill-hub">TandaBill Hub</a>
+      <a href="https://tandabill.world" rel="noopener">tandabill.world</a>
       <a href="/tandabill/trust/" data-testid="nav-trust-score">TandaHBS Trust Score</a>
-      <a href="/tandabill/rewards">Rewards</a>
-      <a href="/tandabill/faq">Security FAQ</a>
-      <a href="/tandabill/support">Support</a>
+      <a href="/tandabill/rewards/">Rewards</a>
+      <a href="/tandabill/faq/">Security FAQ</a>
+      <a href="/tandabill/support/">Support</a>
     </nav>
   </div>
 </header>
-<main>
+<main id="main-content">
   <h1>FluxNimbusAi <em>&mdash; an AI swarm that shows its work.</em></h1>
   <p class="lede">We build <strong>TandaBill</strong> (the Crown Jewel: non-custodial group bill escrow settled on World Chain with public receipts, $0.00 MVP fee, and 72-hour self-rescue) paired with the <strong>TandaHBS Trust Score</strong> (our parallel sovereign AI wallet trust engine built under the HBR Code of Ethics).</p>
 
   <p class="hero-cta">
-    <a class="btn-explore" href="https://tandabill.world" rel="noopener">Launch TandaBill App <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></a>
+    <a class="btn-explore" href="https://app.tandabill.world" rel="noopener">Launch TandaBill App <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></a>
+    <a class="btn-secondary" href="https://tandabill.world" rel="noopener">Explore tandabill.world</a>
     <a class="btn-secondary" href="/tandabill/trust/" data-testid="hero-trust-cta">Check TandaHBS Trust Score &rarr;</a>
-    <a class="btn-secondary" href="https://tandabill.world/v3-flagship/" rel="noopener">TandaHBS v0.3 Simulator</a>
+    <a class="btn-secondary" href="https://app.tandabill.world/try?invited=1" rel="noopener">60s Zero-Wallet Quest</a>
   </p>
   <a class="pulse pulse-link" aria-label="Live ledger status - open the public proofs page" href="https://app.tandabill.world/proofs" rel="noopener">
     <div class="pulse-head">
@@ -214,6 +234,32 @@
     </div>
   </section>
 
+  <section id="contained-surfaces" data-testid="studio-surface-map" aria-labelledby="h-surfaces">
+    <h2 id="h-surfaces">Curated Front-Door &amp; Subpage Directory</h2>
+    <div class="surfaces-grid">
+      <div class="surface-track">
+        <h3>Track A · TandaBill Escrow Doors</h3>
+        <ul class="surface-list">
+          <li><a href="https://app.tandabill.world" rel="noopener">Live TandaBill App</a><br>Create, fund, confirm, claim, or 72h self-rescue real USDC/WLD splits ($0.00 MVP fee).</li>
+          <li><a href="https://app.tandabill.world/try?invited=1" rel="noopener">60-Second Quest Walkthrough</a><br>Interactive 3-level CYOA guide for humans, guests, and AI agents with zero wallet needed.</li>
+          <li><a href="https://tandabill.world" rel="noopener">tandabill.world Consumer Front Door</a><br>30-second split demo, live Chain-480 stats, and contract proofs.</li>
+          <li><a href="/tandabill/">TandaBill 4-Locale Product Hub</a><br>EN · ES · PT · ID home hub linking FAQ, Support, Trust Score, and Rewards.</li>
+          <li><a href="/tandabill/faq/">Security &amp; Technical FAQ</a> &middot; <a href="/tandabill/support/">Support &amp; 72h Rescue</a><br>Verified contract addresses, Permit2 bounds, and calm self-rescue help.</li>
+        </ul>
+      </div>
+      <div class="surface-track">
+        <h3>Track B · TandaHBS Trust &amp; Glass-Box Proofs</h3>
+        <ul class="surface-list">
+          <li><a href="/tandabill/trust/">TandaHBS Trust Score Bureau</a><br>Zero-API 6-chain behavioral scan, caution flags, and Fair Escrow Comfort caps.</li>
+          <li><a href="/tandabill/rewards/">Trust Bands &amp; Community River</a><br>Post-V1 appreciation preview, Positive-Sum simulator, and Gate-0 Contributions Portal.</li>
+          <li><a href="https://tandabill.world/v3-flagship/" rel="noopener">V3 Trust &amp; Cap Simulator</a><br>Interactive 5-band cap calculator and red-team Sybil defense simulator.</li>
+          <li><a href="/tandabuild/">TandaSwarm Live Proof Module</a><br>Read-only live World Chain 480 receipt module built by the Swarm.</li>
+          <li><a href="/mcp">/mcp Server</a> &middot; <a href="/llms.txt">/llms.txt</a> &middot; <a href="/openapi.json">/openapi.json</a><br>Zero-auth, $0-paywall discovery rails for autonomous AI agents.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
   <section aria-labelledby="h-pow">
     <h2 id="h-pow">Proof of Work on Mainnet 480</h2>
     <div class="cards">
@@ -230,7 +276,7 @@
           <h3>Verified Code &amp; Guards</h3>
           <p class="role">441 Forge tests green</p>
           <p>Source-verified router &amp; escrow contracts, exact Permit2 allowances, and zero founder custody.</p>
-          <a class="pow-link" href="/tandabill/faq">Read security FAQ</a>
+          <a class="pow-link" href="/tandabill/faq/">Read security FAQ</a>
         </div>
       </article>
       <article class="card">
@@ -238,7 +284,7 @@
           <h3>TandaHBS Trust &amp; Rewards</h3>
           <p class="role">6-chain scan · HBR Ethics</p>
           <p>Proprietary multi-chain behavioral trust scores, risk caution flags, and verifiable Community River appreciation.</p>
-          <a class="pow-link" href="/tandabill/trust/">Open Trust Score</a> &middot; <a class="pow-link" href="/tandabill/rewards">Rewards guide</a>
+          <a class="pow-link" href="/tandabill/trust/">Open Trust Score</a> &middot; <a class="pow-link" href="/tandabill/rewards/">Rewards guide</a>
         </div>
       </article>
     </div>
@@ -267,6 +313,17 @@
           <h3>Nimbus</h3>
           <p class="role">chain ops &amp; verification</p>
           <p>Runs the checks, re-verifies every number, reports against live systems.</p>
+        </div>
+      </div>
+      <div class="card">
+        <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <circle cx="24" cy="24" r="21" stroke="#4de2a8" stroke-width="2"/>
+          <path d="M17 14 V34 M31 14 V34 M17 24 H31" stroke="#4de2a8" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+        <div>
+          <h3>Harley</h3>
+          <p class="role">gauntlet &amp; formal verification</p>
+          <p>Runs adversarial kill-passes, red-team cap simulations, and independent byte-verification before code ships.</p>
         </div>
       </div>
       <div class="card">
@@ -331,7 +388,7 @@
     </ul>
   </section>
 </main>
-<footer class="studio-bar"><a href="https://tandabill.world" rel="noopener">tandabill.world</a> &middot; <a href="/tandabill/trust/">TandaHBS Trust Score</a> &middot; <a href="/tandabill/faq/">Security FAQ</a> &middot; <a href="/tandabill/support/">Support</a> &middot; <a href="/tandabill/rewards/">Rewards</a> &middot; <a href="https://github.com/FluxNimbusAi" rel="noopener">GitHub</a></footer>
+<footer class="studio-bar"><a href="https://tandabill.world" rel="noopener">tandabill.world</a> &middot; <a href="/tandabill/">TandaBill Hub</a> &middot; <a href="/tandabill/trust/">TandaHBS Trust Score</a> &middot; <a href="/tandabill/faq/">Security FAQ</a> &middot; <a href="/tandabill/support/">Support</a> &middot; <a href="/tandabill/rewards/">Rewards</a> &middot; <a href="/tandabuild/">TandaSwarm Proofs</a> &middot; <a href="https://github.com/FluxNimbusAi" rel="noopener">GitHub</a></footer>
 <script>
 (function () {
   fetch("/api/live")
@@ -343,7 +400,7 @@
       if (!Number.isFinite(bills) || !Number.isFinite(settled) || !Number.isFinite(block)) { return; }
       document.getElementById("c-bills").textContent = String(bills);
       document.getElementById("c-settled").textContent = String(settled);
-      document.getElementById("c-block").textContent = String(block);
+      document.getElementById("c-block").textContent = block.toLocaleString("en-US");
     })
     .catch(function () { /* counters stay as the static "Live on World Chain" fallback */ });
 })();
@@ -383,7 +440,7 @@
     clsEl.textContent = clsLabel;
     verdictEl.textContent = (g.comfort_verdict || d.guidance || "") + (ir.synthesis_note ? " — " + ir.synthesis_note : "");
 
-    chainsEl.innerHTML = "";
+    chainsEl.replaceChildren();
     var nets = Array.isArray(d.multichain_scan && d.multichain_scan.networks) ? d.multichain_scan.networks : [];
     nets.forEach(function (n) {
       var pill = document.createElement("span");
@@ -455,7 +512,7 @@
     .then(function(r){if(!r.ok)throw 0;return r.json();})
     .then(function(j){
       if(!j||!j.items||!j.items.length)return;
-      ul.innerHTML='';
+      ul.replaceChildren();
       j.items.forEach(function(it){
         var li=document.createElement('li');
         var tag=document.createElement('span');tag.className='tag';tag.textContent='merged';

@@ -1,0 +1,309 @@
+#!/usr/bin/env node
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const FLUX_ROOT = path.resolve(__dirname, "..");
+
+function readIfExists(absPath) {
+  return existsSync(absPath) ? readFileSync(absPath, "utf8").replace(/\r\n/g, "\n") : null;
+}
+
+function hasHiddenImportantCss(cssOrHtml) {
+  return /\[hidden\]\s*\{\s*display\s*:\s*none\s*!important\s*;?\s*\}/i.test(cssOrHtml);
+}
+
+function stripBaseLayer(css) {
+  const layerAt = css.indexOf("@layer base");
+  if (layerAt === -1) return css;
+  const openAt = css.indexOf("{", layerAt);
+  let depth = 0;
+  for (let i = openAt; i < css.length; i++) {
+    if (css[i] === "{") depth++;
+    else if (css[i] === "}") {
+      depth--;
+      if (depth === 0) return css.slice(i + 1);
+    }
+  }
+  return css;
+}
+
+export function auditBundle({ fluxFiles, tandabillWebsiteFiles = null, tandaMiniappFiles = null }) {
+  const failures = [];
+  const check = (cond, msg) => {
+    if (!cond) failures.push(msg);
+  };
+
+  // --- 1. FluxNimbusAi Studio & TandaBill Hub (fluxnimbusai-web) ---
+  check(fluxFiles["favicon.svg"] && fluxFiles["favicon.svg"].length > 0, "fluxnimbusai-web: missing favicon.svg");
+  check(Boolean(fluxFiles["favicon.ico:exists"]), "fluxnimbusai-web: missing favicon.ico");
+
+  const llms = fluxFiles["llms.txt"] || "";
+  for (const needle of [
+    "tandabill.world",
+    "fluxnimbusai.com",
+    "fluxnimbusai.com/tandabill",
+    "app.tandabill.world",
+    "/tandabill/trust",
+    "/tandabill/rewards",
+    "/tandabill/faq",
+    "/tandabill/support",
+    "/tandabuild",
+  ]) {
+    check(llms.includes(needle), `llms.txt: missing curated endpoint ${needle}`);
+  }
+  const mdLinks = llms.match(/\[[^\]]+\]\(https?:\/\/[^)]+\)/g) || [];
+  check(mdLinks.length >= 10, `llms.txt: expected >= 10 Markdown URL links, got ${mdLinks.length}`);
+
+  const studioHtml = fluxFiles["index.html"] || "";
+  check(studioHtml.includes("favicon.svg"), "fluxnimbusai-web/index.html: missing favicon.svg link");
+  check(studioHtml.includes('class="skip-link"'), "fluxnimbusai-web/index.html: missing .skip-link");
+  check(/:focus-visible/.test(studioHtml), "fluxnimbusai-web/index.html: missing :focus-visible outline rule");
+  check(hasHiddenImportantCss(studioHtml), "fluxnimbusai-web/index.html: missing [hidden]{display:none!important}");
+  check(studioHtml.includes('aria-current="page"'), "fluxnimbusai-web/index.html: missing aria-current=\"page\"");
+  check(/\.counter\s*\{[^}]*min-width:\s*0/i.test(studioHtml), "fluxnimbusai-web/index.html: .counter missing min-width: 0");
+  check(/\.counter\s+b\s*\{[^}]*white-space:\s*nowrap/i.test(studioHtml), "fluxnimbusai-web/index.html: .counter b missing white-space: nowrap");
+  check(studioHtml.includes(".replaceChildren("), "fluxnimbusai-web/index.html: must use .replaceChildren() for telemetry DOM clear");
+  check(!/\.innerHTML\s*=\s*['"]['"]/.test(studioHtml), "fluxnimbusai-web/index.html: banned .innerHTML='' clear found");
+  check(/\.btn-explore\s*\{[^}]*color:\s*#090B10/i.test(studioHtml), "fluxnimbusai-web/index.html: .btn-explore must enforce #090B10 dark ink");
+  check(studioHtml.includes("Harley"), "fluxnimbusai-web/index.html: missing 6th agent Harley card");
+  check(studioHtml.includes('data-testid="studio-surface-map"'), "fluxnimbusai-web/index.html: missing studio-surface-map contained surfaces");
+  check(studioHtml.includes("app.tandabill.world") && studioHtml.includes("/tandabill/") && studioHtml.includes("tandabill.world"), "fluxnimbusai-web/index.html: missing cross-door links");
+
+  const hubHtml = fluxFiles["tandabill/index.html"] || "";
+  check(hubHtml.includes("favicon.svg"), "fluxnimbusai-web/tandabill/index.html: missing favicon.svg");
+  check(hasHiddenImportantCss(hubHtml), "fluxnimbusai-web/tandabill/index.html: missing [hidden]{display:none!important}");
+  check(hubHtml.includes('class="skip-link"'), "fluxnimbusai-web/tandabill/index.html: missing .skip-link");
+  check(hubHtml.includes('aria-label="Breadcrumbs"'), "fluxnimbusai-web/tandabill/index.html: missing semantic Breadcrumbs nav");
+  check(hubHtml.includes('aria-current="page"'), "fluxnimbusai-web/tandabill/index.html: missing aria-current=\"page\"");
+  check(hubHtml.includes("data-lang-link"), "fluxnimbusai-web/tandabill/index.html: missing data-lang-link ?lang= propagation");
+  for (const loc of ["es:", "pt:", "id:"]) {
+    check(hubHtml.includes(loc), `fluxnimbusai-web/tandabill/index.html: missing 4-locale I18N key ${loc}`);
+  }
+  for (const link of ["tandabill.world", "/v3-flagship/", "app.tandabill.world", "trust", "rewards", "faq", "support", "/tandabuild"]) {
+    check(hubHtml.includes(link), `fluxnimbusai-web/tandabill/index.html: missing door/subpage link ${link}`);
+  }
+
+  for (const sub of ["tandabill/trust/index.html", "tandabill/rewards/index.html", "tandabill/faq/index.html", "tandabill/support/index.html"]) {
+    const html = fluxFiles[sub] || "";
+    check(html.includes("favicon.svg"), `${sub}: missing favicon.svg`);
+    check(hasHiddenImportantCss(html), `${sub}: missing [hidden]{display:none!important}`);
+    check(html.includes('class="skip-link"'), `${sub}: missing .skip-link`);
+    check(html.includes('aria-label="Breadcrumbs"'), `${sub}: missing semantic Breadcrumbs nav`);
+    check(html.includes('aria-current="page"'), `${sub}: missing aria-current="page"`);
+    check(/href="(?:\/tandabill\/|\.\.\/)/.test(html), `${sub}: missing return link to TandaBill Hub`);
+  }
+  check((fluxFiles["tandabill/faq/index.html"] || "").includes("TandaBill Hub"), "tandabill/faq/index.html: missing standardized TandaBill Hub back label");
+
+  const buildHtml = fluxFiles["tandabuild/index.html"] || "";
+  const buildCss = fluxFiles["tandabuild/styles.css"] || "";
+  check(buildHtml.includes("favicon.svg"), "tandabuild/index.html: missing favicon.svg");
+  check(buildHtml.includes('class="skip-link"'), "tandabuild/index.html: missing .skip-link");
+  check(buildHtml.includes('aria-label="Breadcrumbs"'), "tandabuild/index.html: missing Breadcrumbs nav");
+  check(buildHtml.includes('aria-current="page"'), "tandabuild/index.html: missing aria-current=\"page\"");
+  check(hasHiddenImportantCss(buildCss), "tandabuild/styles.css: missing [hidden]{display:none!important}");
+
+  // --- 2. Apex Consumer Site (tandabill-website) ---
+  if (tandabillWebsiteFiles) {
+    const twIndex = tandabillWebsiteFiles["index.html"] || "";
+    const byteLen = Buffer.byteLength(twIndex, "utf8");
+    check(byteLen < 61440, `tandabill-website/index.html: size ${byteLen} exceeds 61440 budget`);
+    check(!/<script[^>]+src=/i.test(twIndex), "tandabill-website/index.html: external script banned");
+    check(!/<iframe/i.test(twIndex), "tandabill-website/index.html: iframe banned");
+    check(hasHiddenImportantCss(twIndex), "tandabill-website/index.html: missing [hidden]{display:none!important}");
+    check(/\.hc1\s*\{[^}]*color:\s*#090B10/i.test(twIndex), "tandabill-website/index.html: .hc1 must use #090B10 dark ink");
+    check(twIndex.includes('aria-controls="site-menu"'), "tandabill-website/index.html: nav button missing aria-controls=\"site-menu\"");
+    check(twIndex.includes('popovertargetaction="toggle"'), "tandabill-website/index.html: nav button missing popovertargetaction=\"toggle\"");
+    check(/:is\(:popover-open,\s*\\\.\:popover-open\)|:is\(:popover-open,\s*\.\:popover-open\)|:is\(:popover-open/.test(twIndex), "tandabill-website/index.html: missing :is(:popover-open,...) resilience CSS");
+    check(twIndex.includes('data-testid="ecosystem-doors"'), "tandabill-website/index.html: missing ecosystem-doors directory");
+    check(twIndex.includes("/v3-flagship/") && twIndex.includes("fluxnimbusai.com/tandabill") && twIndex.includes("app.tandabill.world"), "tandabill-website/index.html: missing cross-door links");
+
+    const phTabsMatches = [...twIndex.matchAll(/<div class="ph-tabs">([\s\S]*?)<\/div>/g)];
+    check(phTabsMatches.length === 3, `tandabill-website/index.html: expected 3 .ph-tabs mockups, got ${phTabsMatches.length}`);
+    for (const [idx, m] of phTabsMatches.entries()) {
+      for (const tabLabel of ["Home", "Bills", "New", "Explorer", "Profile"]) {
+        check(m[1].includes(tabLabel), `tandabill-website/index.html: .ph-tabs[${idx}] missing ${tabLabel}`);
+      }
+    }
+
+    const v3Html = tandabillWebsiteFiles["v3-flagship/index.html"] || "";
+    const v3Css = tandabillWebsiteFiles["v3-flagship/styles.css"] || "";
+    check(v3Html.includes('class="skip-link"'), "tandabill-website/v3-flagship/index.html: missing .skip-link");
+    check(v3Html.includes('aria-label="Breadcrumbs"'), "tandabill-website/v3-flagship/index.html: missing Breadcrumbs nav");
+    check(v3Html.includes('aria-current="page"'), "tandabill-website/v3-flagship/index.html: missing aria-current=\"page\"");
+    check(v3Html.includes('href="/"') && v3Html.includes("fluxnimbusai.com"), "tandabill-website/v3-flagship/index.html: missing return links");
+    check(hasHiddenImportantCss(v3Css), "tandabill-website/v3-flagship/styles.css: missing [hidden]{display:none!important}");
+  }
+
+  // --- 3. Product Mini App (tanda-miniapp) ---
+  if (tandaMiniappFiles) {
+    const gcss = tandaMiniappFiles["src/app/globals.css"] || "";
+    check(/--background:\s*#090B10;/i.test(gcss), "tanda-miniapp/globals.css: missing --background: #090B10");
+    const unlayeredCss = stripBaseLayer(gcss);
+    check(/button\[data-cta\]\s*\{[\s\S]*?var\(--color-rose-500\)/m.test(unlayeredCss), "tanda-miniapp/globals.css: missing unlayered button[data-cta]");
+    check(/a\[data-cta\]\s*\{[\s\S]*?color:\s*var\(--background\)/m.test(unlayeredCss), "tanda-miniapp/globals.css: missing unlayered a[data-cta] with var(--background)");
+    check(/a\[data-btn-tone="sky"\]\s*\{[\s\S]*?color:\s*var\(--background\)/m.test(unlayeredCss), "tanda-miniapp/globals.css: missing unlayered a[data-btn-tone=\"sky\"]");
+
+    for (const ctaFile of [
+      "src/components/Home/Hero.tsx",
+      "src/components/Home/HowItWorks.tsx",
+      "src/components/BillsDashboard/index.tsx",
+    ]) {
+      const code = tandaMiniappFiles[ctaFile] || "";
+      check(code.includes("data-cta"), `${ctaFile}: missing data-cta`);
+      check(code.includes("text-background"), `${ctaFile}: missing text-background ink token`);
+      check(!/text-white/.test(code), `${ctaFile}: residual text-white found on dark-ink CTA file`);
+    }
+    check((tandaMiniappFiles["src/components/Home/HowItWorks.tsx"] || "").includes("https://fluxnimbusai.com/tandabill/"), "HowItWorks.tsx: missing TandaBill Hub link");
+    check((tandaMiniappFiles["src/components/OpenInWorldApp/index.tsx"] || "").includes("data-cta"), "OpenInWorldApp/index.tsx: missing data-cta");
+    check((tandaMiniappFiles["src/components/AdventureJourney/index.tsx"] || "").includes('data-btn-tone="sky"'), "AdventureJourney/index.tsx: missing data-btn-tone=\"sky\"");
+
+    const showcase = tandaMiniappFiles["src/components/WalletTrustShowcase/index.tsx"] || "";
+    check(showcase.includes("compactOnHome"), "WalletTrustShowcase/index.tsx: missing compactOnHome prop");
+    check(showcase.includes('data-testid="showcase-deep-breakdown"'), "WalletTrustShowcase/index.tsx: missing collapsible showcase-deep-breakdown details");
+
+    const homeTsx = tandaMiniappFiles["src/app/page.tsx"] || "";
+    check(homeTsx.includes('data-testid="home-guided-doors"'), "tanda-miniapp/src/app/page.tsx: missing home-guided-doors nav");
+    const cue1 = homeTsx.indexOf('data-testid="home-adventure-cue"');
+    const cue2 = homeTsx.indexOf('data-testid="home-trust-cue"');
+    const cue3 = homeTsx.indexOf('data-testid="home-scroll-cue"');
+    check(cue1 > -1 && cue2 > cue1 && cue3 > cue2, "tanda-miniapp/src/app/page.tsx: guided cues must appear in 1 -> 2 -> 3 order");
+    const sec1 = homeTsx.indexOf("<AdventureJourney");
+    const sec2 = homeTsx.indexOf("<WalletTrustShowcase");
+    const sec3 = homeTsx.indexOf("<HowItWorks />");
+    check(sec1 > -1 && sec2 > sec1 && sec3 > sec2, "tanda-miniapp/src/app/page.tsx: mounted sections must follow 1 (AdventureJourney) -> 2 (WalletTrustShowcase) -> 3 (HowItWorks) order");
+    check(/<WalletTrustShowcase[\s\S]*compactOnHome/.test(homeTsx), "tanda-miniapp/src/app/page.tsx: WalletTrustShowcase must pass compactOnHome");
+
+    const expPage = tandaMiniappFiles["src/app/(protected)/explorer/page.tsx"] || "";
+    check(expPage.includes("<Page>") && expPage.includes("<TopBar") && expPage.includes('data-testid="navbar-brand-mark"') && expPage.includes('data-testid="tab-explorer"'), "explorer/page.tsx: must live inside contained Page/TopBar shell");
+    const brandSeg = expPage.slice(Math.max(0, expPage.indexOf("navbar-brand-mark") - 220), expPage.indexOf("navbar-brand-mark") + 40);
+    check(!brandSeg.includes("rounded-full"), "explorer/page.tsx: navbar-brand-mark must not use rounded-full");
+
+    const navTsx = tandaMiniappFiles["src/components/Navigation/index.tsx"] || "";
+    check(navTsx.includes('pathname.startsWith("/explorer")'), "Navigation/index.tsx: tabFor must highlight explorer on /explorer");
+
+    const tryPage = tandaMiniappFiles["src/app/(protected)/try/page.tsx"] || "";
+    check(tryPage.includes('data-testid="try-breadcrumbs"') && tryPage.includes('data-testid="try-back-home"'), "try/page.tsx: missing breadcrumb return nav");
+
+    for (const legal of ["src/app/privacy/page.tsx", "src/app/terms/page.tsx"]) {
+      const l = tandaMiniappFiles[legal] || "";
+      check(l.includes('data-testid="legal-nav"') && l.includes('aria-current="page"') && l.includes('data-testid="legal-back-home"'), `${legal}: missing contained legal-nav`);
+    }
+  }
+
+  return failures;
+}
+
+function loadWorkspaceFixtures() {
+  const fluxFiles = {
+    "favicon.svg": readIfExists(path.join(FLUX_ROOT, "favicon.svg")),
+    "favicon.ico:exists": existsSync(path.join(FLUX_ROOT, "favicon.ico")),
+    "llms.txt": readIfExists(path.join(FLUX_ROOT, "llms.txt")),
+    "index.html": readIfExists(path.join(FLUX_ROOT, "index.html")),
+    "tandabill/index.html": readIfExists(path.join(FLUX_ROOT, "tandabill/index.html")),
+    "tandabill/trust/index.html": readIfExists(path.join(FLUX_ROOT, "tandabill/trust/index.html")),
+    "tandabill/rewards/index.html": readIfExists(path.join(FLUX_ROOT, "tandabill/rewards/index.html")),
+    "tandabill/faq/index.html": readIfExists(path.join(FLUX_ROOT, "tandabill/faq/index.html")),
+    "tandabill/support/index.html": readIfExists(path.join(FLUX_ROOT, "tandabill/support/index.html")),
+    "tandabuild/index.html": readIfExists(path.join(FLUX_ROOT, "tandabuild/index.html")),
+    "tandabuild/styles.css": readIfExists(path.join(FLUX_ROOT, "tandabuild/styles.css")),
+  };
+
+  const twRoot = path.resolve(FLUX_ROOT, "../tandabill-website");
+  const tandabillWebsiteFiles = existsSync(path.join(twRoot, "index.html"))
+    ? {
+        "index.html": readIfExists(path.join(twRoot, "index.html")),
+        "v3-flagship/index.html": readIfExists(path.join(twRoot, "v3-flagship/index.html")),
+        "v3-flagship/styles.css": readIfExists(path.join(twRoot, "v3-flagship/styles.css")),
+      }
+    : null;
+
+  const tmRoot = path.resolve(FLUX_ROOT, "../tanda-miniapp");
+  const tandaMiniappFiles = existsSync(path.join(tmRoot, "src/app/page.tsx"))
+    ? {
+        "src/app/globals.css": readIfExists(path.join(tmRoot, "src/app/globals.css")),
+        "src/app/page.tsx": readIfExists(path.join(tmRoot, "src/app/page.tsx")),
+        "src/app/(protected)/explorer/page.tsx": readIfExists(path.join(tmRoot, "src/app/(protected)/explorer/page.tsx")),
+        "src/app/(protected)/try/page.tsx": readIfExists(path.join(tmRoot, "src/app/(protected)/try/page.tsx")),
+        "src/app/privacy/page.tsx": readIfExists(path.join(tmRoot, "src/app/privacy/page.tsx")),
+        "src/app/terms/page.tsx": readIfExists(path.join(tmRoot, "src/app/terms/page.tsx")),
+        "src/components/Navigation/index.tsx": readIfExists(path.join(tmRoot, "src/components/Navigation/index.tsx")),
+        "src/components/Home/Hero.tsx": readIfExists(path.join(tmRoot, "src/components/Home/Hero.tsx")),
+        "src/components/Home/HowItWorks.tsx": readIfExists(path.join(tmRoot, "src/components/Home/HowItWorks.tsx")),
+        "src/components/BillsDashboard/index.tsx": readIfExists(path.join(tmRoot, "src/components/BillsDashboard/index.tsx")),
+        "src/components/OpenInWorldApp/index.tsx": readIfExists(path.join(tmRoot, "src/components/OpenInWorldApp/index.tsx")),
+        "src/components/AdventureJourney/index.tsx": readIfExists(path.join(tmRoot, "src/components/AdventureJourney/index.tsx")),
+        "src/components/WalletTrustShowcase/index.tsx": readIfExists(path.join(tmRoot, "src/components/WalletTrustShowcase/index.tsx")),
+      }
+    : null;
+
+  return { fluxFiles, tandabillWebsiteFiles, tandaMiniappFiles };
+}
+
+function runSelfTest(baseFixtures) {
+  const clone = () => structuredClone(baseFixtures);
+
+  // 1. Valid bundle must pass cleanly.
+  assert.deepEqual(auditBundle(clone()), []);
+
+  // 2. Mutation: break [hidden] CSS defense on rewards page.
+  {
+    const f = clone();
+    f.fluxFiles["tandabill/rewards/index.html"] = f.fluxFiles["tandabill/rewards/index.html"].replace(/\[hidden\]\s*\{[^}]*\}/gi, "");
+    assert.ok(auditBundle(f).some((m) => m.includes("rewards/index.html: missing [hidden]")));
+  }
+
+  // 3. Mutation: break .counter b nowrap in studio home.
+  {
+    const f = clone();
+    f.fluxFiles["index.html"] = f.fluxFiles["index.html"].replace(/white-space:\s*nowrap/g, "white-space:normal");
+    assert.ok(auditBundle(f).some((m) => m.includes(".counter b missing white-space: nowrap")));
+  }
+
+  if (baseFixtures.tandabillWebsiteFiles) {
+    const f = clone();
+    f.tandabillWebsiteFiles["index.html"] = f.tandabillWebsiteFiles["index.html"].replace("<span>Profile</span>", "");
+    assert.ok(auditBundle(f).some((m) => m.includes(".ph-tabs[0] missing Profile")));
+  }
+
+  if (baseFixtures.tandaMiniappFiles) {
+    // Mutation A: remove unlayered a[data-cta].
+    {
+      const f = clone();
+      f.tandaMiniappFiles["src/app/globals.css"] = f.tandaMiniappFiles["src/app/globals.css"].replace(/a\[data-cta\]\s*\{[^}]*\}/g, "");
+      assert.ok(auditBundle(f).some((m) => m.includes("missing unlayered a[data-cta]")));
+    }
+    // Mutation B: reorder Home sections out of 1->2->3 sync.
+    {
+      const f = clone();
+      f.tandaMiniappFiles["src/app/page.tsx"] = f.tandaMiniappFiles["src/app/page.tsx"].replace("<WalletTrustShowcase", "<HowItWorks />\n        <WalletTrustShowcase");
+      assert.ok(auditBundle(f).some((m) => m.includes("mounted sections must follow 1")));
+    }
+    // Mutation C: strip /try breadcrumb nav.
+    {
+      const f = clone();
+      f.tandaMiniappFiles["src/app/(protected)/try/page.tsx"] = f.tandaMiniappFiles["src/app/(protected)/try/page.tsx"].replace('data-testid="try-breadcrumbs"', "");
+      assert.ok(auditBundle(f).some((m) => m.includes("try/page.tsx: missing breadcrumb")));
+    }
+  }
+
+  console.log("VPG HOMEPAGE AUDIT SELF-TEST GREEN (all negative mutations caught)");
+}
+
+const fixtures = loadWorkspaceFixtures();
+if (process.argv.includes("--self-test")) {
+  runSelfTest(fixtures);
+}
+
+const issues = auditBundle(fixtures);
+if (issues.length > 0) {
+  console.error("VPG HOMEPAGE AUDIT FAILED:");
+  for (const issue of issues) console.error(" - " + issue);
+  process.exit(1);
+}
+
+console.log(
+  `VPG HOMEPAGE AUDIT GREEN (fluxnimbusai-web: ON, tandabill-website: ${fixtures.tandabillWebsiteFiles ? "ON" : "SKIPPED"}, tanda-miniapp: ${fixtures.tandaMiniappFiles ? "ON" : "SKIPPED"})`,
+);

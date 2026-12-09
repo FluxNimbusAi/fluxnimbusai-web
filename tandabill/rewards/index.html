@@ -15,6 +15,8 @@
 <meta property="og:image:alt" content="TandaHBS Unbiased AI Swarm Wallet Trust Report &amp; Community River on World Chain (480)">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="is-agentic-site-type" content="app">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="alternate" type="text/markdown" href="/llms.txt" title="Agent &amp; LLM Reference">
 <link rel="service-desc" href="/openapi.json">
 <style>
@@ -39,7 +41,11 @@
     initial-value:0;
   }
   * { margin:0; padding:0; box-sizing:border-box; }
+  [hidden] { display:none !important; }
   html { scroll-behavior:smooth; color-scheme:dark; }
+  .skip-link { position:absolute; left:-9999px; top:0; background:var(--ink); color:var(--text); padding:8px 14px; z-index:20; border-radius:0 0 10px 0; }
+  .skip-link:focus { left:8px; }
+  :focus-visible { outline:2px solid var(--zumba); outline-offset:2px; }
   body {
     background:
       radial-gradient(1100px 580px at 82% -10%, rgba(0,174,239,.10), transparent 60%),
@@ -52,17 +58,25 @@
     overflow-x:hidden;
   }
   main { width:100%; max-width:820px; margin:0 auto; padding:36px 18px 64px; }
-  .top { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:20px; flex-wrap:wrap; }
-  .mark { display:flex; align-items:center; gap:10px; text-decoration:none; }
+  .top { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; flex-wrap:wrap; }
+  .mark { display:flex; align-items:center; gap:10px; text-decoration:none; min-height:44px; }
   .mark svg { width:30px; height:30px; flex:none; }
   .mark span { font-weight:700; letter-spacing:.02em; color:var(--text); }
-  .top-links { display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
-  .back { color:var(--dim); text-decoration:none; font-size:14px; display:inline-flex; align-items:center; gap:6px; min-height:44px; }
+  .top-links { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+  .back { color:var(--dim); text-decoration:none; font-size:14px; display:inline-flex; align-items:center; gap:6px; min-height:44px; border-bottom:2px solid transparent; }
   .back svg { width:14px; height:14px; }
   .back:hover { color:var(--zumba); }
+  .back[aria-current="page"] { color:var(--zumba); font-weight:700; border-bottom-color:var(--zumba); }
+  .breadcrumb { margin-bottom:14px; }
+  .breadcrumb ol { list-style:none; display:flex; flex-wrap:wrap; align-items:center; gap:6px; font-size:13.5px; }
+  .breadcrumb li { display:inline-flex; align-items:center; gap:6px; }
+  .breadcrumb li + li::before { content:"›" / ""; color:var(--dim); }
+  .breadcrumb a { color:var(--dim); text-decoration:none; min-height:44px; display:inline-flex; align-items:center; }
+  .breadcrumb a:hover { color:var(--zumba); text-decoration:underline; }
+  .breadcrumb a[aria-current="page"] { color:var(--zumba); font-weight:700; text-decoration:underline; text-underline-offset:4px; }
   .lang-bar { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:20px; }
   .lang-btn {
-    min-height:38px; padding:6px 13px; border-radius:999px;
+    min-height:44px; padding:6px 13px; border-radius:999px;
     border:1px solid var(--line); background:var(--panel);
     color:var(--dim); font-size:13px; font-weight:600; cursor:pointer;
   }
@@ -494,7 +508,8 @@
 </style>
 </head>
 <body>
-<main>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<main id="main-content">
   <div class="top">
     <a class="mark" href="/">
       <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
@@ -504,11 +519,24 @@
       </svg>
       <span>FluxNimbusAi</span>
     </a>
-    <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;">
-      <a class="back" href="/tandabill/trust/" style="color:var(--mint);border-color:rgba(0,229,180,.3);">TandaHBS Trust Score</a>
+    <div class="top-links">
+      <a class="back" href="/">Studio Home</a>
       <a class="back" href="/tandabill/"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M9.5 3 L4.5 8 L9.5 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="nav_hub">TandaBill Hub</span></a>
+      <a class="back" href="/tandabill/trust/" style="color:var(--mint);">Trust Score</a>
+      <a class="back" href="/tandabill/rewards/" aria-current="page">Rewards</a>
+      <a class="back" href="/tandabill/faq/">Security FAQ</a>
+      <a class="back" href="/tandabill/support/">Support</a>
+      <a class="back" href="https://app.tandabill.world" rel="noopener">Launch App</a>
     </div>
   </div>
+
+  <nav class="breadcrumb" aria-label="Breadcrumbs">
+    <ol>
+      <li><a href="/">FluxNimbusAi</a></li>
+      <li><a href="/tandabill/">TandaBill Hub</a></li>
+      <li><a href="/tandabill/rewards/" aria-current="page">Trust Bands &amp; Community River</a></li>
+    </ol>
+  </nav>
 
   <div class="lang-bar" role="group" aria-label="Language" data-testid="lang-switcher">
     <button type="button" class="lang-btn" data-lang="en" aria-pressed="true">English</button>
@@ -989,7 +1017,7 @@
 
 <footer>
   <span>&#169; FluxNimbusAi &#183; TandaHBS &amp; TandaBill on World Chain (480)</span>
-  <span><a href="/tandabill">Hub</a> &#183; <a href="/tandabill/support">Support</a> &#183; <a href="/tandabill/faq">FAQ</a> &#183; <a href="https://t.me/TandaBill" rel="noopener">@TandaBill</a></span>
+  <span><a href="/">FluxNimbusAi Home</a> &#183; <a href="/tandabill/">TandaBill Hub</a> &#183; <a href="https://tandabill.world" rel="noopener">tandabill.world</a> &#183; <a href="/tandabill/trust/">Trust Score</a> &#183; <a href="/tandabill/faq/">Security FAQ</a> &#183; <a href="/tandabill/support/">Support</a> &#183; <a href="https://t.me/TandaBill" rel="noopener">@TandaBill</a></span>
 </footer>
 
 <script>

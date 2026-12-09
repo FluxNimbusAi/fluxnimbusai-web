@@ -13,24 +13,25 @@
   - Tokens: `USDC` & `WLD` (`$0.00` / `0 bps` live MVP protocol fee)
 
 ## Agent-First Interfaces (0 API Keys · $0 Paywall)
-- **Streamable HTTP MCP Server:** https://fluxnimbusai.com/mcp
-  - `tandahbs_check_wallet`: 6-chain TandaHBS Trust Score, behavioral classification (`new`, `normal_use`, `contribution_use`, `risky_caution`), Fair Escrow Comfort caps, 5-pillar report, SHA-256 proof
-  - `tandahbs_compare_wallets`: Side-by-side counterparty comparison
-  - `tandabill_prepare_escrow_split`: Fair single-escrow or comfort-capped tranche sizing
-  - `tandabill_code_is_code_facts`: Machine-verifiable governance and contract facts
-  - `tandabill_cyoa_quest_invite`: 3-level no-wallet CYOA walkthrough invite + `/api/ce-kaizen` feedback schema
-- **MCP Server Card:** https://fluxnimbusai.com/.well-known/mcp/server-card.json
-- **A2A Agent Card:** https://fluxnimbusai.com/.well-known/agent.json
-- **Agent Skill:** https://fluxnimbusai.com/skills/tandahbs-trust-bureau/SKILL.md
-- **OpenAPI 3.1 Spec:** https://fluxnimbusai.com/openapi.json
-- **REST Endpoint:** `GET https://fluxnimbusai.com/api/wallet-behavior?address=<@handle_or_0x>`
-- **Shareable 1200x630 Trust Badge:** `GET https://fluxnimbusai.com/api/trust-og?q=<@handle_or_0x>`
-- **Sovereign Gate-0 Contribution Airlock:** `GET` / `POST https://fluxnimbusai.com/api/contributions` (5/day, `immediate_hbs_points: 0`)
+- [Streamable HTTP MCP Server](https://fluxnimbusai.com/mcp): Zero-auth MCP tools (`tandahbs_check_wallet`, `tandahbs_compare_wallets`, `tandabill_prepare_escrow_split`, `tandabill_code_is_code_facts`, `tandabill_cyoa_quest_invite`)
+- [MCP Server Card](https://fluxnimbusai.com/.well-known/mcp/server-card.json): Machine-readable MCP discovery metadata
+- [A2A Agent Card](https://fluxnimbusai.com/.well-known/agent.json): Agent-to-Agent capability manifest
+- [Agent Skill](https://fluxnimbusai.com/skills/tandahbs-trust-bureau/SKILL.md): Portable TandaHBS Trust Bureau skill specification
+- [OpenAPI 3.1 Spec](https://fluxnimbusai.com/openapi.json): REST API schema for TandaHBS endpoints
+- [Wallet Behavior REST Endpoint](https://fluxnimbusai.com/api/wallet-behavior?address=0x2cF606F6cA5a5159816AC3C55eed64c672e54a1b): 6-chain behavioral scan (`?address=<@handle_or_0x>`)
+- [Shareable 1200x630 Trust Badge](https://fluxnimbusai.com/api/trust-og?q=0x2cF606F6cA5a5159816AC3C55eed64c672e54a1b): Dynamic OpenGraph trust card PNG (`?q=<@handle_or_0x>`)
+- [Sovereign Gate-0 Contribution Airlock](https://fluxnimbusai.com/api/contributions): `GET` / `POST` community Kaizen airlock (`5/day`, `immediate_hbs_points: 0`)
+- [Full Agent & API Spec](https://fluxnimbusai.com/llms-full.txt): Complete technical specification for autonomous agents
 
-## Human Pages
-- **Wallet Trust Bureau UI:** https://fluxnimbusai.com/tandabill/trust/
-- **3-Level CYOA Quest Walkthrough (Friendly Testers & Agents):** https://app.tandabill.world/try?invited=1
-- **TandaBill Escrow App:** https://app.tandabill.world/create
-- **Rewards & Community River Guide:** https://fluxnimbusai.com/tandabill/rewards/
-- **Technical FAQ:** https://fluxnimbusai.com/tandabill/faq/
-- **Full Agent & API Spec:** https://fluxnimbusai.com/llms-full.txt
+## Canonical Front Doors & Contained Subpages
+- [FluxNimbusAi Studio Home](https://fluxnimbusai.com/): Swarm front door, live World Chain counters, 6-chain cornerstone scanner, and full ecosystem index
+- [TandaBill Consumer Front Door](https://tandabill.world/): Zero-framework consumer home page, 30-second interactive demo, and verified contract proofs
+- [TandaBill Multilingual Product Hub](https://fluxnimbusai.com/tandabill/): 4-locale (`EN · ES · PT · ID`) TandaBill front door linking every product surface
+- [TandaBill Live App](https://app.tandabill.world/): World App Mini App & Web Escrow App (`/`, `/bills`, `/create`, `/proofs`, `/profile`)
+- [3-Level CYOA Quest Walkthrough](https://app.tandabill.world/try?invited=1): Zero-wallet interactive walkthrough for humans, guests, and AI agents
+- [Wallet Trust Bureau UI](https://fluxnimbusai.com/tandabill/trust/): 6-chain behavioral wallet scanner and Fair Escrow Comfort caps
+- [Rewards & Community River Guide](https://fluxnimbusai.com/tandabill/rewards/): TandaHBS trust bands, Positive-Sum simulator, and Gate-0 Contributions Portal
+- [V3 Trust & Cap Simulator](https://tandabill.world/v3-flagship/): Interactive 5-band cap calculator and red-team Sybil defense simulator
+- [Security & Technical FAQ](https://fluxnimbusai.com/tandabill/faq/): Non-custodial escrow architecture, Permit2 bounds, and verified Chain-480 contracts
+- [Support & 72h Self-Rescue Center](https://fluxnimbusai.com/tandabill/support/): Calm self-rescue instructions, dispute path, and Swarm intake
+- [TandaSwarm Live Proof Module](https://fluxnimbusai.com/tandabuild/): Read-only live TandaSwarm on-chain receipt module

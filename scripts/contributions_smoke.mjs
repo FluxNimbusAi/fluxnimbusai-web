@@ -307,4 +307,79 @@ resetContributionsForTests();
   }
 }
 
+// 7. Zero-dependency KV REST durable backing (cross-isolate dedupe + 5/day cap + graceful error fallback)
+{
+  const { evaluateContribution } = await import("../api/contributions.js");
+  resetContributionsForTests();
+  const kvStore = new Map();
+  const mockKvFetch = async (_url, init) => {
+    const cmd = JSON.parse(init.body);
+    const op = String(cmd[0] || "").toUpperCase();
+    const key = cmd[1];
+    if (op === "GET") {
+      return { ok: true, json: async () => ({ result: kvStore.has(key) ? kvStore.get(key) : null }) };
+    }
+    if (op === "SET") {
+      kvStore.set(key, cmd[2]);
+      return { ok: true, json: async () => ({ result: "OK" }) };
+    }
+    if (op === "INCR") {
+      const next = (Number(kvStore.get(key)) || 0) + 1;
+      kvStore.set(key, String(next));
+      return { ok: true, json: async () => ({ result: next }) };
+    }
+    return { ok: false, json: async () => ({ error: "unknown_op" }) };
+  };
+  const kvOpts = {
+    kvUrl: "https://synthetic-kv.upstash.io",
+    kvToken: "synthetic-unit-test-kv-token",
+    kvFetch: mockKvFetch,
+    callerKey: "ip:198.51.100.210",
+  };
+  const r1 = await evaluateContribution(
+    {
+      category: "code-security",
+      handle: "@auditor",
+      title: "Cross-isolate KV durability verification",
+      summary: "Verifies global KV dedupe and rate-limit survive cold isolate memory resets.",
+    },
+    kvOpts,
+  );
+  assert.equal(r1.ok, true);
+  assert.equal(r1.deduped, false);
+
+  // Wipe local isolate memory -> KV still dedupes across isolates!
+  resetContributionsForTests();
+  const r2 = await evaluateContribution(
+    {
+      category: "code-security",
+      handle: "@auditor",
+      title: "Cross-isolate KV durability verification",
+      summary: "Verifies global KV dedupe and rate-limit survive cold isolate memory resets.",
+    },
+    kvOpts,
+  );
+  assert.equal(r2.ok, true);
+  assert.equal(r2.deduped, true);
+  assert.equal(r2.receipt.receipt_id, r1.receipt.receipt_id);
+
+  // KV outage degrades gracefully to in-memory airlock without throwing 500
+  const rFallback = await evaluateContribution(
+    {
+      category: "ux-feedback",
+      title: "Graceful fallback when KV errors",
+      summary: "Ensures a transient KV network timeout falls back to in-memory Gate-0 enforcement.",
+    },
+    {
+      ...kvOpts,
+      callerKey: "ip:198.51.100.211",
+      kvFetch: async () => {
+        throw new Error("simulated_kv_timeout");
+      },
+    },
+  );
+  assert.equal(rFallback.ok, true);
+  assert.equal(rFallback.status, 200);
+}
+
 console.log("CONTRIBUTIONS & REWARDS FLAGSHIP SMOKE GREEN");

@@ -2,6 +2,34 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 73,
+   "title": "feat(mcp+crown): rebase #73 onto main + Crown $TANDA 50y deflation & AA parity",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/73",
+   "mergedAt": "2026-12-09T15:48:01Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 61,
+   "title": "feat(vpgu): add llms.txt, Agent Skill, A2A Card & Edge Markdown negotiation",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/61",
+   "mergedAt": "2026-12-09T14:00:21Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 351,
+   "title": "fix(vpgvd): 5-tab live Kaizen polish, webpack CSS cache bust & link contrast",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/351",
+   "mergedAt": "2026-12-09T14:00:15Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 384,
+   "title": "feat(vpgu): stage @TandaBill 6h welcome recruitment queue & outreach packet",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/384",
+   "mergedAt": "2026-12-09T14:00:09Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 81,
    "title": "feat(vpgu): add /tandabill/invite/ 4-locale QR invite kit & agent Markdown negotiation",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/81",
@@ -55,35 +83,7 @@
    "title": "feat(vpgvd): Night Ledger v2 tokens & Store-safe consumer clarity",
    "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/335",
    "mergedAt": "2026-12-09T13:00:01Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 383,
-   "title": "feat(river): add customer Merkle receipt CLI and CI vault/watermark watchdog",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/383",
-   "mergedAt": "2026-12-09T12:59:38Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 59,
-   "title": "feat(home): unify front-door navigation, 1-tap door filter, 5-tab parity & v3-flagship containment",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/59",
-   "mergedAt": "2026-12-09T12:59:34Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 79,
-   "title": "feat(welcome): full 4-locale I18N parity & mobile subnav scroll-fade (follow-up to #77)",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/79",
-   "mergedAt": "2026-12-09T12:59:30Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 74,
-   "title": "feat(home): 4-door concierge, interactive 6-friend Swarm spotlight, breadcrumbs & homepage audit",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/74",
-   "mergedAt": "2026-12-09T12:58:57Z"
   }
  ],
- "generatedAt": "2026-12-09T13:59:47.671561+00:00"
+ "generatedAt": "2026-12-09T15:48:12.530443+00:00"
 }

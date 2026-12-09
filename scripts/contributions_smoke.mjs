@@ -66,7 +66,8 @@ resetContributionsForTests();
   assert.equal(summary.immediate_hbs_points_on_submit, 0);
   assert.equal(summary.swarm_defense_team.length, 6);
   assert.equal(summary.airlock_rings.length, 5);
-  assert.equal(summary.shipped_kaizen_loops.length, 4);
+  assert.ok(summary.shipped_kaizen_loops.length >= 5);
+  assert.ok(summary.shipped_kaizen_loops.some((item) => item.id === "KZ-SHIPPED-05"));
 }
 
 // 2. Valid submission + identical SHA-256 dedupe

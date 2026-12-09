@@ -266,7 +266,23 @@ resetQuotaForTests();
     cyoaRes.response.result.structuredContent.quest_url,
     "https://app.tandabill.world/try?invited=1&persona=agent",
   );
+  assert.equal(
+    cyoaRes.response.result.structuredContent.symbiotic_digest_url,
+    "https://app.tandabill.world/api/ce-kaizen",
+  );
   assert.equal(cyoaRes.response.result.structuredContent.wallet_required, false);
+
+  const cyoaLocaleRes = await handleMcpRpc({
+    jsonrpc: "2.0",
+    id: 112,
+    method: "tools/call",
+    params: { name: "tandabill_cyoa_quest_invite", arguments: { persona: "everyday", lang: "es" } },
+  });
+  assert.equal(
+    cyoaLocaleRes.response.result.structuredContent.quest_url,
+    "https://app.tandabill.world/try?invited=1&persona=everyday&lang=es",
+  );
+  assert.equal(cyoaLocaleRes.response.result.structuredContent.lang, "es");
 
   const cyoaPrompt = await handleMcpRpc({
     jsonrpc: "2.0",

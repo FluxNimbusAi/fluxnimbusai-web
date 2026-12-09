@@ -68,6 +68,12 @@
       "name": "Share 3-Level CYOA Walkthrough & Feedback Schema",
       "description": "Return the no-wallet 60s walkthrough URL and zero-auth /api/ce-kaizen UX feedback contract for friendly human or agent testers.",
       "tags": ["onboarding", "testing", "kaizen", "sandbox", "no-wallet"]
+    },
+    {
+      "id": "tandahbs_plan_standing_and_river_utility",
+      "name": "Plan TandaHBS Standing & Crown $TANDA River Utility",
+      "description": "Map 33M fixed Crown $TANDA physics (98% River Vault / 2% 104-wk POL / 0% Founder, 175 bps/wk taper + 20% R7 burn, 365d Jubilee), 4-Spring utility, B2..B5 Ascent milestones (15/45/120/300 = 480 $TANDA), daily lookup allowance, checkout separation (0 $TANDA), and 0-gain anti-wash simulations.",
+      "tags": ["tanda-river", "crown-tanda", "utility", "ascent", "erc-4337", "anti-wash"]
     }
   ]
 }

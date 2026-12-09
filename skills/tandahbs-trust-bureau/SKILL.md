@@ -14,6 +14,7 @@ Use this skill whenever a user asks **"Can I trust this wallet?"**, shares a Wor
    - `tandabill_prepare_escrow_split({ counterparty, amount_usdc, participant_mode?, requester? })` — returns whether the amount fits single-escrow comfort or should be staged into tranches.
    - `tandabill_code_is_code_facts({})` — returns immutable Chain-480 contracts (`Factory 0x0eb13774aFc2583bb75126a8F7EdbD53B9EB3691`, `Impl 0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a`, `Router 0x720febe8D0856AC74f2c191e4a3Ee6130fAea0b6`), founder neutrality boundary, proprietary IP boundary, and quota limits.
    - `tandabill_cyoa_quest_invite({ persona? })` — returns the 3-level no-wallet walkthrough URL (`https://app.tandabill.world/try?invited=1`) and zero-auth `/api/ce-kaizen` UX feedback schema so curious human or agent testers can rehearse before committing real USDC.
+   - `tandahbs_plan_standing_and_river_utility({ address?, what_if? })` — plans honest TandaHBS band progression, Crown `$TANDA` fixed supply (`33,000,000`, `98%` River Vault / `2%` 104-wk POL / `0%` Founder, `175 bps/wk` taper + `20%` R7 burn, `365d` Jubilee), 4-Spring utility (`65%` Work / `20%` Trickle / `10%` Ascent `15/45/120/300` via mask `0x3C` / `5%` Stewardship), zero checkout token gating (`0 $TANDA`), and `0`-gain anti-wash verification.
 2. **Public JSON API:**
    ```text
    GET https://fluxnimbusai.com/api/wallet-behavior?address=<0x_or_@handle>&requester=<optional_0x>

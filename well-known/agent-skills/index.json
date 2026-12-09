@@ -6,8 +6,8 @@
       "description": "Evaluate any World @username or 0x wallet across 6 EVM chains using zero indexing APIs under the TandaHBS HBR Code of Ethics. Returns Trust Score (0-100), behavioral classification (new, normal_use, contribution_use, risky_caution), Fair Escrow Comfort caps, 5-pillar standing breakdown, SHA-256 evidence receipt, and non-custodial TandaBill escrow routing.",
       "type": "skill-md",
       "url": "https://fluxnimbusai.com/skills/tandahbs-trust-bureau/SKILL.md",
-      "digest": "sha256:eb1e2a8e9120a3adde788a8a513059e4ed3b4dd42b8d37d78da5a9e0016cb6e2",
-      "sha256": "eb1e2a8e9120a3adde788a8a513059e4ed3b4dd42b8d37d78da5a9e0016cb6e2"
+      "digest": "sha256:e4cd18b63657c6e86545b4065eca1df339ea7065146bfc6b2b2ff12bcfc4c53e",
+      "sha256": "e4cd18b63657c6e86545b4065eca1df339ea7065146bfc6b2b2ff12bcfc4c53e"
     }
   ]
 }

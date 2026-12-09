@@ -567,4 +567,47 @@ resetQuotaForTests();
   resetQuotaForTests();
 }
 
+// 6. River Utility & Crown $TANDA Standing Planner MCP tool + resource + prompt
+{
+  assert.equal(TOOLS.length, 6);
+  assert.equal(SERVER_CARD.tools.length, 6);
+  const planRes = await handleMcpRpc({
+    jsonrpc: "2.0",
+    id: 401,
+    method: "tools/call",
+    params: {
+      name: "tandahbs_plan_standing_and_river_utility",
+      arguments: { what_if: "wash_loop_10x" },
+    },
+  });
+  const planStruct = planRes.response.result.structuredContent;
+  assert.equal(planStruct.schema, "tanda-river-utility/v1");
+  assert.equal(planStruct.sacred_checkout_tanda_required, 0);
+  assert.equal(planStruct.total_possible_ascent_tanda, 480);
+  assert.equal(planStruct.crown_token_physics.fixed_genesis_supply_tanda, 33_000_000);
+  assert.equal(planStruct.crown_token_physics.mint_function_present, false);
+  assert.equal(planStruct.crown_token_physics.pol_reserve_pct, 2);
+  assert.equal(planStruct.crown_token_physics.r7_burn_sink_pct, 20);
+  assert.equal(planStruct.crown_token_physics.year_50_projection.cumulative_burned_tanda, 3_264_482.7);
+  assert.equal(planStruct.selected_what_if.wash_loop_net_gain, 0);
+
+  const riverRes = await handleMcpRpc({
+    jsonrpc: "2.0",
+    id: 402,
+    method: "resources/read",
+    params: { uri: "tandahbs://river/utility-and-springs.md" },
+  });
+  assert.equal(riverRes.response.result.contents[0].mimeType, "text/markdown");
+  assert.ok(riverRes.response.result.contents[0].text.includes("0x3C"));
+  assert.ok(riverRes.response.result.contents[0].text.includes("33,000,000"));
+
+  const riverPrompt = await handleMcpRpc({
+    jsonrpc: "2.0",
+    id: 403,
+    method: "prompts/get",
+    params: { name: "plan_my_hbs_and_river_progression", arguments: { what_if: "verify_world_id" } },
+  });
+  assert.ok(riverPrompt.response.result.messages[0].content.text.includes("tandahbs_plan_standing_and_river_utility"));
+}
+
 console.log("MCP & DISCOVERY SMOKE GREEN");

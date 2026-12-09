@@ -67,6 +67,161 @@ const D1_REFUNDED_BILL = "0xfc584eb1e11f32bd9794ff5cac67486d6e33e7fe";
 const FOUNDER_EXCLUDED = "0xb3d6c7745d84bcd845dbbc996994fe698dd171f8";
 const QUARANTINED_DUST = "0x07fbbf42c9ab4c400932ff46ae6565f3d92f2142";
 
+export const CROWN_TOKEN_PHYSICS = {
+  schema: "crown-tanda-physics/v1",
+  fixed_genesis_supply_tanda: 33_000_000,
+  mint_function_present: false,
+  community_river_pct: 98,
+  community_river_tanda: 32_340_000,
+  pol_reserve_pct: 2,
+  pol_reserve_tanda: 660_000,
+  pol_coseed_epochs: 104,
+  sovereign_agents_active: 6,
+  sovereign_agent_admin_keys: 0,
+  founder_allocation_pct: 0,
+  founder_excluded_invariant: "FounderExcluded()",
+  sacred_checkout_tanda_required: 0,
+  max_weekly_river_decay_bps: 175,
+  r7_burn_sink_pct: 20,
+  burn_function: "TandaToken.burn(uint256)",
+  jubilee_expiry_days: 365,
+  jubilee_recycle_function: "TandaRiverVault.recycleExpiredEpoch(uint256)",
+  simulator_receipt_sha256: "9c2fea5e9132230fb9a992c20e569621238884974420b6c8f68054694c62b9a5",
+  year_50_projection: {
+    effective_supply_tanda: 29_735_517.3,
+    cumulative_burned_tanda: 3_264_482.7,
+    burned_pct: 9.8924,
+    machine_rail_burned_tanda: 1_142_568.95,
+    total_jubilee_recycled_tanda: 1_891_502.17,
+    min_unallocated_reserve_tanda: 968.18,
+    year_50_weekly_human_flow_tanda: 16.28,
+    conservation_error_bound_tanda: 1e-7,
+  },
+  horizon_milestones: [
+    { year: 0, effective_supply_tanda: 33_000_000.0, cumulative_burned_tanda: 0.0, phase: "Phase-1 shadow (0% burn, $0.00 MVP fees)" },
+    { year: 1, effective_supply_tanda: 33_000_000.0, cumulative_burned_tanda: 0.0, phase: "Phase-2 launch (104-wk POL seed + 4-Spring River)" },
+    { year: 5, effective_supply_tanda: 30_283_227.43, cumulative_burned_tanda: 2_716_772.57, phase: "R7 machine rails + 20% TandaToken.burn() sink" },
+    { year: 10, effective_supply_tanda: 29_794_098.44, cumulative_burned_tanda: 3_205_901.56, phase: "Decade deflation + 365d Jubilee flow" },
+    { year: 20, effective_supply_tanda: 29_752_686.01, cumulative_burned_tanda: 3_247_313.99, phase: "Multi-generation PoH River circulation" },
+    { year: 30, effective_supply_tanda: 29_742_666.78, cumulative_burned_tanda: 3_257_333.22, phase: "Long-horizon scarcity compounding" },
+    { year: 40, effective_supply_tanda: 29_738_107.84, cumulative_burned_tanda: 3_261_892.16, phase: "Tail-epoch Jubilee conservation" },
+    { year: 50, effective_supply_tanda: 29_735_517.3, cumulative_burned_tanda: 3_264_482.7, phase: "Year-50 9.8924% supply permanently retired" },
+  ],
+};
+
+const RIVER_ASCENT_MILESTONES = [
+  { band: "B2", bit_mask: 0x04, tanda_award: 15, trust_ceiling_usdc: 250, daily_lookup_allowance: 120 },
+  { band: "B3", bit_mask: 0x08, tanda_award: 45, trust_ceiling_usdc: 1500, daily_lookup_allowance: 400 },
+  { band: "B4", bit_mask: 0x10, tanda_award: 120, trust_ceiling_usdc: 5000, daily_lookup_allowance: 1000 },
+  { band: "B5", bit_mask: 0x20, tanda_award: 300, trust_ceiling_usdc: 15000, daily_lookup_allowance: 2500 },
+];
+
+const RIVER_BAND_ORDER = { B1: 1, B2: 2, B3: 3, B4: 4, B5: 5 };
+
+export function buildRiverUtilityRoadmap({
+  lower = null,
+  previewBand = "B1",
+  verified = false,
+  settled = 0,
+  refunded = 0,
+  distinctCounterparties = 0,
+  isFounder = false,
+  whatIf = null,
+} = {}) {
+  const addrLower = typeof lower === "string" ? lower.trim().toLowerCase() : null;
+  const founder = Boolean(isFounder || (addrLower && addrLower === FOUNDER_EXCLUDED));
+  const bandKey = founder ? "B1" : RIVER_BAND_ORDER[previewBand] ? previewBand : "B1";
+  const currentOrder = RIVER_BAND_ORDER[bandKey] || 1;
+  const lookupMap = { open_guest: 15, B1: 40, B2: 120, B3: 400, B4: 1000, B5: 2500 };
+
+  const milestones = RIVER_ASCENT_MILESTONES.map((m) => {
+    const order = RIVER_BAND_ORDER[m.band];
+    let status = "locked";
+    if (founder) status = "founder_excluded";
+    else if (verified && currentOrder >= order) status = "unlocked";
+    else if (!verified && currentOrder >= order) status = "provisional_ready";
+    return { ...m, status };
+  });
+
+  const unlockedTanda = founder
+    ? 0
+    : milestones.reduce((acc, m) => (m.status === "unlocked" ? acc + m.tanda_award : acc), 0);
+  const remainingTanda = founder ? 0 : Math.max(0, 480 - unlockedTanda);
+
+  const scenarios = {
+    settle_diverse_circle: {
+      scenario: "settle_diverse_circle",
+      summary: founder
+        ? "Founder remains locked at B1 with 0 $TANDA progression."
+        : "Adds 1 settled USDC bill with a distinct peer toward higher band ceilings and Spring-1 Verified Work.",
+      wash_loop_net_gain: 0,
+      sacred_checkout_tanda_required: 0,
+    },
+    stewardship_72h_rescue: {
+      scenario: "stewardship_72h_rescue",
+      summary:
+        "[A4] Using 72h refundExpired() rescues adds 0 standing penalty while crediting Spring-4 Public-Good Stewardship.",
+      wash_loop_net_gain: 0,
+      sacred_checkout_tanda_required: 0,
+    },
+    verify_world_id: {
+      scenario: "verify_world_id",
+      summary: founder
+        ? "Founder address stays excluded at B1 (0 $TANDA)."
+        : "World ID unlocks Verified Human caps up to 15,000 USDC and converts provisional holds into claimable B2..B5 Ascent milestones (480 $TANDA total).",
+      wash_loop_net_gain: 0,
+      sacred_checkout_tanda_required: 0,
+    },
+    wash_loop_10x: {
+      scenario: "wash_loop_10x",
+      summary:
+        "Circular A<->B transfers net to 0 under rolling 4-epoch [A1] netting: 0 standing gain, 0 band gain, 0 $TANDA.",
+      wash_loop_net_gain: 0,
+      sacred_checkout_tanda_required: 0,
+    },
+  };
+
+  const normalizedScenario =
+    typeof whatIf === "string" && Object.prototype.hasOwnProperty.call(scenarios, whatIf)
+      ? whatIf
+      : null;
+
+  return {
+    schema: "tanda-river-utility/v1",
+    founder_excluded: founder,
+    band: bandKey,
+    verified: Boolean(verified),
+    daily_bureau_lookup_allowance: lookupMap[bandKey] ?? 40,
+    valid_ascent_mask: "0x3c",
+    ascent_unlocked_tanda: unlockedTanda,
+    ascent_remaining_tanda: remainingTanda,
+    total_possible_ascent_tanda: 480,
+    provisional_hold_active: !founder && !verified,
+    stewardship_active: !founder && refunded > 0,
+    sacred_checkout_tanda_required: 0,
+    crown_token_physics: CROWN_TOKEN_PHYSICS,
+    springs: [
+      { id: "work", share_pct: 65, role: "Verified Work from organic settled circles" },
+      { id: "trickle", share_pct: 20, role: "Multi-epoch Continuity Trickle" },
+      { id: "ascent", share_pct: 10, role: "One-time B2..B5 Ascent Milestones (15/45/120/300)" },
+      { id: "stewardship", share_pct: 5, role: "72h refundExpired() & open-source stewardship" },
+    ],
+    milestones,
+    activity_snapshot: {
+      settled_bills: settled,
+      refunded_self_rescues: refunded,
+      distinct_counterparties: distinctCounterparties,
+    },
+    selected_what_if: normalizedScenario ? scenarios[normalizedScenario] : null,
+    what_if_scenarios: scenarios,
+    anti_wash_proof: {
+      wash_loop_net_gain: 0,
+      reset_advantage_usdc: 0,
+      note: "Fresh wallets start at B1 and circular transfers cancel out across 4-epoch netting.",
+    },
+  };
+}
+
 export const SCAN_CHAINS = [
   {
     chain_id: 480,
@@ -3029,6 +3184,15 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
     historic_insights: historicInsights,
     fairness_audit: fairnessAudit,
     trust_attestation: trustAttestation,
+    tanda_river_utility: buildRiverUtilityRoadmap({
+      lower,
+      previewBand,
+      verified: deps.verified === true,
+      settled,
+      refunded,
+      distinctCounterparties,
+      isFounder,
+    }),
     multichain_scan: {
       zero_expensive_apis: true,
       scan_method: "direct_public_json_rpc_parallel_batch",

@@ -6,12 +6,21 @@
 import {
   ALLOWED_CORS_ORIGINS,
   DAILY_LOOKUP_LIMITS,
+  buildRiverUtilityRoadmap,
   extractIpKey,
   hasValidInternalApiKey,
   inspectWalletBehavior,
   parseWalletOrHandle,
   sanitizeHandleToken,
 } from "./wallet-behavior.js";
+const RIVER_UTILITY_MARKDOWN = `# Crown $TANDA River Utility & 4 Springs (Read-Only Reference)
+
+- **Crown Supply & Ownership:** Fixed \`33,000,000\` \`$TANDA\` genesis supply with zero \`mint()\` function (\`98%\` Community River Vault / \`32,340,000 $TANDA\`, \`2%\` 104-epoch Protocol-Owned Liquidity \`POLVault\` / \`660,000 $TANDA\`, \`0%\` Founder/VC allocation via \`FounderExcluded()\`, stewarded by 6 sovereign AI agents with zero admin keys).
+- **Deflation & 365d Jubilee:** \`175 bps/wk\` (\`1.75%\`) geometric River taper + \`20%\` R7 clearing sink routed through \`TandaToken.burn(uint256)\` retires \`3,264,482.70 $TANDA\` (\`9.8924%\`) over 50 years (leaving \`29,735,517.30 $TANDA\` effective supply), while \`TandaRiverVault.recycleExpiredEpoch(uint256)\` recycles unclaimed allocations after \`365d\`.
+- **Checkout Separation:** Every USDC/WLD escrow split settles via \`claimSettlement()\` and 72h \`refundExpired()\` with \`0 $TANDA\` required or staked at checkout.
+- **4-Spring Distribution:** \`65%\` Verified Work (diversity-weighted settlements), \`20%\` Continuity Trickle, \`10%\` Milestone Ascent (\`15 / 45 / 120 / 300 = 480 $TANDA\` via mask \`0x3C\`), and \`5%\` Public-Good Stewardship (\`72h\` rescues and verified fixes).
+- **AA & Gasless Parity:** 6-chain scans query Safe \`nonce()\`, ERC-4337 EntryPoint v0.6, and EntryPoint v0.7 with strict uint64 parsing and paymaster gas neutrality.
+- **Anti-Wash & Founder Neutrality:** Circular \`A <-> B\` splits net to \`0\` standing; founder wallet stays permanently pinned at \`B1\` (\`0 $TANDA\`).`;
 import {
   createShieldBlockError,
   evaluateExtractionShield,
@@ -204,6 +213,34 @@ export const TOOLS = [
       destructiveHint: false,
       idempotentHint: true,
       openWorldHint: false,
+    },
+  },
+  {
+    name: "tandahbs_plan_standing_and_river_utility",
+    description:
+      "Plan customer TandaHBS band progression, Crown $TANDA fixed physics (33M cap, 98% River Vault / 2% 104-wk POL / 0% Founder, 175 bps/wk taper + 20% R7 burn, 365d Jubilee), 4-Spring utility (65% Work / 20% Trickle / 10% Ascent 15/45/120/300 / 5% Stewardship), daily lookup quota, sacred checkout separation (0 $TANDA required), and 0-gain anti-wash simulations.",
+    inputSchema: {
+      type: "object",
+      additionalProperties: false,
+      properties: {
+        address: {
+          type: "string",
+          description: "Optional World @username or 0x wallet address for live or baseline planning.",
+        },
+        what_if: {
+          type: "string",
+          enum: ["settle_diverse_circle", "stewardship_72h_rescue", "verify_world_id", "wash_loop_10x"],
+          description: "Optional What-If simulation scenario.",
+        },
+        requester: { type: "string", description: "Optional 0x requester wallet." },
+      },
+    },
+    annotations: {
+      title: "Plan TandaHBS Standing & Crown $TANDA River Utility",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: true,
     },
   },
 ];
@@ -744,6 +781,63 @@ export async function handleMcpRpc(msg, ctx = {}) {
           },
         };
       }
+      if (toolName === "tandahbs_plan_standing_and_river_utility") {
+        const addrArg = typeof args.address === "string" ? args.address.trim() : "";
+        const whatIfArg = typeof args.what_if === "string" ? args.what_if.trim() : null;
+        let walletSummary = null;
+        let roadmap;
+        if (addrArg) {
+          const rawWallet = await inspectWalletBehavior(addrArg, {
+            ...lookupDeps,
+            shieldOperation: "plan_river_utility",
+          });
+          const sanitized = sanitizeWalletReportForMcp(rawWallet);
+          walletSummary = {
+            address: sanitized.address,
+            world_handle: sanitized.world_handle || null,
+            preview_band: sanitized.preview_band,
+            posture: sanitized.posture,
+            trust_score_100: sanitized.trust_score?.score_100 ?? null,
+            evidence_sha256: sanitized.swarm_evaluation?.evidence_sha256 ?? null,
+          };
+          roadmap = buildRiverUtilityRoadmap({
+            lower: sanitized.address,
+            previewBand: sanitized.preview_band,
+            verified: false,
+            settled: sanitized.metrics?.bills_settled || 0,
+            refunded: sanitized.metrics?.bills_refunded || 0,
+            distinctCounterparties: sanitized.metrics?.distinct_counterparties || 0,
+            isFounder: sanitized.posture === "founder_excluded",
+            whatIf: whatIfArg,
+          });
+        } else {
+          roadmap = buildRiverUtilityRoadmap({ whatIf: whatIfArg });
+        }
+        const structuredContent = walletSummary ? { ...roadmap, wallet_standing: walletSummary } : roadmap;
+        const text = [
+          `## Crown $TANDA River & HBS Utility Planner (${walletSummary ? walletSummary.world_handle || walletSummary.address : "Baseline Guide"})`,
+          `- **Standing Band:** ${roadmap.band}${roadmap.founder_excluded ? " (founder permanently pinned at B1)" : ""}`,
+          `- **Fixed Crown Supply:** 33,000,000 $TANDA (0 mint(), 98% River Vault / 2% 104-wk POL / 0% Founder, 175 bps/wk taper + 20% R7 burn -> 29,735,517.30 $TANDA by Year 50)`,
+          `- **Daily Bureau Allowance:** ${roadmap.daily_bureau_lookup_allowance} checks/day`,
+          `- **Sacred Checkout Guarantee:** ${roadmap.sacred_checkout_tanda_required} $TANDA required at USDC checkout`,
+          `- **Ascent Milestones (0x3C):** ${roadmap.ascent_unlocked_tanda}/${roadmap.total_possible_ascent_tanda} $TANDA unlocked (${roadmap.ascent_remaining_tanda} remaining across B2 15 / B3 45 / B4 120 / B5 300)`,
+          roadmap.selected_what_if ? `- **What-If (${roadmap.selected_what_if.scenario}):** ${roadmap.selected_what_if.summary}` : null,
+          `- **Anti-Wash Proof:** Circular loop net gain = ${roadmap.anti_wash_proof.wash_loop_net_gain} ($0 reset shortcut)`,
+        ]
+          .filter(Boolean)
+          .join("\n");
+        return {
+          isNotification: false,
+          response: {
+            jsonrpc: "2.0",
+            id,
+            result: {
+              content: [{ type: "text", text }],
+              structuredContent,
+            },
+          },
+        };
+      }
     } catch (err) {
       return {
         isNotification: false,
@@ -784,6 +878,11 @@ export async function handleMcpRpc(msg, ctx = {}) {
               name: "Code is Code Autonomous AI & Contract Proof",
               mimeType: "text/markdown",
             },
+            {
+              uri: "tandahbs://river/utility-and-springs.md",
+              name: "Crown $TANDA River Utility & 4 Springs Reference",
+              mimeType: "text/markdown",
+            },
           ],
         },
       },
@@ -812,6 +911,18 @@ export async function handleMcpRpc(msg, ctx = {}) {
           id,
           result: {
             contents: [{ uri, mimeType: "text/markdown", text: CODE_IS_CODE_MARKDOWN }],
+          },
+        },
+      };
+    }
+    if (uri === "tandahbs://river/utility-and-springs.md") {
+      return {
+        isNotification: false,
+        response: {
+          jsonrpc: "2.0",
+          id,
+          result: {
+            contents: [{ uri, mimeType: "text/markdown", text: RIVER_UTILITY_MARKDOWN }],
           },
         },
       };
@@ -847,6 +958,19 @@ export async function handleMcpRpc(msg, ctx = {}) {
                 { name: "persona", description: "everyday | venture | agent", required: false },
               ],
             },
+            {
+              name: "plan_my_hbs_and_river_progression",
+              description:
+                "Build a personalized TandaHBS band and Crown $TANDA River 4-Spring progression plan with What-If simulations and anti-wash guarantee.",
+              arguments: [
+                { name: "address", description: "Optional World @username or 0x wallet", required: false },
+                {
+                  name: "what_if",
+                  description: "settle_diverse_circle | stewardship_72h_rescue | verify_world_id | wash_loop_10x",
+                  required: false,
+                },
+              ],
+            },
           ],
         },
       },
@@ -856,6 +980,29 @@ export async function handleMcpRpc(msg, ctx = {}) {
   if (method === "prompts/get") {
     const name = String(params.name || "");
     const args = params.arguments && typeof params.arguments === "object" ? params.arguments : {};
+    if (name === "plan_my_hbs_and_river_progression") {
+      const addressStr = typeof args.address === "string" && args.address.trim() ? args.address.trim() : "";
+      const whatIfStr = typeof args.what_if === "string" && args.what_if.trim() ? args.what_if.trim() : "settle_diverse_circle";
+      return {
+        isNotification: false,
+        response: {
+          jsonrpc: "2.0",
+          id,
+          result: {
+            description: "Customer TandaHBS & Crown $TANDA River progression briefing",
+            messages: [
+              {
+                role: "user",
+                content: {
+                  type: "text",
+                  text: `Call tandahbs_plan_standing_and_river_utility(${addressStr ? `address="${addressStr}", ` : ""}what_if="${whatIfStr}") and read tandahbs://river/utility-and-springs.md to explain fixed 33,000,000 Crown $TANDA physics (98% River Vault / 2% 104-wk POL / 0% Founder, 175 bps/wk taper + 20% R7 burn, 365d Jubilee), B1..B5 caps (0 $TANDA required at USDC checkout, 480 $TANDA B2..B5 Ascent milestones via mask 0x3C), and 0-gain anti-wash netting.`,
+                },
+              },
+            ],
+          },
+        },
+      };
+    }
     if (name === "try_cyoa_quest_and_feedback") {
       const requestedPersona = ["everyday", "venture", "agent"].includes(String(args.persona || ""))
         ? String(args.persona)

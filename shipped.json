@@ -2,6 +2,13 @@
  "items": [
   {
    "repo": "tanda-miniapp",
+   "number": 345,
+   "title": "feat(try): add interactive TandaHBS Pathfinder lab, Contribution Passport, and /try OG card",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/345",
+   "mergedAt": "2026-12-09T04:01:24Z"
+  },
+  {
+   "repo": "tanda-miniapp",
    "number": 339,
    "title": "feat(try): 5-pillar VPG CYOA tutorial, split sandbox, peer trust preview & symbiotic Kaizen",
    "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/339",
@@ -76,14 +83,7 @@
    "title": "chore(bridge): refresh SWARM_TRUTH anchor post-Wave-25 merges",
    "url": "https://github.com/FluxNimbusAi/tanda/pull/378",
    "mergedAt": "2026-12-09T01:19:34Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 333,
-   "title": "fix(hbs): Contributions Portal CTA in HbsTrustCard next-steps (FB-20261209-UX-246F00)",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/333",
-   "mergedAt": "2026-12-09T01:17:45Z"
   }
  ],
- "generatedAt": "2026-12-09T03:57:22.996151+00:00"
+ "generatedAt": "2026-12-09T04:09:43.974173+00:00"
 }

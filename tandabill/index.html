@@ -27,40 +27,47 @@
   .skip-link { position:absolute; left:-9999px; top:0; background:var(--ink); color:var(--text); padding:8px 14px; z-index:20; border-radius:0 0 10px 0; }
   .skip-link:focus { left:8px; }
   :focus-visible { outline:2px solid var(--zumba); outline-offset:2px; }
-  body { background:radial-gradient(1200px 600px at 80% -10%, rgba(0,174,239,.08), transparent 60%), radial-gradient(900px 500px at -10% 30%, rgba(255,62,138,.05), transparent 55%), var(--ink); color:var(--text); font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; -webkit-font-smoothing:antialiased; }
-  main { width:100%; max-width:740px; margin:0 auto; padding:40px 20px 56px; }
-  .top { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
-  .mark { display:flex; align-items:center; gap:10px; text-decoration:none; min-height:44px; }
-  .mark svg { width:30px; height:30px; }
-  .mark span { font-weight:700; letter-spacing:.02em; color:var(--text); }
-  .top-links { display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
-  .back { color:var(--dim); text-decoration:none; font-size:14px; display:inline-flex; align-items:center; gap:6px; min-height:44px; }
+  body { background:radial-gradient(1200px 600px at 80% -10%, rgba(0,174,239,.08), transparent 60%), radial-gradient(900px 500px at -10% 30%, rgba(255,62,138,.05), transparent 55%), var(--ink); color:var(--text); font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; -webkit-font-smoothing:antialiased; overflow-wrap:break-word; }
+  main { width:100%; max-width:740px; margin:0 auto; padding:12px 16px 56px; }
+  .top { display:flex; align-items:center; justify-content:space-between; gap:8px 12px; flex-wrap:nowrap; margin-bottom:2px; }
+  .mark { display:inline-flex; align-items:center; gap:8px; text-decoration:none; min-height:44px; flex:none; }
+  .mark svg { width:26px; height:26px; }
+  .mark span { font-weight:700; letter-spacing:.02em; color:var(--text); font-size:15px; }
+  .top-links { display:flex; align-items:center; gap:6px; flex-shrink:0; }
+  .back { color:var(--dim); text-decoration:none; font-size:13px; display:inline-flex; align-items:center; gap:4px; min-height:44px; white-space:nowrap; padding:0 8px; }
   .back:hover { color:var(--zumba); }
-  .back svg, .go svg, .pill svg { width:15px; height:15px; flex:none; }
-  .breadcrumb { margin-bottom:16px; }
-  .breadcrumb ol { list-style:none; display:flex; flex-wrap:wrap; align-items:center; gap:6px; font-size:13.5px; }
+  .back--cta { color:var(--zumba); font-weight:700; border:1px solid var(--line); border-radius:999px; padding:0 12px; background:var(--panel); }
+  .back svg, .go svg, .pill svg, .pill2 svg { width:15px; height:15px; flex:none; }
+  .breadcrumb { margin-bottom:8px; }
+  .breadcrumb ol { list-style:none; display:flex; flex-wrap:wrap; align-items:center; gap:6px; font-size:13px; }
   .breadcrumb li { display:inline-flex; align-items:center; gap:6px; }
   .breadcrumb li + li::before { content:"›" / ""; color:var(--dim); }
   .breadcrumb a { color:var(--dim); text-decoration:none; min-height:44px; display:inline-flex; align-items:center; }
   .breadcrumb a:hover { color:var(--zumba); text-decoration:underline; }
   .breadcrumb a[aria-current="page"] { color:var(--zumba); font-weight:700; text-decoration:underline; text-underline-offset:4px; }
-  h1 { font-size:clamp(32px,8vw,42px); line-height:1.12; font-weight:800; margin-bottom:10px; }
-  .lede { color:var(--dim); font-size:17px; margin-bottom:22px; max-width:36em; }
-  .live { display:inline-flex; align-items:center; gap:10px; border:1px solid var(--line); border-radius:999px; background:var(--panel); padding:9px 18px; font-size:14.5px; color:var(--text); font-weight:600; margin-bottom:26px; }
-  .live::before { content:""; width:9px; height:9px; border-radius:50%; background:var(--zumba); box-shadow:0 0 0 0 rgba(0,174,239,.5); animation:pulse 2.2s infinite; }
+  h1 { font-size:clamp(30px,7.5vw,42px); line-height:1.12; font-weight:800; margin-bottom:8px; text-wrap:balance; }
+  .lede { color:var(--dim); font-size:16.5px; line-height:1.55; margin-bottom:14px; max-width:36em; text-wrap:pretty; }
+  .live { display:inline-flex; align-items:center; gap:9px; border:1px solid var(--line); border-radius:999px; background:var(--panel); padding:7px 14px; font-size:13.5px; color:var(--text); font-weight:600; margin-bottom:16px; }
+  .live::before { content:""; width:8px; height:8px; border-radius:50%; background:var(--zumba); box-shadow:0 0 0 0 rgba(0,174,239,.5); animation:pulse 2.2s infinite; }
   @keyframes pulse { 0% { box-shadow:0 0 0 0 rgba(0,174,239,.45); } 70% { box-shadow:0 0 0 8px rgba(0,174,239,0); } 100% { box-shadow:0 0 0 0 rgba(0,174,239,0); } }
-  .actions { display:flex; align-items:center; gap:18px; flex-wrap:wrap; margin-bottom:34px; }
-  .pill { display:inline-flex; align-items:center; justify-content:center; min-height:48px; padding:0 26px; border-radius:999px; background:var(--zumba); color:#04121a; font-weight:700; text-decoration:none; }
+  .actions { display:flex; align-items:center; gap:10px 12px; flex-wrap:wrap; margin-bottom:24px; }
+  .pill { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:46px; padding:0 20px; border-radius:999px; background:var(--zumba); color:#04121a; font-weight:700; text-decoration:none; }
   .pill:hover { filter:brightness(1.1); }
-  .link2 { color:var(--zumba); font-weight:600; font-size:15px; text-decoration:none; min-height:44px; display:inline-flex; align-items:center; }
+  .pill2 { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:46px; padding:0 16px; border-radius:999px; border:1px solid var(--line); background:var(--panel); color:var(--text); font-weight:600; font-size:14.5px; text-decoration:none; }
+  .pill2:hover { border-color:var(--zumba); color:var(--zumba); }
+  .link2 { color:var(--zumba); font-weight:600; font-size:14px; text-decoration:none; min-height:44px; display:inline-flex; align-items:center; }
   .link2:hover { text-decoration:underline; }
   .hub-group-title { font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--zumba); margin:0 0 10px; font-weight:700; }
-  .cards { display:grid; gap:16px; margin-bottom:28px; }
-  .card { border:1px solid var(--line); border-radius:16px; background:linear-gradient(160deg, rgba(0,174,239,.06), rgba(10,14,20,0)); padding:20px; text-decoration:none; color:var(--text); display:block; }
-  .card:hover { border-color:rgba(0,174,239,.55); background:linear-gradient(160deg, rgba(0,174,239,.1), rgba(10,14,20,0)); }
-  .card h2 { font-size:19px; line-height:1.3; margin-bottom:6px; }
-  .card p { color:var(--dim); font-size:15px; margin-bottom:12px; }
-  .card .go { color:var(--zumba); font-weight:700; font-size:15px; display:inline-flex; align-items:center; gap:6px; }
+  .cards { display:grid; gap:12px; margin-bottom:24px; }
+  .card { border:1px solid var(--line); border-radius:16px; background:linear-gradient(160deg, rgba(0,174,239,.06), rgba(10,14,20,0)); padding:16px 18px; text-decoration:none; color:var(--text); display:flex; flex-direction:column; transition:border-color .16s ease, transform .16s ease; }
+  .card:hover { border-color:rgba(0,174,239,.55); background:linear-gradient(160deg, rgba(0,174,239,.1), rgba(10,14,20,0)); transform:translateY(-1px); }
+  .card-meta { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
+  .card-icon { width:30px; height:30px; border-radius:9px; border:1px solid var(--line); background:rgba(0,174,239,.1); color:var(--zumba); display:inline-flex; align-items:center; justify-content:center; flex:none; }
+  .card-icon svg { width:16px; height:16px; }
+  .card-host { font:600 11px/1.2 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; color:var(--dim); border:1px solid rgba(139,152,165,.22); border-radius:999px; padding:3px 8px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; max-width:210px; }
+  .card h2 { font-size:18px; line-height:1.28; margin-bottom:6px; text-wrap:balance; }
+  .card p { color:var(--dim); font-size:14.5px; margin-bottom:10px; flex:1; text-wrap:pretty; }
+  .card .go { color:var(--zumba); font-weight:700; font-size:14.5px; display:inline-flex; align-items:center; gap:6px; margin-top:auto; }
   h2.sec { font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--pink); margin-bottom:12px; }
   ul.trust { list-style:none; display:grid; gap:10px; margin-bottom:26px; }
   ul.trust li { border:1px solid var(--line); border-radius:16px; background:var(--panel); padding:14px 16px; color:#c7d2dc; font-size:15.5px; }
@@ -69,11 +76,17 @@
   footer { max-width:740px; margin:0 auto; padding:24px 20px 48px; border-top:1px solid rgba(139,152,165,.15); text-align:center; font-size:14px; color:var(--dim); display:flex; flex-wrap:wrap; justify-content:center; gap:8px 14px; }
   footer a { color:var(--zumba); text-decoration:none; font-weight:600; letter-spacing:.02em; min-height:44px; display:inline-flex; align-items:center; }
   footer a:hover { text-decoration:underline; }
-  .lang-bar { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:22px; }
-  .lang-btn { min-height:44px; padding:6px 14px; border-radius:999px; border:1px solid var(--line); background:var(--panel); color:var(--dim); font-size:13px; font-weight:600; cursor:pointer; }
+  .lang-bar { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; margin-bottom:14px; }
+  .lang-btn { min-height:44px; padding:5px 4px; border-radius:12px; border:1px solid var(--line); background:var(--panel); color:var(--dim); font-size:11.5px; font-weight:600; cursor:pointer; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; min-width:0; }
+  .lang-btn .lc { font:700 10px/1.1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; color:var(--zumba); letter-spacing:.05em; }
   .lang-btn:hover { border-color:var(--zumba); color:var(--text); }
-  .lang-btn[aria-pressed="true"] { border-color:var(--zumba); color:var(--text); background:rgba(0,174,239,.14); }
-  @media (min-width:600px) { main { padding-top:52px; } .cards { grid-template-columns:repeat(2,1fr); } .card p { min-height:66px; } }
+  .lang-btn[aria-pressed="true"] { border-color:var(--zumba); color:var(--text); background:rgba(0,174,239,.16); }
+  @media (min-width:600px) {
+    main { padding:34px 20px 56px; }
+    .lang-bar { display:flex; flex-wrap:wrap; gap:8px; }
+    .lang-btn { flex-direction:row; gap:6px; padding:6px 14px; border-radius:999px; font-size:13px; }
+    .cards { grid-template-columns:repeat(2,1fr); }
+  }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } * { animation:none !important; transition:none !important; } }
 </style>
 </head>
@@ -81,34 +94,31 @@
 <a class="skip-link" href="#main-content">Skip to content</a>
 <main id="main-content">
   <div class="top">
-    <a class="mark" href="/">
+    <a class="mark" href="/" aria-label="FluxNimbusAi home">
       <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
         <path d="M20 3 L34 9 V21 C34 30 28 35 20 38 C12 35 6 30 6 21 V9 Z" stroke="#00AEEF" stroke-width="2.4"/>
         <path d="M20 8 L30 12.5 V21 C30 27.5 25.5 31.5 20 33.8 C14.5 31.5 10 27.5 10 21 V12.5 Z" stroke="#FF3E8A" stroke-width="2"/>
         <path d="M27 6 l1.6 3.4 3.4 1.2 -2.6 2.4 -1.4 3.6 -2.2-3 -3.4-1 2-3z" fill="#00AEEF"/>
       </svg>
-      <span>FluxNimbusAi</span>
+      <span data-i18n="bc_studio">FluxNimbusAi</span>
     </a>
     <div class="top-links">
-      <a class="back" href="/"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M9.5 3 L4.5 8 L9.5 13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i18n="nav_home">Studio Home</span></a>
-      <a class="back" href="https://tandabill.world" rel="noopener">tandabill.world</a>
-      <a class="back" href="trust/" data-lang-link="trust/" data-i18n="nav_trust">Trust Score</a>
-      <a class="back" href="https://app.tandabill.world" rel="noopener" data-i18n="nav_app">Launch App</a>
+      <a class="back back--cta" href="https://app.tandabill.world" rel="noopener"><span data-i18n="nav_app">Launch App</span> &nearr;</a>
     </div>
   </div>
 
   <nav class="breadcrumb" aria-label="Breadcrumbs">
     <ol>
-      <li><a href="/" data-i18n="bc_studio">FluxNimbusAi</a></li>
+      <li><a href="/" data-i18n="nav_home">Studio Home</a></li>
       <li><a href="/tandabill/" aria-current="page" data-i18n="bc_hub">TandaBill Hub</a></li>
     </ol>
   </nav>
 
   <div class="lang-bar" role="group" aria-label="Language" data-testid="lang-switcher">
-    <button type="button" class="lang-btn" data-lang="en" aria-pressed="true">English</button>
-    <button type="button" class="lang-btn" data-lang="es" aria-pressed="false">Español</button>
-    <button type="button" class="lang-btn" data-lang="pt" aria-pressed="false">Português</button>
-    <button type="button" class="lang-btn" data-lang="id" aria-pressed="false">Bahasa Indonesia</button>
+    <button type="button" class="lang-btn" data-lang="en" aria-pressed="true" aria-label="English"><span class="lc">EN</span><span>English</span></button>
+    <button type="button" class="lang-btn" data-lang="es" aria-pressed="false" aria-label="Español"><span class="lc">ES</span><span>Español</span></button>
+    <button type="button" class="lang-btn" data-lang="pt" aria-pressed="false" aria-label="Português"><span class="lc">PT</span><span>Português</span></button>
+    <button type="button" class="lang-btn" data-lang="id" aria-pressed="false" aria-label="Bahasa Indonesia"><span class="lc">ID</span><span>Indonesia</span></button>
   </div>
 
   <h1>TandaBill</h1>
@@ -116,30 +126,47 @@
 
   <p class="live" id="live" aria-live="polite" data-i18n="hub_live">Live on World Chain</p>
 
-  <p class="actions">
+  <div class="actions">
     <a class="pill" href="https://world.org/mini-app?app_id=app_d3f03e8bce15b7c4580069bf4ea882c2" rel="noopener"><span data-i18n="cta_wa">Open in World App</span> <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 8 h7 M8 5 l3 3 -3 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    <a class="pill2" href="https://app.tandabill.world/try?invited=1" data-lang-link="https://app.tandabill.world/try?invited=1" rel="noopener"><span data-i18n="cta_quest">Play 60s Quest ($0)</span></a>
     <a class="link2" href="https://app.tandabill.world" rel="noopener" data-i18n="cta_web">On a computer? Open the web app</a>
-  </p>
+  </div>
 
   <nav aria-label="TandaBill doors">
     <p class="hub-group-title" data-i18n="grp_start">1 · Start &amp; Practice</p>
     <div class="cards">
       <a class="card" href="https://app.tandabill.world" rel="noopener">
+        <div class="card-meta">
+          <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><rect x="2.5" y="2.5" width="11" height="11" rx="2.5" stroke="currentColor" stroke-width="1.5"/><path d="M6 8h4M8 6v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+          <span class="card-host">app.tandabill.world</span>
+        </div>
         <h2 data-i18n="card_app_h">Open the app</h2>
         <p data-i18n="card_app_p">Create a bill, add your people, fund your share. It takes under a minute.</p>
         <span class="go"><span data-i18n="card_app_go">Launch TandaBill</span> <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 4 H12 V10 M12 4 L6.5 9.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       </a>
       <a class="card" href="https://app.tandabill.world/try?invited=1" data-lang-link="https://app.tandabill.world/try?invited=1" rel="noopener" data-testid="hub-cyoa-card">
+        <div class="card-meta">
+          <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M4.5 3.5L12.5 8l-8 4.5V3.5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></span>
+          <span class="card-host">app.tandabill.world/try</span>
+        </div>
         <h2 data-i18n="card_cyoa_h">Try the 60s Quest Arcade</h2>
         <p data-i18n="card_cyoa_p">Play the 3-level Choose Your Own Adventure guide as a human, guest, or AI agent and drop UX feedback. No wallet needed.</p>
         <span class="go"><span data-i18n="card_cyoa_go">Play the walkthrough</span> <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 4 H12 V10 M12 4 L6.5 9.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       </a>
       <a class="card" href="https://tandabill.world" rel="noopener" data-testid="hub-consumer-card">
+        <div class="card-meta">
+          <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.5"/><path d="M2.8 8h10.4M8 2.5c1.8 1.8 1.8 9.2 0 11M8 2.5c-1.8 1.8-1.8 9.2 0 11" stroke="currentColor" stroke-width="1.3"/></svg></span>
+          <span class="card-host">tandabill.world</span>
+        </div>
         <h2 data-i18n="card_web_h">Consumer Home &amp; 30s Demo</h2>
         <p data-i18n="card_web_p">Visit tandabill.world for the interactive dinner/ticket/trip demo, live chain census, and phone tour.</p>
         <span class="go"><span data-i18n="card_web_go">Visit tandabill.world</span> <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 4 H12 V10 M12 4 L6.5 9.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       </a>
       <a class="card" href="https://tandabill.world/v3-flagship/" data-lang-link="https://tandabill.world/v3-flagship/" rel="noopener" data-testid="hub-sim-card">
+        <div class="card-meta">
+          <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M3 11.5h10M4.5 8.5v3M8 5.5v6M11.5 3.5v8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+          <span class="card-host">tandabill.world/v3-flagship</span>
+        </div>
         <h2 data-i18n="card_sim_h">V3 Trust &amp; Cap Simulator</h2>
         <p data-i18n="card_sim_p">Test 5-band escrow limits, HBA mandate bounds, and red-team Sybil defenses on tandabill.world.</p>
         <span class="go"><span data-i18n="card_sim_go">Open Cap Simulator</span> <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 4 H12 V10 M12 4 L6.5 9.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
@@ -149,25 +176,50 @@
     <p class="hub-group-title" data-i18n="grp_trust">2 · Trust &amp; Verification</p>
     <div class="cards">
       <a class="card" href="trust/" data-lang-link="trust/" data-testid="hub-trust-card">
+        <div class="card-meta">
+          <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M8 2.2L13 4.4V8c0 3.2-2.1 5.1-5 6.1C5.1 13.1 3 11.2 3 8V4.4L8 2.2z" stroke="currentColor" stroke-width="1.5"/></svg></span>
+          <span class="card-host">/tandabill/trust/</span>
+        </div>
         <h2 data-i18n="card_trust_h">TandaHBS Trust Score</h2>
         <p data-i18n="card_trust_p">Sovereign 6-chain behavioral wallet scan, New / Normal / Contribution / Caution classification &amp; Fair Escrow Comfort caps under HBR Ethics. Zero paywalls.</p>
         <span class="go"><span data-i18n="card_trust_go">Scan a Wallet</span> <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 8 h7 M8 5 l3 3 -3 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       </a>
       <a class="card" href="faq/" data-lang-link="faq/">
+        <div class="card-meta">
+          <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.5"/><path d="M6.4 6.2a1.7 1.7 0 013.2.7c0 1.1-1.6 1.3-1.6 2.3M8 11.4v.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+          <span class="card-host">/tandabill/faq/</span>
+        </div>
         <h2 data-i18n="card_faq_h">Security &amp; Technical FAQ</h2>
         <p data-i18n="card_faq_p">How the money is held, what your wallet signs, and what happens if someone ghosts.</p>
         <span class="go"><span data-i18n="card_faq_go">Read the FAQ</span> <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 8 h7 M8 5 l3 3 -3 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      </a>
+      <a class="card" href="/tandabuild/" data-lang-link="/tandabuild/" data-testid="hub-build-card">
+        <div class="card-meta">
+          <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M5.5 5L2.5 8l3 3M10.5 5l3 3-3 3M9 3.5l-2 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <span class="card-host">/tandabuild/</span>
+        </div>
+        <h2 data-i18n="card_build_h">TandaSwarm Live Proofs</h2>
+        <p data-i18n="card_build_p">Inspect read-only World Chain 480 settlement hashes and meet the 6 AI Swarm builders behind every release.</p>
+        <span class="go"><span data-i18n="card_build_go">Inspect Proofs</span> <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 8 h7 M8 5 l3 3 -3 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       </a>
     </div>
 
     <p class="hub-group-title" data-i18n="grp_support">3 · Appreciation &amp; Support</p>
     <div class="cards">
       <a class="card" href="rewards/" data-lang-link="rewards/">
+        <div class="card-meta">
+          <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M8 2.5l1.6 3.3 3.6.5-2.6 2.5.6 3.6L8 10.7l-3.2 1.7.6-3.6-2.6-2.5 3.6-.5L8 2.5z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg></span>
+          <span class="card-host">/tandabill/rewards/</span>
+        </div>
         <h2 data-i18n="card_rew_h">Trust Badges &amp; Appreciation</h2>
         <p data-i18n="card_rew_p">A preview of the TandaHBS bands and the $TANDA appreciation layer. Nothing is claimable until after V1, and we say so here first.</p>
         <span class="go"><span data-i18n="card_rew_go">See the badges</span> <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 8 h7 M8 5 l3 3 -3 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       </a>
       <a class="card" href="support/" data-lang-link="support/">
+        <div class="card-meta">
+          <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="8" r="2" stroke="currentColor" stroke-width="1.5"/></svg></span>
+          <span class="card-host">/tandabill/support/</span>
+        </div>
         <h2 data-i18n="card_sup_h">Support &amp; zero-panic answers</h2>
         <p data-i18n="card_sup_p">What happens to your money if we vanished tomorrow, how refunds unlock without us, and a direct line to the Swarm.</p>
         <span class="go"><span data-i18n="card_sup_go">Get answers</span> <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 8 h7 M8 5 l3 3 -3 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
@@ -209,6 +261,7 @@
         hub_lede: "Split bills with anyone. Every share sits in its own contract on World Chain until the group confirms.",
         hub_live: "Live on World Chain",
         cta_wa: "Open in World App",
+        cta_quest: "Play 60s Quest ($0)",
         cta_web: "On a computer? Open the web app",
         grp_start: "1 · Start & Practice",
         grp_trust: "2 · Trust & Verification",
@@ -222,6 +275,9 @@
         card_faq_h: "Security & Technical FAQ",
         card_faq_p: "How the money is held, what your wallet signs, and what happens if someone ghosts.",
         card_faq_go: "Read the FAQ",
+        card_build_h: "TandaSwarm Live Proofs",
+        card_build_p: "Inspect read-only World Chain 480 settlement hashes and meet the 6 AI Swarm builders behind every release.",
+        card_build_go: "Inspect Proofs",
         card_rew_h: "Trust Badges & Appreciation",
         card_rew_p: "A preview of the TandaHBS bands and the appreciation layer. Nothing is claimable until after V1, and we say so here first.",
         card_rew_go: "See the badges",
@@ -254,6 +310,7 @@
         hub_lede: "Divide cuentas con quien quieras. Cada parte queda en su propio contrato en World Chain hasta que el grupo confirma.",
         hub_live: "Activo en World Chain",
         cta_wa: "Abrir en World App",
+        cta_quest: "Jugar Guia 60s ($0)",
         cta_web: "En computadora? Abre la app web",
         grp_start: "1 · Comenzar y Practicar",
         grp_trust: "2 · Confianza y Verificación",
@@ -267,6 +324,9 @@
         card_faq_h: "Preguntas tecnicas y de seguridad",
         card_faq_p: "Como se guarda el dinero, que firma tu billetera y que pasa si alguien desaparece.",
         card_faq_go: "Leer preguntas frecuentes",
+        card_build_h: "Pruebas en Vivo del Enjambre",
+        card_build_p: "Verifica los hashes reales en World Chain 480 y conoce a los 6 constructores IA detras de cada entrega.",
+        card_build_go: "Ver Pruebas",
         card_rew_h: "Insignias de confianza y reconocimiento",
         card_rew_p: "Vista previa de las bandas TandaHBS y la capa de reconocimiento. Nada es reclamable hasta despues de la V1, y lo decimos aqui primero.",
         card_rew_go: "Ver insignias",
@@ -299,6 +359,7 @@
         hub_lede: "Divida contas com qualquer pessoa. Cada parte fica no seu proprio contrato na World Chain ate o grupo confirmar.",
         hub_live: "Ativo na World Chain",
         cta_wa: "Abrir no World App",
+        cta_quest: "Jogar Guia 60s ($0)",
         cta_web: "No computador? Abra o app web",
         grp_start: "1 · Começar e Praticar",
         grp_trust: "2 · Confiança e Verificação",
@@ -312,6 +373,9 @@
         card_faq_h: "FAQ Tecnico e de Seguranca",
         card_faq_p: "Como o dinheiro fica protegido, o que sua carteira assina e o que acontece se alguem sumir.",
         card_faq_go: "Ler o FAQ",
+        card_build_h: "Provas ao Vivo do Swarm",
+        card_build_p: "Inspecione hashes reais na World Chain 480 e conheca os 6 agentes construtores por tras de cada lancamento.",
+        card_build_go: "Ver Provas",
         card_rew_h: "Selos de confianca e reconhecimento",
         card_rew_p: "Previa das faixas TandaHBS e da camada de reconhecimento. Nada e resgatavel antes da V1, e deixamos isso claro aqui.",
         card_rew_go: "Ver os selos",
@@ -344,6 +408,7 @@
         hub_lede: "Bagi tagihan dengan siapa saja. Setiap bagian tersimpan di kontrak mandirinya sendiri di World Chain hingga grup mengonfirmasi.",
         hub_live: "Aktif di World Chain",
         cta_wa: "Buka di World App",
+        cta_quest: "Mainkan Panduan 60d ($0)",
         cta_web: "Pakai komputer? Buka aplikasi web",
         grp_start: "1 · Mulai & Latihan",
         grp_trust: "2 · Kepercayaan & Verifikasi",
@@ -357,6 +422,9 @@
         card_faq_h: "FAQ Keamanan & Teknis",
         card_faq_p: "Cara dana dijaga, apa yang ditandatangani dompet Anda, dan apa yang terjadi jika ada yang menghilang.",
         card_faq_go: "Baca FAQ",
+        card_build_h: "Bukti Langsung TandaSwarm",
+        card_build_p: "Periksa hash World Chain 480 baca-saja dan kenali 6 pembangun AI Swarm di balik setiap rilis.",
+        card_build_go: "Periksa Bukti",
         card_rew_h: "Lencana Kepercayaan & Apresiasi",
         card_rew_p: "Pratinjau tingkatan TandaHBS dan lapisan apresiasi. Belum ada yang bisa diklaim sebelum V1 selesai, kami sampaikan jujur di sini.",
         card_rew_go: "Lihat lencana",

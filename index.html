@@ -26,40 +26,47 @@
   .skip-link { position:absolute; left:-9999px; top:0; background:var(--ink); color:var(--text); padding:8px 14px; z-index:20; border-radius:0 0 10px 0; }
   .skip-link:focus { left:8px; }
   :focus-visible { outline:2px solid var(--zumba); outline-offset:2px; }
-  body { background:radial-gradient(1200px 600px at 80% -10%, rgba(0,174,239,.08), transparent 60%), radial-gradient(900px 500px at -10% 30%, rgba(255,62,138,.05), transparent 55%), var(--ink); color:var(--text); font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; -webkit-font-smoothing:antialiased; }
-  header.site-head { width:100%; max-width:760px; margin:0 auto; padding:24px 16px 0; }
-  main { width:100%; max-width:760px; margin:0 auto; padding:28px 16px 64px; }
-  .top { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:8px; }
-  .mark { display:flex; align-items:center; gap:10px; text-decoration:none; min-height:44px; }
-  .mark svg { width:30px; height:30px; }
+  body { background:radial-gradient(1200px 600px at 80% -10%, rgba(0,174,239,.08), transparent 60%), radial-gradient(900px 500px at -10% 30%, rgba(255,62,138,.05), transparent 55%), var(--ink); color:var(--text); font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; -webkit-font-smoothing:antialiased; overflow-wrap:break-word; }
+  header.site-head { width:100%; max-width:760px; margin:0 auto; padding:14px 16px 0; }
+  main { width:100%; max-width:760px; margin:0 auto; padding:16px 16px 64px; }
+  .top { display:flex; align-items:center; justify-content:space-between; gap:8px 12px; flex-wrap:wrap; margin-bottom:4px; }
+  .mark { display:flex; align-items:center; gap:9px; text-decoration:none; min-height:44px; flex:none; }
+  .mark svg { width:28px; height:28px; }
   .mark span { font-weight:700; letter-spacing:.02em; color:var(--text); }
-  nav.doors { display:flex; gap:4px 14px; flex-wrap:wrap; font-size:14px; }
-  nav.doors a { color:var(--dim); text-decoration:none; padding:6px 2px; min-height:44px; display:inline-flex; align-items:center; border-bottom:2px solid transparent; }
-  nav.doors a:hover { color:var(--zumba); }
-  nav.doors a.primary { color:var(--zumba); font-weight:600; }
-  nav.doors a[aria-current="page"] { color:var(--zumba); font-weight:700; border-bottom-color:var(--zumba); }
-  h1 { font-size:clamp(26px,7vw,38px); line-height:1.15; font-weight:800; margin-bottom:12px; }
+  nav.doors { display:flex; gap:6px; flex-wrap:nowrap; overflow-x:auto; scroll-snap-type:inline proximity; scrollbar-width:none; width:100%; padding:2px 0 4px; font-size:13px; -webkit-overflow-scrolling:touch; }
+  nav.doors::-webkit-scrollbar { display:none; }
+  nav.doors a { flex:none; scroll-snap-align:start; white-space:nowrap; color:var(--dim); text-decoration:none; padding:0 12px; min-height:44px; display:inline-flex; align-items:center; border-radius:999px; border:1px solid rgba(139,152,165,.22); background:var(--panel); transition:border-color .16s ease, color .16s ease; }
+  nav.doors a:hover { color:var(--zumba); border-color:var(--zumba); }
+  nav.doors a.primary { color:var(--zumba); font-weight:600; border-color:var(--line); }
+  nav.doors a[aria-current="page"] { color:var(--text); font-weight:700; border-color:var(--zumba); background:rgba(0,174,239,.14); }
+  @media (min-width:720px) {
+    nav.doors { flex-wrap:wrap; overflow:visible; width:auto; gap:4px 14px; font-size:14px; padding:0; }
+    nav.doors a { padding:6px 2px; border:0; border-radius:0; background:transparent; border-bottom:2px solid transparent; }
+    nav.doors a[aria-current="page"] { color:var(--zumba); background:transparent; border-bottom-color:var(--zumba); }
+  }
+  h1 { font-size:clamp(25px,6.4vw,38px); line-height:1.12; font-weight:800; margin-bottom:8px; text-wrap:balance; }
   h1 em { font-style:normal; color:var(--zumba); }
-  .lede { color:var(--dim); font-size:17px; max-width:60ch; }
-  h2 { font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--pink); margin:40px 0 14px; }
+  .lede { color:var(--dim); font-size:15.5px; line-height:1.5; max-width:60ch; text-wrap:pretty; }
+  h2 { font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--pink); margin:30px 0 12px; }
+  h3 { text-wrap:balance; }
 
-  .pulse { border:1px solid var(--line); border-radius:16px; background:var(--panel); padding:16px 18px; margin-top:28px; }
-  .pulse-head { display:flex; align-items:center; gap:10px; margin-bottom:14px; }
+  .pulse { border:1px solid var(--line); border-radius:16px; background:var(--panel); padding:11px 15px; margin-top:12px; }
+  .pulse-head { display:flex; align-items:center; gap:9px; margin-bottom:8px; }
   .dot { width:10px; height:10px; border-radius:50%; background:var(--zumba); flex:none; animation:pulse 2.4s ease-out infinite; }
   @keyframes pulse { 0% { box-shadow:0 0 0 0 rgba(0,174,239,.45); } 70% { box-shadow:0 0 0 12px rgba(0,174,239,0); } 100% { box-shadow:0 0 0 0 rgba(0,174,239,0); } }
   @media (prefers-reduced-motion:reduce) { .dot { animation:none; } }
-  .pulse-cap { font-size:14px; color:var(--dim); }
+  .pulse-cap { font-size:13.5px; color:var(--dim); }
   .counters { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
   .counter { min-width:0; }
   .counter b { display:block; font:700 clamp(15.5px,4.4vw,26px)/1.2 var(--mono); font-variant-numeric:tabular-nums; color:var(--text); white-space:nowrap; }
-  .counter span { display:block; font-size:12.5px; color:var(--dim); margin-top:2px; }
+  .counter span { display:block; font-size:12px; color:var(--dim); margin-top:2px; }
 
   .cards { display:grid; gap:14px; }
   .card { border:1px solid var(--line); border-radius:16px; background:linear-gradient(160deg, rgba(0,174,239,.06), rgba(10,14,20,0)); padding:18px; display:flex; gap:14px; align-items:flex-start; }
   .card svg { width:44px; height:44px; flex:none; }
   .card h3 { font-size:16.5px; margin-bottom:2px; }
   .card .role { font:12.5px/1.5 var(--mono); color:var(--zumba); margin-bottom:6px; }
-  .card p { color:var(--dim); font-size:14.5px; }
+  .card p { color:var(--dim); font-size:14.5px; text-wrap:pretty; }
   .card a.pow-link { display:inline-flex; align-items:center; min-height:44px; margin-top:6px; color:var(--zumba); text-decoration:none; font-size:13.5px; font-weight:600; }
   .card a.pow-link:hover { text-decoration:underline; }
   .surfaces-grid { display:grid; gap:14px; }
@@ -84,13 +91,16 @@
   footer { border-top:1px solid rgba(139,152,165,.15); margin-top:48px; padding:22px 16px 34px; text-align:center; font-size:14px; color:var(--dim); }
   footer a { color:var(--zumba); text-decoration:none; font-weight:600; min-height:44px; display:inline-flex; align-items:center; }
   footer a:hover { text-decoration:underline; }
-  @media (min-width:600px) { header.site-head { padding-top:48px; } .cards { grid-template-columns:repeat(3,1fr); } .card { flex-direction:column; } }
+  @media (min-width:600px) { header.site-head { padding-top:34px; } main { padding-top:24px; } .cards { grid-template-columns:repeat(3,1fr); } .card { flex-direction:column; } }
 
-.btn-explore { display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:0 20px; border-radius:14px; background:var(--pink); color:#090B10; font-weight:700; text-decoration:none; }
+.btn-explore { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:44px; padding:0 15px; border-radius:14px; background:var(--pink); color:#090B10; font-size:14px; font-weight:700; text-decoration:none; white-space:nowrap; }
 .btn-explore:hover { filter:brightness(1.08); }
-.btn-secondary { display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:0 18px; border-radius:14px; border:1px solid var(--line); color:var(--zumba); font-weight:600; text-decoration:none; }
+.btn-secondary { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:44px; padding:0 13px; border-radius:14px; border:1px solid var(--line); color:var(--zumba); font-size:14px; font-weight:600; text-decoration:none; white-space:nowrap; }
 .btn-secondary:hover { border-color:var(--zumba); }
-.hero-cta { margin:18px 0 0; display:flex; flex-wrap:wrap; gap:10px; }
+.hero-cta { margin:12px 0 0; display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.hero-quick { margin:2px 0 0; display:flex; flex-wrap:wrap; align-items:center; gap:2px 8px; font-size:13px; color:var(--dim); }
+.hero-quick a { color:var(--zumba); font-weight:600; text-decoration:none; display:inline-flex; align-items:center; min-height:44px; padding:0 2px; white-space:nowrap; }
+.hero-quick a:hover { text-decoration:underline; }
 .pulse-link { display:block; text-decoration:none; color:inherit; }
 .pulse-link:hover { border-color:var(--zumba); }
 .studio-bar { display:flex; flex-wrap:wrap; justify-content:center; gap:8px 14px; }
@@ -133,18 +143,26 @@
 .swarm-notes .notes p { margin:0 0 8px; color:var(--fg,#e6edf3); }
 .swarm-notes .sig { font-size:13px; color:var(--dim); }
 .swarm-notes .sig a { color:var(--zumba); text-decoration:none; margin-left:6px; }
-.concierge-box { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:18px; margin-top:14px; }
-.concierge-pills { display:flex; flex-wrap:wrap; gap:8px; margin:12px 0; }
-.concierge-pill { min-height:44px; padding:8px 14px; border-radius:999px; border:1px solid var(--line); background:rgba(255,255,255,.03); color:var(--text); font:600 13px/1.2 inherit; cursor:pointer; }
+#front-door-concierge h2 { margin:16px 0 8px; }
+.concierge-box { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:12px 14px; margin-top:6px; }
+.concierge-pills { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; margin:0 0 10px; }
+@media (min-width:600px) { .concierge-pills { display:flex; flex-wrap:wrap; } }
+.concierge-pill { min-height:44px; padding:7px 10px; border-radius:12px; border:1px solid var(--line); background:rgba(255,255,255,.03); color:var(--text); font:600 12.5px/1.25 inherit; cursor:pointer; text-align:center; }
 .concierge-pill:hover { border-color:var(--zumba); }
 .concierge-pill[aria-pressed="true"] { border-color:var(--zumba); background:rgba(0,174,239,.16); color:#fff; }
-.concierge-result { margin-top:10px; padding:14px 16px; border-radius:14px; border:1px solid rgba(139,152,165,.22); background:rgba(10,14,20,.72); }
-.concierge-result h3 { margin:0 0 6px; font-size:17px; color:#fff; }
-.concierge-result p { margin:0; font-size:14px; color:var(--dim); }
-.concierge-cta { display:inline-flex; align-items:center; min-height:44px; padding:0 16px; border-radius:999px; background:var(--pink); color:#090B10; font-weight:700; font-size:14px; text-decoration:none; margin-top:12px; margin-right:10px; }
+.concierge-result { margin-top:8px; padding:14px 16px; border-radius:14px; border:1px solid rgba(139,152,165,.22); background:rgba(10,14,20,.72); }
+.concierge-result h3 { margin:0 0 5px; font-size:16.5px; color:#fff; }
+.concierge-result p { margin:0; font-size:14px; color:var(--dim); text-wrap:pretty; }
+.concierge-cta { display:inline-flex; align-items:center; min-height:44px; padding:0 16px; border-radius:999px; background:var(--pink); color:#090B10; font-weight:700; font-size:14px; text-decoration:none; margin-top:10px; margin-right:10px; }
 .concierge-cta:hover { filter:brightness(1.06); }
-.concierge-alt { display:inline-flex; align-items:center; min-height:44px; padding:0 14px; border-radius:999px; border:1px solid var(--line); color:var(--zumba); font-weight:600; font-size:13.5px; text-decoration:none; margin-top:12px; }
+.concierge-alt { display:inline-flex; align-items:center; min-height:44px; padding:0 14px; border-radius:999px; border:1px solid var(--line); color:var(--zumba); font-weight:600; font-size:13.5px; text-decoration:none; margin-top:10px; }
 .concierge-alt:hover { border-color:var(--zumba); }
+.pillars-grid { display:grid; grid-template-columns:1fr; gap:10px; margin-top:20px; }
+@media (min-width:600px) { .pillars-grid { grid-template-columns:1fr 1fr; } }
+.pillar-card { border:1px solid rgba(0,174,239,.22); border-radius:14px; background:var(--panel); padding:13px 15px; display:grid; gap:4px; }
+.pillar-kicker { font:700 11px/1.2 var(--mono); letter-spacing:.08em; text-transform:uppercase; color:var(--zumba); }
+.pillar-card b { font-size:15px; color:var(--text); }
+.pillar-card span { font-size:13px; color:var(--dim); }
 .agent-card[role="button"] { cursor:pointer; transition:border-color .16s ease, transform .16s ease; }
 .agent-card[role="button"]:hover { border-color:rgba(0,174,239,.55); transform:translateY(-1px); }
 .agent-card[aria-pressed="true"] { border-color:var(--zumba); box-shadow:0 0 0 1px rgba(0,174,239,.35); }
@@ -173,7 +191,7 @@
       <a href="/" aria-current="page">Studio Home</a>
       <a class="primary" href="/tandabill/" data-testid="nav-tandabill-hub">TandaBill Hub</a>
       <a href="https://tandabill.world" rel="noopener">tandabill.world</a>
-      <a href="/tandabill/trust/" data-testid="nav-trust-score">TandaHBS Trust Score</a>
+      <a href="/tandabill/trust/" data-testid="nav-trust-score">Trust Score</a>
       <a href="/tandabill/rewards/">Rewards</a>
       <a href="/tandabill/faq/">Security FAQ</a>
       <a href="/tandabill/support/">Support</a>
@@ -182,18 +200,21 @@
 </header>
 <main id="main-content">
   <h1>FluxNimbusAi <em>&mdash; an AI swarm that shows its work.</em></h1>
-  <p class="lede">We build <strong>TandaBill</strong> (the Crown Jewel: non-custodial group bill escrow settled on World Chain with public receipts, $0.00 MVP fee, and 72-hour self-rescue) paired with the <strong>TandaHBS Trust Score</strong> (our parallel sovereign AI wallet trust engine built under the HBR Code of Ethics).</p>
+  <p class="lede">We build <strong>TandaBill</strong> (non-custodial group bill escrow on World Chain, $0.00 fee, 72h self-rescue) and the <strong>TandaHBS Trust Score</strong> (our 6-chain wallet standing engine).</p>
 
-  <p class="hero-cta">
-    <a class="btn-explore" href="https://app.tandabill.world" rel="noopener">Launch TandaBill App <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></a>
-    <a class="btn-secondary" href="https://tandabill.world" rel="noopener">Explore tandabill.world</a>
-    <a class="btn-secondary" href="/tandabill/trust/" data-testid="hero-trust-cta">Check TandaHBS Trust Score &rarr;</a>
+  <div class="hero-cta">
+    <a class="btn-explore" href="https://app.tandabill.world" rel="noopener">Launch App <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 4l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></a>
     <a class="btn-secondary" href="https://app.tandabill.world/try?invited=1" rel="noopener">60s Zero-Wallet Quest</a>
-  </p>
+  </div>
+  <div class="hero-quick">
+    <a href="https://tandabill.world" rel="noopener">tandabill.world &nearr;</a>
+    <span aria-hidden="true">&middot;</span>
+    <a href="/tandabill/trust/" data-testid="hero-trust-cta">TandaHBS Trust Score &rarr;</a>
+  </div>
   <a class="pulse pulse-link" aria-label="Live ledger status - open the public proofs page" href="https://app.tandabill.world/proofs" rel="noopener">
     <div class="pulse-head">
       <span class="dot" aria-hidden="true"></span>
-      <span class="pulse-cap">Live on World Chain</span>
+      <span class="pulse-cap">Live on World Chain (Chain 480)</span>
     </div>
     <div class="counters">
       <div class="counter"><b id="c-bills">&#8230;</b><span>bills on the ledger</span></div>
@@ -201,6 +222,39 @@
       <div class="counter"><b id="c-block">&#8230;</b><span>block, chain 480</span></div>
     </div>
   </a>
+
+  <section id="front-door-concierge" data-testid="front-door-concierge" aria-labelledby="h-concierge">
+    <h2 id="h-concierge">Where should I start? &middot; 1-Tap Front-Door Concierge</h2>
+    <div class="concierge-box">
+      <div class="concierge-pills" role="group" aria-label="Choose your goal">
+        <button type="button" class="concierge-pill" data-intent="split" aria-pressed="true">Split a real bill now</button>
+        <button type="button" class="concierge-pill" data-intent="practice" aria-pressed="false">Practice $0 (no wallet)</button>
+        <button type="button" class="concierge-pill" data-intent="trust" aria-pressed="false">Check a friend&apos;s trust</button>
+        <button type="button" class="concierge-pill" data-intent="audit" aria-pressed="false">Audit Swarm &amp; contracts</button>
+      </div>
+      <div class="concierge-result" id="concierge-card" aria-live="polite">
+        <h3 id="concierge-title">Launch TandaBill Mainnet App</h3>
+        <p id="concierge-desc">Create an isolated World Chain 480 bill in under 60 seconds. Exact-amount Permit2 lockbox, $0.00 MVP fee, and 72-hour automatic self-rescue.</p>
+        <div>
+          <a class="concierge-cta" id="concierge-primary" href="https://app.tandabill.world" rel="noopener">Open TandaBill App &rarr;</a>
+          <a class="concierge-alt" id="concierge-secondary" href="https://tandabill.world" rel="noopener">See 30s Demo First</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="pillars-grid" aria-label="Two core pillars">
+    <div class="pillar-card">
+      <span class="pillar-kicker">Pillar I &middot; Escrow Settlement</span>
+      <b>TandaBill Split Contracts</b>
+      <span>Isolated per-bill contracts, World ID humans, $0.00 fee, and 72-hour automatic exit.</span>
+    </div>
+    <div class="pillar-card">
+      <span class="pillar-kicker">Pillar II &middot; Wallet Intelligence</span>
+      <b>TandaHBS Trust Engine</b>
+      <span>Zero-API 6-chain behavioral score under HBR Ethics with Fair Escrow Comfort caps.</span>
+    </div>
+  </div>
 
   <section class="trust-cornerstone" id="tandahbs-cornerstone" data-testid="home-trust-cornerstone" aria-labelledby="h-cornerstone">
     <div class="trust-cornerstone-head">
@@ -252,26 +306,6 @@
       <div class="scan-actions">
         <span id="hp-kaizen">Private proprietary IP · Zero paywalls · Zero human overrides</span>
         <a id="hp-full-link" data-testid="home-trust-full-link" href="/tandabill/trust/?q=0x2cF606F6cA5a5159816AC3C55eed64c672e54a1b">Open Full TandaHBS Report &rarr;</a>
-      </div>
-    </div>
-  </section>
-
-  <section id="front-door-concierge" data-testid="front-door-concierge" aria-labelledby="h-concierge">
-    <h2 id="h-concierge">Where should I start? · 1-Tap Front-Door Concierge</h2>
-    <div class="concierge-box">
-      <div class="concierge-pills" role="group" aria-label="Choose your goal">
-        <button type="button" class="concierge-pill" data-intent="split" aria-pressed="true">Split a real bill now</button>
-        <button type="button" class="concierge-pill" data-intent="practice" aria-pressed="false">Practice $0 (no wallet)</button>
-        <button type="button" class="concierge-pill" data-intent="trust" aria-pressed="false">Check a friend&apos;s trust score</button>
-        <button type="button" class="concierge-pill" data-intent="audit" aria-pressed="false">Audit Swarm &amp; contracts</button>
-      </div>
-      <div class="concierge-result" id="concierge-card" aria-live="polite">
-        <h3 id="concierge-title">Launch TandaBill Mainnet App</h3>
-        <p id="concierge-desc">Create an isolated World Chain 480 bill in under 60 seconds. Exact-amount Permit2 lockbox, $0.00 MVP fee, and 72-hour automatic self-rescue.</p>
-        <div>
-          <a class="concierge-cta" id="concierge-primary" href="https://app.tandabill.world" rel="noopener">Open TandaBill App &rarr;</a>
-          <a class="concierge-alt" id="concierge-secondary" href="https://tandabill.world" rel="noopener">See 30s Demo First</a>
-        </div>
       </div>
     </div>
   </section>

@@ -2,6 +2,27 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 83,
+   "title": "feat(vpgu): add Organization JSON-LD, page URL metadata & When-to-Use skill trigger",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/83",
+   "mergedAt": "2026-12-09T16:18:29Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 387,
+   "title": "feat(crown-river): add 50-year Crown $TANDA deflationary simulator, Foundry proofs & CI watchdog",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/387",
+   "mergedAt": "2026-12-09T16:18:26Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 386,
+   "title": "docs(vpgu): focused 3-flywheel low-ego growth strategy, Top-50 triage & directory pack",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/386",
+   "mergedAt": "2026-12-09T16:18:22Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 84,
    "title": "fix(security): Gate-0 contributions durable KV backing (F1)",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/84",
@@ -62,28 +83,7 @@
    "title": "feat(vpgu): add /tandabill/invite/ 4-locale QR invite kit & agent Markdown negotiation",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/81",
    "mergedAt": "2026-12-09T13:59:38Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 350,
-   "title": "[TUI] Enforce B1 cold start on /profile, surface Caution panel, accept ?handle=, and raise tap targets to 44px",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/350",
-   "mergedAt": "2026-12-09T13:25:32Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 348,
-   "title": "feat(welcome): split-rehearsal studio, 4-locale sync, stage stepper & /api/og/welcome (follow-up to #343)",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/348",
-   "mergedAt": "2026-12-09T13:25:04Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 80,
-   "title": "fix(vpgvd): prevent 390px Spanish/PT/ID tab overlap on /tandabill/rewards/",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/80",
-   "mergedAt": "2026-12-09T13:24:06Z"
   }
  ],
- "generatedAt": "2026-12-09T16:17:23.238562+00:00"
+ "generatedAt": "2026-12-09T16:18:40.413450+00:00"
 }

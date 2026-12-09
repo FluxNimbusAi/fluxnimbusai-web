@@ -2,6 +2,27 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 81,
+   "title": "feat(vpgu): add /tandabill/invite/ 4-locale QR invite kit & agent Markdown negotiation",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/81",
+   "mergedAt": "2026-12-09T13:59:38Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 350,
+   "title": "[TUI] Enforce B1 cold start on /profile, surface Caution panel, accept ?handle=, and raise tap targets to 44px",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/350",
+   "mergedAt": "2026-12-09T13:25:32Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 348,
+   "title": "feat(welcome): split-rehearsal studio, 4-locale sync, stage stepper & /api/og/welcome (follow-up to #343)",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/348",
+   "mergedAt": "2026-12-09T13:25:04Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 80,
    "title": "fix(vpgvd): prevent 390px Spanish/PT/ID tab overlap on /tandabill/rewards/",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/80",
@@ -62,28 +83,7 @@
    "title": "feat(home): 4-door concierge, interactive 6-friend Swarm spotlight, breadcrumbs & homepage audit",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/74",
    "mergedAt": "2026-12-09T12:58:57Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 346,
-   "title": "feat(web3-ux): Wave-4 WalletRailStatus, account-drift shield, step telemetry, TandaBill/ClaimSweep parity (follow-up to ",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/346",
-   "mergedAt": "2026-12-09T12:47:50Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 347,
-   "title": "fix(concierge): add hbs-progression label to unblock main tsc",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/347",
-   "mergedAt": "2026-12-09T12:42:35Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 78,
-   "title": "feat(contrib): add KZ-SHIPPED-06 parity entry to SHIPPED_KAIZEN_LOOPS",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/78",
-   "mergedAt": "2026-12-09T12:37:56Z"
   }
  ],
- "generatedAt": "2026-12-09T13:24:16.846978+00:00"
+ "generatedAt": "2026-12-09T13:59:47.671561+00:00"
 }

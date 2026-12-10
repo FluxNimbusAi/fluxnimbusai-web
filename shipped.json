@@ -2,6 +2,13 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 91,
+   "title": "fix(trust): Sweller disclosure for /tandabill/trust, ?target= alias & homepage self-test",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/91",
+   "mergedAt": "2026-12-10T01:12:56Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 90,
    "title": "chore(ux): reduce blockchain jargon in marketing pages",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/90",
@@ -76,14 +83,7 @@
    "title": "fix(vpgvd): 44px disclosures, /try fold lift, unclipped 2x3 concierge grid & /circles nav",
    "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/356",
    "mergedAt": "2026-12-09T17:07:17Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 85,
-   "title": "fix(security): restore npm ci lockfile parity via zero-dep KV REST fetch in /api/contributions",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/85",
-   "mergedAt": "2026-12-09T17:06:52Z"
   }
  ],
- "generatedAt": "2026-12-10T01:09:18.950436+00:00"
+ "generatedAt": "2026-12-10T01:13:08.153269+00:00"
 }

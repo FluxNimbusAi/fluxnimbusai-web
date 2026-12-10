@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>TandaBill — Security &amp; Technical FAQ | FluxNimbusAi</title>
-<meta name="description" content="How TandaBill escrow works on World Chain Mainnet: non-custodial architecture, verified contracts, exact-amount approvals, 72-hour refunds, and your privacy. Proof is one click away on Worldscan.">
+<meta name="description" content="How TandaBill escrow works on World Mainnet: non-custodial architecture, verified contracts, exact-amount approvals, 72-hour refunds, and your privacy. Proof is one click away on Worldscan.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://fluxnimbusai.com/tandabill/faq/">
 <meta property="og:title" content="TandaBill — Security &amp; Technical FAQ | FluxNimbusAi">
-<meta property="og:description" content="How TandaBill escrow works on World Chain Mainnet: non-custodial architecture, verified contracts, exact-amount approvals, 72-hour refunds, and your privacy. Proof is one click away on Worldscan.">
+<meta property="og:description" content="How TandaBill escrow works on World Mainnet: non-custodial architecture, verified contracts, exact-amount approvals, 72-hour refunds, and your privacy. Proof is one click away on Worldscan.">
 <meta property="og:image" content="https://fluxnimbusai.com/api/og?bill=DF1">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Settled TandaBill Living Receipt on World Chain (480) with scannable Worldscan QR">
+<meta property="og:image:alt" content="Settled TandaBill Living Receipt on World (480) with scannable Worldscan QR">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" type="image/png" href="/favicon.ico" sizes="32x32">
@@ -163,26 +163,26 @@
   </section>
 
   <section id="contracts">
-    <h2><i>2.</i> <span data-i18n="s2_h">Every contract is verified on World Chain Mainnet</span></h2>
-    <p class="plain" data-i18n="s2_p1">TandaBill runs entirely on World Chain Mainnet (chain ID 480). Every address below is live, and the Solidity source is verified on the official World Chain explorer (Alchemy Blockscout), with a second view on Worldscan, so anyone can inspect it, like opening a public repo.</p>
+    <h2><i>2.</i> <span data-i18n="s2_h">Every contract is verified on World Mainnet</span></h2>
+    <p class="plain" data-i18n="s2_p1">TandaBill runs entirely on World Mainnet (chain ID 480). Every address below is live, and the Solidity source is verified on the official World explorer (Alchemy Blockscout), with a second view on Worldscan, so anyone can inspect it, like opening a public repo.</p>
     <div class="contracts">
       <div class="c-item">
         <h3>TandaRouter</h3>
         <p class="role">Stateless entry point for the app. Never holds funds.</p>
         <a class="addr" href="https://worldchain-mainnet.explorer.alchemy.com/address/0x720febe8D0856AC74f2c191e4a3Ee6130fAea0b6#code" rel="noopener">0x720febe8D0856AC74f2c191e4a3Ee6130fAea0b6</a>
-        <p class="chk">Verified source on the official World Chain explorer ↗</p>
+        <p class="chk">Verified source on the official World explorer ↗</p>
       </div>
       <div class="c-item">
         <h3>TandaBillFactory</h3>
         <p class="role">Creates one isolated escrow contract per bill.</p>
         <a class="addr" href="https://worldchain-mainnet.explorer.alchemy.com/address/0x0eb13774aFc2583bb75126a8F7EdbD53B9EB3691#code" rel="noopener">0x0eb13774aFc2583bb75126a8F7EdbD53B9EB3691</a>
-        <p class="chk">Verified source on the official World Chain explorer ↗</p>
+        <p class="chk">Verified source on the official World explorer ↗</p>
       </div>
       <div class="c-item">
         <h3>TandaBillV2 (implementation)</h3>
         <p class="role">The escrow blueprint. Every bill is its own copy of this.</p>
         <a class="addr" href="https://worldchain-mainnet.explorer.alchemy.com/address/0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a#code" rel="noopener">0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a</a>
-        <p class="chk">Verified source on the official World Chain explorer ↗</p>
+        <p class="chk">Verified source on the official World explorer ↗</p>
       </div>
       <div class="c-item">
         <h3>Permit2 (canonical, Uniswap)</h3>
@@ -237,7 +237,7 @@
       <li><b>WLD</b> is World's native token. Its market price <b>can fluctuate while your deposit is locked</b>. Refunds return the exact number of WLD you deposited; the dollar value at the end is the market's, not ours, and never quietly changed.</li>
       <li><b>Refunds are exact to the deposit.</b> Partial claims and awkward decimal splits included, you receive back precisely the amount you funded. No rounding haircut, no recovery fee.</li>
       <li><b>Zero hidden markup at checkout.</b> No spread, no platform surcharge hidden in the amount you approve.</li>
-      <li><b>Network fees: handled for you.</b> Inside World App, standard World Chain transactions are sponsored by World and settled natively in the app. You don't buy gas tokens or switch networks.</li>
+      <li><b>Network fees: handled for you.</b> Inside World App, standard World transactions are sponsored by World and settled natively in the app. You don't buy gas tokens or switch networks.</li>
     </ul>
   </section>
 
@@ -263,7 +263,7 @@
 </main>
 
 <footer>
-  <span>© FluxNimbusAi · TandaBill on World Chain Mainnet (480)</span>
+  <span>© FluxNimbusAi · TandaBill on World Mainnet (480)</span>
   <span><a href="/">FluxNimbusAi Home</a> · <a href="/tandabill/">TandaBill Hub</a> · <a href="https://tandabill.world" rel="noopener">tandabill.world</a> · <a href="/tandabill/trust/">Trust Score</a> · <a href="/tandabill/rewards/">Rewards</a> · <a href="/tandabill/support/">Support Center</a> · <a href="https://t.me/TandaBill" rel="noopener">@TandaBill</a></span>
 </footer>
 <script>
@@ -284,8 +284,8 @@
         toc_7: "Troubleshooting & support",
         s1_h: "How TandaBill holds money without ever holding it",
         s1_p1: "When you fund a bill, your money goes into a dedicated escrow contract created just for that bill. Not a TandaBill account. Not a shared pool. A contract that exists for your deal and nothing else.",
-        s2_h: "Every contract is verified on World Chain Mainnet",
-        s2_p1: "TandaBill runs entirely on World Chain Mainnet (chain ID 480). Every address below is live, and the Solidity source is verified on the official World Chain explorer (Alchemy Blockscout), with a second view on Worldscan, so anyone can inspect it, like opening a public repo.",
+        s2_h: "Every contract is verified on World Mainnet",
+        s2_p1: "TandaBill runs entirely on World Mainnet (chain ID 480). Every address below is live, and the Solidity source is verified on the official World explorer (Alchemy Blockscout), with a second view on Worldscan, so anyone can inspect it, like opening a public repo.",
         s3_h: "What your wallet actually signs (and what it never signs)",
         s3_p1: "Funding a bill asks your wallet for one very small, very temporary permission through Uniswap's canonical Permit2 contract. It cannot drain anything else.",
         s4_h: "What if someone ghosts, or TandaBill itself goes offline?",
@@ -312,8 +312,8 @@
         toc_7: "Resolucion de dudas y soporte",
         s1_h: "Como TandaBill protege tu dinero sin guardarlo nunca",
         s1_p1: "Cuando depositas tu parte, el dinero entra a un contrato de garantia dedicado solo a esa cuenta. Ni cuenta de TandaBill ni fondo comun.",
-        s2_h: "Cada contrato esta verificado en World Chain Mainnet",
-        s2_p1: "TandaBill corre integramente en World Chain Mainnet (chain ID 480). Todas las direcciones estan activas y su codigo Solidity es publico y verificable en el explorador.",
+        s2_h: "Cada contrato esta verificado en World Mainnet",
+        s2_p1: "TandaBill corre integramente en World Mainnet (chain ID 480). Todas las direcciones estan activas y su codigo Solidity es publico y verificable en el explorador.",
         s3_h: "Que firma tu billetera (y que nunca firma)",
         s3_p1: "Depositar solicita solo un permiso exacto y temporal mediante el contrato canonico Permit2 de Uniswap (300 segundos). Nunca autoriza retiros ilimitados.",
         s4_h: "Que pasa si alguien no responde o la web cae?",
@@ -340,8 +340,8 @@
         toc_7: "Solucoes rapidas e suporte",
         s1_h: "Como a TandaBill protege seu dinheiro sem nunca guarda-lo",
         s1_p1: "Ao financiar sua parte, o valor vai direto para um contrato isolado criado apenas para aquela conta. Nao e conta nossa nem fundo compartilhado.",
-        s2_h: "Todos os contratos sao verificados na World Chain Mainnet",
-        s2_p1: "A TandaBill roda integralmente na World Chain Mainnet (chain ID 480). Todos os enderecos abaixo estao ativos e com codigo Solidity publico.",
+        s2_h: "Todos os contratos sao verificados na World Mainnet",
+        s2_p1: "A TandaBill roda integralmente na World Mainnet (chain ID 480). Todos os enderecos abaixo estao ativos e com codigo Solidity publico.",
         s3_h: "O que sua carteira assina (e o que nunca assina)",
         s3_p1: "Depositar pede apenas uma permissao pequena e temporaria (300s) pelo contrato canonico Permit2 da Uniswap. Aprovacoes ilimitadas sao bloqueadas no contrato.",
         s4_h: "E se alguem sumir ou a TandaBill sair do ar?",
@@ -368,8 +368,8 @@
         toc_7: "Situasi umum & bantuan",
         s1_h: "Bagaimana TandaBill menjaga dana tanpa pernah memegangnya",
         s1_p1: "Saat Anda menyetor bagian Anda, dana masuk ke kontrak escrow khusus untuk tagihan itu saja. Bukan rekening TandaBill atau kolam bersama.",
-        s2_h: "Semua kontrak terverifikasi di World Chain Mainnet",
-        s2_p1: "TandaBill berjalan penuh di World Chain Mainnet (chain ID 480) dengan kode Solidity yang terbuka dan dapat diaudit siapa saja di explorer.",
+        s2_h: "Semua kontrak terverifikasi di World Mainnet",
+        s2_p1: "TandaBill berjalan penuh di World Mainnet (chain ID 480) dengan kode Solidity yang terbuka dan dapat diaudit siapa saja di explorer.",
         s3_h: "Apa yang dompet Anda tanda tangani (dan yang tidak)",
         s3_p1: "Menyetor dana hanya meminta izin jumlah pasti selama 300 detik lewat Permit2 resmi Uniswap. Izin tanpa batas ditolak langsung di kode.",
         s4_h: "Bagaimana jika seseorang menghilang atau kami offline?",

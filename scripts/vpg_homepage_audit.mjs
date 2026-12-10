@@ -238,6 +238,17 @@ export function auditBundle({ fluxFiles, tandabillWebsiteFiles = null, tandaMini
     check(orgReadme.includes("**CIC Guru**") || orgReadme.includes("**V3Guru**"), "FluxNimbusAi/README.md: missing Swarm Team row for CIC Guru / V3Guru");
   }
 
+  for (const [sub, html] of Object.entries(fluxFiles)) {
+    if (!sub.endsWith(".html") || !html) continue;
+    check(
+      !/\bHBR\s+(?:Ethics|Code of Ethics|Audit|Fairness Law)\b|(?:Ética|Etica|Etika)\s+HBR\b|\bsovereign HBR behavioral|\bconductuales HBR\b|\bsoberanos HBR\b|\bperilaku HBR\b/.test(html),
+      `${sub}: use canonical TandaHBS Ethics branding instead of legacy HBR copy`,
+    );
+  }
+  check(/nav\.doors\s*\{[^}]*flex-wrap:\s*wrap/i.test(studioHtml), "fluxnimbusai-web/index.html: nav.doors must wrap on mobile instead of clipping");
+  check(/\.lang-bar\s*\{[^}]*flex-wrap:\s*wrap/i.test(trustHtml), "fluxnimbusai-web/tandabill/trust/index.html: .lang-bar must wrap on mobile instead of clipping");
+  check(/\.breadcrumb\s+ol\s*\{[^}]*flex-wrap:\s*wrap/i.test(trustHtml), "fluxnimbusai-web/tandabill/trust/index.html: .breadcrumb ol must wrap on mobile instead of clipping");
+
   return failures;
 }
 
@@ -359,6 +370,12 @@ function runSelfTest(baseFixtures) {
       f.tandaMiniappFiles["src/app/(protected)/try/page.tsx"] = f.tandaMiniappFiles["src/app/(protected)/try/page.tsx"].replace('data-testid="try-breadcrumbs"', "");
       assert.ok(auditBundle(f).some((m) => m.includes("try/page.tsx: missing breadcrumb")));
     }
+  }
+  // 5. Mutation: legacy HBR Ethics copy or nowrap mobile clip must be caught.
+  {
+    const f = clone();
+    f.fluxFiles["tandabill/index.html"] += "\n<!-- HBR Ethics regression -->";
+    assert.ok(auditBundle(f).some((m) => m.includes("use canonical TandaHBS Ethics branding")));
   }
 
   console.log("VPG HOMEPAGE AUDIT SELF-TEST GREEN (all negative mutations caught)");

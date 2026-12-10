@@ -74,9 +74,8 @@
   .mark { display:flex; align-items:center; gap:9px; text-decoration:none; min-height:44px; flex:none; }
   .mark svg { width:28px; height:28px; }
   .mark span { font-weight:700; letter-spacing:.02em; color:var(--text); }
-  nav.doors { display:flex; gap:6px; flex-wrap:nowrap; overflow-x:auto; scroll-snap-type:inline proximity; scrollbar-width:none; width:100%; padding:2px 0 4px; font-size:13px; -webkit-overflow-scrolling:touch; }
-  nav.doors::-webkit-scrollbar { display:none; }
-  nav.doors a { flex:none; scroll-snap-align:start; white-space:nowrap; color:var(--dim); text-decoration:none; padding:0 12px; min-height:44px; display:inline-flex; align-items:center; border-radius:999px; border:1px solid rgba(139,152,165,.22); background:var(--panel); transition:border-color .16s ease, color .16s ease; }
+  nav.doors { display:flex; gap:6px; flex-wrap:wrap; overflow:visible; width:100%; padding:2px 0 4px; font-size:13px; }
+  nav.doors a { flex:none; white-space:nowrap; color:var(--dim); text-decoration:none; padding:0 12px; min-height:44px; display:inline-flex; align-items:center; border-radius:999px; border:1px solid rgba(139,152,165,.22); background:var(--panel); transition:border-color .16s ease, color .16s ease; }
   nav.doors a:hover { color:var(--zumba); border-color:var(--zumba); }
   nav.doors a.primary { color:var(--zumba); font-weight:600; border-color:var(--line); }
   nav.doors a[aria-current="page"] { color:var(--text); font-weight:700; border-color:var(--zumba); background:rgba(0,174,239,.14); }
@@ -275,7 +274,7 @@
       </div>
       <div class="concierge-result" id="concierge-card" aria-live="polite">
         <h3 id="concierge-title">Launch TandaBill Mainnet App</h3>
-        <p id="concierge-desc">Create an isolated World 480 bill in under 60 seconds. Exact-amount Permit2 lockbox, $0.00 MVP fee, and 72-hour automatic self-rescue.</p>
+        <p id="concierge-desc">Create a group bill in under 60 seconds. Each person approves only their exact share, $0.00 MVP fee, and automatic 72-hour self-rescue if a seat stalls.</p>
         <div>
           <a class="concierge-cta" id="concierge-primary" href="https://app.tandabill.world" rel="noopener">Open TandaBill App &rarr;</a>
           <a class="concierge-alt" id="concierge-secondary" href="https://tandabill.world" rel="noopener">See 30s Demo First</a>
@@ -293,14 +292,14 @@
     <div class="pillar-card">
       <span class="pillar-kicker">Pillar II &middot; Wallet Intelligence</span>
       <b>TandaHBS Trust Engine</b>
-      <span>Zero-API 6-chain behavioral score under HBR Ethics with Fair Escrow Comfort caps.</span>
+      <span>Zero-API 6-chain behavioral score under TandaHBS Ethics with Fair Escrow Comfort caps.</span>
     </div>
   </div>
 
   <section class="trust-cornerstone" id="tandahbs-cornerstone" data-testid="home-trust-cornerstone" aria-labelledby="h-cornerstone">
     <div class="trust-cornerstone-head">
       <h2 id="h-cornerstone">Pillar II · Sovereign AI Wallet Intelligence</h2>
-      <span class="crown-pill">6 Chains · $0 Expensive APIs · HBR Ethics</span>
+      <span class="crown-pill">6 Chains · $0 Expensive APIs · TandaHBS Ethics</span>
     </div>
     <p class="sub">TandaHBS Trust Score — Multi-Chain Behavioral Wallet Scan</p>
     <p class="desc">Scan any World <code>@username</code> or <code>0x</code> wallet across World, Ethereum, Base, Arbitrum, OP Mainnet, and Polygon. Scores split into <strong>Part I Independent Multi-Chain Wallet Usage</strong> (4 subcategories) + <strong>Part II TandaBill Cooperative Activity</strong> (4 subcategories) synthesized for internal <code>$TANDA</code> rewards. Zero activity starts calm at <strong>New</strong>; formulas stay private proprietary IP.</p>
@@ -399,7 +398,7 @@
       <article class="card">
         <div>
           <h3>TandaHBS Trust &amp; Rewards</h3>
-          <p class="role">6-chain scan · HBR Ethics</p>
+          <p class="role">6-chain scan · TandaHBS Ethics</p>
           <p>Proprietary multi-chain behavioral trust scores, risk caution flags, and verifiable Community River appreciation.</p>
           <a class="pow-link" href="/tandabill/trust/">Open Trust Score</a> &middot; <a class="pow-link" href="/tandabill/rewards/">Rewards guide</a>
         </div>
@@ -660,7 +659,7 @@
   var INTENTS = {
     split: {
       title: "Launch TandaBill Mainnet App",
-      desc: "Create an isolated World 480 bill in under 60 seconds. Exact-amount Permit2 lockbox, $0.00 MVP fee, and 72-hour automatic self-rescue.",
+      desc: "Create a group bill in under 60 seconds. Each person approves only their exact share, $0.00 MVP fee, and automatic 72-hour self-rescue if a seat stalls.",
       primaryText: "Open TandaBill App →",
       primaryHref: "https://app.tandabill.world",
       altText: "See 30s Demo First",

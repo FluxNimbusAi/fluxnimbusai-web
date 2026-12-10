@@ -1483,6 +1483,21 @@ await assert.rejects(
   assert.equal(ogSweepRes[3].getStatus(), 429);
   assert.equal(ogSweepRes[3].getHeaders()["cache-control"], "no-store");
   assert.equal(ogSweepRes[3].getBody().code, "cso_model_extraction_shield");
+
+  // ?target= query param alias works identically via HTTP handler query
+  resetQuotaForTests();
+  const targetQueryRes = makeMockHttpRes();
+  await handler(
+    {
+      method: "GET",
+      headers: { "x-vercel-forwarded-for": "198.51.100.244" },
+      query: { target: "0x111111111111111111111111111111111111aaaa" },
+    },
+    targetQueryRes,
+    { fetch: simpleFetch, useCache: false },
+  );
+  assert.equal(targetQueryRes.getStatus(), 200);
+  assert.equal(targetQueryRes.getBody().address, "0x111111111111111111111111111111111111aaaa");
   resetQuotaForTests();
 }
 

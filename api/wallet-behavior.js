@@ -3332,6 +3332,7 @@ export default async function handler(req, res, deps = {}) {
         req.query.username ||
         req.query.handle ||
         req.query.q ||
+        req.query.target ||
         "",
     );
     rawRequester = String(req.query.requester || "").trim();
@@ -3353,6 +3354,7 @@ export default async function handler(req, res, deps = {}) {
           parsed.searchParams.get("username") ||
           parsed.searchParams.get("handle") ||
           parsed.searchParams.get("q") ||
+          parsed.searchParams.get("target") ||
           "";
       }
       if (!rawRequester) {

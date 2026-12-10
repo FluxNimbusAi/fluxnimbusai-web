@@ -344,13 +344,13 @@ function runSelfTest(baseFixtures) {
     // Mutation A: remove unlayered a[data-cta].
     {
       const f = clone();
-      f.tandaMiniappFiles["src/app/globals.css"] = f.tandaMiniappFiles["src/app/globals.css"].replace(/a\[data-cta\]\s*\{[^}]*\}/g, "");
+      f.tandaMiniappFiles["src/app/globals.css"] = f.tandaMiniappFiles["src/app/globals.css"].replace(/a\[data-cta\][^{]*\{[^}]*\}/g, "");
       assert.ok(auditBundle(f).some((m) => m.includes("missing unlayered a[data-cta]")));
     }
     // Mutation B: reorder Home sections out of 1->2->3 sync.
     {
       const f = clone();
-      f.tandaMiniappFiles["src/app/page.tsx"] = f.tandaMiniappFiles["src/app/page.tsx"].replace("<WalletTrustShowcase", "<HowItWorks />\n        <WalletTrustShowcase");
+      f.tandaMiniappFiles["src/app/page.tsx"] = f.tandaMiniappFiles["src/app/page.tsx"].replace(/<(?:Lazy)?WalletTrustShowcase/, "<HowItWorks />\n        <LazyWalletTrustShowcase");
       assert.ok(auditBundle(f).some((m) => m.includes("mounted sections must follow 1")));
     }
     // Mutation C: strip /try breadcrumb nav.

@@ -1,6 +1,27 @@
 {
  "items": [
   {
+   "repo": "tanda-miniapp",
+   "number": 367,
+   "title": "fix(home): plain-language WalletTrustShowcase - reduce jargon, preserve addresses",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/367",
+   "mergedAt": "2026-12-10T20:12:56Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
+   "number": 95,
+   "title": "fix(trust): plain-language Trust Score page - reduce blockchain jargon (re-cut)",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/95",
+   "mergedAt": "2026-12-10T20:12:52Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 366,
+   "title": "feat(ux): /trust empty default & vitalik benchmark, /try fold lift, /create row & /bills h1",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/366",
+   "mergedAt": "2026-12-10T13:30:04Z"
+  },
+  {
    "repo": "tandabill-website",
    "number": 64,
    "title": "fix(vpgvd): enforce 44px skip-link height and wrap v3-flagship mobile door pills cleanly",
@@ -62,28 +83,7 @@
    "title": "test(audit): lock rewards-page trust-band gates + simulator max in VPG homepage audit",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/89",
    "mergedAt": "2026-12-09T23:37:36Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 63,
-   "title": "[VPGVD] Enforce 44px touch floor across tandabill.world & lift /v3-flagship/ mobile hero fold",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/63",
-   "mergedAt": "2026-12-09T21:17:10Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 88,
-   "title": "[VPGVD] Support ?handle= in wallet-behavior API, enforce 44px touch floor & align Rewards SSOT 3/10/25/60",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/88",
-   "mergedAt": "2026-12-09T21:17:10Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 359,
-   "title": "fix(vpgvd): enforce 44px touch floor across /create and /bill controls",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/359",
-   "mergedAt": "2026-12-09T20:29:09Z"
   }
  ],
- "generatedAt": "2026-12-10T13:15:26.011981+00:00"
+ "generatedAt": "2026-12-10T20:13:00.817736+00:00"
 }

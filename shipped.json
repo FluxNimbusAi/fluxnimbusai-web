@@ -1,6 +1,20 @@
 {
  "items": [
   {
+   "repo": "tandabill-website",
+   "number": 64,
+   "title": "fix(vpgvd): enforce 44px skip-link height and wrap v3-flagship mobile door pills cleanly",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/64",
+   "mergedAt": "2026-12-10T13:15:21Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
+   "number": 93,
+   "title": "fix(trust,ux): normalize TandaHBS Ethics copy and wrap mobile nav pills cleanly",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/93",
+   "mergedAt": "2026-12-10T13:15:14Z"
+  },
+  {
    "repo": "fluxnimbusai-web",
    "number": 92,
    "title": "fix(trust): clamp mobile scan status bar and disclosure accordions at 390px",
@@ -69,21 +83,7 @@
    "title": "fix(vpgvd): enforce 44px touch floor across /create and /bill controls",
    "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/359",
    "mergedAt": "2026-12-09T20:29:09Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 87,
-   "title": "fix(vpgvd): lift TandaHBS Trust mobile fold & enforce 44px touch floor",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/87",
-   "mergedAt": "2026-12-09T20:29:05Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 358,
-   "title": "security(cso): deploy HBS Behavioral Shield, IPv6 /64 quota pin, Safe proxy verify & API/SIWE hardening",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/358",
-   "mergedAt": "2026-12-09T17:07:28Z"
   }
  ],
- "generatedAt": "2026-12-10T01:29:26.778936+00:00"
+ "generatedAt": "2026-12-10T13:15:26.011981+00:00"
 }

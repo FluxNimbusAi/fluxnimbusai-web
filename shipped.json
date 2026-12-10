@@ -2,6 +2,20 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 92,
+   "title": "fix(trust): clamp mobile scan status bar and disclosure accordions at 390px",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/92",
+   "mergedAt": "2026-12-10T01:29:17Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 365,
+   "title": "fix(ux): /rewards redirect, ?target= alias, Night Ledger UserInfo, accessible H1s & skip-link",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/365",
+   "mergedAt": "2026-12-10T01:24:26Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 91,
    "title": "fix(trust): Sweller disclosure for /tandabill/trust, ?target= alias & homepage self-test",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/91",
@@ -69,21 +83,7 @@
    "title": "security(cso): deploy HBS Behavioral Shield, IPv6 /64 quota pin, Safe proxy verify & API/SIWE hardening",
    "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/358",
    "mergedAt": "2026-12-09T17:07:28Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 357,
-   "title": "feat(trust): add 4-locale deep-link /trust studio, 6-chain telemetry & /create prefill",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/357",
-   "mergedAt": "2026-12-09T17:07:22Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 356,
-   "title": "fix(vpgvd): 44px disclosures, /try fold lift, unclipped 2x3 concierge grid & /circles nav",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/356",
-   "mergedAt": "2026-12-09T17:07:17Z"
   }
  ],
- "generatedAt": "2026-12-10T01:13:08.153269+00:00"
+ "generatedAt": "2026-12-10T01:29:26.778936+00:00"
 }

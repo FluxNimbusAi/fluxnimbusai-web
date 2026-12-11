@@ -500,7 +500,10 @@
         var s = d.bills_resolved;
         var c = (typeof d.chainId === "number") ? d.chainId : d.chain_id;
         if (typeof b !== "number" || typeof s !== "number" || typeof c !== "number") { return; }
-        el.textContent = "bills: " + b + " · resolved: " + s + " · chain " + c;
+        var stamp = "";
+if (typeof d.blockNumber === "number") { stamp += " · block " + d.blockNumber.toLocaleString("en-US"); }
+if (typeof d.as_of === "number") { var iso = new Date(d.as_of * 1000).toISOString(); stamp += " · updated " + iso.slice(0, 10) + " " + iso.slice(11, 16) + " UTC"; }
+        el.textContent = "bills: " + b + " · resolved: " + s + " · chain " + c + stamp;
       })
       .catch(function () { /* keep the static fallback text */ });
   })();

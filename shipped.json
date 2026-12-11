@@ -2,6 +2,20 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 100,
+   "title": "feat(trust): lead with what your score means + what it unlocks (t_829c931d)",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/100",
+   "mergedAt": "2026-12-11T20:11:14Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 373,
+   "title": "fix(trust): example labeling + full-address subject on trust showcase",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/373",
+   "mergedAt": "2026-12-11T20:10:06Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 97,
    "title": "fix(rewards): plain what-this-means-for-you value lines for the 4 Community River Springs",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/97",
@@ -69,21 +83,7 @@
    "title": "fix(try): plain-language residual jargon on Try page (AdventureJourney)",
    "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/368",
    "mergedAt": "2026-12-10T20:13:34Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 367,
-   "title": "fix(home): plain-language WalletTrustShowcase - reduce jargon, preserve addresses",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/367",
-   "mergedAt": "2026-12-10T20:12:56Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 95,
-   "title": "fix(trust): plain-language Trust Score page - reduce blockchain jargon (re-cut)",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/95",
-   "mergedAt": "2026-12-10T20:12:52Z"
   }
  ],
- "generatedAt": "2026-12-11T18:44:39.835495+00:00"
+ "generatedAt": "2026-12-11T20:11:23.555095+00:00"
 }

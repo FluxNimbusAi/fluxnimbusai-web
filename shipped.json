@@ -2,6 +2,27 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 102,
+   "title": "support: extend You-said-We-did ledger with 6 shipped entries",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/102",
+   "mergedAt": "2026-12-11T23:33:15Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 377,
+   "title": "feat(home): structural tap-vs-read differentiation",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/377",
+   "mergedAt": "2026-12-11T22:43:11Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 371,
+   "title": "fix(proof-bar): #321 truth law on the terminal claim  Paid out gates on claim, not settlement execution",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/371",
+   "mergedAt": "2026-12-11T22:14:05Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 98,
    "title": "fix(trust): example-scan labeling + zero mid-word truncation on Trust Score page",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/98",
@@ -62,28 +83,7 @@
    "title": "fix(census): strip hardcoded 8/4 figures  live-feed-only stats + block/UTC stamp (#t_ef99a264)",
    "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/67",
    "mergedAt": "2026-12-11T13:01:55Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 66,
-   "title": "fix(copy): honest empty-state + paid_out-gated pill terminal claim (H1A-C1)",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/66",
-   "mergedAt": "2026-12-11T09:12:47Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 65,
-   "title": "Marketing page: plain-language network terms, preserve contract names",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/65",
-   "mergedAt": "2026-12-11T08:40:40Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 379,
-   "title": "security(contracts): V2 multi-payer escrow hardening (SC-1, SC-2, SC-3, SC-4, SC-11)",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/379",
-   "mergedAt": "2026-12-11T08:36:33Z"
   }
  ],
- "generatedAt": "2026-12-11T22:13:14.940561+00:00"
+ "generatedAt": "2026-12-11T23:33:25.641737+00:00"
 }

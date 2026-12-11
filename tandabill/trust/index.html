@@ -442,9 +442,9 @@
     </div>
 
     <div class="btn-row">
-      <button type="button" class="btn ghost sm preset-btn" data-preset="0x2cF606F6cA5a5159816AC3C55eed64c672e54a1b">Contribution Use (0x2cF6…4a1b)</button>
-      <button type="button" class="btn ghost sm preset-btn" data-preset="@samaltman">World Handle (@samaltman)</button>
-      <button type="button" class="btn ghost sm preset-btn" data-preset="0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045">Caution · vitalik.eth</button>
+      <button type="button" class="btn ghost sm preset-btn" data-preset="0x2cF606F6cA5a5159816AC3C55eed64c672e54a1b">Contribution Use (0x2cF606F6cA5a5159816AC3C55eed64c672e54a1b)</button>
+      <button type="button" class="btn ghost sm preset-btn" data-preset="@example.human">World Handle (@example.human)</button>
+      <button type="button" class="btn ghost sm preset-btn" data-preset="0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045">Caution · example.eth</button>
       <button type="button" class="btn ghost sm preset-btn" data-preset="0x0000000000000000000000000000000000000001">New · Zero Activity (B1)</button>
       <button type="button" class="btn ghost sm preset-btn" data-preset="@d3b0m3n">Founder Neutral (@d3b0m3n)</button>
     </div>
@@ -454,7 +454,7 @@
         <div class="field inline-form">
           <div>
             <label for="trust-input">World @username or EVM 0x wallet address</label>
-            <span id="trust-hint" class="hint">Try any World handle (e.g. @samaltman or @d3b0m3n) or 42-char 0x address</span>
+            <span id="trust-hint" class="hint">Try any World handle (e.g. @example.human or @d3b0m3n) or 42-char 0x address</span>
             <input
               id="trust-input"
               name="q"
@@ -1374,7 +1374,7 @@ Impl: 0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a</div>
       copyPromptBtn.addEventListener("click", function () {
         var token = (currentData && currentData.share && currentData.share.query_token)
           ? currentData.share.query_token
-          : (trustInput.value.trim() || "@samaltman");
+          : (trustInput.value.trim() || "@example.human");
         var promptText =
           "Connect to the zero-auth TandaHBS MCP server at https://fluxnimbusai.com/mcp (or GET https://fluxnimbusai.com/api/wallet-behavior?address=" +
           encodeURIComponent(token) +

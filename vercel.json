@@ -16,17 +16,7 @@
       "permanent": true
     },
     {
-      "source": "/tandabill/faqs",
-      "destination": "/tandabill/faq",
-      "permanent": true
-    },
-    {
       "source": "/TandaBill/FAQs/",
-      "destination": "/tandabill/faq",
-      "permanent": true
-    },
-    {
-      "source": "/tandabill/faq.html",
       "destination": "/tandabill/faq",
       "permanent": true
     },
@@ -39,6 +29,16 @@
       "source": "/tandabill/check/",
       "destination": "/tandabill/trust/",
       "permanent": false
+    },
+    {
+      "source": "/tandabill/faq/(.*)",
+      "destination": "/tandabill/support/$1",
+      "statusCode": 301
+    },
+    {
+      "source": "/tandabill/faq",
+      "destination": "/tandabill/support/",
+      "statusCode": 301
     }
   ],
   "rewrites": [
@@ -79,11 +79,26 @@
     {
       "source": "/(.*)",
       "headers": [
-        { "key": "Strict-Transport-Security", "value": "max-age=63072000; includeSubDomains; preload" },
-        { "key": "X-Content-Type-Options", "value": "nosniff" },
-        { "key": "X-Frame-Options", "value": "DENY" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
-        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=(), payment=()" },
+        {
+          "key": "Strict-Transport-Security",
+          "value": "max-age=63072000; includeSubDomains; preload"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=(), payment=()"
+        },
         {
           "key": "Content-Security-Policy",
           "value": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' https://fluxnimbusai.com https://static.usernames.app-backend.toolsforhumanity.com data:; font-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'"
@@ -93,61 +108,91 @@
     {
       "source": "/.well-known/(.*)",
       "headers": [
-        { "key": "Access-Control-Allow-Origin", "value": "*" }
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        }
       ]
     },
     {
       "source": "/.well-known/api-catalog",
       "headers": [
-        { "key": "Content-Type", "value": "application/linkset+json; charset=utf-8" }
+        {
+          "key": "Content-Type",
+          "value": "application/linkset+json; charset=utf-8"
+        }
       ]
     },
     {
       "source": "/well-known/api-catalog.json",
       "headers": [
-        { "key": "Content-Type", "value": "application/linkset+json; charset=utf-8" }
+        {
+          "key": "Content-Type",
+          "value": "application/linkset+json; charset=utf-8"
+        }
       ]
     },
     {
       "source": "/openapi.json",
       "headers": [
-        { "key": "Access-Control-Allow-Origin", "value": "*" }
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        }
       ]
     },
     {
       "source": "/server.json",
       "headers": [
-        { "key": "Access-Control-Allow-Origin", "value": "*" }
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        }
       ]
     },
     {
       "source": "/llms(.*)",
       "headers": [
-        { "key": "Access-Control-Allow-Origin", "value": "*" }
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        }
       ]
     },
     {
       "source": "/llms.txt",
       "headers": [
-        { "key": "Content-Type", "value": "text/markdown; charset=utf-8" }
+        {
+          "key": "Content-Type",
+          "value": "text/markdown; charset=utf-8"
+        }
       ]
     },
     {
       "source": "/llms-full.txt",
       "headers": [
-        { "key": "Content-Type", "value": "text/markdown; charset=utf-8" }
+        {
+          "key": "Content-Type",
+          "value": "text/markdown; charset=utf-8"
+        }
       ]
     },
     {
       "source": "/",
       "headers": [
-        { "key": "Vary", "value": "Accept" }
+        {
+          "key": "Vary",
+          "value": "Accept"
+        }
       ]
     },
     {
       "source": "/tandabill/(welcome|invite)(/?)",
       "headers": [
-        { "key": "Vary", "value": "Accept" }
+        {
+          "key": "Vary",
+          "value": "Accept"
+        }
       ]
     }
   ]

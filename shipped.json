@@ -2,6 +2,13 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 98,
+   "title": "fix(trust): example-scan labeling + zero mid-word truncation on Trust Score page",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/98",
+   "mergedAt": "2026-12-11T22:13:03Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 101,
    "title": "fix(help): consolidate faq+support into one Help surface (crown-need)",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/101",
@@ -76,14 +83,7 @@
    "title": "security(contracts): V2 multi-payer escrow hardening (SC-1, SC-2, SC-3, SC-4, SC-11)",
    "url": "https://github.com/FluxNimbusAi/tanda/pull/379",
    "mergedAt": "2026-12-11T08:36:33Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 370,
-   "title": "TandaSave Phase 1: land hash-verified contract + test suite",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/370",
-   "mergedAt": "2026-12-11T08:18:26Z"
   }
  ],
- "generatedAt": "2026-12-11T22:09:23.211007+00:00"
+ "generatedAt": "2026-12-11T22:13:14.940561+00:00"
 }

@@ -122,6 +122,10 @@
     background:linear-gradient(165deg, rgba(62,200,255,.055), rgba(9,11,16,.52));
     padding:16px; margin-bottom:16px; min-width:0;
   }
+
+  /* Plain-language value framing: lead with meaning, not mechanics (t_829c931d) */
+  section.value-block { background:linear-gradient(165deg, rgba(62,200,255,.085), rgba(9,11,16,.52)); }
+  section.value-block p strong { color:var(--text); font-weight:700; }
   section h2 { font-size:18.5px; line-height:1.3; margin-bottom:8px; display:flex; gap:8px; align-items:baseline; }
   section h2 i { font-style:normal; color:var(--pink); font-weight:800; font-size:14.5px; flex:none; }
   section p { color:var(--body); margin-bottom:10px; overflow-wrap:break-word; }
@@ -464,6 +468,13 @@
     <span class="live" id="live" aria-live="polite"><span class="dot"></span><span data-i18n="ui_live_chain">Live on World (480)</span></span>
     <span class="tag mint" data-i18n="tag_zero_paywall">6 Chains · 0 Paywalls · 0 Bans</span>
   </div>
+
+  <section class="card value-block" id="score-value" data-testid="score-value-block" aria-labelledby="score-value-h">
+    <h2 id="score-value-h" data-i18n="value_h2">What your score means — and why it matters</h2>
+    <p data-i18n="value_means"><strong>What your score means:</strong> a plain-language read of a wallet's observable on-chain behavior. New wallets start calmly at Band 1; clean, settled history builds up to Band 5. Caution flags risk patterns — never a ban, and nobody can buy a higher band.</p>
+    <p data-i18n="value_unlocks"><strong>What it unlocks:</strong> more daily checks as your band grows (15 as a guest, up to 2,500 a day at Band 5) and a trust standing anyone can verify before splitting or paying with you. Self-checks on your own wallet stay unlimited.</p>
+    <p data-i18n="value_why"><strong>Why it matters:</strong> before you split a bill, pay a stranger, or let an AI agent act for you, one scan answers the question that counts — is this wallet's history honest and observable? No signup, no paywall, zero crypto knowledge.</p>
+  </section>
 
   <section class="card" id="bureau-search">
     <h2><i>1.</i> <span data-i18n="s1_title">Scan Any Wallet or World @username Across 6 Chains</span></h2>
@@ -825,7 +836,11 @@ Impl: 0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a</div>
         ui_connect_wallet_btn: "Connect Wallet (Unlock 40–2,500/day · 0 Signatures)",
         ui_live_chain: "Live on World (480)",
         s4_title: "Part A · 6-Chain Behavioral Footprint &amp; Fair Escrow Comfort",
-        s5_title: "Part B · 5-Pillar Behavioral Standing &amp; Kaizen Coaching"
+        s5_title: "Part B · 5-Pillar Behavioral Standing &amp; Kaizen Coaching",
+        value_h2: "What your score means — and why it matters",
+        value_means: "<strong>What your score means:</strong> a plain-language read of a wallet's observable on-chain behavior. New wallets start calmly at Band 1; clean, settled history builds up to Band 5. Caution flags risk patterns — never a ban, and nobody can buy a higher band.",
+        value_unlocks: "<strong>What it unlocks:</strong> more daily checks as your band grows (15 as a guest, up to 2,500 a day at Band 5) and a trust standing anyone can verify before splitting or paying with you. Self-checks on your own wallet stay unlimited.",
+        value_why: "<strong>Why it matters:</strong> before you split a bill, pay a stranger, or let an AI agent act for you, one scan answers the question that counts — is this wallet's history honest and observable? No signup, no paywall, zero crypto knowledge."
       },
       es: {
         nav_home: "Inicio",
@@ -858,7 +873,11 @@ Impl: 0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a</div>
         ui_connect_wallet_btn: "Conectar Wallet",
         ui_live_chain: "Activo en World (480)",
         s4_title: "Parte A · Huella en 6 Cadenas y Guía Justa de Escrow",
-        s5_title: "Parte B · 5 Pilares de Conducta y Guía Kaizen"
+        s5_title: "Parte B · 5 Pilares de Conducta y Guía Kaizen",
+        value_h2: "Qué significa tu puntaje — y por qué importa",
+        value_means: "<strong>Qué significa tu puntaje:</strong> una lectura en lenguaje claro del comportamiento observable en cadena de una cartera. Las carteras nuevas empiezan con calma en Banda 1; el historial limpio y liquidado sube hasta Banda 5. Precaución señala patrones de riesgo — nunca un bloqueo, y nadie puede comprar mejor banda.",
+        value_unlocks: "<strong>Lo que desbloquea:</strong> más consultas diarias a medida que sube tu banda (15 como invitado, hasta 2.500 al día en Banda 5) y una reputación de confianza que cualquiera puede verificar antes de dividir o pagar contigo. Los autocheques de tu propia cartera siguen siendo ilimitados.",
+        value_why: "<strong>Por qué importa:</strong> antes de dividir una cuenta, pagar a un desconocido o dejar que un agente IA actúe por ti, un escaneo responde la pregunta que cuenta: ¿el historial de esta cartera es honesto y observable? Sin registro, sin paywalls, cero conocimiento cripto."
       },
       pt: {
         nav_home: "Início",
@@ -891,7 +910,11 @@ Impl: 0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a</div>
         ui_connect_wallet_btn: "Conectar Carteira",
         ui_live_chain: "Ao vivo na World (480)",
         s4_title: "Parte A · Escaneamento em 6 Redes e Guia Justo de Custódia",
-        s5_title: "Parte B · 5 Pilares Comportamentais e Guia Kaizen"
+        s5_title: "Parte B · 5 Pilares Comportamentais e Guia Kaizen",
+        value_h2: "O que sua pontuação significa — e por que importa",
+        value_means: "<strong>O que sua pontuação significa:</strong> uma leitura em linguagem clara do comportamento observável on-chain de uma carteira. Carteiras novas começam com calma na Faixa 1; histórico limpo e liquidado sobe até Faixa 5. Cautela sinaliza padrões de risco — nunca um banimento, e ninguém pode comprar uma faixa melhor.",
+        value_unlocks: "<strong>O que ela destrava:</strong> mais verificações diárias conforme sua faixa sobe (15 como convidado, até 2.500 por dia na Faixa 5) e uma reputação de confiança que qualquer pessoa pode verificar antes de dividir ou pagar com você. Autoverificações da sua própria carteira continuam ilimitadas.",
+        value_why: "<strong>Por que importa:</strong> antes de dividir uma conta, pagar a um desconhecido ou deixar um agente IA agir por você, uma verificação responde a pergunta que conta: o histórico desta carteira é honesto e observável? Sem cadastro, sem paywalls, zero conhecimento cripto."
       },
       id: {
         nav_home: "Beranda",
@@ -924,7 +947,11 @@ Impl: 0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a</div>
         ui_connect_wallet_btn: "Hubungkan Dompet",
         ui_live_chain: "Aktif di World (480)",
         s4_title: "Bagian A · Jejak 6 Blockchain & Panduan Escrow Wajar",
-        s5_title: "Bagian B · 5 Pilar Perilaku & Panduan Kaizen"
+        s5_title: "Bagian B · 5 Pilar Perilaku & Panduan Kaizen",
+        value_h2: "Apa arti skor Anda — dan mengapa itu penting",
+        value_means: "<strong>Apa arti skor Anda:</strong> pembacaan bahasa sederhana atas perilaku on-chain yang dapat diamati dari sebuah dompet. Dompet baru mulai dengan tenang di Pita 1; riwayat bersih dan terselesaikan naik hingga Pita 5. Peringatan menandai pola risiko — bukan blokir, dan tidak ada yang bisa membeli pita lebih tinggi.",
+        value_unlocks: "<strong>Apa yang dibuka:</strong> lebih banyak pemeriksaan harian saat pita Anda naik (15 sebagai tamu, hingga 2.500 per hari di Pita 5) dan reputasi kepercayaan yang bisa diverifikasi siapa pun sebelum berbagi tagihan atau membayar dengan Anda. Pemeriksaan dompet sendiri tetap tak terbatas.",
+        value_why: "<strong>Mengapa penting:</strong> sebelum Anda berbagi tagihan, membayar orang asing, atau membiarkan agen AI bertindak untuk Anda, satu pemindaian menjawab pertanyaan yang terpenting — apakah riwayat dompet ini jujur dan dapat diamati? Tanpa daftar, tanpa paywall, nol pengetahuan kripto."
       }
     };
 

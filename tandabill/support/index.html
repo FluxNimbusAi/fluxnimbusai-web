@@ -666,7 +666,10 @@ Bill contract address or tx hash (optional):
         var b = d.bills_indexed, s = d.bills_resolved, c = d.chain_id;
         if (liveText && typeof b === "number" && typeof s === "number" && typeof c === "number") {
           liveText.setAttribute("data-live-loaded", "1");
-          liveText.textContent = "bills: " + b + " · resolved: " + s + " · chain " + c;
+          var stamp = "";
+if (typeof d.blockNumber === "number") { stamp += " · block " + d.blockNumber.toLocaleString("en-US"); }
+if (typeof d.as_of === "number") { var iso = new Date(d.as_of * 1000).toISOString(); stamp += " · updated " + iso.slice(0, 10) + " " + iso.slice(11, 16) + " UTC"; }
+          liveText.textContent = "bills: " + b + " · resolved: " + s + " · chain " + c + stamp;
         }
       })
       .catch(function () { /* keep the static fallback text */ });

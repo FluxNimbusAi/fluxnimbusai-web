@@ -1874,7 +1874,10 @@
       .then(function (r) { if (!r.ok) throw new Error("off"); return r.json(); })
       .then(function (d) {
         if (typeof d.bills_indexed === "number" && typeof d.bills_resolved === "number") {
-          liveNode.textContent = "bills: " + d.bills_indexed + " · resolved: " + d.bills_resolved + " · chain " + (d.chain_id || 480);
+          var stamp = "";
+if (typeof d.blockNumber === "number") { stamp += " · block " + d.blockNumber.toLocaleString("en-US"); }
+if (typeof d.as_of === "number") { var iso = new Date(d.as_of * 1000).toISOString(); stamp += " · updated " + iso.slice(0, 10) + " " + iso.slice(11, 16) + " UTC"; }
+          liveNode.textContent = "bills: " + d.bills_indexed + " · resolved: " + d.bills_resolved + " · chain " + (d.chain_id || 480) + stamp;
         }
       })
       .catch(function () {});

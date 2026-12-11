@@ -259,7 +259,7 @@
     <div class="counters">
       <div class="counter"><b id="c-bills">&#8230;</b><span>bills on the ledger</span></div>
       <div class="counter"><b id="c-settled">&#8230;</b><span>resolved on-chain</span></div>
-      <div class="counter"><b id="c-block">&#8230;</b><span>block, chain 480</span></div>
+      <div class="counter"><b id="c-block">&#8230;</b><span>block, chain 480<span id="c-stamp"></span></span></div>
     </div>
   </a>
 
@@ -531,6 +531,8 @@
       document.getElementById("c-bills").textContent = String(bills);
       document.getElementById("c-settled").textContent = String(settled);
       document.getElementById("c-block").textContent = block.toLocaleString("en-US");
+      var stampEl = document.getElementById("c-stamp");
+      if (stampEl && Number.isFinite(d.as_of)) { var iso = new Date(d.as_of * 1000).toISOString(); stampEl.textContent = " · updated " + iso.slice(0, 10) + " " + iso.slice(11, 16) + " UTC"; }
     })
     .catch(function () { /* counters stay as the static "Live on World" fallback */ });
 })();

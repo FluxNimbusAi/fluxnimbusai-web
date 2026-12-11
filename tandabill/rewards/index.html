@@ -489,6 +489,8 @@
   .mini-card h3 { font-size:15px; color:var(--zumba); margin-bottom:4px; }
   .mini-card h3 small { display:inline-block; color:var(--pink); font-size:11.5px; margin-left:6px; text-transform:uppercase; letter-spacing:.05em; }
   .mini-card p { font-size:13.8px; color:var(--body); margin:0; line-height:1.5; }
+  .mini-card .spring-value { font-size:13.2px; color:var(--body); margin-top:8px; padding-top:8px; border-top:1px solid rgba(255,255,255,.07); line-height:1.5; }
+  .mini-card .spring-value b { color:var(--text); font-weight:700; }
 
   .receipt-box {
     margin-top:12px; padding:14px 16px; border-radius:14px;
@@ -657,18 +659,22 @@
           <div class="mini-card">
             <h3>Spring 1 · Concave Work <small>65%</small></h3>
             <p>Logarithmic weighting over cluster-netted volume prevents huge deals from drowning out everyday splits. Breaking one bill into smaller transactions adds exact zero gain.</p>
+            <p class="spring-value" data-testid="spring1-value"><b>What this means for you:</b> everyday honest splits carry the biggest share — big transactions can’t out-earn them, and splitting a bill into smaller pieces adds nothing extra.</p>
           </div>
           <div class="mini-card">
             <h3>Spring 2 · HBS Trickle <small>20%</small></h3>
             <p>Earned standing trickles across 4 epochs only while real community participation stays active. When activity pauses, the trickle returns cleanly to zero with zero FOMO timers.</p>
+            <p class="spring-value" data-testid="spring2-value"><b>What this means for you:</b> staying active keeps your earned standing flowing — pause for a while and it resets cleanly, with no penalties and no countdown pressure.</p>
           </div>
           <div class="mini-card">
             <h3>Spring 3 · Jubilee &amp; Ascent <small>10% cap</small></h3>
             <p>One-time recognition per World ID nullifier when reaching a new band. Honored once per milestone so stepping down and climbing back triggers a dignity Comeback Arc with zero duplicate minting.</p>
+            <p class="spring-value" data-testid="spring3-value"><b>What this means for you:</b> reaching a new trust band earns one-time recognition — honored once per milestone, with a dignified comeback if you ever slide back and climb again.</p>
           </div>
           <div class="mini-card">
             <h3>Spring 4 · Stewardship <small>5%</small></h3>
             <p>Credits verified common-good help: executing 72h refundExpired() rescues for stalled groups, fixing live bugs, translating guides, and auditing receipts.</p>
+            <p class="spring-value" data-testid="spring4-value"><b>What this means for you:</b> verified common-good help — rescuing stalled groups, fixing bugs, translating guides, auditing receipts — counts as contribution and earns its own share.</p>
           </div>
         </div>
 
@@ -1874,7 +1880,10 @@
       .then(function (r) { if (!r.ok) throw new Error("off"); return r.json(); })
       .then(function (d) {
         if (typeof d.bills_indexed === "number" && typeof d.bills_resolved === "number") {
-          liveNode.textContent = "bills: " + d.bills_indexed + " · resolved: " + d.bills_resolved + " · chain " + (d.chain_id || 480);
+          var stamp = "";
+if (typeof d.blockNumber === "number") { stamp += " · block " + d.blockNumber.toLocaleString("en-US"); }
+if (typeof d.as_of === "number") { var iso = new Date(d.as_of * 1000).toISOString(); stamp += " · updated " + iso.slice(0, 10) + " " + iso.slice(11, 16) + " UTC"; }
+          liveNode.textContent = "bills: " + d.bills_indexed + " · resolved: " + d.bills_resolved + " · chain " + (d.chain_id || 480) + stamp;
         }
       })
       .catch(function () {});

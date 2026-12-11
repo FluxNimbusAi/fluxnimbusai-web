@@ -983,7 +983,10 @@ Impl: 0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a</div>
       .then(function (d) {
         if (d && typeof d.bills_indexed === "number" && typeof d.bills_resolved === "number") {
           var span = document.querySelector("#live span:last-child");
-          if (span) span.textContent = "bills: " + d.bills_indexed + " · resolved: " + d.bills_resolved + " · chain " + (d.chain_id || 480);
+          var stamp = "";
+if (typeof d.blockNumber === "number") { stamp += " · block " + d.blockNumber.toLocaleString("en-US"); }
+if (typeof d.as_of === "number") { var iso = new Date(d.as_of * 1000).toISOString(); stamp += " · updated " + iso.slice(0, 10) + " " + iso.slice(11, 16) + " UTC"; }
+          if (span) span.textContent = "bills: " + d.bills_indexed + " · resolved: " + d.bills_resolved + " · chain " + (d.chain_id || 480) + stamp;
         }
       })
       .catch(function () {});

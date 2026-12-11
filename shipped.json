@@ -1,6 +1,76 @@
 {
  "items": [
   {
+   "repo": "fluxnimbusai-web",
+   "number": 97,
+   "title": "fix(rewards): plain what-this-means-for-you value lines for the 4 Community River Springs",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/97",
+   "mergedAt": "2026-12-11T18:44:29Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 376,
+   "title": "fix(home): route Tutorials & Quests CTA to /try arcade",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/376",
+   "mergedAt": "2026-12-11T18:42:49Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
+   "number": 96,
+   "title": "fix(census): freshness stamp on home counters + hub live pills (block + updated UTC)",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/96",
+   "mergedAt": "2026-12-11T13:01:59Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 67,
+   "title": "fix(census): strip hardcoded 8/4 figures  live-feed-only stats + block/UTC stamp (#t_ef99a264)",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/67",
+   "mergedAt": "2026-12-11T13:01:55Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 66,
+   "title": "fix(copy): honest empty-state + paid_out-gated pill terminal claim (H1A-C1)",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/66",
+   "mergedAt": "2026-12-11T09:12:47Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 65,
+   "title": "Marketing page: plain-language network terms, preserve contract names",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/65",
+   "mergedAt": "2026-12-11T08:40:40Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 379,
+   "title": "security(contracts): V2 multi-payer escrow hardening (SC-1, SC-2, SC-3, SC-4, SC-11)",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/379",
+   "mergedAt": "2026-12-11T08:36:33Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 370,
+   "title": "TandaSave Phase 1: land hash-verified contract + test suite",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/370",
+   "mergedAt": "2026-12-11T08:18:26Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 369,
+   "title": "HOME tab: remove CYOA teaser, simplify guided doors, add explore strip",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/369",
+   "mergedAt": "2026-12-10T20:48:35Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 368,
+   "title": "fix(try): plain-language residual jargon on Try page (AdventureJourney)",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/368",
+   "mergedAt": "2026-12-10T20:13:34Z"
+  },
+  {
    "repo": "tanda-miniapp",
    "number": 367,
    "title": "fix(home): plain-language WalletTrustShowcase - reduce jargon, preserve addresses",
@@ -13,77 +83,7 @@
    "title": "fix(trust): plain-language Trust Score page - reduce blockchain jargon (re-cut)",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/95",
    "mergedAt": "2026-12-10T20:12:52Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 366,
-   "title": "feat(ux): /trust empty default & vitalik benchmark, /try fold lift, /create row & /bills h1",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/366",
-   "mergedAt": "2026-12-10T13:30:04Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 64,
-   "title": "fix(vpgvd): enforce 44px skip-link height and wrap v3-flagship mobile door pills cleanly",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/64",
-   "mergedAt": "2026-12-10T13:15:21Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 93,
-   "title": "fix(trust,ux): normalize TandaHBS Ethics copy and wrap mobile nav pills cleanly",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/93",
-   "mergedAt": "2026-12-10T13:15:14Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 92,
-   "title": "fix(trust): clamp mobile scan status bar and disclosure accordions at 390px",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/92",
-   "mergedAt": "2026-12-10T01:29:17Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 365,
-   "title": "fix(ux): /rewards redirect, ?target= alias, Night Ledger UserInfo, accessible H1s & skip-link",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/365",
-   "mergedAt": "2026-12-10T01:24:26Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 91,
-   "title": "fix(trust): Sweller disclosure for /tandabill/trust, ?target= alias & homepage self-test",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/91",
-   "mergedAt": "2026-12-10T01:12:56Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 90,
-   "title": "chore(ux): reduce blockchain jargon in marketing pages",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/90",
-   "mergedAt": "2026-12-10T01:09:00Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 361,
-   "title": "fix(ux): remove blockchain jargon 'gas griefing' per Invisible-Chain Rule",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/361",
-   "mergedAt": "2026-12-09T23:38:29Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 360,
-   "title": "[TUI] Parse structured trustScore payloads in CYOA peer preview & repair vpg_try_kaizen_audit Pillar 4 shield check",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/360",
-   "mergedAt": "2026-12-09T23:37:40Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 89,
-   "title": "test(audit): lock rewards-page trust-band gates + simulator max in VPG homepage audit",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/89",
-   "mergedAt": "2026-12-09T23:37:36Z"
   }
  ],
- "generatedAt": "2026-12-10T20:13:00.817736+00:00"
+ "generatedAt": "2026-12-11T18:44:39.835495+00:00"
 }

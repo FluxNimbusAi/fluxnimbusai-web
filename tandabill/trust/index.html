@@ -145,7 +145,7 @@
   /* Buttons, inputs, validation */
   .btn-row { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
   .preset-strip { flex-wrap:wrap; overflow-x:visible; padding-bottom:0; margin:8px 0 4px; }
-  .preset-strip .preset-btn { flex:none; white-space:nowrap; }
+  .preset-strip .preset-btn { flex:none; white-space:normal; overflow-wrap:anywhere; max-width:100%; }
   .btn {
     display:inline-flex; align-items:center; justify-content:center; gap:8px; max-width:100%;
     min-inline-size:24px; min-block-size:44px; padding:10px 17px; border-radius:999px; border:0;
@@ -243,6 +243,16 @@
   }
   .tag.mint { border-color:rgba(77,226,168,.45); background:rgba(77,226,168,.12); color:var(--mint); }
   .tag.pink { border-color:var(--line2); background:rgba(255,62,138,.12); color:#ff9ec3; }
+  .tag.amber { border-color:rgba(255,208,138,.55); background:rgba(255,176,32,.14); color:#ffd08a; }
+  .example-scan-strip {
+    display:flex; flex-wrap:wrap; align-items:center; gap:9px;
+    margin:14px 0 4px; padding:9px 13px;
+    border:1px dashed rgba(255,208,138,.55); border-radius:12px;
+    background:rgba(255,176,32,.07);
+  }
+  .example-scan-strip .example-scan-text { font-size:13px; color:var(--body); line-height:1.45; }
+  #quota-connect-btn { max-width:100%; overflow-wrap:anywhere; text-align:center; line-height:1.3; }
+  #cmp-col-a, #cmp-col-b { overflow-wrap:anywhere; }
   .mono-addr { font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:13px; color:var(--dim); overflow-wrap:anywhere; word-break:break-word; }
 
   .sub-h { font-size:12.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--pink); margin:16px 0 8px; font-weight:800; }
@@ -496,8 +506,12 @@
       </form>
     </search>
 
+    <div class="example-scan-strip" role="note" data-testid="example-scan-strip">
+      <span class="tag amber" aria-hidden="true">EXAMPLE</span>
+      <span class="example-scan-text">Sample targets below are illustrative examples — tap one to load a demo scan of that wallet or handle. Type your own @username or 0x address above to run a live 6-chain check.</span>
+    </div>
     <div class="btn-row preset-strip">
-      <button type="button" class="btn ghost sm preset-btn" data-preset="0x2cF606F6cA5a5159816AC3C55eed64c672e54a1b">Contribution Use (0x2cF6…4a1b)</button>
+      <button type="button" class="btn ghost sm preset-btn" data-preset="0x2cF606F6cA5a5159816AC3C55eed64c672e54a1b">Contribution Use (0x2cF606F6cA5a5159816AC3C55eed64c672e54a1b)</button>
       <button type="button" class="btn ghost sm preset-btn" data-preset="@samaltman">World Handle (@samaltman)</button>
       <button type="button" class="btn ghost sm preset-btn" data-preset="0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045">Caution · vitalik.eth</button>
       <button type="button" class="btn ghost sm preset-btn" data-preset="0x0000000000000000000000000000000000000001">New · Zero Activity (B1)</button>
@@ -522,6 +536,7 @@
       </div>
       <div class="hero-meta">
         <div class="badges">
+          <span class="tag amber" id="rep-example-badge" data-testid="rep-example-badge">Example scan · illustrative only</span>
           <span class="tag" id="rep-band-tag">Band 1 · first trust</span>
           <span class="tag mint" id="rep-cls-badge" data-testid="rep-cls-badge">New · Zero Activity</span>
           <span class="tag" id="subject-context-badge" data-testid="subject-context-badge">Public Counterparty Check</span>
@@ -1056,7 +1071,7 @@ Impl: 0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a</div>
 
     function syncWalletButtons() {
       if (ADDR_RE.test(connectedRequester)) {
-        quotaConnectBtn.textContent = "Caller: " + connectedRequester.slice(0, 6) + "…" + connectedRequester.slice(-4);
+        quotaConnectBtn.textContent = "Caller: " + connectedRequester;
         quotaDisconnectBtn.hidden = false;
       } else {
         quotaConnectBtn.textContent = "Connect Wallet (Unlock 40–2,500/day · 0 Signatures)";
@@ -1513,13 +1528,15 @@ Impl: 0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a</div>
       if (scanStatusBar) scanStatusBar.hidden = true;
     }
 
-    function beginScanFeedback(q, shouldScroll) {
+    function beginScanFeedback(q, shouldScroll, isExample) {
       clearTimeout(scanResetTimer);
       var cleaned = String(q || "").trim();
       var low = cleaned.toLowerCase();
       Array.prototype.forEach.call(document.querySelectorAll(".preset-btn"), function (b) {
         b.setAttribute("aria-pressed", String(b.getAttribute("data-preset") || "").trim().toLowerCase() === low ? "true" : "false");
       });
+      var repExampleBadge = document.getElementById("rep-example-badge");
+      if (repExampleBadge) repExampleBadge.hidden = !isExample;
       if (trustReportEl) {
         trustReportEl.classList.add("is-scanning");
         trustReportEl.setAttribute("aria-busy", "true");
@@ -1547,13 +1564,13 @@ Impl: 0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a</div>
     if (trustForm) {
       trustForm.addEventListener("submit", function () {
         var q = trustInput.value.trim();
-        if (QUERY_RE.test(q)) beginScanFeedback(q, true);
+        if (QUERY_RE.test(q)) beginScanFeedback(q, true, false);
       });
     }
     Array.prototype.forEach.call(document.querySelectorAll(".preset-btn"), function (btn) {
       btn.addEventListener("click", function () {
         var p = btn.getAttribute("data-preset") || "";
-        if (QUERY_RE.test(p)) beginScanFeedback(p, true);
+        if (QUERY_RE.test(p)) beginScanFeedback(p, true, true);
       });
     });
     if (typeof MutationObserver === "function") {
@@ -1573,7 +1590,7 @@ Impl: 0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a</div>
     if (verifyFounderBtn) {
       verifyFounderBtn.addEventListener("click", function () {
         trustInput.value = "@d3b0m3n";
-        beginScanFeedback("@d3b0m3n", true);
+        beginScanFeedback("@d3b0m3n", true, true);
         runCheck("@d3b0m3n");
         window.scrollTo({ top: 0, behavior: "smooth" });
       });
@@ -1588,8 +1605,8 @@ Impl: 0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a</div>
         .then(function (bData) {
           updateQuotaBar(bData.quota);
           document.getElementById("compare-table-wrap").hidden = false;
-          document.getElementById("cmp-col-a").textContent = currentData.world_handle || (currentData.address.slice(0, 8) + "…");
-          document.getElementById("cmp-col-b").textContent = bData.world_handle || (bData.address.slice(0, 8) + "…");
+          document.getElementById("cmp-col-a").textContent = currentData.world_handle || currentData.address;
+          document.getElementById("cmp-col-b").textContent = bData.world_handle || bData.address;
           var bTs = bData.trust_score || {};
           var aTs = currentData.trust_score || {};
           var rows = [
@@ -1616,7 +1633,7 @@ Impl: 0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a</div>
     });
 
     var initTarget = trustInput.value.trim() || "0x2cF606F6cA5a5159816AC3C55eed64c672e54a1b";
-    beginScanFeedback(initTarget, false);
+    beginScanFeedback(initTarget, false, !trustInput.value.trim());
     runCheck(initTarget);
   })();
 </script>

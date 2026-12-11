@@ -2,6 +2,20 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 97,
+   "title": "fix(rewards): plain what-this-means-for-you value lines for the 4 Community River Springs",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/97",
+   "mergedAt": "2026-12-11T18:44:29Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 376,
+   "title": "fix(home): route Tutorials & Quests CTA to /try arcade",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/376",
+   "mergedAt": "2026-12-11T18:42:49Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 96,
    "title": "fix(census): freshness stamp on home counters + hub live pills (block + updated UTC)",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/96",
@@ -69,21 +83,7 @@
    "title": "fix(trust): plain-language Trust Score page - reduce blockchain jargon (re-cut)",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/95",
    "mergedAt": "2026-12-10T20:12:52Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 366,
-   "title": "feat(ux): /trust empty default & vitalik benchmark, /try fold lift, /create row & /bills h1",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/366",
-   "mergedAt": "2026-12-10T13:30:04Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 64,
-   "title": "fix(vpgvd): enforce 44px skip-link height and wrap v3-flagship mobile door pills cleanly",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/64",
-   "mergedAt": "2026-12-10T13:15:21Z"
   }
  ],
- "generatedAt": "2026-12-11T13:02:08.888392+00:00"
+ "generatedAt": "2026-12-11T18:44:39.835495+00:00"
 }

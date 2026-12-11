@@ -2,6 +2,20 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 101,
+   "title": "fix(help): consolidate faq+support into one Help surface (crown-need)",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/101",
+   "mergedAt": "2026-12-11T22:09:13Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 375,
+   "title": "fix(bills): stop StewardshipCloseoutCard flicker + gate all-clear badge (Closes #374)",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/375",
+   "mergedAt": "2026-12-11T20:20:49Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 100,
    "title": "feat(trust): lead with what your score means + what it unlocks (t_829c931d)",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/100",
@@ -69,21 +83,7 @@
    "title": "TandaSave Phase 1: land hash-verified contract + test suite",
    "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/370",
    "mergedAt": "2026-12-11T08:18:26Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 369,
-   "title": "HOME tab: remove CYOA teaser, simplify guided doors, add explore strip",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/369",
-   "mergedAt": "2026-12-10T20:48:35Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 368,
-   "title": "fix(try): plain-language residual jargon on Try page (AdventureJourney)",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/368",
-   "mergedAt": "2026-12-10T20:13:34Z"
   }
  ],
- "generatedAt": "2026-12-11T20:11:23.555095+00:00"
+ "generatedAt": "2026-12-11T22:09:23.211007+00:00"
 }

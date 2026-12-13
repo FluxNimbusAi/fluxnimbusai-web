@@ -1,6 +1,55 @@
 {
  "items": [
   {
+   "repo": "fluxnimbusai-web",
+   "number": 104,
+   "title": "feat(save): #save anchor G1 Option A + tandabill.world parity",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/104",
+   "mergedAt": "2026-12-13T22:27:33Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 421,
+   "title": "fix(u4): closeout follow-up  3 commits #420 merged from stale head f083d97c",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/421",
+   "mergedAt": "2026-12-13T22:02:27Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 420,
+   "title": "U4 (t_ccafaf9a): Personal TandaHBS Passport + $TANDA PoC Hub, /welcome/try 308 fold, 17-route jargon purge, Gate-B A typ",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/420",
+   "mergedAt": "2026-12-13T18:59:53Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 419,
+   "title": "feat(u3): Wave U3  home flagship: eager trust showcase, 4-pillar bento, Explore All Tools 2x2, public-whale Info tone (#",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/419",
+   "mergedAt": "2026-12-13T18:01:21Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 418,
+   "title": "feat(u2): Wave U2  5-tab Save surface, /explorer/proofs, Recent Verified Splits",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/418",
+   "mergedAt": "2026-12-13T16:07:39Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 417,
+   "title": "fix(u1): owner delta-2 - single Blocked $0 Cap badge, ISO asOf, CTA law",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/417",
+   "mergedAt": "2026-12-13T14:39:24Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 416,
+   "title": "feat(u1): Wave U1 trust-parity  World-App guard + quarantine branch + Bureau shell/CTA law",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/416",
+   "mergedAt": "2026-12-13T14:02:09Z"
+  },
+  {
    "repo": "tanda",
    "number": 329,
    "title": "docs(povb): TANDA PoVB tokenomics RFC v1  dual-engine, zero pre-mint [OWNER DIRECTIVE]",
@@ -34,56 +83,7 @@
    "title": "fix(copy): humanize raw-Solidity leaks + ERC-8004 jargon (P1/P2 walkthrough)",
    "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/407",
    "mergedAt": "2026-12-12T20:48:13Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 409,
-   "title": "feat(og): dynamic trust-card OG image for /trust/[wallet]",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/409",
-   "mergedAt": "2026-12-12T20:14:12Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 406,
-   "title": "feat(wts): PR-A graded soft-taint (hop-decayed, trace/soft/hard)",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/406",
-   "mergedAt": "2026-12-12T19:42:25Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 405,
-   "title": "feat(home): 4-pillar strip visible signed-out (stranger-walk Q1)",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/405",
-   "mergedAt": "2026-12-12T19:36:54Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 402,
-   "title": "feat(trust): SHIP #402 advisory colors + native /trust OG Bureau Cards",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/402",
-   "mergedAt": "2026-12-12T18:59:56Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 404,
-   "title": "feat(discovery): #404 OUT_B 4s cap + TandaSave/ PoC in agent.json & llms.txt",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/404",
-   "mergedAt": "2026-12-12T18:51:18Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 403,
-   "title": "fix(bills): TandaSave above signed-out wall (UX-gate fix-forward)",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/403",
-   "mergedAt": "2026-12-12T18:45:10Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 401,
-   "title": "feat(bills): SHIP B live TandaSave Reserves segmented view",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/401",
-   "mergedAt": "2026-12-12T18:13:34Z"
   }
  ],
- "generatedAt": "2026-12-13T00:45:45.837697+00:00"
+ "generatedAt": "2026-12-13T22:27:42.395256+00:00"
 }

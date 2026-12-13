@@ -1,89 +1,89 @@
 {
  "items": [
   {
-   "repo": "fluxnimbusai-web",
-   "number": 102,
-   "title": "support: extend You-said-We-did ledger with 6 shipped entries",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/102",
-   "mergedAt": "2026-12-11T23:33:15Z"
+   "repo": "tanda",
+   "number": 329,
+   "title": "docs(povb): TANDA PoVB tokenomics RFC v1  dual-engine, zero pre-mint [OWNER DIRECTIVE]",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/329",
+   "mergedAt": "2026-12-12T22:37:31Z"
   },
   {
    "repo": "tanda-miniapp",
-   "number": 377,
-   "title": "feat(home): structural tap-vs-read differentiation",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/377",
-   "mergedAt": "2026-12-11T22:43:11Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 371,
-   "title": "fix(proof-bar): #321 truth law on the terminal claim  Paid out gates on claim, not settlement execution",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/371",
-   "mergedAt": "2026-12-11T22:14:05Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 98,
-   "title": "fix(trust): example-scan labeling + zero mid-word truncation on Trust Score page",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/98",
-   "mergedAt": "2026-12-11T22:13:03Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 101,
-   "title": "fix(help): consolidate faq+support into one Help surface (crown-need)",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/101",
-   "mergedAt": "2026-12-11T22:09:13Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 375,
-   "title": "fix(bills): stop StewardshipCloseoutCard flicker + gate all-clear badge (Closes #374)",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/375",
-   "mergedAt": "2026-12-11T20:20:49Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 100,
-   "title": "feat(trust): lead with what your score means + what it unlocks (t_829c931d)",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/100",
-   "mergedAt": "2026-12-11T20:11:14Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 373,
-   "title": "fix(trust): example labeling + full-address subject on trust showcase",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/373",
-   "mergedAt": "2026-12-11T20:10:06Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 97,
-   "title": "fix(rewards): plain what-this-means-for-you value lines for the 4 Community River Springs",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/97",
-   "mergedAt": "2026-12-11T18:44:29Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 376,
-   "title": "fix(home): route Tutorials & Quests CTA to /try arcade",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/376",
-   "mergedAt": "2026-12-11T18:42:49Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 96,
-   "title": "fix(census): freshness stamp on home counters + hub live pills (block + updated UTC)",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/96",
-   "mergedAt": "2026-12-11T13:01:59Z"
+   "number": 412,
+   "title": "fix(trust): wrap full 40-hex subject address at 375px (Harley BRIEF 001 D2)",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/412",
+   "mergedAt": "2026-12-12T20:56:24Z"
   },
   {
    "repo": "tandabill-website",
-   "number": 67,
-   "title": "fix(census): strip hardcoded 8/4 figures  live-feed-only stats + block/UTC stamp (#t_ef99a264)",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/67",
-   "mergedAt": "2026-12-11T13:01:55Z"
+   "number": 68,
+   "title": "fix(hero): live-foot brace regression + honest catch fallback + inline-script syntax gate",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/68",
+   "mergedAt": "2026-12-12T20:48:18Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 408,
+   "title": "fix(economics): TandaSave 0% on principal, 5% on Phase-2 yield only",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/408",
+   "mergedAt": "2026-12-12T20:48:16Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 407,
+   "title": "fix(copy): humanize raw-Solidity leaks + ERC-8004 jargon (P1/P2 walkthrough)",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/407",
+   "mergedAt": "2026-12-12T20:48:13Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 409,
+   "title": "feat(og): dynamic trust-card OG image for /trust/[wallet]",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/409",
+   "mergedAt": "2026-12-12T20:14:12Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 406,
+   "title": "feat(wts): PR-A graded soft-taint (hop-decayed, trace/soft/hard)",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/406",
+   "mergedAt": "2026-12-12T19:42:25Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 405,
+   "title": "feat(home): 4-pillar strip visible signed-out (stranger-walk Q1)",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/405",
+   "mergedAt": "2026-12-12T19:36:54Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 402,
+   "title": "feat(trust): SHIP #402 advisory colors + native /trust OG Bureau Cards",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/402",
+   "mergedAt": "2026-12-12T18:59:56Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 404,
+   "title": "feat(discovery): #404 OUT_B 4s cap + TandaSave/ PoC in agent.json & llms.txt",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/404",
+   "mergedAt": "2026-12-12T18:51:18Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 403,
+   "title": "fix(bills): TandaSave above signed-out wall (UX-gate fix-forward)",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/403",
+   "mergedAt": "2026-12-12T18:45:10Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 401,
+   "title": "feat(bills): SHIP B live TandaSave Reserves segmented view",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/401",
+   "mergedAt": "2026-12-12T18:13:34Z"
   }
  ],
- "generatedAt": "2026-12-11T23:33:25.641737+00:00"
+ "generatedAt": "2026-12-13T00:45:45.837697+00:00"
 }

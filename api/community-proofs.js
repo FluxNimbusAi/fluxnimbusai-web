@@ -1,5 +1,5 @@
 // Deterministic Zero-API TandaHBS World.com Circles, Crypto Red-Team & ERC-8004 Leash API.
-// Serves verified community rules, BiStander [A3]/[A4] bounds, [A1] 28-day ring cancellation,
+// Serves verified community rules, BiStander safety bounds, 28-day ring cancellation,
 // 98/2 fixed genesis facts, and RT-H3/RT-H5 agent mandate clamping with zero paywalls.
 
 const BANDS = {
@@ -58,8 +58,8 @@ const CHALLENGES = {
     id: "wash_pair_10x",
     label: "10x A<->B Pair Wash Loop",
     attackVector: "2 colluding wallets settle 10 splits of 100 USDC each",
-    engineOutput: "Concave pairwise saturation + 0.5x single-peer penalty (ROI 0.2534)",
-    invariantEnforced: "Concave pair saturation ln(1 + min(sum_pairs, Cap) / 50)",
+    engineOutput: "Concave pairwise saturation + repeat single-peer dampening (ROI 0.2534)",
+    invariantEnforced: "Sublinear pairwise saturation + repeat-counterparty cap",
     extractableAdvantageUsdc: 0,
     roiRatio: 0.2534,
   },
@@ -67,8 +67,8 @@ const CHALLENGES = {
     id: "staggered_ring_28d",
     label: "28d A->B->C->A Ring",
     attackVector: "4,500 USDC rotated across epochs e..e+3",
-    engineOutput: "Net flow 0.00 USDC · 62.5% unvested Spring-2 trickle forfeited",
-    invariantEnforced: "[A1] 4-Epoch Rolling Directed Cycle Cancellation",
+    engineOutput: "Net flow 0.00 USDC · unvested ring trickle forfeited",
+    invariantEnforced: "4-Epoch Rolling Directed Cycle Cancellation",
     extractableAdvantageUsdc: 0,
     roiRatio: 0.0,
   },

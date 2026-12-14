@@ -56,12 +56,12 @@
 
   const PIPE_MODES = {
     split: {
-      feeLabel: "No platform fee (fee-free MVP)",
+      feeLabel: "No platform fee ($0.00)",
       principalTitle: "Dinner Split · $16.00 share",
       principalBadge: "100% protected",
       principalBody: "Held safely until everyone settles; 1-tap 100% pull-back if stalled past 72h.",
       feeTitle: "Everyday Split · no platform fee",
-      feeBadge: "Fee-free MVP",
+      feeBadge: "$0.00 protocol fee",
       feeBody: "Added cleanly above your share — never skimmed from payouts or refunds.",
       poolTitle: "Community Payback Pool",
       poolBadge: "Never self-paid",
@@ -72,9 +72,9 @@
       principalTitle: "Contractor Milestone · $15,000.00",
       principalBadge: "100% protected",
       principalBody: "Released only when named approvers sign; 1-tap treasury recovery after 72h.",
-      feeTitle: "Contractor Milestone · 0-fee MVP",
+      feeTitle: "Contractor Milestone · 0-fee escrow",
       feeBadge: "Fee-free at contract level",
-      feeBody: "Zero protocol fees at MVP: the contract splits exactly what you enter.",
+      feeBody: "Zero protocol fees: the contract splits exactly what you enter.",
       poolTitle: "Community Payback Pool",
       poolBadge: "Never self-paid",
       poolBody: "Routed straight into shared community payback rewards; never paid back to yourself."
@@ -243,7 +243,7 @@
           el(
             "p",
             { className: "pipe-desc" },
-            "No hidden spreads, no wallet login required to verify, zero protocol fees at MVP."
+            "No hidden spreads, no wallet login required to verify, $0.00 consumer protocol fees."
           )
         )
       ),
@@ -263,7 +263,7 @@
               render();
             }
           },
-          "Everyday Split · 0-fee MVP"
+          "Everyday Split · $0.00 fee"
         ),
         el(
           "button",
@@ -278,7 +278,7 @@
               render();
             }
           },
-          "Contractor Milestone · 0-fee MVP"
+          "Contractor Milestone · $0.00 fee"
         )
       ),
       el(

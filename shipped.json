@@ -2,6 +2,34 @@
  "items": [
   {
    "repo": "tanda-miniapp",
+   "number": 448,
+   "title": "feat(trust): BigInt circle math, Group Check 50 USDC default & u6Prb standing/surge fixes",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/448",
+   "mergedAt": "2026-12-14T18:16:49Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
+   "number": 107,
+   "title": "feat(trust): Door-A cross-site parity, BigInt circle math, 0/100 veto & A2A fields",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/107",
+   "mergedAt": "2026-12-14T18:16:42Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 450,
+   "title": "feat(web3): Chain-480 Morpho ERC-4626 + Merkl builders, Multicall3 sovereign exit, WLD hydration & World ID v4 desktop Q",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/450",
+   "mergedAt": "2026-12-14T17:54:11Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 447,
+   "title": "feat(learn): PhD HCI/Web3 craft for /learn LearnHub, BigInt split determinism, 1.2s hold friction & Pillar-6 audit",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/447",
+   "mergedAt": "2026-12-14T17:54:07Z"
+  },
+  {
+   "repo": "tanda-miniapp",
    "number": 446,
    "title": "feat(profile): v5 Scientific HCI Passport  interactive HeaderAccountPill, BigInt Split-with-me QR pass, local dossier dr",
    "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/446",
@@ -55,35 +83,7 @@
    "title": "fix(u6g): /save APY rounding + crisp (i) trigger",
    "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/438",
    "mergedAt": "2026-12-14T08:24:29Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 437,
-   "title": "feat(worldid): zero-secret /api/world-id-config + A4 strip + signed-out cap parity proof",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/437",
-   "mergedAt": "2026-12-14T07:56:46Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 436,
-   "title": "U6-F: World ID V4 verify upgrade + TON-style Learn switcher + exact 6-chip /create + MVP purge",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/436",
-   "mergedAt": "2026-12-14T07:15:01Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 433,
-   "title": "feat(u6e): TandaHBS v2 5-operator engine wired into /api/hbs-standing",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/433",
-   "mergedAt": "2026-12-14T07:13:22Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 435,
-   "title": "feat(u6e): clean interactive Learn hub + create chip/placeholder overrides + WLD Auto-Fit",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/435",
-   "mergedAt": "2026-12-14T06:51:48Z"
   }
  ],
- "generatedAt": "2026-12-14T17:54:08.139352+00:00"
+ "generatedAt": "2026-12-14T18:16:56.886120+00:00"
 }

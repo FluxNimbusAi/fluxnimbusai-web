@@ -1,89 +1,89 @@
 {
  "items": [
   {
+   "repo": "tanda-miniapp",
+   "number": 446,
+   "title": "feat(profile): v5 Scientific HCI Passport  interactive HeaderAccountPill, BigInt Split-with-me QR pass, local dossier dr",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/446",
+   "mergedAt": "2026-12-14T17:54:03Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 445,
+   "title": "feat(vpg-hci): upgrade Home primary CTAs to 48dp Fitts targets",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/445",
+   "mergedAt": "2026-12-14T17:53:58Z"
+  },
+  {
    "repo": "fluxnimbusai-web",
-   "number": 104,
-   "title": "feat(save): #save anchor G1 Option A + tandabill.world parity",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/104",
-   "mergedAt": "2026-12-13T22:27:33Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 421,
-   "title": "fix(u4): closeout follow-up  3 commits #420 merged from stale head f083d97c",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/421",
-   "mergedAt": "2026-12-13T22:02:27Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 420,
-   "title": "U4 (t_ccafaf9a): Personal TandaHBS Passport + $TANDA PoC Hub, /welcome/try 308 fold, 17-route jargon purge, Gate-B A typ",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/420",
-   "mergedAt": "2026-12-13T18:59:53Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 419,
-   "title": "feat(u3): Wave U3  home flagship: eager trust showcase, 4-pillar bento, Explore All Tools 2x2, public-whale Info tone (#",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/419",
-   "mergedAt": "2026-12-13T18:01:21Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 418,
-   "title": "feat(u2): Wave U2  5-tab Save surface, /explorer/proofs, Recent Verified Splits",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/418",
-   "mergedAt": "2026-12-13T16:07:39Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 417,
-   "title": "fix(u1): owner delta-2 - single Blocked $0 Cap badge, ISO asOf, CTA law",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/417",
-   "mergedAt": "2026-12-13T14:39:24Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 416,
-   "title": "feat(u1): Wave U1 trust-parity  World-App guard + quarantine branch + Bureau shell/CTA law",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/416",
-   "mergedAt": "2026-12-13T14:02:09Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 329,
-   "title": "docs(povb): TANDA PoVB tokenomics RFC v1  dual-engine, zero pre-mint [OWNER DIRECTIVE]",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/329",
-   "mergedAt": "2026-12-12T22:37:31Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 412,
-   "title": "fix(trust): wrap full 40-hex subject address at 375px (Harley BRIEF 001 D2)",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/412",
-   "mergedAt": "2026-12-12T20:56:24Z"
+   "number": 106,
+   "title": "feat(rewards): align /tandabill/rewards with TandaNomics v3.1, /save PoC parity, and 48px HCI ergonomics",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/106",
+   "mergedAt": "2026-12-14T17:53:53Z"
   },
   {
    "repo": "tandabill-website",
-   "number": 68,
-   "title": "fix(hero): live-foot brace regression + honest catch fallback + inline-script syntax gate",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/68",
-   "mergedAt": "2026-12-12T20:48:18Z"
+   "number": 72,
+   "title": "feat(discovery): 4-Pillar parity, /agents.md, enriched JSON-LD and zero-MVP upgrade (AI-DISCOVERY-1)",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/72",
+   "mergedAt": "2026-12-14T17:53:50Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 395,
+   "title": "feat(rewards): add TandaNomics v3.1 reconciliation simulator, burn regularization, and Shapley PoC suite",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/395",
+   "mergedAt": "2026-12-14T17:53:45Z"
   },
   {
    "repo": "tanda-miniapp",
-   "number": 408,
-   "title": "fix(economics): TandaSave 0% on principal, 5% on Phase-2 yield only",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/408",
-   "mergedAt": "2026-12-12T20:48:16Z"
+   "number": 440,
+   "title": "feat(u7b): functional TandaSave Earn card (vault shares + amount input + Use Max + Preview receipt)",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/440",
+   "mergedAt": "2026-12-14T11:46:05Z"
   },
   {
    "repo": "tanda-miniapp",
-   "number": 407,
-   "title": "fix(copy): humanize raw-Solidity leaks + ERC-8004 jargon (P1/P2 walkthrough)",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/407",
-   "mergedAt": "2026-12-12T20:48:13Z"
+   "number": 439,
+   "title": "feat(u7a): $TANDA TandaRiver showcase card + ONE World Chain 480 badge",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/439",
+   "mergedAt": "2026-12-14T10:33:49Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 438,
+   "title": "fix(u6g): /save APY rounding + crisp (i) trigger",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/438",
+   "mergedAt": "2026-12-14T08:24:29Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 437,
+   "title": "feat(worldid): zero-secret /api/world-id-config + A4 strip + signed-out cap parity proof",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/437",
+   "mergedAt": "2026-12-14T07:56:46Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 436,
+   "title": "U6-F: World ID V4 verify upgrade + TON-style Learn switcher + exact 6-chip /create + MVP purge",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/436",
+   "mergedAt": "2026-12-14T07:15:01Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 433,
+   "title": "feat(u6e): TandaHBS v2 5-operator engine wired into /api/hbs-standing",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/433",
+   "mergedAt": "2026-12-14T07:13:22Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 435,
+   "title": "feat(u6e): clean interactive Learn hub + create chip/placeholder overrides + WLD Auto-Fit",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/435",
+   "mergedAt": "2026-12-14T06:51:48Z"
   }
  ],
- "generatedAt": "2026-12-13T22:27:42.395256+00:00"
+ "generatedAt": "2026-12-14T17:54:08.139352+00:00"
 }

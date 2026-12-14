@@ -110,7 +110,7 @@
   .btn-row { display:flex; flex-wrap:wrap; align-items:center; gap:9px; margin:10px 0; }
   .btn {
     display:inline-flex; align-items:center; justify-content:center; gap:8px;
-    min-inline-size:24px; min-block-size:44px; padding:10px 17px; border-radius:999px; border:0;
+    min-inline-size:48px; min-block-size:48px; padding:11px 18px; border-radius:999px; border:0;
     background:var(--zumba); color:#04121a; font:700 14px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
     cursor:pointer; text-decoration:none;
   }
@@ -120,6 +120,10 @@
   .btn.sm { min-block-size:44px; padding:8px 13px; font-size:13px; }
   .btn:focus-visible { outline:2px solid var(--text); outline-offset:2px; }
 
+  .sr-only {
+    position:absolute; width:1px; height:1px; padding:0; margin:-1px;
+    overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0;
+  }
   .status-msg { font-size:13px; color:var(--mint); font-weight:600; min-height:1.2em; }
   .err-box {
     border:1px solid rgba(255,62,138,.45); border-radius:14px; background:rgba(255,62,138,.09);
@@ -146,6 +150,13 @@
   .kpi small { display:block; font-size:11px; color:var(--dim); text-transform:uppercase; letter-spacing:.04em; }
   .kpi strong { display:block; font-size:16px; color:var(--text); margin-top:3px; font-variant-numeric:tabular-nums; }
 
+  .penny-strip {
+    margin:10px 0 4px; padding:10px 13px; border-radius:12px;
+    border:1px solid rgba(0,174,239,.24); background:rgba(10,14,20,.72);
+    font:600 13px/1.45 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    color:var(--text); font-variant-numeric:tabular-nums;
+  }
+
   .rec-list { list-style:none; display:grid; gap:7px; margin:10px 0 0; font-size:13.5px; color:var(--body); }
   .rec-list li {
     padding:9px 12px; border-radius:10px; border:1px solid rgba(148,163,184,.18); background:rgba(255,255,255,.02);
@@ -160,6 +171,19 @@
   thead th { color:var(--zumba); font-size:11.5px; text-transform:uppercase; letter-spacing:.05em; }
   td a { color:var(--zumba); font-weight:600; text-decoration:none; }
   td a:hover { text-decoration:underline; }
+
+  .proof-disclosure {
+    margin-top:12px; border:1px solid rgba(148,163,184,.22); border-radius:12px;
+    background:rgba(10,14,20,.6); padding:4px 13px;
+  }
+  .proof-disclosure summary {
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    min-block-size:48px; cursor:pointer; list-style:none;
+    font:700 13.5px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; color:var(--zumba);
+  }
+  .proof-disclosure summary::-webkit-details-marker { display:none; }
+  .proof-disclosure summary:focus-visible { outline:2px solid var(--zumba); outline-offset:2px; border-radius:8px; }
+  .proof-disclosure[open] { padding-bottom:13px; }
 
   .code-block {
     border:1px solid rgba(148,163,184,.24); border-radius:12px; background:#0b1119;
@@ -215,7 +239,9 @@
     <span class="tag mint">PSTI Caps: 50 / 250 / 1,500 / 5,000 / 15,000 USDC</span>
     <span class="tag">Guest / BiStander: 25 / 100 / 300 / 500 / 500</span>
     <span class="tag orange">0 bps MVP Fee · 72h refundExpired()</span>
+    <span class="tag mint" id="privacy-shield-pill">Balances Private · Comfort Verified</span>
   </div>
+  <p class="sr-only" id="circle-loading-status" role="status" aria-live="polite"></p>
 
   <p class="law">TandaHBS Fairness Law: New clean wallets begin calmly at Band 1 (50 USDC human comfort) with zero penalty. Large bills involving growing seats smoothly recommend clean milestone splits rather than shaming or exclusion, and claimSettlement() pulls remain 100% self-custodial on World (480).</p>
 
@@ -264,6 +290,7 @@
             <div class="pill-bar" style="margin-bottom:8px;">
               <span class="tag mint" id="circle-verdict-badge">ready_within_comfort</span>
               <span class="tag" id="circle-seats-badge">2 / 2 independent seats</span>
+              <span class="tag orange" id="circle-ceremony-badge">Guided Hold-to-Confirm ($0.00 fee)</span>
             </div>
             <p id="circle-headline" style="color:var(--text); font-weight:700; font-size:15.5px;"></p>
           </div>
@@ -280,6 +307,8 @@
           <div class="kpi"><small>Caution Seats</small><strong id="kpi-cautions">--</strong></div>
         </div>
 
+        <p class="penny-strip" id="circle-penny-determinism" hidden></p>
+
         <ul class="rec-list" id="circle-recs"></ul>
 
         <div class="table-wrapper">
@@ -289,7 +318,7 @@
                 <th scope="col">Seat</th>
                 <th scope="col">Score (90% CI)</th>
                 <th scope="col">PSTI Band &amp; Cap</th>
-                <th scope="col">Behavioral Archetype</th>
+                <th scope="col">Exact Share &amp; Archetype</th>
                 <th scope="col">Full Scan</th>
               </tr>
             </thead>
@@ -297,11 +326,14 @@
           </table>
         </div>
 
-        <div class="btn-row">
-          <button type="button" class="btn ghost sm" id="copy-circle-json-btn">Copy Circle Readiness Receipt</button>
-          <span class="status-msg" id="copy-circle-status" role="status" aria-live="polite"></span>
-        </div>
-        <pre class="code-block" id="circle-att-digest"></pre>
+        <details class="proof-disclosure" id="circle-proof-details">
+          <summary><span>Cryptographic CircleReadinessAttestation Digest &amp; JSON Receipt</span><span aria-hidden="true">+</span></summary>
+          <div class="btn-row">
+            <button type="button" class="btn ghost sm" id="copy-circle-json-btn">Copy Circle Readiness Receipt</button>
+            <span class="status-msg" id="copy-circle-status" role="status" aria-live="polite"></span>
+          </div>
+          <pre class="code-block" id="circle-att-digest"></pre>
+        </details>
       </div>
     </section>
   </div>
@@ -410,6 +442,28 @@
         .slice(0, 8);
     }
 
+    var circleMemoCache = {};
+    var CIRCLE_CACHE_TTL_MS = 60000;
+
+    function formatCeremonyBadgeText(tier) {
+      if (tier === "express_1tap_under_100") return "1-Tap Express Comfort (< $100 · $0.00 fee)";
+      if (tier === "macro_milestone_escrow_500_plus") return "Staged Milestone Protection ($500+ · $0.00 fee)";
+      return "Guided Hold-to-Confirm ($100-$499 · $0.00 fee)";
+    }
+
+    function setLoadingAnnouncement(text) {
+      var el = document.getElementById("circle-loading-status");
+      if (!el) return;
+      if (!text) {
+        el.textContent = "";
+        return;
+      }
+      var out = text;
+      if (out === lastLiveStatusMsg) out += "\u00A0";
+      lastLiveStatusMsg = out;
+      el.textContent = out;
+    }
+
     function syncBridgeLinks(circleData) {
       var seats = normalizeSeatTokens(document.getElementById("circle-wallets").value);
       var amtRaw = document.getElementById("circle-bill").value.trim();
@@ -423,14 +477,25 @@
         trustLink.setAttribute("href", "https://app.tandabill.world/trust?" + tp.toString());
       }
       var createLink = document.getElementById("open-miniapp-create-link");
-      if (createLink && circleData && Array.isArray(circleData.seats) && circleData.seats.length > 0) {
-        var peerSeat = circleData.seats[1] || circleData.seats[0];
-        var toVal = peerSeat.world_handle || peerSeat.address;
-        var mNum = Number(Number(circleData.suggested_milestone_usdc || circleData.bill_total_usdc).toFixed(2));
-        var cp = new URLSearchParams();
-        if (Number.isFinite(mNum) && mNum > 0) cp.set("amount", String(mNum));
-        if (toVal) cp.set("to", toVal);
-        createLink.setAttribute("href", "https://app.tandabill.world/create?" + cp.toString());
+      if (createLink) {
+        var hasVetoed = Boolean(
+          circleData &&
+            Array.isArray(circleData.seats) &&
+            circleData.seats.some(function (s) { return s.veto_zero || Number(s.score_100) <= 0; })
+        );
+        createLink.hidden = hasVetoed;
+        if (!hasVetoed && circleData && Array.isArray(circleData.seats) && circleData.seats.length > 0) {
+          var peerSeat = circleData.seats[1] || circleData.seats[0];
+          var toVal = peerSeat.world_handle || peerSeat.address;
+          var firstTranche = (circleData.milestone_tranches_usdc && circleData.milestone_tranches_usdc[0])
+            ? String(circleData.milestone_tranches_usdc[0])
+            : Number(circleData.suggested_milestone_usdc || circleData.bill_total_usdc).toFixed(2);
+          var cleanTranche = firstTranche.replace(/\.00$/, "");
+          var cp = new URLSearchParams();
+          if (Number(cleanTranche) > 0) cp.set("amount", cleanTranche);
+          if (toVal) cp.set("to", toVal);
+          createLink.setAttribute("href", "https://app.tandabill.world/create?" + cp.toString());
+        }
       }
     }
 
@@ -497,17 +562,34 @@
     function renderCircle(data) {
       lastCircleJson = data;
       document.getElementById("circle-err").hidden = true;
-      document.getElementById("circle-output").hidden = false;
+      var outBox = document.getElementById("circle-output");
+      outBox.hidden = false;
+      outBox.removeAttribute("aria-busy");
       var badge = document.getElementById("circle-verdict-badge");
       badge.textContent = data.readiness_verdict;
       badge.className = "tag " + (data.readiness_verdict === "ready_within_comfort" ? "mint" : data.readiness_verdict === "milestone_split_recommended" ? "orange" : "pink");
       document.getElementById("circle-seats-badge").textContent = String(data.effective_independent_seats) + " / " + String(data.seat_count) + " independent seats";
+      var ceremonyBadge = document.getElementById("circle-ceremony-badge");
+      if (ceremonyBadge) ceremonyBadge.textContent = formatCeremonyBadgeText(data.ceremony_tier);
       document.getElementById("circle-score").textContent = String(data.readiness_score_100);
       document.getElementById("circle-headline").textContent = (data.recommendations && data.recommendations[0]) || "";
       document.getElementById("kpi-weakest").textContent = "$" + Number(data.weakest_link_cap_usdc).toLocaleString("en-US") + " USDC";
       document.getElementById("kpi-neff").textContent = String(data.effective_independent_seats) + " / " + String(data.seat_count);
-      document.getElementById("kpi-milestones").textContent = data.suggested_milestone_count > 1 ? String(data.suggested_milestone_count) + " x $" + Number(data.suggested_milestone_usdc).toFixed(2) : "1 Split ($" + Number(data.bill_total_usdc).toFixed(2) + ")";
+      var firstTrancheTxt = (data.milestone_tranches_usdc && data.milestone_tranches_usdc[0]) || Number(data.suggested_milestone_usdc).toFixed(2);
+      var billExactTxt = data.bill_total_exact_usdc || Number(data.bill_total_usdc).toFixed(2);
+      document.getElementById("kpi-milestones").textContent = data.suggested_milestone_count > 1 ? String(data.suggested_milestone_count) + " x $" + firstTrancheTxt : "1 Split ($" + billExactTxt + ")";
       document.getElementById("kpi-cautions").textContent = String(data.caution_seat_count) + " / " + String(data.seat_count);
+
+      var pennyStrip = document.getElementById("circle-penny-determinism");
+      if (pennyStrip) {
+        if (Array.isArray(data.seats) && data.seats.length > 0 && data.seats[0].seat_share_exact_usdc) {
+          var shareExpr = data.seats.map(function (s) { return "$" + s.seat_share_exact_usdc; }).join(" + ");
+          pennyStrip.textContent = "Exact USDC shares: " + shareExpr + " = $" + billExactTxt + " (0¢ drift · peer balances private)";
+          pennyStrip.hidden = false;
+        } else {
+          pennyStrip.hidden = true;
+        }
+      }
 
       var recsUl = document.getElementById("circle-recs");
       recsUl.innerHTML = "";
@@ -521,11 +603,12 @@
       tbody.innerHTML = "";
       (data.seats || []).forEach(function (s) {
         var tr = document.createElement("tr");
+        var shareLabel = s.seat_share_exact_usdc ? "$" + s.seat_share_exact_usdc + " · " : "";
         var cells = [
           s.world_handle || (s.address.slice(0, 8) + "…" + s.address.slice(-4)),
-          String(s.score_100) + "/100 (±" + String(s.ci90_halfwidth) + ")",
-          s.band_id + " · $" + Number(s.human_cap_usdc).toLocaleString("en-US") + " / $" + Number(s.bistander_cap_usdc).toLocaleString("en-US"),
-          s.archetype_label + " (" + s.classification_label + ")",
+          s.veto_zero ? "0/100 (Quarantined)" : String(s.score_100) + "/100 (±" + String(s.ci90_halfwidth) + ")",
+          s.veto_zero ? "Blocked · $0" : s.band_id + " · $" + Number(s.human_cap_usdc).toLocaleString("en-US") + " / $" + Number(s.bistander_cap_usdc).toLocaleString("en-US"),
+          shareLabel + s.archetype_label + " (" + s.classification_label + ")",
           null
         ];
         cells.forEach(function (val, i) {
@@ -552,24 +635,40 @@
 
     function submitCircleCheck() {
       var walletsRaw = document.getElementById("circle-wallets").value.trim();
-      var billTotal = Number(document.getElementById("circle-bill").value || 100);
+      var billRawStr = (document.getElementById("circle-bill").value || "100").trim();
       syncBridgeLinks(lastCircleJson);
+      var cacheKey = normalizeSeatTokens(walletsRaw).map(function (t) { return t.toLowerCase(); }).join(",") + "|" + billRawStr;
+      var cached = circleMemoCache[cacheKey];
+      if (cached && (Date.now() - cached.atMs) < CIRCLE_CACHE_TTL_MS) {
+        renderCircle(cached.data);
+        return;
+      }
       var btn = document.getElementById("circle-submit-btn");
+      var outBox = document.getElementById("circle-output");
       btn.disabled = true;
+      if (!outBox.hidden) outBox.setAttribute("aria-busy", "true");
+      setLoadingAnnouncement("Running circle readiness check");
       fetch("/api/trust-circle", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ wallets: walletsRaw, bill_total_usdc: billTotal, source: "compare_web_ui" })
+        body: JSON.stringify({ wallets: walletsRaw, bill_total_usdc: billRawStr, source: "compare_web_ui" })
       })
         .then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || "Circle check failed"); return j; }); })
-        .then(renderCircle)
+        .then(function (data) {
+          circleMemoCache[cacheKey] = { data: data, atMs: Date.now() };
+          renderCircle(data);
+        })
         .catch(function (err) {
-          document.getElementById("circle-output").hidden = true;
+          outBox.hidden = true;
+          outBox.removeAttribute("aria-busy");
           var errEl = document.getElementById("circle-err");
           errEl.textContent = err.message || "Circle evaluation failed.";
           errEl.hidden = false;
         })
-        .finally(function () { btn.disabled = false; });
+        .finally(function () {
+          btn.disabled = false;
+          setLoadingAnnouncement("");
+        });
     }
 
     document.getElementById("circle-wallets").addEventListener("input", function () { syncBridgeLinks(lastCircleJson); });

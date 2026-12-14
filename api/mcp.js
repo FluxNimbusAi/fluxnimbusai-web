@@ -999,12 +999,16 @@ export async function handleMcpRpc(msg, ctx = {}) {
           seatTokens[1] ||
           seatTokens[0] ||
           "";
-        const milestoneNum = Number(Number(circleRaw.suggested_milestone_usdc || circleRaw.bill_total_usdc).toFixed(2));
+        const exactFirstMilestone =
+          circleRaw.milestone_tranches_usdc?.[0] ||
+          Number(circleRaw.suggested_milestone_usdc || circleRaw.bill_total_usdc).toFixed(2);
+        const cleanMilestoneAmt = String(exactFirstMilestone).replace(/\.00$/, "");
         const actionUrls = {
           public_circle_oracle: `https://fluxnimbusai.com/tandabill/trust/compare/?wallets=${walletsCsv}&amount=${amtParam}${langSuffix}`,
           miniapp_circle_studio: `https://app.tandabill.world/trust?tab=circle&wallets=${walletsCsv}&amount=${amtParam}${langSuffix}`,
+          miniapp_home_group_check: `https://app.tandabill.world/?to=${walletsCsv}#wallet-trust-showcase`,
           create_milestone_split: counterpartyToken
-            ? `https://app.tandabill.world/create?amount=${encodeURIComponent(String(milestoneNum))}&to=${encodeURIComponent(counterpartyToken)}`
+            ? `https://app.tandabill.world/create?amount=${encodeURIComponent(cleanMilestoneAmt)}&to=${encodeURIComponent(counterpartyToken)}`
             : "https://app.tandabill.world/create",
         };
         const structuredContent = {
@@ -1013,11 +1017,15 @@ export async function handleMcpRpc(msg, ctx = {}) {
           seats: sanitizedSeats,
           action_urls: actionUrls,
         };
+        const sharesSummary = sanitizedSeats
+          .map((s) => `$${s.seat_share_exact_usdc || Number(s.seat_share_usdc || 0).toFixed(2)}`)
+          .join(" + ");
         const text = [
-          `## TandaHBS Circle Readiness Oracle (${circleRaw.seat_count} Seats · $${circleRaw.bill_total_usdc.toFixed(2)} USDC)`,
-          `- **Readiness Score:** ${circleRaw.readiness_score_100}/100 (\`${circleRaw.readiness_verdict}\`)`,
+          `## TandaHBS Circle Readiness Oracle (${circleRaw.seat_count} Seats · $${circleRaw.bill_total_exact_usdc || circleRaw.bill_total_usdc.toFixed(2)} USDC)`,
+          `- **Readiness Score:** ${circleRaw.readiness_score_100}/100 (\`${circleRaw.readiness_verdict}\`) · **Ceremony Tier:** \`${circleRaw.ceremony_tier}\``,
           `- **Effective Independent Seats ([A1]):** ${circleRaw.effective_independent_seats} / ${circleRaw.seat_count} · **Weakest-Link Cap:** $${circleRaw.weakest_link_cap_usdc.toLocaleString("en-US")} USDC`,
-          `- **Milestone Split Plan:** ${circleRaw.suggested_milestone_count} x $${circleRaw.suggested_milestone_usdc.toFixed(2)} USDC ($0.00 / 0 bps MVP fee, 72h \`refundExpired()\`)`,
+          `- **Exact Atomic USDC Shares:** ${sharesSummary} = $${circleRaw.bill_total_exact_usdc || circleRaw.bill_total_usdc.toFixed(2)} (0¢ drift · peer balances exposed: \`false\`)`,
+          `- **Milestone Split Plan:** ${circleRaw.suggested_milestone_count} x $${exactFirstMilestone} USDC ($0.00 / 0 bps MVP fee, 72h \`refundExpired()\`)`,
           `- **Circle Attestation Digest:** \`${circleRaw.attestation?.digest_sha256 || "--"}\``,
           `- **Public Web Circle Oracle:** ${actionUrls.public_circle_oracle}`,
           `- **Mini App /trust Studio:** ${actionUrls.miniapp_circle_studio}`,

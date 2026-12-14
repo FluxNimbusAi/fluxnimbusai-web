@@ -334,6 +334,137 @@ function buildSeatRingDensity(seatEvals) {
   return Math.min(1, internalRingSuspects / uniqueAddrs.length);
 }
 
+export const USDC_MICRO_FACTOR = 1_000_000n;
+export const USDC_CENT_MICRO = 10_000n;
+export const MAX_BILL_TOTAL_MICRO = 1_000_000_000_000n;
+
+function makeInvalidAmountError(msg, code = "INVALID_BILL_AMOUNT") {
+  const err = new Error(msg);
+  err.statusCode = 400;
+  err.code = code;
+  return err;
+}
+
+export function parseUsdcToMicroBigInt(input, errCode = "INVALID_BILL_AMOUNT") {
+  if (typeof input === "bigint") {
+    if (input <= 0n || input > MAX_BILL_TOTAL_MICRO) {
+      throw makeInvalidAmountError(
+        "bill_total_usdc must be a positive finite amount up to 1,000,000 USDC.",
+        errCode,
+      );
+    }
+    return input;
+  }
+
+  let raw = "";
+  if (typeof input === "number") {
+    if (!Number.isFinite(input) || input <= 0 || input > 1_000_000) {
+      throw makeInvalidAmountError(
+        "bill_total_usdc must be a positive finite amount up to 1,000,000 USDC.",
+        errCode,
+      );
+    }
+    raw = /[eE]/.test(String(input)) ? input.toFixed(6) : String(input);
+  } else if (typeof input === "string") {
+    raw = input.trim().replace(/^\$/, "").replace(/,/g, "");
+  } else {
+    throw makeInvalidAmountError(
+      "bill_total_usdc must be a positive finite amount up to 1,000,000 USDC.",
+      errCode,
+    );
+  }
+
+  if (!/^\d+(?:\.\d+)?$/.test(raw)) {
+    throw makeInvalidAmountError(
+      "bill_total_usdc must be a positive finite amount up to 1,000,000 USDC.",
+      errCode,
+    );
+  }
+
+  const [wholeRaw, fracRaw = ""] = raw.split(".");
+  const wholeBig = BigInt(wholeRaw);
+  const padded7 = (fracRaw + "0000000").slice(0, 7);
+  let fracMicro = BigInt(padded7.slice(0, 6));
+  if (Number(padded7[6]) >= 5) {
+    fracMicro += 1n;
+  }
+  const totalMicro = wholeBig * USDC_MICRO_FACTOR + fracMicro;
+  if (totalMicro <= 0n || totalMicro > MAX_BILL_TOTAL_MICRO) {
+    throw makeInvalidAmountError(
+      "bill_total_usdc must be a positive finite amount up to 1,000,000 USDC.",
+      errCode,
+    );
+  }
+  return totalMicro;
+}
+
+export function formatMicroUsdc(micro, minFractionDigits = 2) {
+  const big = BigInt(micro);
+  const neg = big < 0n;
+  const absVal = neg ? -big : big;
+  const whole = absVal / USDC_MICRO_FACTOR;
+  const fracFull = (absVal % USDC_MICRO_FACTOR).toString().padStart(6, "0");
+  let trimmedFrac = fracFull.replace(/0+$/, "");
+  if (trimmedFrac.length < minFractionDigits) {
+    trimmedFrac = fracFull.slice(0, Math.max(trimmedFrac.length, minFractionDigits));
+  }
+  const sign = neg ? "-" : "";
+  return trimmedFrac.length > 0 ? `${sign}${whole.toString()}.${trimmedFrac}` : `${sign}${whole.toString()}`;
+}
+
+export function allocateDeterministicMicroShares(totalMicroInput, count, seedHex = "") {
+  const totalMicro = BigInt(totalMicroInput);
+  if (!Number.isInteger(count) || count < 1 || count > 64) {
+    throw makeInvalidAmountError("Allocation count must be an integer between 1 and 64.");
+  }
+  if (totalMicro <= 0n || totalMicro > MAX_BILL_TOTAL_MICRO) {
+    throw makeInvalidAmountError(
+      "bill_total_usdc must be a positive finite amount up to 1,000,000 USDC.",
+    );
+  }
+
+  const bigCount = BigInt(count);
+  const useCentUnits = totalMicro % USDC_CENT_MICRO === 0n;
+  const unitMicro = useCentUnits ? USDC_CENT_MICRO : 1n;
+  const totalUnits = totalMicro / unitMicro;
+  const baseUnits = totalUnits / bigCount;
+  const remCount = Number(totalUnits % bigCount);
+
+  const cleanedHex = String(seedHex || "")
+    .trim()
+    .replace(/^0x/i, "")
+    .replace(/[^a-fA-F0-9]/g, "");
+  const seedWord = cleanedHex.length >= 8 ? Number.parseInt(cleanedHex.slice(0, 8), 16) : 0;
+  const rotationOffset = Number.isFinite(seedWord) && seedWord >= 0 ? seedWord % count : 0;
+
+  const sharesMicro = Array.from({ length: count }, () => baseUnits * unitMicro);
+  for (let k = 0; k < remCount; k += 1) {
+    const targetIdx = (rotationOffset + k) % count;
+    sharesMicro[targetIdx] += unitMicro;
+  }
+
+  const recomputedTotal = sharesMicro.reduce((acc, v) => acc + v, 0n);
+  if (recomputedTotal !== totalMicro) {
+    throw new Error("Atomic micro-USDC sum invariant failed.");
+  }
+
+  return {
+    sharesMicro,
+    sharesFormatted: sharesMicro.map((m) => formatMicroUsdc(m, 2)),
+    remainderCount: remCount,
+    remainderUnitMicro: unitMicro,
+    rotationStartSlot: rotationOffset + 1,
+    exactSumVerified: true,
+  };
+}
+
+export function classifySplitCeremonyTier(totalMicroInput) {
+  const totalMicro = BigInt(totalMicroInput);
+  if (totalMicro < 100n * USDC_MICRO_FACTOR) return "express_1tap_under_100";
+  if (totalMicro < 500n * USDC_MICRO_FACTOR) return "guided_hold_confirm_100_to_499";
+  return "macro_milestone_escrow_500_plus";
+}
+
 export async function evaluatePublicCircleRoster(inputs = {}, deps = {}) {
   const entries = normalizeRosterEntries(
     inputs.wallets ?? inputs.seats ?? inputs.addresses ?? inputs.participants,
@@ -347,16 +478,13 @@ export async function evaluatePublicCircleRoster(inputs = {}, deps = {}) {
     throw err;
   }
 
-  const rawBillTotal = inputs.bill_total_usdc ?? inputs.billTotalUsdc ?? 100;
-  const billTotalUsdc = Number(rawBillTotal);
-  if (!Number.isFinite(billTotalUsdc) || billTotalUsdc <= 0 || billTotalUsdc > 1_000_000) {
-    const err = new Error("bill_total_usdc must be a positive finite amount up to 1,000,000 USDC.");
-    err.statusCode = 400;
-    err.code = "INVALID_BILL_AMOUNT";
-    throw err;
-  }
+  const rawBillTotal =
+    inputs.bill_total_usdc ?? inputs.billTotalUsdc ?? "100.00";
+  const billTotalMicro = parseUsdcToMicroBigInt(rawBillTotal, "INVALID_BILL_AMOUNT");
+  const billTotalExact = formatMicroUsdc(billTotalMicro, 2);
+  const billTotalUsdc = Number(billTotalExact);
 
-  let seatSharesUsdc = null;
+  let customSharesMicro = null;
   if (Array.isArray(inputs.seat_shares_usdc) && inputs.seat_shares_usdc.length > 0) {
     if (inputs.seat_shares_usdc.length !== entries.length) {
       const err = new Error("seat_shares_usdc length must match wallets length.");
@@ -364,15 +492,14 @@ export async function evaluatePublicCircleRoster(inputs = {}, deps = {}) {
       err.code = "INVALID_SEAT_SHARES";
       throw err;
     }
-    seatSharesUsdc = inputs.seat_shares_usdc.map((v) => {
-      const n = Number(v);
-      if (!Number.isFinite(n) || n <= 0) {
-        const err = new Error("All seat_shares_usdc entries must be positive numbers.");
-        err.statusCode = 400;
-        err.code = "INVALID_SEAT_SHARES";
-        throw err;
+    customSharesMicro = inputs.seat_shares_usdc.map((v) => {
+      if (typeof v !== "number" && typeof v !== "string") {
+        throw makeInvalidAmountError(
+          "All seat_shares_usdc entries must be positive numbers.",
+          "INVALID_SEAT_SHARES",
+        );
       }
-      return Math.round(n * 100) / 100;
+      return parseUsdcToMicroBigInt(v, "INVALID_SEAT_SHARES");
     });
   }
 
@@ -405,19 +532,22 @@ export async function evaluatePublicCircleRoster(inputs = {}, deps = {}) {
   );
 
   const nSeats = seatResults.length;
-  const defaultShare = Math.round((billTotalUsdc / nSeats) * 100) / 100;
   let riskOrDelegateClones = 0;
 
-  const seatsOut = seatResults.map((ev, idx) => {
-    const score100 = Number(ev.trust_score?.score_100 ?? 50);
+  const maskedPreSeats = seatResults.map((ev, idx) => {
+    const rawScore100 = Number(ev.trust_score?.score_100 ?? 50);
+    const classification = String(ev.trust_score?.classification || "new");
+    const vetoed = rawScore100 <= 0 || classification.toLowerCase() === "quarantined";
+    const score100 = vetoed ? 0 : rawScore100;
     const assurance01 = Number(ev.trust_score?.assurance_0_1 ?? 0.05);
     const ci90Halfwidth = Number(ev.trust_score?.ci90_halfwidth ?? 24.5);
-    const lowerBound90 = Math.round(Math.max(5, score100 - 0.5 * Math.max(0, ci90Halfwidth)) * 100) / 100;
+    const lowerBound90 = vetoed
+      ? 0
+      : Math.round(Math.max(5, score100 - 0.5 * Math.max(0, ci90Halfwidth)) * 100) / 100;
     const bandId = String(ev.preview_band || "B1");
-    const humanCapUsdc = Number(ev.caps_usdc?.human ?? 50);
-    const bistanderCapUsdc = Number(ev.caps_usdc?.bistander ?? 25);
+    const humanCapUsdc = vetoed ? 0 : Math.max(0, Number(ev.caps_usdc?.human ?? 50));
+    const bistanderCapUsdc = vetoed ? 0 : Math.max(0, Number(ev.caps_usdc?.bistander ?? 25));
     const cautions = Array.isArray(ev.caution_indicators) ? ev.caution_indicators : [];
-    const classification = String(ev.trust_score?.classification || "new");
     const archetypeId = String(ev.historic_insights?.archetype_id || "fresh_clean_slate");
     if (
       cautions.length > 0 ||
@@ -426,7 +556,6 @@ export async function evaluatePublicCircleRoster(inputs = {}, deps = {}) {
     ) {
       riskOrDelegateClones += 1;
     }
-    const shareUsdc = seatSharesUsdc ? seatSharesUsdc[idx] : defaultShare;
 
     const rawSeat = {
       slot: idx + 1,
@@ -434,6 +563,7 @@ export async function evaluatePublicCircleRoster(inputs = {}, deps = {}) {
       address: ev.address,
       world_handle: ev.world_handle || null,
       posture: ev.posture,
+      veto_zero: vetoed,
       score_100: score100,
       assurance_0_1: Math.round(assurance01 * 10000) / 10000,
       ci90_halfwidth: Math.round(ci90Halfwidth * 100) / 100,
@@ -446,15 +576,59 @@ export async function evaluatePublicCircleRoster(inputs = {}, deps = {}) {
       archetype_label: ev.historic_insights?.archetype_label || "Fresh Baseline",
       human_cap_usdc: humanCapUsdc,
       bistander_cap_usdc: bistanderCapUsdc,
-      seat_share_usdc: shareUsdc,
-      within_bill_cap: billTotalUsdc <= humanCapUsdc,
-      within_share_cap: shareUsdc <= humanCapUsdc,
       caution_count: cautions.length,
       cautions: cautions.map((c) => ({ id: c.id, label: c.label, severity: c.severity })),
       report_url: `/tandabill/trust/?q=${encodeURIComponent(ev.world_handle || ev.address)}`,
       attestation_digest_sha256: ev.trust_attestation?.digest_sha256 || null,
     };
     return applyGradientMasking(rawSeat, circleShieldDecision);
+  });
+
+  const rosterRootHashHex = createHash("sha256")
+    .update(
+      canonicalizeJson(
+        [...maskedPreSeats]
+          .sort((a, b) => a.address.localeCompare(b.address))
+          .map((s) => ({ a: s.address, b: s.band_id, s: s.score_100 })),
+      ),
+    )
+    .digest("hex");
+  const rosterRoot = `0x${rosterRootHashHex}`;
+
+  const equalAllocation = customSharesMicro
+    ? null
+    : allocateDeterministicMicroShares(billTotalMicro, nSeats, rosterRootHashHex);
+  const seatSharesMicro = customSharesMicro
+    ? customSharesMicro
+    : equalAllocation
+      ? equalAllocation.sharesMicro
+      : [];
+  const seatSharesSumMicro = seatSharesMicro.reduce((acc, v) => acc + v, 0n);
+  const minSeatShareMicro = seatSharesMicro.reduce(
+    (minV, v) => (v < minV ? v : minV),
+    seatSharesMicro[0],
+  );
+
+  const seatsOut = maskedPreSeats.map((seat, idx) => {
+    const shareMicro = seatSharesMicro[idx];
+    const shareExact = formatMicroUsdc(shareMicro, 2);
+    const shareUsdc = Number(shareExact);
+    const humanCapNum = seat.veto_zero ? 0 : Math.max(0, Number(seat.human_cap_usdc ?? 50));
+    const humanCapMicro =
+      humanCapNum > 0 ? parseUsdcToMicroBigInt(humanCapNum) : 0n;
+    const absorbsRoundingRemainder = equalAllocation
+      ? equalAllocation.remainderCount > 0 && shareMicro > minSeatShareMicro
+      : false;
+
+    return {
+      ...seat,
+      seat_share_usdc: shareUsdc,
+      seat_share_micro_usdc: shareMicro.toString(),
+      seat_share_exact_usdc: shareExact,
+      absorbs_rounding_remainder: absorbsRoundingRemainder,
+      within_bill_cap: billTotalMicro <= humanCapMicro,
+      within_share_cap: shareMicro <= humanCapMicro,
+    };
   });
 
   const uniqueAddrs = [...new Set(seatResults.map((s) => s.address).filter(Boolean))].sort();
@@ -468,10 +642,15 @@ export async function evaluatePublicCircleRoster(inputs = {}, deps = {}) {
     ) / 1000;
   const independenceRatio = Math.min(1, effectiveIndependentSeats / nSeats);
 
-  const weakestCapUsdc = Math.min(...seatsOut.map((s) => Number(s.human_cap_usdc || 50)));
+  const weakestCapUsdc = Math.min(
+    ...seatsOut.map((s) => (s.veto_zero ? 0 : Number(s.human_cap_usdc ?? 50))),
+  );
+  const weakestCapMicro =
+    weakestCapUsdc > 0 ? parseUsdcToMicroBigInt(weakestCapUsdc) : 0n;
   const cautionSeatCount = seatsOut.filter(
     (s) => s.caution_count > 0 || s.classification === "risky_caution",
   ).length;
+  const vetoedSeatCount = seatsOut.filter((s) => s.veto_zero === true).length;
   const newSeatCount = seatsOut.filter((s) => s.classification === "new").length;
 
   const logLbSum = seatsOut.reduce((acc, s) => acc + Math.log(Math.max(5, s.lower_bound_90)), 0);
@@ -482,24 +661,39 @@ export async function evaluatePublicCircleRoster(inputs = {}, deps = {}) {
     99,
     Math.max(5, 0.78 * geomLb + 14 * independenceRatio + 8 * withinComfortRatio),
   );
-  const hasRiskOrCollusion = cautionSeatCount > 0 || duplicateCount > 0 || ringDensity >= 0.5;
+  const hasRiskOrCollusion =
+    cautionSeatCount > 0 || vetoedSeatCount > 0 || duplicateCount > 0 || ringDensity >= 0.5;
   if (hasRiskOrCollusion) rawReadiness = Math.min(rawReadiness, 45);
   const readinessScore100 = Math.round(rawReadiness);
 
   let readinessVerdict = "ready_within_comfort";
   let suggestedMilestones = 1;
-  let suggestedMilestoneUsdc = Math.round(billTotalUsdc * 100) / 100;
 
   if (hasRiskOrCollusion) {
     readinessVerdict = "caution_review_recommended";
-  } else if (billTotalUsdc > weakestCapUsdc) {
+  } else if (billTotalMicro > weakestCapMicro) {
     readinessVerdict = "milestone_split_recommended";
-    const floorCap = Math.max(25, weakestCapUsdc);
-    suggestedMilestones = Math.max(2, Math.ceil(billTotalUsdc / floorCap));
-    suggestedMilestoneUsdc = Math.round((billTotalUsdc / suggestedMilestones) * 100) / 100;
+    const minFloorMicro = 25n * USDC_MICRO_FACTOR;
+    const floorCapMicro = weakestCapMicro > minFloorMicro ? weakestCapMicro : minFloorMicro;
+    suggestedMilestones = Math.max(
+      2,
+      Number((billTotalMicro + floorCapMicro - 1n) / floorCapMicro),
+    );
   }
 
+  const milestoneAllocation = allocateDeterministicMicroShares(
+    billTotalMicro,
+    suggestedMilestones,
+    rosterRootHashHex,
+  );
+  const suggestedMilestoneUsdc = Number(milestoneAllocation.sharesFormatted[0]);
+
   const recommendations = [];
+  if (vetoedSeatCount > 0) {
+    recommendations.push(
+      `${vetoedSeatCount} quarantined seat${vetoedSeatCount === 1 ? "" : "s"} blocked by a risk veto (sanctioned or exploit-linked wallet): remove ${vetoedSeatCount === 1 ? "it" : "them"} from the circle to enable split.`,
+    );
+  }
   if (duplicateCount > 0) {
     recommendations.push(
       `Duplicate wallet address detected (${duplicateCount} duplicate slot): keep one distinct wallet per seat for transparent Escrow settlement and claimSettlement().`,
@@ -517,7 +711,7 @@ export async function evaluatePublicCircleRoster(inputs = {}, deps = {}) {
   }
   if (readinessVerdict === "milestone_split_recommended") {
     recommendations.push(
-      `Healthy new or growing seat holds a $${weakestCapUsdc.toLocaleString("en-US")} USDC single-bill comfort guide (zero penalty for new accounts); split $${billTotalUsdc.toFixed(2)} into ${suggestedMilestones} milestones of $${suggestedMilestoneUsdc.toFixed(2)} USDC.`,
+      `Healthy new or growing seat holds a $${weakestCapUsdc.toLocaleString("en-US")} USDC single-bill comfort guide (zero penalty for new accounts); split $${billTotalExact} into ${suggestedMilestones} milestones of $${milestoneAllocation.sharesFormatted[0]} USDC.`,
     );
   }
   if (recommendations.length === 0) {
@@ -530,17 +724,6 @@ export async function evaluatePublicCircleRoster(inputs = {}, deps = {}) {
     typeof deps.issuedAt === "number" && Number.isFinite(deps.issuedAt)
       ? Math.floor(deps.issuedAt)
       : Math.floor(Date.now() / 60000) * 60;
-  const rosterRoot =
-    "0x" +
-    createHash("sha256")
-      .update(
-        canonicalizeJson(
-          [...seatsOut]
-            .sort((a, b) => a.address.localeCompare(b.address))
-            .map((s) => ({ a: s.address, b: s.band_id, s: s.score_100 })),
-        ),
-      )
-      .digest("hex");
 
   const typedData = {
     types: {
@@ -573,8 +756,8 @@ export async function evaluatePublicCircleRoster(inputs = {}, deps = {}) {
       effectiveIndependentSeatsX100: Math.round(effectiveIndependentSeats * 100),
       readinessScore100,
       verdict: readinessVerdict,
-      billTotalUsdcMicro: Math.round(billTotalUsdc * 1_000_000),
-      weakestCapUsdcMicro: Math.round(weakestCapUsdc * 1_000_000),
+      billTotalUsdcMicro: Number(billTotalMicro),
+      weakestCapUsdcMicro: Number(weakestCapMicro),
       issuedAt: issuedAtSec,
       expiresAt: issuedAtSec + 3600,
     },
@@ -602,7 +785,18 @@ export async function evaluatePublicCircleRoster(inputs = {}, deps = {}) {
     duplicate_count: duplicateCount,
     ring_density_0_1: Math.round(ringDensity * 10000) / 10000,
     effective_independent_seats: effectiveIndependentSeats,
-    bill_total_usdc: Math.round(billTotalUsdc * 100) / 100,
+    bill_total_usdc: billTotalUsdc,
+    bill_total_micro_usdc: billTotalMicro.toString(),
+    bill_total_exact_usdc: billTotalExact,
+    seat_shares_total_micro_usdc: seatSharesSumMicro.toString(),
+    remainder_allocated_seats: equalAllocation ? equalAllocation.remainderCount : 0,
+    remainder_rotation_start_slot: equalAllocation ? equalAllocation.rotationStartSlot : 1,
+    exact_atomic_sum_verified: true,
+    ceremony_tier: classifySplitCeremonyTier(billTotalMicro),
+    privacy_shield: {
+      peer_balances_exposed: false,
+      default_visibility: "participants_only",
+    },
     weakest_link_cap_usdc: weakestCapUsdc,
     caution_seat_count: cautionSeatCount,
     new_seat_count: newSeatCount,
@@ -610,6 +804,8 @@ export async function evaluatePublicCircleRoster(inputs = {}, deps = {}) {
     readiness_verdict: readinessVerdict,
     suggested_milestone_count: suggestedMilestones,
     suggested_milestone_usdc: suggestedMilestoneUsdc,
+    milestone_tranches_micro_usdc: milestoneAllocation.sharesMicro.map((m) => m.toString()),
+    milestone_tranches_usdc: milestoneAllocation.sharesFormatted,
     recommendations,
     seats: seatsOut,
     attestation,

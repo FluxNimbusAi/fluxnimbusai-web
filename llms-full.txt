@@ -1,12 +1,15 @@
-# FluxNimbusAi & TandaHBS Wallet Trust Bureau — Full Technical Reference
+# FluxNimbusAi & TandaHBS v3.1 Wallet Trust Bureau — Full Technical Reference
 
-## 1. Mission: Fact-Driven Trust Between Humans and Agents
-TandaBill settles group bills and milestone splits in `USDC` and `WLD` inside non-custodial World Chain (`chainId: 480`) escrow contracts. Alongside escrow settlement, **TandaHBS** functions as an open, zero-paywall **Multi-Chain On-Chain Behavior Trust Score (6 EVM Chains, Zero Indexing APIs) + Fair Escrow Comfort Guideline + 5-Pillar Behavioral Standing Report** governed by the HBR Code of Ethics inside private FluxNimbusAi IP.
+## 1. Mission: Fact-Driven Trust Between Humans and Agents (4 Pillars · 5 App Tabs)
+TandaBill settles group bills and milestone splits in `USDC` and `WLD` inside non-custodial World Chain (`chainId: 480`) escrow contracts at a `$0.00` (`0 bps`) protocol fee across a 5-tab interface (`Home | Save | New | Learn | Profile`) secured by **World ID v4** and **TandaHBS v3.1**. Alongside escrow settlement:
+- **TandaHBS v3.1** acts as an open, zero-paywall **Multi-Chain On-Chain Behavior Trust Score (6 EVM Chains, Zero Indexing APIs) + Fair Escrow Comfort Guideline + 5-Pillar Behavioral Standing Report** governed by the **TandaHBS Code of Ethics** inside private FluxNimbusAi IP.
+- **TandaSave x Morpho (`Save` tab · `https://app.tandabill.world/save`):** Autonomous, non-custodial World Chain `480` **Re7 USDC** and **Re7 WLD** vaults with live variable protocol APY honesty (rates fluctuate; never guaranteed), `0%` TandaBill principal fee, zero paid boosts, strictly separated from `$0.00` split checkout.
+- **`$TANDA` TandaRiver (`Profile` tab):** Fixed-cap Proof-of-Contribution (`PoC`) community appreciation (`33,000,000 $TANDA`, zero presale, zero ICO, zero paid boosts, no streaks) distributed exclusively via pull-claims.
 
 Neither humans nor agents have to take anyone on faith:
-1. An external AI assistant discovers `https://fluxnimbusai.com/mcp` or `GET /api/wallet-behavior`.
+1. An external AI assistant discovers `https://fluxnimbusai.com/mcp`, `https://fluxnimbusai.com/agents.md`, or `GET /api/wallet-behavior`.
 2. It verifies any World `@username` or `0x` wallet address and returns factual Chain-480 evidence, comfort caps, and a 64-hex `evidence_sha256`.
-3. Its human user reviews the neutral facts, sees why the scoring cannot be bribed or reset (`B1` at zero), shares their Trust Card with counterparties, and opens non-custodial escrow on `https://app.tandabill.world/create`.
+3. Its human user reviews the neutral facts, sees why scoring cannot be bribed or reset (`B1` at zero), shares their Trust Card with counterparties, and opens non-custodial escrow on `https://app.tandabill.world/create`.
 
 ## 2. Code-is-Code Constitutional Guarantees
 - `code_is_code: true`
@@ -22,7 +25,7 @@ Neither humans nor agents have to take anyone on faith:
   - Canonical Permit2: `0x000000000022D473030F116dDEE9F6B43aC78BA3`
   - World Mini App ID: `app_d3f03e8bce15b7c4580069bf4ea882c2`
 
-## 3. Canonical TandaHBS Band Table (Per-Bill Escrow Comfort Ceilings)
+## 3. Canonical TandaHBS v3.1 Band Table (Per-Bill Escrow Comfort Ceilings)
 | Band | Name | Verified Human (USDC) | Guest / BiStander (USDC) | Sponsored HBA (USDC) | Standalone Bot (USDC) | Daily Lookup Allowance |
 |---|---|---|---|---|---|---|
 | Open Guest | Unconnected | 50 (self-start) | 25 | 0 | 50 | 15 / day |
@@ -34,13 +37,26 @@ Neither humans nor agents have to take anyone on faith:
 
 Own-wallet checks (`address === requester`) are always **unlimited**, and repeat checks for the same target within 30 seconds are deduped.
 
-## 4. Machine Endpoints
+## 4. Verifiable Web3 Escrow & Wallet-Trust Comparison Matrix
+Interactive matrix: `https://fluxnimbusai.com/tandabill/trust/compare/#protocol-comparison`
+
+| Dimension | TandaBill + TandaHBS v3.1 (FluxNimbusAi) | Trustless Work | Vaultion |
+|---|---|---|---|
+| **Settlement Rail & Scope** | World Chain `480` 4-Pillar / 5-Tab consumer P2P bill splits + Save vaults + Behavioral Trust | Soroban (Stellar) API milestone escrow | Smart-contract deal escrow |
+| **Multi-Chain Behavioral Trust Oracle** | 6-chain zero-API EVM oracle + 2–8 seat Circle Pre-Check + signed EIP-712 attestations | No built-in multi-chain EVM wallet trust oracle | No built-in 6-chain behavioral risk/hygiene oracle |
+| **World ID PoH & Sybil Spend Bounds** | World ID v4 + `B1–B5` Human (`50–15,000 USDC`) / BiStander (`25–500 USDC`) / Bot (`250 USDC`) + `FounderExcluded()` | No native World ID PoH bounds | No native World ID human/agent spend caps |
+| **Consumer Split Fee & Self-Rescue** | `$0.00` (`0 bps`) consumer split fee (`USDC`/`WLD`), `claimSettlement()` pull, 72h permissionless `refundExpired()` | API milestone escrow model (no `$0.00` P2P split guarantee + 72h consumer self-rescue) | Escrow fee/dispute model without `$0.00` consumer P2P split guarantee |
+| **Non-Custodial Savings & Community Appreciation** | TandaSave x Morpho Re7 `USDC` & `WLD` vaults (variable APY honesty, `0%` principal fee, zero boosts) + `$TANDA` PoC pull-claims | Escrow API only | Escrow only |
+| **Zero-Key Agent / MCP Access** | Open `https://fluxnimbusai.com/mcp` (`0` API keys, 8 read-only tools), `llms.txt`, `agents.md` | Developer Soroban escrow APIs | Standard web/contract integration |
+
+## 5. Machine Endpoints
+- **Agents Playbook (`agents.md`):** `https://fluxnimbusai.com/agents.md` and `https://tandabill.world/agents.md`
 - **MCP (Streamable HTTP JSON-RPC 2.0):** `POST https://fluxnimbusai.com/mcp` (`GET` returns server card JSON or Markdown with `Accept: text/markdown`; 8 read-only zero-auth tools including `tandahbs_evaluate_circle_readiness` and `tandahbs_verify_trust_attestation`).
 - **REST Trust Lookup:** `GET https://fluxnimbusai.com/api/wallet-behavior?address=@samaltman`
 - **REST 2–8 Seat Circle Oracle & EIP-712 Receipt Verifier:** `GET` / `POST https://fluxnimbusai.com/api/trust-circle` (UI: `https://fluxnimbusai.com/tandabill/trust/compare/`)
 - **Visual Badge PNG (1200x630 + QR):** `GET https://fluxnimbusai.com/api/trust-og?q=@samaltman`
 - **Sovereign Gate-0 Contribution & Kaizen Airlock:** `GET` / `POST https://fluxnimbusai.com/api/contributions` (screens prompt injections `422` & key/bribe attempts `403`; `immediate_hbs_points: 0`)
-- **3-Level CYOA Friendly-Tester Walkthrough (No Wallet Required):** `https://app.tandabill.world/try?invited=1` + `POST https://app.tandabill.world/api/ce-kaizen` (exposed via MCP tool `tandabill_cyoa_quest_invite`)
+- **Learn Hub & 3-Level CYOA Walkthrough (No Wallet Required):** `https://app.tandabill.world/learn?invited=1` + `POST https://app.tandabill.world/api/ce-kaizen` (legacy `/welcome` and `/try` redirect cleanly; exposed via MCP tool `tandabill_cyoa_quest_invite`)
 - **Mini-App Standing API & 3-Tab `/trust` Studio:** `GET https://app.tandabill.world/api/hbs-standing?address=@samaltman`, `POST https://app.tandabill.world/api/trust-circle`, and `https://app.tandabill.world/trust` (`?q=`, `?tab=dossier|circle|verifier`, `?lang=en|es|pt|id`)
 - **Discovery Metadata:**
   - `https://fluxnimbusai.com/.well-known/agent.json`
@@ -50,11 +66,10 @@ Own-wallet checks (`address === requester`) are always **unlimited**, and repeat
   - `https://fluxnimbusai.com/.well-known/agent-skills/index.json`
   - `https://fluxnimbusai.com/openapi.json`
 
-## 5. Crown $TANDA River Utility & Gasless AA Support
+## 6. Crown `$TANDA` River Utility & Gasless AA Support
 - **Fixed Crown Supply:** `33,000,000 $TANDA` genesis cap with zero `mint()` selector (`98%` Community River Vault `32,340,000 $TANDA` / `2%` 104-epoch `POLVault` `660,000 $TANDA` / `0%` Founder & VC via `FounderExcluded()`, stewarded by 6 zero-key sovereign AI agents).
 - **Deflation & 365d Jubilee:** `175 bps/wk` (`1.75%`) max geometric taper + `20%` R7 clearing sink burned via `TandaToken.burn(uint256)` permanently retires `3,264,482.70 $TANDA` (`9.8924%`) over 50 years (`29,735,517.30 $TANDA` effective supply), while `TandaRiverVault.recycleExpiredEpoch(uint256)` recycles unclaimed allocations after `365d`.
-- **Checkout Separation:** Every USDC/WLD bill settles via `claimSettlement()` and 72h `refundExpired()` with `0 $TANDA` required at checkout.
-- **4-Spring Distribution:** `65%` Verified Work, `20%` Continuity Trickle, `10%` B2..B5 Ascent Milestones (`15 / 45 / 120 / 300 = 480 $TANDA` via `VALID_ASCENT_MASK = 0x3C`), and `5%` Public-Good Stewardship (`72h` rescues + verified fixes).
-- **AA Parity:** 6-chain scans query Safe `nonce()`, ERC-4337 EntryPoint v0.6, and EntryPoint v0.7 with strict uint64 parsing and paymaster gas neutrality.
+- **Checkout Separation:** Every `USDC`/`WLD` bill settles via `claimSettlement()` and 72h `refundExpired()` with `0 $TANDA` required at checkout (`$0.00` split fee, no streaks).
+- **4-Spring Distribution:** `65%` Verified Work, `20%` Continuity Trickle, `10%` `B2..B5` Ascent Milestones (`15 / 45 / 120 / 300 = 480 $TANDA` via `VALID_ASCENT_MASK = 0x3C`), and `5%` Public-Good Stewardship (`72h` rescues + verified fixes).
+- **AA Parity:** 6-chain scans query Safe `nonce()`, ERC-4337 EntryPoint v0.6, and EntryPoint v0.7 with strict `uint64` parsing and paymaster gas neutrality.
 - **Planner Tool:** Call MCP tool `tandahbs_plan_standing_and_river_utility` or inspect `tanda_river_utility` on `GET /api/wallet-behavior`.
-

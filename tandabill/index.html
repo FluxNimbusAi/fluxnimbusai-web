@@ -51,10 +51,11 @@
   .live::before { content:""; width:8px; height:8px; border-radius:50%; background:var(--zumba); box-shadow:0 0 0 0 rgba(62,200,255,.5); animation:pulse 2.2s infinite; }
   @keyframes pulse { 0% { box-shadow:0 0 0 0 rgba(62,200,255,.45); } 70% { box-shadow:0 0 0 8px rgba(62,200,255,0); } 100% { box-shadow:0 0 0 0 rgba(62,200,255,0); } }
   .actions { display:flex; align-items:center; gap:10px 12px; flex-wrap:wrap; margin-bottom:24px; }
-  .pill { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:46px; padding:0 20px; border-radius:999px; background:var(--zumba); color:var(--nl-cta-ink); font-weight:700; text-decoration:none; }
+  .pill { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:48px; padding:0 20px; border-radius:999px; background:var(--zumba); color:var(--nl-cta-ink); font-weight:700; text-decoration:none; }
   .pill:hover { filter:brightness(1.1); }
-  .pill2 { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:46px; padding:0 16px; border-radius:999px; border:1px solid var(--line); background:var(--panel); color:var(--text); font-weight:600; font-size:14.5px; text-decoration:none; }
+  .pill2 { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:48px; padding:0 16px; border-radius:999px; border:1px solid var(--line); background:var(--panel); color:var(--text); font-weight:600; font-size:14.5px; text-decoration:none; }
   .pill2:hover { border-color:var(--zumba); color:var(--zumba); }
+  h2 { text-wrap:balance; }
   .link2 { color:var(--zumba); font-weight:600; font-size:14px; text-decoration:none; min-height:44px; display:inline-flex; align-items:center; }
   .link2:hover { text-decoration:underline; }
   .hub-group-title { font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--zumba); margin:0 0 10px; font-weight:700; }
@@ -184,10 +185,10 @@
         <p data-i18n="card_trust_p">Sovereign 6-chain behavioral wallet scan, New / Normal / Contribution / Caution classification &amp; Fair Escrow Comfort caps under TandaHBS Ethics. Zero paywalls.</p>
         <span class="go"><span data-i18n="card_trust_go">Scan a Wallet</span> <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 8 h7 M8 5 l3 3 -3 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       </a>
-      <a class="card" href="faq/" data-lang-link="faq/">
+      <a class="card" href="support/#contracts" data-lang-link="support/#contracts">
         <div class="card-meta">
           <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.5"/><path d="M6.4 6.2a1.7 1.7 0 013.2.7c0 1.1-1.6 1.3-1.6 2.3M8 11.4v.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
-          <span class="card-host">/tandabill/faq/</span>
+          <span class="card-host">/tandabill/support/#contracts</span>
         </div>
         <h2 data-i18n="card_faq_h">Security &amp; Technical FAQ</h2>
         <p data-i18n="card_faq_p">How the money is held, what your wallet signs, and what happens if someone ghosts.</p>
@@ -199,7 +200,7 @@
           <span class="card-host">/tandabuild/</span>
         </div>
         <h2 data-i18n="card_build_h">TandaSwarm Live Proofs</h2>
-        <p data-i18n="card_build_p">Inspect read-only World 480 settlement hashes and meet the 6 AI Swarm builders behind every release.</p>
+        <p data-i18n="card_build_p">Inspect read-only World 480 settlement receipts and meet the 6 AI Swarm builders behind every release.</p>
         <span class="go"><span data-i18n="card_build_go">Inspect Proofs</span> <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 8 h7 M8 5 l3 3 -3 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       </a>
     </div>
@@ -235,7 +236,7 @@
     <li data-i18n="p4"><b>72-hour self-service exit.</b> No bill can keep anyone's money locked past 72 hours. After that, you can refund yourself right on the explorer, no support ticket needed.</li>
   </ul>
 
-  <p class="law" data-i18n="law_line">Bill settlement stays strictly USDC &amp; WLD ($0.00 MVP fee, 0 bps). $TANDA is appreciation, never money at checkout.</p>
+  <p class="law" data-i18n="law_line">Bill settlement stays strictly USDC &amp; WLD ($0.00 protocol fee, 0 bps). $TANDA is appreciation, never money at checkout.</p>
 </main>
 
 <footer>
@@ -243,7 +244,7 @@
   <a href="https://tandabill.world" rel="noopener">tandabill.world</a>
   <a href="/tandabill/trust/" data-lang-link="/tandabill/trust/">TandaHBS Trust Score</a>
   <a href="/tandabill/rewards/" data-lang-link="/tandabill/rewards/">Rewards</a>
-  <a href="/tandabill/faq/" data-lang-link="/tandabill/faq/">Security FAQ</a>
+  <a href="/tandabill/support/#contracts" data-lang-link="/tandabill/support/#contracts">Security FAQ</a>
   <a href="/tandabill/support/" data-lang-link="/tandabill/support/" data-i18n="foot_support">Support Center</a>
   <a href="/tandabuild/">TandaBuild</a>
   <a href="https://t.me/TandaBill" rel="noopener">Telegram (@TandaBill)</a>
@@ -276,7 +277,7 @@
         card_faq_p: "How the money is held, what your wallet signs, and what happens if someone ghosts.",
         card_faq_go: "Read the FAQ",
         card_build_h: "TandaSwarm Live Proofs",
-        card_build_p: "Inspect read-only World 480 settlement hashes and meet the 6 AI Swarm builders behind every release.",
+        card_build_p: "Inspect read-only World 480 settlement receipts and meet the 6 AI Swarm builders behind every release.",
         card_build_go: "Inspect Proofs",
         card_rew_h: "Trust Badges & Appreciation",
         card_rew_p: "A preview of the TandaHBS bands and the appreciation layer. Nothing is claimable until after V1, and we say so here first.",
@@ -298,7 +299,7 @@
         p2: "<b>Exact-amount approvals.</b> You approve the precise amount of your share, never an open-ended one. If any figure doesn't match to the last decimal, nothing moves.",
         p3: "<b>World ID humans.</b> Every seat is filled by one verified real person, and we never learn who they are.",
         p4: "<b>72-hour self-service exit.</b> No bill can keep anyone's money locked past 72 hours. After that, you can refund yourself right on the explorer, no support ticket needed.",
-        law_line: "Bill settlement stays strictly USDC & WLD ($0.00 MVP fee, 0 bps). $TANDA is appreciation, never money at checkout.",
+        law_line: "Bill settlement stays strictly USDC & WLD ($0.00 protocol fee, 0 bps). $TANDA is appreciation, never money at checkout.",
         foot_support: "Support Center"
       },
       es: {
@@ -325,7 +326,7 @@
         card_faq_p: "Como se guarda el dinero, que firma tu billetera y que pasa si alguien desaparece.",
         card_faq_go: "Leer preguntas frecuentes",
         card_build_h: "Pruebas en Vivo del Enjambre",
-        card_build_p: "Verifica los hashes reales en World 480 y conoce a los 6 constructores IA detras de cada entrega.",
+        card_build_p: "Verifica los recibos reales en World 480 y conoce a los 6 constructores IA detras de cada entrega.",
         card_build_go: "Ver Pruebas",
         card_rew_h: "Insignias de confianza y reconocimiento",
         card_rew_p: "Vista previa de las bandas TandaHBS y la capa de reconocimiento. Nada es reclamable hasta despues de la V1, y lo decimos aqui primero.",
@@ -347,7 +348,7 @@
         p2: "<b>Aprobaciones de monto exacto.</b> Apruebas solo el importe exacto de tu parte, nunca un permiso abierto. Si algo no coincide hasta el ultimo decimal, nada se mueve.",
         p3: "<b>Humanos con World ID.</b> Cada asiento pertenece a una persona real verificada y nunca sabemos quien eres.",
         p4: "<b>Salida propia en 72 horas.</b> Ninguna cuenta retiene fondos mas de 72 horas. Despues puedes reembolsarte directo en el explorador sin pedir permiso.",
-        law_line: "Los pagos usan solo USDC y WLD ($0.00 comision MVP, 0 bps). $TANDA es reconocimiento comunitario, nunca dinero al pagar.",
+        law_line: "Los pagos usan solo USDC y WLD ($0.00 comision de protocolo, 0 bps). $TANDA es reconocimiento comunitario, nunca dinero al pagar.",
         foot_support: "Centro de Soporte"
       },
       pt: {
@@ -374,7 +375,7 @@
         card_faq_p: "Como o dinheiro fica protegido, o que sua carteira assina e o que acontece se alguem sumir.",
         card_faq_go: "Ler o FAQ",
         card_build_h: "Provas ao Vivo do Swarm",
-        card_build_p: "Inspecione hashes reais na World 480 e conheca os 6 agentes construtores por tras de cada lancamento.",
+        card_build_p: "Inspecione recibos reais na World 480 e conheca os 6 agentes construtores por tras de cada lancamento.",
         card_build_go: "Ver Provas",
         card_rew_h: "Selos de confianca e reconhecimento",
         card_rew_p: "Previa das faixas TandaHBS e da camada de reconhecimento. Nada e resgatavel antes da V1, e deixamos isso claro aqui.",
@@ -396,7 +397,7 @@
         p2: "<b>Aprovacoes de valor exato.</b> Voce aprova exatamente o valor da sua cota, nunca uma permissao ilimitada. Sem correspondencia exata ate o ultimo decimal, nada sai.",
         p3: "<b>Humanos via World ID.</b> Cada lugar pertence a uma pessoa real verificada e nunca sabemos quem voce e.",
         p4: "<b>Saida propria em 72 horas.</b> Nenhuma conta trava valores alem de 72 horas. Depois disso, voce resgata seu reembolso direto no explorador sem ticket de suporte.",
-        law_line: "A liquidacao usa apenas USDC e WLD (taxa MVP $0.00, 0 bps). $TANDA e reconhecimento, nunca dinheiro no pagamento.",
+        law_line: "A liquidacao usa apenas USDC e WLD (taxa de protocolo $0.00, 0 bps). $TANDA e reconhecimento, nunca dinheiro no pagamento.",
         foot_support: "Central de Suporte"
       },
       id: {
@@ -423,7 +424,7 @@
         card_faq_p: "Cara dana dijaga, apa yang ditandatangani dompet Anda, dan apa yang terjadi jika ada yang menghilang.",
         card_faq_go: "Baca FAQ",
         card_build_h: "Bukti Langsung TandaSwarm",
-        card_build_p: "Periksa hash World 480 baca-saja dan kenali 6 pembangun AI Swarm di balik setiap rilis.",
+        card_build_p: "Periksa bukti transaksi World 480 baca-saja dan kenali 6 pembangun AI Swarm di balik setiap rilis.",
         card_build_go: "Periksa Bukti",
         card_rew_h: "Lencana Kepercayaan & Apresiasi",
         card_rew_p: "Pratinjau tingkatan TandaHBS dan lapisan apresiasi. Belum ada yang bisa diklaim sebelum V1 selesai, kami sampaikan jujur di sini.",
@@ -445,7 +446,7 @@
         p2: "<b>Persetujuan nominal persis.</b> Anda hanya menyetujui jumlah tepat bagian Anda, tidak pernah izin tanpa batas. Jika angka tidak cocok hingga desimal terakhir, transaksi tidak jalan.",
         p3: "<b>Manusia terverifikasi World ID.</b> Setiap kursi diisi satu manusia asli terverifikasi tanpa membocorkan identitas Anda.",
         p4: "<b>Keluar mandiri 72 jam.</b> Tidak ada tagihan yang mengunci dana lebih dari 72 jam. Setelah itu Anda bisa menarik refund penuh langsung di explorer tanpa perlu tiket.",
-        law_line: "Pembayaran tagihan hanya memakai USDC & WLD (biaya MVP $0.00, 0 bps). $TANDA adalah apresiasi, bukan uang pembayaran.",
+        law_line: "Pembayaran tagihan hanya memakai USDC & WLD (biaya protokol $0.00, 0 bps). $TANDA adalah apresiasi, bukan uang pembayaran.",
         foot_support: "Pusat Bantuan"
       }
     };
@@ -472,8 +473,11 @@
         if (active === "en") {
           links[q].setAttribute("href", base);
         } else {
-          var sep = base.indexOf("?") > -1 ? "&" : "?";
-          links[q].setAttribute("href", base + sep + "lang=" + encodeURIComponent(active));
+          var parts = base.split("#");
+          var pathPart = parts[0];
+          var hashPart = parts.length > 1 ? "#" + parts.slice(1).join("#") : "";
+          var sep = pathPart.indexOf("?") > -1 ? "&" : "?";
+          links[q].setAttribute("href", pathPart + sep + "lang=" + encodeURIComponent(active) + hashPart);
         }
       }
       var cyoaCard = document.querySelector('[data-testid="hub-cyoa-card"]');
@@ -509,14 +513,13 @@ if (typeof d.as_of === "number") { var iso = new Date(d.as_of * 1000).toISOStrin
   })();
 </script>
   <section id="save" aria-labelledby="save-h">
-    <h2 id="save-h">Save — reserves, without the theater</h2>
+    <h2 id="save-h">Save — TandaSave &times; Morpho non-custodial reserves</h2>
     <ul>
-      <li><strong>0% fee on principal.</strong> Your deposits and withdrawals carry no platform fee.</li>
-      <li><strong>Phase 2-3: Planned — not live.</strong> Yield features are roadmap, not live product.</li>
-      <li><strong>5% only on Phase-2 MultiSig yield earned</strong>, disclosed before you sign — never on principal.</li>
-      <li><strong>0 boosts.</strong> No paid yield boosts, no paid placement.</li>
+      <li><strong>Autonomous Chain-480 vaults:</strong> Hold Re7 <code>USDC</code> or Re7 <code>WLD</code> reserves in your own self-custody on the Save tab (strictly separate from $0.00 group bill splits).</li>
+      <li><strong>Variable APY honesty:</strong> Rates reflect live World Chain 480 vault activity and fluctuate &mdash; never hardcoded or guaranteed.</li>
+      <li><strong>0% TandaBill principal fee &amp; 0 boosts:</strong> Your deposits and withdrawals pay zero TandaBill fee on principal, with zero paid yield boosts or paid placement.</li>
+      <li><strong>Open to all humans:</strong> Secured alongside World ID v4 and TandaHBS v3.1 across Home, Save, New, Learn, and Profile. <a href="https://app.tandabill.world/save" rel="noopener">Open Save Vaults</a> &middot; <a href="/tandabill/trust/compare/#protocol-comparison">Protocol Comparison</a>.</li>
     </ul>
-    <p>Zero custody, zero live APY. Your money walks home by itself in 72 hours if a claim stalls.</p>
   </section>
 </body>
 </html>

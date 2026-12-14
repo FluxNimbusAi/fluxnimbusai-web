@@ -13,9 +13,16 @@
   ],
   "agent_cards": [
     "https://fluxnimbusai.com/.well-known/agent.json",
+    "https://tandabill.world/.well-known/agent.json",
     "https://app.tandabill.world/.well-known/agent.json"
   ],
+  "agents_md": [
+    "https://fluxnimbusai.com/agents.md",
+    "https://tandabill.world/agents.md"
+  ],
+  "comparison_matrix": "https://fluxnimbusai.com/tandabill/trust/compare/#protocol-comparison",
   "skills_index": "https://fluxnimbusai.com/.well-known/agent-skills/index.json",
   "openapi": "https://fluxnimbusai.com/openapi.json",
-  "llms_txt": "https://fluxnimbusai.com/llms.txt"
+  "llms_txt": "https://fluxnimbusai.com/llms.txt",
+  "llms_full_txt": "https://fluxnimbusai.com/llms-full.txt"
 }

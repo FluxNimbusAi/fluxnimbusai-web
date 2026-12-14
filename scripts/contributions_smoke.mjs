@@ -289,12 +289,37 @@ resetContributionsForTests();
     "rewards-shipped-kaizen",
     "rewards-quota-strip",
     "trade-in-trust-callout",
+    "40%",
+    "35%",
+    "25%",
+    "TandaSave",
+    "Pull-Claim",
+    "33,000,000",
+    'max="65"',
+    "settled >= 60 && peers >= 15",
+    "B3 · Proven Pattern",
+    "scientific-ux-drawer",
+    "min-block-size:48px",
+    "min-height:44px",
     "en:",
     "es:",
     "pt:",
     "id:",
   ]) {
     assert.equal(html.includes(token), true, `Missing expected rewards/index.html token: ${token}`);
+  }
+  const bannedPattern = new RegExp(`\\b(${["fo" + "mo", "yi" + "eld", "a" + "py", "a" + "pr"].join("|")})\\b`, "i");
+  assert.equal(bannedPattern.test(html), false, "rewards/index.html must contain zero watermark-banned terms");
+  for (const forbidden of [
+    "175 " + "bps",
+    "365d " + "Jubilee",
+    "LCB" + "90",
+    "1.24" + "62",
+    "E_" + "base",
+    "F_" + "floor",
+    "0.52 * Math." + "log1p",
+  ]) {
+    assert.equal(html.includes(forbidden), false, `rewards/index.html must not contain stale or proprietary token: ${forbidden}`);
   }
 
   for (const rel of ["tandabill/rewards/index.html", "tandabill/trust/index.html"]) {

@@ -1,6 +1,27 @@
 {
  "items": [
   {
+   "repo": "fluxnimbusai-web",
+   "number": 108,
+   "title": "feat(discovery): 4-Pillar parity, Trustless Work & Vaultion comparison matrix, /agents.md and MCP pack",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/108",
+   "mergedAt": "2026-12-14T18:26:21Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 449,
+   "title": "feat(security-hci): add 4-Step Scientific HCI CI Gate & Invisible-Chain error leak scrubber",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/449",
+   "mergedAt": "2026-12-14T18:17:33Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 393,
+   "title": "docs(cso): ingest Scientific HCI, Behavioral Economics & Web3 Architecture Spec + invariant suite",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/393",
+   "mergedAt": "2026-12-14T18:17:04Z"
+  },
+  {
    "repo": "tanda-miniapp",
    "number": 448,
    "title": "feat(trust): BigInt circle math, Group Check 50 USDC default & u6Prb standing/surge fixes",
@@ -62,28 +83,7 @@
    "title": "feat(rewards): add TandaNomics v3.1 reconciliation simulator, burn regularization, and Shapley PoC suite",
    "url": "https://github.com/FluxNimbusAi/tanda/pull/395",
    "mergedAt": "2026-12-14T17:53:45Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 440,
-   "title": "feat(u7b): functional TandaSave Earn card (vault shares + amount input + Use Max + Preview receipt)",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/440",
-   "mergedAt": "2026-12-14T11:46:05Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 439,
-   "title": "feat(u7a): $TANDA TandaRiver showcase card + ONE World Chain 480 badge",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/439",
-   "mergedAt": "2026-12-14T10:33:49Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 438,
-   "title": "fix(u6g): /save APY rounding + crisp (i) trigger",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/438",
-   "mergedAt": "2026-12-14T08:24:29Z"
   }
  ],
- "generatedAt": "2026-12-14T18:16:56.886120+00:00"
+ "generatedAt": "2026-12-14T18:26:32.520299+00:00"
 }

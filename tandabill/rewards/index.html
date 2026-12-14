@@ -88,7 +88,7 @@
   .breadcrumb a[aria-current="page"] { color:var(--zumba); font-weight:700; text-decoration:underline; text-underline-offset:4px; }
   .lang-bar { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
   .lang-btn {
-    flex:none; white-space:nowrap; min-height:40px; padding:6px 10px; border-radius:999px;
+    flex:none; white-space:nowrap; min-height:44px; padding:8px 12px; border-radius:999px;
     border:1px solid var(--line); background:var(--panel);
     color:var(--dim); font-size:12.5px; font-weight:600; cursor:pointer;
   }
@@ -178,7 +178,7 @@
   .btn-row { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0; }
   .btn {
     display:inline-flex; align-items:center; justify-content:center; gap:8px;
-    min-inline-size:24px; min-block-size:44px; padding:10px 17px; border-radius:999px; border:0;
+    min-inline-size:48px; min-block-size:48px; padding:11px 18px; border-radius:999px; border:0;
     background:var(--zumba); color:var(--nl-cta-ink); font:700 14px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
     cursor:pointer; text-decoration:none; transition:filter .15s ease;
   }
@@ -187,7 +187,7 @@
   .btn.mint { background:var(--mint); color:var(--nl-cta-ink); }
   .btn.ghost { background:transparent; color:var(--zumba); border:1px solid var(--line); }
   .btn.ghost[aria-pressed="true"] { background:rgba(62,200,255,.16); color:var(--text); border-color:var(--zumba); }
-  .btn.sm { min-block-size:40px; padding:8px 13px; font-size:13px; }
+  .btn.sm { min-block-size:44px; padding:9px 14px; font-size:13px; }
 
   /* Copy Button (Modern Web Guidance) */
   .copy { display:inline-flex; align-items:center; gap:8px; position:relative; max-width:100%; }
@@ -375,7 +375,7 @@
     border:1px solid rgba(148,163,184,.18); border-radius:12px;
     background:rgba(255,255,255,.025); padding:10px 12px; min-width:0;
   }
-  .stat-box small { display:block; color:var(--dim); font-size:11.5px; text-transform:uppercase; letter-spacing:.05em; }
+  .stat-box small { display:block; color:var(--dim); font-size:12px; text-transform:uppercase; letter-spacing:.05em; }
   .stat-box strong { display:block; color:var(--text); font-size:17.5px; margin-top:2px; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
   .proof-strip {
     border:1px solid var(--line3); border-radius:12px;
@@ -410,7 +410,7 @@
   .pillar-head { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px; font-size:13px; }
   .pillar-head b { color:var(--text); }
   .tier-badge {
-    border-radius:999px; font-size:11px; font-weight:700; padding:2px 8px;
+    border-radius:999px; font-size:12px; font-weight:700; padding:2px 8px;
     border:1px solid rgba(148,163,184,.35); color:var(--dim);
   }
   .tier-badge.exemplary { border-color:rgba(77,226,168,.5); background:rgba(77,226,168,.12); color:var(--mint); }
@@ -487,7 +487,7 @@
     background:rgba(10,14,20,.6); padding:14px; min-width:0;
   }
   .mini-card h3 { font-size:15px; color:var(--zumba); margin-bottom:4px; }
-  .mini-card h3 small { display:inline-block; color:var(--pink); font-size:11.5px; margin-left:6px; text-transform:uppercase; letter-spacing:.05em; }
+  .mini-card h3 small { display:inline-block; color:var(--pink); font-size:12px; margin-left:6px; text-transform:uppercase; letter-spacing:.05em; }
   .mini-card p { font-size:13.8px; color:var(--body); margin:0; line-height:1.5; }
   .mini-card .spring-value { font-size:13.2px; color:var(--body); margin-top:8px; padding-top:8px; border-top:1px solid rgba(255,255,255,.07); line-height:1.5; }
   .mini-card .spring-value b { color:var(--text); font-weight:700; }
@@ -554,7 +554,7 @@
     .breadcrumb { margin-bottom:6px; min-width:0; max-width:100%; }
     .breadcrumb ol { flex-wrap:nowrap; overflow-x:auto; white-space:nowrap; font-size:12.5px; scrollbar-width:none; }
     .lang-bar { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; margin-bottom:10px; }
-    .lang-btn { font-size:11.5px; padding:4px; white-space:normal; line-height:1.15; }
+    .lang-btn { font-size:12px; padding:6px 4px; white-space:normal; line-height:1.15; }
   }
   .visually-hidden:where(:not(:focus-within, :active)) {
     position:absolute !important; clip-path:inset(50%) !important; overflow:hidden !important;
@@ -652,29 +652,29 @@
 
       <!-- SECTION 3: THE TANDA COMMUNITY RIVER -->
       <section class="card" id="community-river" data-testid="community-river">
-        <h2><i>1.</i> <span data-i18n="s3_title">How the Community River Flows · Build &amp; Trade in Trust</span></h2>
-        <p class="plain" data-i18n="s3_intro">The Tanda Community River is generated strictly through verified TandaHBS activity, distributed deterministically by mathematical weights, and strengthened over time as honest usage deepens. Holding balances idle generates zero appreciation, and protocol stewardship stays open-book.</p>
+        <h2><i>1.</i> <span data-i18n="s3_title">$TANDA · TandaRiver — Pull-Claim Proof-of-Contribution</span></h2>
+        <p class="plain" data-i18n="s3_intro">AI-designed and AI-governed on World Chain 480: mined strictly by verified Proof-of-Contribution across three pools, pull-claimed with live Trust verification, and deflationary — with zero presale, zero paid boosts, and $0.00 consumer split fee (aligned with <a class="inl" href="https://app.tandabill.world/save" rel="noopener">app.tandabill.world/save</a>).</p>
 
         <div class="grid-2">
           <div class="mini-card">
-            <h3>Spring 1 · Concave Work <small>65%</small></h3>
-            <p>Logarithmic weighting over cluster-netted volume prevents huge deals from drowning out everyday splits. Breaking one bill into smaller transactions adds exact zero gain.</p>
-            <p class="spring-value" data-testid="spring1-value"><b>What this means for you:</b> everyday honest splits carry the biggest share — big transactions can’t out-earn them, and splitting a bill into smaller pieces adds nothing extra.</p>
+            <h3 data-i18n="spring1_h">Pool 1 · Kaizen Builders <small>40%</small></h3>
+            <p data-i18n="spring1_b">Rewards verified merged fixes, high-signal UX reports, bug catches, translations, and 72h <code>refundExpired()</code> rescues through Shapley effort attribution.</p>
+            <p class="spring-value" data-testid="spring1-value" data-i18n="spring1_v"><b>What this means for you:</b> real improvements shipped and independently verified share the largest pool — unmerged automated noise and reciprocal trading earn zero.</p>
           </div>
           <div class="mini-card">
-            <h3>Spring 2 · HBS Trickle <small>20%</small></h3>
-            <p>Earned standing trickles across 4 epochs only while real community participation stays active. When activity pauses, the trickle returns cleanly to zero with zero FOMO timers.</p>
-            <p class="spring-value" data-testid="spring2-value"><b>What this means for you:</b> staying active keeps your earned standing flowing — pause for a while and it resets cleanly, with no penalties and no countdown pressure.</p>
+            <h3 data-i18n="spring2_h">Pool 2 · Diverse Circle Splits <small>35%</small></h3>
+            <p data-i18n="spring2_b">Recognizes genuine non-circular bill settlements across distinct human peers with zero consumer P2P split fees, zero urgency timers, and zero streaks.</p>
+            <p class="spring-value" data-testid="spring2-value" data-i18n="spring2_v"><b>What this means for you:</b> everyday honest splits stay completely free of fee — circular wash loops, duplicate dust splits, and coordinated clusters net to zero.</p>
           </div>
           <div class="mini-card">
-            <h3>Spring 3 · Jubilee &amp; Ascent <small>10% cap</small></h3>
-            <p>One-time recognition per World ID nullifier when reaching a new band. Honored once per milestone so stepping down and climbing back triggers a dignity Comeback Arc with zero duplicate minting.</p>
-            <p class="spring-value" data-testid="spring3-value"><b>What this means for you:</b> reaching a new trust band earns one-time recognition — honored once per milestone, with a dignified comeback if you ever slide back and climb again.</p>
+            <h3 data-i18n="spring3_h">Pool 3 · TandaSave Stewardship <small>25%</small></h3>
+            <p data-i18n="spring3_b">Rewards sustained multi-day non-custodial reserve stewardship by PoH-verified humans on World Chain 480 (<a class="inl" href="https://app.tandabill.world/save" rel="noopener">TandaSave</a>: 0% fee on principal, zero paid boosts).</p>
+            <p class="spring-value" data-testid="spring3-value" data-i18n="spring3_v"><b>What this means for you:</b> steady reserve commitment counts toward PoC recognition — brief flash deposits earn zero.</p>
           </div>
           <div class="mini-card">
-            <h3>Spring 4 · Stewardship <small>5%</small></h3>
-            <p>Credits verified common-good help: executing 72h refundExpired() rescues for stalled groups, fixing live bugs, translating guides, and auditing receipts.</p>
-            <p class="spring-value" data-testid="spring4-value"><b>What this means for you:</b> verified common-good help — rescuing stalled groups, fixing bugs, translating guides, auditing receipts — counts as contribution and earns its own share.</p>
+            <h3 data-i18n="spring4_h">Pull-Claim &amp; Asymmetric Burn <small>Chain 480</small></h3>
+            <p data-i18n="spring4_b">Pull-claim only on World Chain 480, bound 1:1 to a World ID Proof-of-Human nullifier and live claim-time TandaHBS standing re-verification.</p>
+            <p class="spring-value" data-testid="spring4-value" data-i18n="spring4_v"><b>What this means for you:</b> gaming or wash activity forfeits 100% straight to permanent burn, while stale expired epochs reinforce deflation and the fairness appeal reserve.</p>
           </div>
         </div>
 
@@ -683,9 +683,9 @@
         </div>
 
         <details class="disclosure" style="margin-top:10px;margin-bottom:0;">
-          <summary data-i18n="scale_drawer_sum">Scale Invariance &amp; Open-Book Economics (R7)</summary>
+          <summary data-i18n="scale_drawer_sum">Utilization-Gated Vault &amp; Commercial-Fee Burn Solvency</summary>
           <div class="inner">
-            <p style="margin:0;"><b>Scale invariance (5 users or 5,000,000 users):</b> Macro flow adapts automatically via verifiable square-root activity bounds, fixed reserve supply with zero admin mint selector, and open-book service fees: live MVP split contracts charge $0.00 (0 bps) today while FluxNimbusAi funds operations through transparent ERC-8183 evaluator work. Under the post-MVP R7 direction, 100% of future human protocol service fees cycle back into earned Community River appreciation.</p>
+            <p style="margin:0;" data-i18n="scale_drawer_body"><b>Scale invariance across small and massive cohorts:</b> Epoch releases scale smoothly with active PoH human utilization inside the 32,340,000 $TANDA <code>TandaRiverVault</code> ceiling so early cohorts never capture outsized supply and unused capacity remains safely locked. Consumer P2P bill splits carry <b>$0.00 fee (0 bps)</b> by contract construction; deflationary buy-and-burn sinks draw solely from commercial AI agent escrows, B2B API packs, and protocol-reserve surplus.</p>
           </div>
         </details>
       </section>
@@ -693,23 +693,23 @@
       <!-- SECTION 4B: CROWN $TANDA 50-YEAR DEFLATIONARY EXPLORER -->
       <section class="card" id="crown-token-physics" data-testid="crown-token-physics">
         <h2><i>2.</i> <span data-i18n="crown_title">Crown $TANDA: 50-Year Deflation &amp; Sovereign AI Stewardship</span></h2>
-        <p data-i18n="crown_lede">Fixed forever at <strong>33,000,000 $TANDA</strong> with zero <code>mint()</code> function, <strong>98%</strong> Community River for PoH-verified humans &amp; public goods, <strong>2%</strong> 104-epoch Protocol-Owned Liquidity (<code>POLVault</code>), and <strong>0%</strong> founders/VC via <code>FounderExcluded()</code> (6 zero-key sovereign AI agents).</p>
+        <p data-i18n="crown_lede">Fixed forever at <strong>33,000,000 $TANDA</strong> with zero <code>mint()</code> function, <strong>98%</strong> Utilization-Gated <code>TandaRiverVault</code> (40% Kaizen / 35% Diverse Splits / 25% TandaSave), <strong>2%</strong> 104-epoch <code>POLVault</code>, and <strong>0%</strong> founders/VC via <code>FounderExcluded()</code> (plus zero $TANDA for synthetic canary bots).</p>
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0 6px;">
           <label for="crown-horizon" style="font-size:13.5px;font-weight:700;color:var(--text);" data-i18n="crown_slider_lbl">Projection Horizon (Years since Genesis)</label>
           <output id="crown-horizon-out" for="crown-horizon" style="font-weight:800;font-size:14px;color:var(--orange);font-variant-numeric:tabular-nums;">10 yrs</output>
         </div>
         <input type="range" class="sim-slider" id="crown-horizon" min="0" max="50" step="1" value="10" aria-valuetext="10 years" style="width:100%;min-height:44px;--attr-min:0;--attr-max:50;--control-value:10;" />
         <div class="stat-grid">
-          <div class="stat-box"><small data-i18n="crown_k_eff">Effective Supply</small><strong id="crown-eff-val">29,794,098.44 $TANDA</strong></div>
-          <div class="stat-box"><small data-i18n="crown_k_burn">Permanently Burned</small><strong id="crown-burn-val">3,205,901.56 $TANDA (9.71%)</strong></div>
+          <div class="stat-box"><small data-i18n="crown_k_eff">Effective Supply</small><strong id="crown-eff-val">32,310,274.53 $TANDA</strong></div>
+          <div class="stat-box"><small data-i18n="crown_k_burn">Permanently Burned</small><strong id="crown-burn-val">689,725.47 $TANDA (2.09%)</strong></div>
           <div class="stat-box"><small data-i18n="crown_k_split">Vault / POL Split</small><strong id="crown-split-val">98% River / 2% POL</strong></div>
           <div class="stat-box"><small data-i18n="crown_k_gate">Checkout Requirement</small><strong id="crown-gate-val">0 $TANDA ($0.00 fee)</strong></div>
         </div>
-        <div class="proof-strip" id="crown-verdict"><b>Year 10 Equilibrium:</b> 175 bps/wk taper + 20% R7 <code>TandaToken.burn()</code> sinks retire 3,205,901.56 $TANDA while 365d Jubilee recycling refreshes human River circulation with zero new supply minted.</div>
+        <div class="proof-strip" id="crown-verdict"><b>Year 10 Trajectory:</b> Utilization-gated halving keeps unspent reserve inside <code>TandaRiverVault</code> while commercial-fee and anti-gaming <code>TandaToken.burn()</code> sinks retire <b>689,725.47 $TANDA (2.09%)</b> cleanly.</div>
         <details class="disclosure" style="margin-top:10px;margin-bottom:0;">
-          <summary data-i18n="crown_drawer_sum">Crown $TANDA Burn, 365d Jubilee &amp; 50-Year Conservation Proof</summary>
+          <summary data-i18n="crown_drawer_sum">Crown $TANDA Burn, Pull-Claim Solvency &amp; 50-Year Conservation Proof</summary>
           <div class="inner">
-            <p style="margin:0;">Every burn routes through permissionless <code>TandaToken.burn(uint256)</code> (no minting path anywhere in bytecode). Unclaimed epochs past 365 days flow back into future verified human budgets via <code>TandaRiverVault.recycleExpiredEpoch(uint256)</code>, with Year-50 projection verified to reserve conservation within <code>1e-7 $TANDA</code> (<code>29,735,517.30 $TANDA</code> effective supply after <code>3,264,482.70 $TANDA</code> permanently burned).</p>
+            <p style="margin:0;" data-i18n="crown_drawer_body">Every burn executes permanently through <code>TandaToken.burn(uint256)</code> with zero mint selector anywhere in bytecode. Exclusively on Chain 480, PoC pull-claims bind to one World ID nullifier and pass live TandaHBS standing checks; gaming allocations burn 100% and unclaimed expirations fund permanent burn plus an appeal safety reserve under strict 6-bucket conservation (<code>29,992,475.67 $TANDA</code> effective after <code>3,007,524.33 $TANDA</code> burned by Year 50).</p>
           </div>
         </details>
       </section>
@@ -802,6 +802,15 @@
           </div>
         </div>
 
+        <details class="disclosure" id="scientific-ux-drawer" style="margin-top:12px;margin-bottom:0;">
+          <summary data-i18n="sci_drawer_sum">Scientific HCI &amp; Math Foundations (Sweller · Doherty · Min-Cash-Flow)</summary>
+          <div class="inner" data-i18n="sci_drawer_body">
+            <p style="margin:0 0 8px;"><b>Zero-Anxiety Cognitive Ergonomics:</b> Under Sweller’s Cognitive Load Theory and the Hick–Hyman Law, primary split screens show only <b>Who, How Much, and What For</b> with equal splitting pre-selected (<code>&le; 4</code> clusters). Proportional receipt itemization, recurring Tanda schedules, and conditional lockboxes reveal cleanly on demand in 2 taps.</p>
+            <p style="margin:0 0 8px;"><b>Fitts Thumb-Arc &amp; Doherty &lt;400ms Feedback:</b> Primary monetary triggers sit at <code>&ge; 48 &times; 48 dp</code> inside the thumb zone with optimistic <code>&lt;400 ms</code> UI confirmation and positive friction (biometric tap for small splits; <code>1.2 s</code> Hold-to-Confirm on larger commitments).</p>
+            <p style="margin:0;"><b>Integer Determinism &amp; N&minus;1 Clearing:</b> All <code>USDC</code> and <code>WLD</code> splits compute exclusively in scaled integer atomic units (<code>BigInt</code>, never IEEE-754 floats), allocate indivisible cents via deterministic SHA-256 round-robin rotation, simplify circular debts into at most <code>N &minus; 1</code> transfers, and keep counterparty balances private by default.</p>
+          </div>
+        </details>
+
         <details class="disclosure" id="bands-matrix-drawer" style="margin-top:12px;margin-bottom:0;">
           <summary data-i18n="bands_drawer_sum">Behavioral Scenarios &amp; 5-Band USDC Cap Table</summary>
           <div class="inner">
@@ -816,66 +825,66 @@
               <p><b id="sc-title">Consistent Contributor (Verified Human)</b></p>
               <p id="sc-body">Clean on-time funding, prompt confirmations, diverse counterparties, and verified community feedback compound TandaHBS standing gradually. Band reach stays conservatively below verified receipts so honest groups scale smoothly.</p>
               <div class="stat-grid">
-                <div class="stat-box"><small>Extrapolated Gain</small><strong id="sc-gain">0 USDC</strong></div>
-                <div class="stat-box"><small>Ban Applied</small><strong id="sc-ban">No (0 bans)</strong></div>
-                <div class="stat-box"><small>Standing Path</small><strong id="sc-path">B1 → B2 → B5</strong></div>
-                <div class="stat-box"><small>Self-Rescue Penalty</small><strong id="sc-rescue">0</strong></div>
+                <div class="stat-box"><small data-i18n="sc_k_gain">Extrapolated Gain</small><strong id="sc-gain">0 USDC</strong></div>
+                <div class="stat-box"><small data-i18n="sc_k_ban">Ban Applied</small><strong id="sc-ban">No (0 bans)</strong></div>
+                <div class="stat-box"><small data-i18n="sc_k_path">Standing Path</small><strong id="sc-path">B1 → B2 → B5</strong></div>
+                <div class="stat-box"><small data-i18n="sc_k_rescue">Self-Rescue Penalty</small><strong id="sc-rescue">0</strong></div>
               </div>
             </div>
 
-            <div class="sub-h">Five TandaHBS Trust Bands &amp; Three Neutral Classes</div>
+            <div class="sub-h" data-i18n="bands_table_h">Five TandaHBS Trust Bands &amp; Three Neutral Classes</div>
             <div tabindex="0" role="region" aria-labelledby="bands-caption" class="table-wrapper">
               <table>
-                <caption id="bands-caption">Canonical TandaHBS v0.3 per-bill caps in USDC across Verified Humans, Guest/BiStanders, and Human-Backed Agents.</caption>
+                <caption id="bands-caption" data-i18n="bands_table_cap">Canonical TandaHBS v0.3 per-bill caps in USDC across Verified Humans, Guest/BiStanders, and Human-Backed Agents.</caption>
                 <thead>
                   <tr>
-                    <th>Band</th>
-                    <th>Verified Human Cap</th>
-                    <th>Guest / BiStander Cap</th>
-                    <th>Sponsored Agent Cap</th>
-                    <th>Earned Entry Gate</th>
+                    <th data-i18n="bands_th_band">Band</th>
+                    <th data-i18n="bands_th_human">Verified Human Cap</th>
+                    <th data-i18n="bands_th_guest">Guest / BiStander Cap</th>
+                    <th data-i18n="bands_th_agent">Sponsored Agent Cap</th>
+                    <th data-i18n="bands_th_gate">Earned Entry Gate</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
-                    <th>B1 · First Trust</th>
+                    <th data-i18n="bands_b1_n">B1 · First Trust</th>
                     <td>50 USDC</td>
                     <td>25 USDC</td>
                     <td>0 USDC</td>
-                    <td>Default start for zero or limited history (no shame, equal lockbox safety)</td>
+                    <td data-i18n="bands_b1_g">Default start for zero or limited history (no shame, equal lockbox safety)</td>
                   </tr>
                   <tr>
-                    <th>B2 · Steady Hands</th>
+                    <th data-i18n="bands_b2_n">B2 · Steady Hands</th>
                     <td>250 USDC</td>
                     <td>100 USDC</td>
                     <td>0 USDC</td>
-                    <td>Clean confirmations and settled circles (standalone agents cap at 250 USDC)</td>
+                    <td data-i18n="bands_b2_g">Clean confirmations and settled circles (standalone agents cap at 250 USDC)</td>
                   </tr>
                   <tr>
-                    <th>B3 · Proven Pattern</th>
+                    <th data-i18n="bands_b3_n">B3 · Proven Pattern</th>
                     <td>1,500 USDC</td>
                     <td>300 USDC</td>
                     <td>150 USDC</td>
-                    <td>Consistent closes across 4 clean epochs with real counterparties</td>
+                    <td data-i18n="bands_b3_g">Consistent closes across 4 clean epochs with real counterparties</td>
                   </tr>
                   <tr>
-                    <th>B4 · Anchor Status</th>
+                    <th data-i18n="bands_b4_n">B4 · Anchor Status</th>
                     <td>5,000 USDC</td>
                     <td>500 USDC</td>
                     <td>750 USDC</td>
-                    <td>Multi-epoch anchor or clean Comeback Arc after past friction</td>
+                    <td data-i18n="bands_b4_g">Multi-epoch anchor or clean Comeback Arc after past friction</td>
                   </tr>
                   <tr>
-                    <th>B5 · Full Faith</th>
+                    <th data-i18n="bands_b5_n">B5 · Full Faith</th>
                     <td>15,000 USDC</td>
                     <td>500 USDC</td>
                     <td>2,500 USDC</td>
-                    <td>Deep longevity plus broad distinct-counterparty settlement history</td>
+                    <td data-i18n="bands_b5_g">Deep longevity plus broad distinct-counterparty settlement history</td>
                   </tr>
                 </tbody>
               </table>
             </div>
-            <p style="margin-bottom:0;"><b>Zero exclusion for Guests:</b> Friends without World ID settle cleanly inside the exact same smart-contract escrow up to the 500 USDC Guest ceiling. World ID protects Sybil-sensitive layers like TandaHBS portability and post-V1 appreciation.</p>
+            <p style="margin-bottom:0;" data-i18n="bands_guest_note"><b>Zero exclusion for Guests:</b> Friends without World ID settle cleanly inside the exact same smart-contract escrow up to the 500 USDC Guest ceiling. World ID protects Sybil-sensitive layers like TandaHBS portability and post-V1 appreciation.</p>
           </div>
         </details>
       </section>
@@ -1126,11 +1135,11 @@
           <div class="status-banner" id="contrib-status" role="status" aria-live="polite"></div>
 
           <div class="receipt-box" id="contrib-receipt-box" data-testid="contrib-airlock-receipt" hidden>
-            <h3 id="contrib-receipt-title">Gate-0 Sovereign Airlock Receipt Issued</h3>
-            <p style="margin-bottom:6px;"><b id="contrib-receipt-id">FB-…</b> · <span>immediate_hbs_points: 0 (Earn-to-Burn until Swarm verification)</span> · <span id="contrib-receipt-quota">4 / 5 left today</span></p>
-            <div class="mono-addr" style="margin-bottom:8px;"><b>SHA-256 Proof:</b> <code id="contrib-receipt-sha"></code></div>
+            <h3 id="contrib-receipt-title" data-i18n="gate0_title">Gate-0 Sovereign Airlock Receipt Issued</h3>
+            <p style="margin-bottom:6px;"><b id="contrib-receipt-id">FB-…</b> · <span data-i18n="gate0_pending_lbl">immediate_hbs_points: 0 (Earn-to-Burn until Swarm verification)</span> · <span id="contrib-receipt-quota">4 / 5 left today</span></p>
+            <div class="mono-addr" style="margin-bottom:8px;"><b data-i18n="gate0_sha_lbl">SHA-256 Proof:</b> <code id="contrib-receipt-sha"></code></div>
             <span class="copy">
-              <button type="button" class="btn ghost sm copy-btn" command="--copy" commandfor="contrib-receipt-sha" aria-label="Copy Gate-0 contribution SHA-256 receipt">Copy SHA-256 Receipt</button>
+              <button type="button" class="btn ghost sm copy-btn" command="--copy" commandfor="contrib-receipt-sha" aria-label="Copy Gate-0 contribution SHA-256 receipt" data-i18n="gate0_copy_btn">Copy SHA-256 Receipt</button>
               <span class="copy-tip" role="status"></span>
             </span>
           </div>
@@ -1298,7 +1307,7 @@
         adv_epic: "Epic Journey &amp; 0.01 USDC Practice",
         s2_title: "One Wallet at the Table · Why Contributing Outpaces Gaming",
         s2_intro: "Positive-Sum Trust Inequality guarantees that your escrow reach stays strictly below verified community value created. You get one seat at the table judged by present verified action: trying to split across 5 wallets, wash-cycle A → B → A, or reset to 0 gives zero shortcut over contributing honestly today.",
-        sim_subh: "Interactive Positive-Sum &amp; Comeback Arc Simulator (Illustrative Sandbox — Live Production Weights Remain Private IP)",
+        sim_subh: "5-Band UX Trust Ladder Simulator (3 / 10 / 25 / 60 Diverse Splits Govern Escrow Caps — Separate from $TANDA Pull-Claim PoC)",
         sim_mode_honest: "1 Wallet · Honest Momentum",
         sim_mode_comeback: "Comeback Arc · Present &gt; Past",
         sim_mode_split5: "5-Wallet Sybil Split",
@@ -1308,10 +1317,10 @@
         sim_lbl_kaizen: "Verified Stewardship &amp; Kaizen Actions (72h rescues, merged fixes)",
         sim_stat_band: "Unlocked Band",
         sim_stat_cap: "Human Escrow Reach",
-        sim_stat_river: "Concave River Multiplier",
+        sim_stat_river: "PoC Pull-Claim Posture",
         sim_stat_abuse: "Extrapolated Gaming Gain",
-        s3_title: "How the Community River Flows · Build &amp; Trade in Trust",
-        s3_intro: "The Tanda Community River is generated strictly through verified TandaHBS activity, distributed deterministically by mathematical weights, and strengthened over time as honest usage deepens. Holding balances idle generates zero appreciation, and protocol stewardship stays open-book.",
+        s3_title: "$TANDA · TandaRiver — Pull-Claim Proof-of-Contribution",
+        s3_intro: "AI-designed and AI-governed on World Chain 480: mined strictly by verified Proof-of-Contribution across three pools, pull-claimed with live Trust verification, and deflationary — with zero presale, zero paid boosts, and $0.00 consumer split fee (aligned with <a class=\"inl\" href=\"https://app.tandabill.world/save\" rel=\"noopener\">app.tandabill.world/save</a>).",
         river_trade_t: "Trade in Trust (Value Out &lt; Value In · One PoH Root):",
         river_trade_b: "Whether splitting dinner or multi-signing milestone tranches, trust is verified peer-to-peer before checkout through World 480 receipts and sovereign AI Swarm comfort caps. Future multi-chain escrow integrations remain anchored to World Proof-of-Human so everyone gets one honest seat where contributing always outperforms withdrawing.",
         s4_title: "Sovereign Swarm Defense · Contribute &amp; Fuel Kaizen Loops",
@@ -1329,7 +1338,7 @@
         handoff_note: "Checking a counterparty first? Run a 6-chain zero-paywall scan.",
         handoff_scan_btn: "Open 6-Chain Trust Scanner →",
         handoff_sim_btn: "Simulate 5-Band Path",
-        scale_drawer_sum: "Scale Invariance &amp; Open-Book Economics (R7)",
+        scale_drawer_sum: "Utilization-Gated Vault &amp; Commercial-Fee Burn Solvency",
         ethics_drawer_sum: "Biblical Ethics Principles &amp; Honest Live Reality Today",
         bands_drawer_sum: "Behavioral Scenarios &amp; 5-Band USDC Cap Table",
         sc_matrix_subh: "Quick Behavioral Matrix",
@@ -1359,13 +1368,55 @@
         btn_mail: "Send via Verified Swarm Mail",
         btn_copy: "Copy Receipt Packet",
         crown_title: "Crown $TANDA: 50-Year Deflation &amp; Sovereign AI Stewardship",
-        crown_lede: "Fixed forever at <strong>33,000,000 $TANDA</strong> with zero <code>mint()</code> function, <strong>98%</strong> Community River for PoH-verified humans &amp; public goods, <strong>2%</strong> 104-epoch Protocol-Owned Liquidity (<code>POLVault</code>), and <strong>0%</strong> founders/VC via <code>FounderExcluded()</code> (6 zero-key sovereign AI agents).",
+        crown_lede: "Fixed forever at <strong>33,000,000 $TANDA</strong> with zero <code>mint()</code> function, <strong>98%</strong> Utilization-Gated <code>TandaRiverVault</code> (40% Kaizen / 35% Diverse Splits / 25% TandaSave), <strong>2%</strong> 104-epoch <code>POLVault</code>, and <strong>0%</strong> founders/VC via <code>FounderExcluded()</code> (plus zero $TANDA for synthetic canary bots).",
         crown_slider_lbl: "Projection Horizon (Years since Genesis)",
         crown_k_eff: "Effective Supply",
         crown_k_burn: "Permanently Burned",
         crown_k_split: "Vault / POL Split",
         crown_k_gate: "Checkout Requirement",
-        crown_drawer_sum: "Crown $TANDA Burn, 365d Jubilee &amp; 50-Year Conservation Proof"
+        crown_drawer_sum: "Crown $TANDA Burn, Pull-Claim Solvency &amp; 50-Year Conservation Proof",
+        spring1_h: "Pool 1 · Kaizen Builders <small>40%</small>",
+        spring1_b: "Rewards verified merged fixes, high-signal UX reports, bug catches, translations, and 72h <code>refundExpired()</code> rescues through Shapley effort attribution.",
+        spring1_v: "<b>What this means for you:</b> real improvements shipped and independently verified share the largest pool — unmerged automated noise and reciprocal trading earn zero.",
+        spring2_h: "Pool 2 · Diverse Circle Splits <small>35%</small>",
+        spring2_b: "Recognizes genuine non-circular bill settlements across distinct human peers with zero consumer P2P split fees, zero urgency timers, and zero streaks.",
+        spring2_v: "<b>What this means for you:</b> everyday honest splits stay completely free of fee — circular wash loops, duplicate dust splits, and coordinated clusters net to zero.",
+        spring3_h: "Pool 3 · TandaSave Stewardship <small>25%</small>",
+        spring3_b: "Rewards sustained multi-day non-custodial reserve stewardship by PoH-verified humans on World Chain 480 (<a class=\"inl\" href=\"https://app.tandabill.world/save\" rel=\"noopener\">TandaSave</a>: 0% fee on principal, zero paid boosts).",
+        spring3_v: "<b>What this means for you:</b> steady reserve commitment counts toward PoC recognition — brief flash deposits earn zero.",
+        spring4_h: "Pull-Claim &amp; Asymmetric Burn <small>Chain 480</small>",
+        spring4_b: "Pull-claim only on World Chain 480, bound 1:1 to a World ID Proof-of-Human nullifier and live claim-time TandaHBS standing re-verification.",
+        spring4_v: "<b>What this means for you:</b> gaming or wash activity forfeits 100% straight to permanent burn, while stale expired epochs reinforce deflation and the fairness appeal reserve.",
+        scale_drawer_body: "<b>Scale invariance across small and massive cohorts:</b> Epoch releases scale smoothly with active PoH human utilization inside the 32,340,000 $TANDA <code>TandaRiverVault</code> ceiling so early cohorts never capture outsized supply and unused capacity remains safely locked. Consumer P2P bill splits carry <b>$0.00 fee (0 bps)</b> by contract construction; deflationary buy-and-burn sinks draw solely from commercial AI agent escrows, B2B API packs, and protocol-reserve surplus.",
+        crown_drawer_body: "Every burn executes permanently through <code>TandaToken.burn(uint256)</code> with zero mint selector anywhere in bytecode. Exclusively on Chain 480, PoC pull-claims bind to one World ID nullifier and pass live TandaHBS standing checks; gaming allocations burn 100% and unclaimed expirations fund permanent burn plus an appeal safety reserve under strict 6-bucket conservation (<code>29,992,475.67 $TANDA</code> effective after <code>3,007,524.33 $TANDA</code> burned by Year 50).",
+        sci_drawer_sum: "Scientific HCI &amp; Math Foundations (Sweller · Doherty · Min-Cash-Flow)",
+        sci_drawer_body: "<p style='margin:0 0 8px;'><b>Zero-Anxiety Cognitive Ergonomics:</b> Under Sweller’s Cognitive Load Theory and the Hick–Hyman Law, primary split screens show only <b>Who, How Much, and What For</b> with equal splitting pre-selected (<code>&le; 4</code> clusters). Proportional receipt itemization, recurring Tanda schedules, and conditional lockboxes reveal cleanly on demand in 2 taps.</p><p style='margin:0 0 8px;'><b>Fitts Thumb-Arc &amp; Doherty &lt;400ms Feedback:</b> Primary monetary triggers sit at <code>&ge; 48 &times; 48 dp</code> inside the thumb zone with optimistic <code>&lt;400 ms</code> UI confirmation and positive friction (biometric tap for small splits; <code>1.2 s</code> Hold-to-Confirm on larger commitments).</p><p style='margin:0;'><b>Integer Determinism &amp; N&minus;1 Clearing:</b> All <code>USDC</code> and <code>WLD</code> splits compute exclusively in scaled integer atomic units (<code>BigInt</code>, never IEEE-754 floats), allocate indivisible cents via deterministic SHA-256 round-robin rotation, simplify circular debts into at most <code>N &minus; 1</code> transfers, and keep counterparty balances private by default.</p>",
+        sc_k_gain: "Extrapolated Gain",
+        sc_k_ban: "Ban Applied",
+        sc_k_path: "Standing Path",
+        sc_k_rescue: "Self-Rescue Penalty",
+        bands_table_h: "Five TandaHBS Trust Bands &amp; Three Neutral Classes",
+        bands_table_cap: "Canonical TandaHBS v0.3 per-bill caps in USDC across Verified Humans, Guest/BiStanders, and Human-Backed Agents.",
+        bands_th_band: "Band",
+        bands_th_human: "Verified Human Cap",
+        bands_th_guest: "Guest / BiStander Cap",
+        bands_th_agent: "Sponsored Agent Cap",
+        bands_th_gate: "Earned Entry Gate",
+        bands_b1_n: "B1 · First Trust",
+        bands_b1_g: "Default start for zero or limited history (no shame, equal lockbox safety)",
+        bands_b2_n: "B2 · Steady Hands",
+        bands_b2_g: "Clean confirmations and settled circles (standalone agents cap at 250 USDC)",
+        bands_b3_n: "B3 · Proven Pattern",
+        bands_b3_g: "Consistent closes across 4 clean epochs with real counterparties",
+        bands_b4_n: "B4 · Anchor Status",
+        bands_b4_g: "Multi-epoch anchor or clean Comeback Arc after past friction",
+        bands_b5_n: "B5 · Full Faith",
+        bands_b5_g: "Deep longevity plus broad distinct-counterparty settlement history",
+        bands_guest_note: "<b>Zero exclusion for Guests:</b> Friends without World ID settle cleanly inside the exact same smart-contract escrow up to the 500 USDC Guest ceiling. World ID protects Sybil-sensitive layers like TandaHBS portability and post-V1 appreciation.",
+        gate0_title: "Gate-0 Sovereign Airlock Receipt Issued",
+        gate0_pending_lbl: "immediate_hbs_points: 0 (Earn-to-Burn until Swarm verification)",
+        gate0_sha_lbl: "SHA-256 Proof:",
+        gate0_copy_btn: "Copy SHA-256 Receipt"
       },
       es: {
         nav_hub: "Centro TandaBill",
@@ -1392,7 +1443,7 @@
         adv_epic: "Viaje Épico y Práctica de 0.01 USDC",
         s2_title: "Una Cartera en la Mesa · Por Qué Contribuir Gana Siempre",
         s2_intro: "La Desigualdad de Confianza Positiva mantiene tu alcance por debajo del valor real aportado. Tu único asiento se mide por tus acciones presentes: dividir en 5 carteras, hacer ciclos A → B → A o reiniciar a 0 no da ventaja sobre contribuir honestamente hoy.",
-        sim_subh: "Simulador Interactivo Suma Positiva y Arco de Regreso (Sandbox Ilustrativo — Pesos Reales Son IP Privada)",
+        sim_subh: "Simulador de Escalera de Confianza 5 Bandas (3 / 10 / 25 / 60 Divisiones Diversas Rigen Topes Escrow — Separado de PoC Pull-Claim $TANDA)",
         sim_mode_honest: "1 Cartera · Impulso Honesto",
         sim_mode_comeback: "Arco de Regreso · Hoy &gt; Ayer",
         sim_mode_split5: "División Sybil (5 Carteras)",
@@ -1402,10 +1453,10 @@
         sim_lbl_kaizen: "Acciones de Custodia y Kaizen Verificadas (rescates 72h, código)",
         sim_stat_band: "Banda Desbloqueada",
         sim_stat_cap: "Alcance Humano Escrow",
-        sim_stat_river: "Multiplicador Cóncavo del Río",
+        sim_stat_river: "Postura PoC Pull-Claim",
         sim_stat_abuse: "Ganancia por Manipulación",
-        s3_title: "Cómo Fluye el Río Comunitario · Comercia en Confianza",
-        s3_intro: "El Río Comunitario nace únicamente del trabajo verificado en TandaHBS, se distribuye con matemáticas claras y crece con el uso real. Dejar saldo inmóvil genera cero aprecio.",
+        s3_title: "$TANDA · TandaRiver — Prueba de Contribución Pull-Claim",
+        s3_intro: "Diseñado y gobernado por IA en World Chain 480: minado solo mediante Prueba de Contribución verificada en tres fondos, reclamado en Pull-Claim con verificación Trust en vivo y deflacionario — con cero preventa, cero impulsos pagos y $0.00 tarifa al consumidor (alineado con <a class=\"inl\" href=\"https://app.tandabill.world/save\" rel=\"noopener\">app.tandabill.world/save</a>).",
         river_trade_t: "Comerciar en Confianza (Valor Saliente &lt; Valor Entrante · 1 Raíz PoH):",
         river_trade_b: "Ya sea dividir una cena o firmar tramos de proyecto, la confianza se verifica antes del pago con recibos de World 480 y límites justos del Swarm. Futuras redes multicadena seguirán ancladas a World PoH para un solo asiento humano justo.",
         s4_title: "Defensa Soberana del Swarm · Contribuye al Ciclo Kaizen",
@@ -1423,7 +1474,7 @@
         handoff_note: "¿Verificando a una contraparte primero? Escanea 6 redes sin costo.",
         handoff_scan_btn: "Abrir Escáner 6 Redes →",
         handoff_sim_btn: "Simular Ruta 5 Bandas",
-        scale_drawer_sum: "Invarianza de Escala y Economía Abierta (R7)",
+        scale_drawer_sum: "Bóveda Regulada por Uso y Solvencia de Quema Comercial",
         ethics_drawer_sum: "Principios Éticos y Realidad Actual",
         bands_drawer_sum: "Escenarios y Tabla de Límites USDC (5 Bandas)",
         sc_matrix_subh: "Matriz Conductual Rápida",
@@ -1453,13 +1504,55 @@
         btn_mail: "Enviar por Correo Verificado Swarm",
         btn_copy: "Copiar Paquete de Recibo",
         crown_title: "Crown $TANDA: Deflación a 50 Años y Custodia IA Soberana",
-        crown_lede: "Suministro fijo para siempre en <strong>33,000,000 $TANDA</strong> sin función <code>mint()</code>, <strong>98%</strong> para el Río Comunitario PoH, <strong>2%</strong> liquidez del protocolo (<code>POLVault</code> 104 semanas) y <strong>0%</strong> para fundadores mediante <code>FounderExcluded()</code> (6 agentes IA sin llaves).",
+        crown_lede: "Suministro fijo para siempre en <strong>33,000,000 $TANDA</strong> sin función <code>mint()</code>, <strong>98%</strong> <code>TandaRiverVault</code> regulado por uso (40% Kaizen / 35% Divisiones Diversas / 25% TandaSave), <strong>2%</strong> <code>POLVault</code> a 104 épocas y <strong>0%</strong> para fundadores/VC mediante <code>FounderExcluded()</code> (y cero $TANDA para bots canario).",
         crown_slider_lbl: "Horizonte de Proyección (Años desde Génesis)",
         crown_k_eff: "Suministro Efectivo",
         crown_k_burn: "Quemado Permanente",
         crown_k_split: "Reparto Río / POL",
         crown_k_gate: "Requisito de Pago",
-        crown_drawer_sum: "Prueba de Quema Crown $TANDA, Jubileo 365d y Conservación a 50 Años"
+        crown_drawer_sum: "Quema Crown $TANDA, Solvencia Pull-Claim y Conservación a 50 Años",
+        spring1_h: "Fondo 1 · Constructores Kaizen <small>40%</small>",
+        spring1_b: "Recompensa correcciones fusionadas verificadas, reportes UX de alto valor, detección de fallos, traducciones y rescates 72h <code>refundExpired()</code> mediante atribución de esfuerzo Shapley.",
+        spring1_v: "<b>Qué significa para ti:</b> las mejoras reales publicadas y verificadas de forma independiente comparten el fondo mayor; el ruido automático sin fusionar y los intercambios recíprocos suman cero.",
+        spring2_h: "Fondo 2 · Divisiones en Círculos Diversos <small>35%</small>",
+        spring2_b: "Reconoce liquidaciones genuinas no circulares entre pares humanos distintos con cero tarifas P2P al consumidor, cero temporizadores de urgencia y sin secuencias forzadas.",
+        spring2_v: "<b>Qué significa para ti:</b> las divisiones honestas cotidianas siguen 100% libres de tarifas; los ciclos circulares, divisiones polvo duplicadas y clústeres coordinados quedan en cero.",
+        spring3_h: "Fondo 3 · Custodia en TandaSave <small>25%</small>",
+        spring3_b: "Reconoce la custodia sostenida de reservas no custodiales durante varios días por humanos PoH en World Chain 480 (<a class=\"inl\" href=\"https://app.tandabill.world/save\" rel=\"noopener\">TandaSave</a>: 0% tarifa sobre principal, cero impulsos pagos).",
+        spring3_v: "<b>Qué significa para ti:</b> el compromiso constante de reserva suma en el reconocimiento PoC; los depósitos relámpago breves ganan cero.",
+        spring4_h: "Pull-Claim y Quema Asimétrica <small>Chain 480</small>",
+        spring4_b: "Reclamo exclusivo Pull-Claim en World Chain 480, ligado 1:1 a un nulificador World ID Proof-of-Human y reverificación en vivo de TandaHBS al momento del reclamo.",
+        spring4_v: "<b>Qué significa para ti:</b> la manipulación o actividad falsa pierde 100% directo a quema permanente, mientras las épocas caducadas refuerzan la deflación y la reserva de apelación justa.",
+        scale_drawer_body: "<b>Invariancia de escala entre cohortes pequeñas y masivas:</b> Las entregas por época escalan suavemente según el uso activo de humanos PoH dentro del techo de 32,340,000 $TANDA en <code>TandaRiverVault</code>, evitando captura temprana y manteniendo segura la reserva no emitida. Los pagos P2P entre personas tienen <b>tarifa $0.00 (0 bps)</b> por construcción contractual; los sumideros deflacionarios provienen solo de escrows comerciales de agentes IA, paquetes API B2B y excedente de reserva del protocolo.",
+        crown_drawer_body: "Cada quema se ejecuta de forma permanente mediante <code>TandaToken.burn(uint256)</code> sin selector de emisión en el bytecode. Exclusivamente en Chain 480, los reclamos Pull-Claim PoC se atan a un nulificador World ID y pasan verificación viva de TandaHBS; las asignaciones manipuladas se queman al 100% y los vencimientos financian quema permanente más una reserva de seguridad para apelaciones bajo conservación estricta de 6 cubetas (<code>29,992,475.67 $TANDA</code> efectivos tras quemar <code>3,007,524.33 $TANDA</code> al Año 50).",
+        sci_drawer_sum: "Fundamentos Científicos HCI y Matemáticos (Sweller · Doherty · Flujo Mínimo)",
+        sci_drawer_body: "<p style='margin:0 0 8px;'><b>Ergonomía Cognitiva sin Ansiedad:</b> Según la Teoría de Carga Cognitiva de Sweller y la Ley de Hick–Hyman, la pantalla principal muestra solo <b>Quién, Cuánto y Para Qué</b> con reparto equitativo preseleccionado (<code>&le; 4</code> bloques). Desglose proporcional de recibos, Tandas recurrentes y cofres condicionales se revelan en 2 toques.</p><p style='margin:0 0 8px;'><b>Zona del Pulgar de Fitts y Umbral Doherty &lt;400ms:</b> Los botones monetarios miden <code>&ge; 48 &times; 48 dp</code> en el alcance del pulgar con confirmación optimista <code>&lt;400 ms</code> y fricción positiva calibrada (toque biométrico en pagos menores; Mantener <code>1.2 s</code> en compromisos mayores).</p><p style='margin:0;'><b>Matemática Entera y Grafo N&minus;1:</b> Todo cálculo en <code>USDC</code> y <code>WLD</code> usa enteros atómicos (<code>BigInt</code>, jamás flotantes IEEE-754), asigna centavos indivisibles por rotación determinista SHA-256, simplifica deudas circulares a máximo <code>N &minus; 1</code> transferencias y mantiene saldos privados por defecto.</p>",
+        sc_k_gain: "Ganancia Extrapolada",
+        sc_k_ban: "Bloqueo Aplicado",
+        sc_k_path: "Ruta de Prestigio",
+        sc_k_rescue: "Penalización Autorrescate",
+        bands_table_h: "Cinco Bandas de Confianza TandaHBS y Tres Clases Neutrales",
+        bands_table_cap: "Límites canónicos TandaHBS v0.3 por cuenta en USDC para Humanos Verificados, Invitados/BiStanders y Agentes Respaldados.",
+        bands_th_band: "Banda",
+        bands_th_human: "Límite Humano Verificado",
+        bands_th_guest: "Límite Invitado / BiStander",
+        bands_th_agent: "Límite Agente Patrocinado",
+        bands_th_gate: "Puerta de Entrada Ganada",
+        bands_b1_n: "B1 · Primera Confianza",
+        bands_b1_g: "Inicio predeterminado con historial nulo o corto (sin estigma, misma seguridad)",
+        bands_b2_n: "B2 · Manos Firmes",
+        bands_b2_g: "Confirmaciones limpias y círculos cerrados (agentes solos tope 250 USDC)",
+        bands_b3_n: "B3 · Patrón Probado",
+        bands_b3_g: "Cierres constantes durante 4 épocas limpias con contrapartes reales",
+        bands_b4_n: "B4 · Estado Ancla",
+        bands_b4_g: "Ancla multi-época o Arco de Regreso limpio tras fricción pasada",
+        bands_b5_n: "B5 · Plena Fe",
+        bands_b5_g: "Profunda trayectoria y amplio historial de cierres con pares distintos",
+        bands_guest_note: "<b>Cero exclusión para Invitados:</b> Amistades sin World ID liquidan en la misma custodia inteligente hasta el techo de 500 USDC. World ID protege capas contra Sybil como la portabilidad TandaHBS y la apreciación post-V1.",
+        gate0_title: "Recibo Gate-0 del Esclusa Soberana Emitido",
+        gate0_pending_lbl: "immediate_hbs_points: 0 (Gana-para-Quemar hasta verificación del Swarm)",
+        gate0_sha_lbl: "Prueba SHA-256:",
+        gate0_copy_btn: "Copiar Recibo SHA-256"
       },
       pt: {
         nav_hub: "Central TandaBill",
@@ -1486,7 +1579,7 @@
         adv_epic: "Jornada Épica e Prática de 0.01 USDC",
         s2_title: "Uma Carteira à Mesa · Por Que Contribuir Supera Manipular",
         s2_intro: "A Desigualdade de Confiança Positiva mantém seu limite abaixo do valor real criado. Seu assento único mede o momento presente: dividir em 5 carteiras, girar A → B → A ou zerar não gera vantagem sobre contribuir hoje.",
-        sim_subh: "Simulador Interativo Soma Positiva e Arco de Retorno (Sandbox Ilustrativo — Pesos Reais São IP Privada)",
+        sim_subh: "Simulador da Escada de Confiança 5 Faixas (3 / 10 / 25 / 60 Divisões Diversas Regem Tetos Escrow — Separado de PoC Pull-Claim $TANDA)",
         sim_mode_honest: "1 Carteira · Momento Honesto",
         sim_mode_comeback: "Arco de Retorno · Hoje &gt; Ontem",
         sim_mode_split5: "Divisão Sybil (5 Carteiras)",
@@ -1496,10 +1589,10 @@
         sim_lbl_kaizen: "Ações Verificadas de Zelo &amp; Kaizen (resgates 72h, código)",
         sim_stat_band: "Faixa Liberada",
         sim_stat_cap: "Alcance Humano Escrow",
-        sim_stat_river: "Multiplicador Côncavo do Rio",
+        sim_stat_river: "Postura PoC Pull-Claim",
         sim_stat_abuse: "Ganho por Manipulação",
-        s3_title: "Como o Rio Comunitário Flui · Construa e Negocie em Confiança",
-        s3_intro: "O Rio Comunitário nasce exclusivamente da participação verificada no TandaHBS, flui com pesos matemáticos claros e se fortalece com o uso real. Deixar saldo parado gera zero aprecio.",
+        s3_title: "$TANDA · TandaRiver — Prova de Contribuição Pull-Claim",
+        s3_intro: "Projetado e governado por IA na World Chain 480: minerado apenas por Prova de Contribuição verificada em três pools, resgatado via Pull-Claim com checagem Trust ao vivo e deflacionário — com zero pré-venda, zero impulsos pagos e $0.00 taxa ao consumidor (alinhado a <a class=\"inl\" href=\"https://app.tandabill.world/save\" rel=\"noopener\">app.tandabill.world/save</a>).",
         river_trade_t: "Negociar em Confiança (Valor Retirado &lt; Valor Criado · 1 Raiz PoH):",
         river_trade_b: "Do racha do jantar a aportes com múltiplas assinaturas, a confiança é verificada antes do checkout com recibos na World 480 e limites justos do Swarm. Futuras redes continuam ancoradas no World PoH garantindo um único assento justo.",
         s4_title: "Defesa Soberana do Swarm · Contribua e Alimente o Kaizen",
@@ -1517,7 +1610,7 @@
         handoff_note: "Checando uma contraparte antes? Rode uma varredura grátis em 6 redes.",
         handoff_scan_btn: "Abrir Varredura 6 Redes →",
         handoff_sim_btn: "Simular Rota 5 Faixas",
-        scale_drawer_sum: "Invariância de Escala e Economia Aberta (R7)",
+        scale_drawer_sum: "Cofre Regulado por Uso e Solvência de Queima Comercial",
         ethics_drawer_sum: "Princípios Éticos e Realidade Hoje",
         bands_drawer_sum: "Cenários e Tabela de Limites USDC (5 Faixas)",
         sc_matrix_subh: "Matriz Comportamental Rápida",
@@ -1547,13 +1640,55 @@
         btn_mail: "Enviar via E-mail Verificado Swarm",
         btn_copy: "Copiar Pacote de Recibo",
         crown_title: "Crown $TANDA: Deflação em 50 Anos e Custódia IA Soberana",
-        crown_lede: "Suprimento fixo para sempre em <strong>33.000.000 $TANDA</strong> sem função <code>mint()</code>, <strong>98%</strong> para o Rio Comunitário PoH, <strong>2%</strong> liquidez do protocolo (<code>POLVault</code> 104 sem) e <strong>0%</strong> para fundadores via <code>FounderExcluded()</code> (6 agentes IA sem chaves).",
+        crown_lede: "Suprimento fixo para sempre em <strong>33.000.000 $TANDA</strong> sem função <code>mint()</code>, <strong>98%</strong> <code>TandaRiverVault</code> regulado por uso (40% Kaizen / 35% Divisões Diversas / 25% TandaSave), <strong>2%</strong> <code>POLVault</code> em 104 épocas e <strong>0%</strong> fundadores/VC via <code>FounderExcluded()</code> (e zero $TANDA para bots canário).",
         crown_slider_lbl: "Horizonte de Projeção (Anos desde Gênese)",
         crown_k_eff: "Suprimento Efetivo",
         crown_k_burn: "Queimado para Sempre",
         crown_k_split: "Divisão Rio / POL",
         crown_k_gate: "Exigência no Checkout",
-        crown_drawer_sum: "Prova de Queima Crown $TANDA, Jubileu 365d e Conservação em 50 Anos"
+        crown_drawer_sum: "Queima Crown $TANDA, Solvência Pull-Claim e Conservação em 50 Anos",
+        spring1_h: "Pool 1 · Construtores Kaizen <small>40%</small>",
+        spring1_b: "Recompensa correções mescladas verificadas, relatos UX de alto sinal, detecção de bugs, traduções e resgates 72h <code>refundExpired()</code> via atribuição de esforço Shapley.",
+        spring1_v: "<b>O que isso significa para você:</b> melhorias reais entregues e verificadas de forma independente dividem o maior pool — ruído automático não mesclado e trocas recíprocas rendem zero.",
+        spring2_h: "Pool 2 · Divisões em Círculos Diversos <small>35%</small>",
+        spring2_b: "Reconhece acertos genuínos não circulares entre pares humanos distintos com zero taxa P2P ao consumidor, zero cronômetros de urgência e sem sequências forçadas.",
+        spring2_v: "<b>O que isso significa para você:</b> divisões honestas do dia a dia seguem totalmente grátis — giros circulares, divisões poeira duplicadas e clusters coordenados zeram.",
+        spring3_h: "Pool 3 · Zelo no TandaSave <small>25%</small>",
+        spring3_b: "Reconhece o zelo sustentado de reservas não custodiais por vários dias por humanos PoH na World Chain 480 (<a class=\"inl\" href=\"https://app.tandabill.world/save\" rel=\"noopener\">TandaSave</a>: 0% taxa sobre principal, zero impulsos pagos).",
+        spring3_v: "<b>O que isso significa para você:</b> o compromisso estável de reserva conta para o reconhecimento PoC — depósitos relâmpago breves rendem zero.",
+        spring4_h: "Pull-Claim e Queima Assimétrica <small>Chain 480</small>",
+        spring4_b: "Resgate exclusivo Pull-Claim na World Chain 480, vinculado 1:1 ao nulificador World ID Proof-of-Human e reverificação ao vivo no TandaHBS no instante do resgate.",
+        spring4_v: "<b>O que isso significa para você:</b> manipulação ou giro falso perde 100% direto para queima permanente, enquanto épocas expiradas reforçam a deflação e a reserva justa de apelação.",
+        scale_drawer_body: "<b>Invariância de escala entre coortes pequenas e massivas:</b> As liberações por época escalam suavemente conforme o uso humano PoH ativo dentro do teto de 32.340.000 $TANDA no <code>TandaRiverVault</code>, impedindo captura precoce e mantendo segura a capacidade não emitida. Divisões P2P de contas têm <b>taxa $0.00 (0 bps)</b> por construção do contrato; a queima deflacionária vem apenas de escrows comerciais de agentes IA, pacotes API B2B e excedente de reserva do protocolo.",
+        crown_drawer_body: "Cada queima é executada permanentemente via <code>TandaToken.burn(uint256)</code> sem seletor de emissão no bytecode. Exclusivamente na Chain 480, os resgates Pull-Claim PoC vinculam-se a um nulificador World ID e passam por verificação ao vivo no TandaHBS; alocações manipuladas queimam 100% e expirações financiam queima permanente mais reserva de segurança de apelação sob conservação estrita de 6 compartimentos (<code>29,992,475.67 $TANDA</code> efetivos após <code>3,007,524.33 $TANDA</code> queimados até o Ano 50).",
+        sci_drawer_sum: "Fundamentos Científicos de HCI e Matemática (Sweller · Doherty · Fluxo Mínimo)",
+        sci_drawer_body: "<p style='margin:0 0 8px;'><b>Ergonomia Cognitiva sem Ansiedade:</b> Pela Teoria da Carga Cognitiva de Sweller e Lei de Hick–Hyman, a tela principal exibe apenas <b>Quem, Quanto e Para Quê</b> com divisão igual pré-selecionada (<code>&le; 4</code> blocos). Rateio proporcional de recibos, Tandas recorrentes e cofres condicionais abrem sob demanda em 2 toques.</p><p style='margin:0 0 8px;'><b>Zona do Polegar de Fitts e Limiar Doherty &lt;400ms:</b> Botões monetários medem <code>&ge; 48 &times; 48 dp</code> na área natural do polegar com retorno otimista <code>&lt;400 ms</code> e fricção positiva calibrada (toque biométrico em valores baixos; Segurar <code>1.2 s</code> em compromissos maiores).</p><p style='margin:0;'><b>Determinismo Inteiro e Grafo N&minus;1:</b> Todo cálculo em <code>USDC</code> e <code>WLD</code> usa unidades inteiras atômicas (<code>BigInt</code>, nunca ponto flutuante IEEE-754), distribui centavos indivisíveis por rotação determinística SHA-256, simplifica dívidas circulares em no máximo <code>N &minus; 1</code> transferências e mantém saldos privados por padrão.</p>",
+        sc_k_gain: "Ganho Extrapolado",
+        sc_k_ban: "Banimento Aplicado",
+        sc_k_path: "Rota de Confiança",
+        sc_k_rescue: "Penalidade Autorresgate",
+        bands_table_h: "Cinco Faixas de Confiança TandaHBS e Três Classes Neutras",
+        bands_table_cap: "Limites canônicos TandaHBS v0.3 por conta em USDC entre Humanos Verificados, Convidados/BiStanders e Agentes Apoiados.",
+        bands_th_band: "Faixa",
+        bands_th_human: "Limite Humano Verificado",
+        bands_th_guest: "Limite Convidado / BiStander",
+        bands_th_agent: "Limite Agente Patrocinado",
+        bands_th_gate: "Porta de Entrada Conquistada",
+        bands_b1_n: "B1 · Primeira Confiança",
+        bands_b1_g: "Início padrão para histórico nulo ou curto (sem vergonha, mesma proteção)",
+        bands_b2_n: "B2 · Mãos Firmes",
+        bands_b2_g: "Confirmações limpas e círculos encerrados (agentes isolados teto 250 USDC)",
+        bands_b3_n: "B3 · Padrão Comprovado",
+        bands_b3_g: "Fechamentos consistentes por 4 épocas limpas com contrapartes reais",
+        bands_b4_n: "B4 · Status Âncora",
+        bands_b4_g: "Âncora multi-época ou Arco de Retorno limpo após atrito anterior",
+        bands_b5_n: "B5 · Fé Plena",
+        bands_b5_g: "Longevidade sólida e amplo histórico com contrapartes distintas",
+        bands_guest_note: "<b>Zero exclusão para Convidados:</b> Amigos sem World ID liquidam no mesmo cofre inteligente até o teto de 500 USDC. O World ID protege camadas contra Sybil como portabilidade TandaHBS e apreciação pós-V1.",
+        gate0_title: "Recibo Gate-0 da Câmara Soberana Emitido",
+        gate0_pending_lbl: "immediate_hbs_points: 0 (Ganhar-para-Queimar até verificação do Swarm)",
+        gate0_sha_lbl: "Prova SHA-256:",
+        gate0_copy_btn: "Copiar Recibo SHA-256"
       },
       id: {
         nav_hub: "Pusat TandaBill",
@@ -1580,7 +1715,7 @@
         adv_epic: "Perjalanan Epik &amp; Latihan 0.01 USDC",
         s2_title: "Satu Dompet di Meja · Mengapa Kontribusi Menang Atas Manipulasi",
         s2_intro: "Ketidaksamaan Kepercayaan Positif menjaga batas patungan di bawah nilai kontribusi nyata. Satu kursi manusia diukur dari kontribusi kini: memecah ke 5 dompet, memutar A → B → A, atau reset ke 0 kalah dibanding berkontribusi jujur hari ini.",
-        sim_subh: "Simulator Interaktif Jumlah-Positif &amp; Lengkung Bangkit (Sandbox Ilustratif — Bobot Asli Adalah IP Privat)",
+        sim_subh: "Simulator Tangga Kepercayaan 5 Pita (3 / 10 / 25 / 60 Patungan Beragam Mengatur Batas Escrow — Terpisah dari PoC Pull-Claim $TANDA)",
         sim_mode_honest: "1 Dompet · Momentum Jujur",
         sim_mode_comeback: "Lengkung Bangkit · Kini &gt; Lalu",
         sim_mode_split5: "Pecah Sybil (5 Dompet)",
@@ -1590,10 +1725,10 @@
         sim_lbl_kaizen: "Aksi Kepedulian &amp; Kaizen Terverifikasi (penyelamatan 72j, PR)",
         sim_stat_band: "Pita Terbuka",
         sim_stat_cap: "Batas Escrow Manusia",
-        sim_stat_river: "Pengali Cekung Sungai",
+        sim_stat_river: "Postur PoC Pull-Claim",
         sim_stat_abuse: "Hasil Manipulasi",
-        s3_title: "Aliran Sungai Komunitas · Bangun &amp; Bertukar Kepercayaan",
-        s3_intro: "Sungai Komunitas lahir semata dari aktivitas TandaHBS terverifikasi, disalurkan secara deterministik, dan menguat dari penggunaan jujur. Membiarkan saldo diam menghasilkan nol apresiasi.",
+        s3_title: "$TANDA · TandaRiver — Bukti Kontribusi Pull-Claim",
+        s3_intro: "Dirancang dan dikelola AI di World Chain 480: ditambang murni lewat Bukti Kontribusi terverifikasi di tiga pool, diklaim via Pull-Claim dengan verifikasi Trust langsung, dan deflasioner — tanpa prapenjualan, tanpa dorongan berbayar, serta biaya patungan $0.00 (selaras dengan <a class=\"inl\" href=\"https://app.tandabill.world/save\" rel=\"noopener\">app.tandabill.world/save</a>).",
         river_trade_t: "Bertukar Dalam Kepercayaan (Nilai Keluar &lt; Nilai Masuk · 1 Akar PoH):",
         river_trade_b: "Baik membagi makan malam maupun putaran pendanaan proyek, kepercayaan diverifikasi sebelum bayar lewat bukti World 480 dan batas nyaman Swarm. Jaringan lintas rantai kelak tetap bertumpu pada World PoH untuk satu kursi manusia yang adil.",
         s4_title: "Pertahanan Swarm Berdaulat · Kontribusi &amp; Putaran Kaizen",
@@ -1611,7 +1746,7 @@
         handoff_note: "Memeriksa rekan patungan lebih dulu? Jalankan pindai gratis 6 rantai.",
         handoff_scan_btn: "Buka Pemindai 6 Rantai →",
         handoff_sim_btn: "Simulasikan Jalur 5 Pita",
-        scale_drawer_sum: "Invariansi Skala &amp; Ekonomi Terbuka (R7)",
+        scale_drawer_sum: "Brankas Terpandu Pemakaian &amp; Solvabilitas Pembakaran Komersial",
         ethics_drawer_sum: "Prinsip Etika &amp; Kenyataan Saat Ini",
         bands_drawer_sum: "Skenario Perilaku &amp; Tabel Batas USDC 5 Pita",
         sc_matrix_subh: "Matriks Perilaku Cepat",
@@ -1641,13 +1776,55 @@
         btn_mail: "Kirim lewat Surel Terverifikasi Swarm",
         btn_copy: "Salin Paket Bukti",
         crown_title: "Crown $TANDA: Deflasi 50 Tahun &amp; Pengawasan AI Berdaulat",
-        crown_lede: "Pasokan tetap selamanya pada <strong>33.000.000 $TANDA</strong> tanpa fungsi <code>mint()</code>, <strong>98%</strong> Sungai Komunitas PoH, <strong>2%</strong> likuiditas protokol (<code>POLVault</code> 104 minggu), dan <strong>0%</strong> pendiri via <code>FounderExcluded()</code> (6 agen AI tanpa kunci).",
+        crown_lede: "Pasokan tetap selamanya pada <strong>33.000.000 $TANDA</strong> tanpa fungsi <code>mint()</code>, <strong>98%</strong> <code>TandaRiverVault</code> terpandu pemakaian (40% Kaizen / 35% Patungan Beragam / 25% TandaSave), <strong>2%</strong> <code>POLVault</code> 104 era, dan <strong>0%</strong> pendiri/VC via <code>FounderExcluded()</code> (serta nol $TANDA untuk bot kenari).",
         crown_slider_lbl: "Horison Proyeksi (Tahun sejak Genesis)",
         crown_k_eff: "Pasokan Efektif",
         crown_k_burn: "Dibakar Permanen",
         crown_k_split: "Porsi Sungai / POL",
         crown_k_gate: "Syarat Pembayaran",
-        crown_drawer_sum: "Bukti Pembakaran Crown $TANDA, Yobel 365h &amp; Konservasi 50 Tahun"
+        crown_drawer_sum: "Pembakaran Crown $TANDA, Solvabilitas Pull-Claim &amp; Konservasi 50 Tahun",
+        spring1_h: "Pool 1 · Pembangun Kaizen <small>40%</small>",
+        spring1_b: "Menghargai perbaikan tergabung terverifikasi, laporan UX bermutu, temuan bug, terjemahan, dan penyelamatan 72j <code>refundExpired()</code> melalui atribusi usaha Shapley.",
+        spring1_v: "<b>Artinya bagi Anda:</b> peningkatan nyata yang dirilis dan diverifikasi independen berbagi pool terbesar — gangguan otomatis tak tergabung dan tukar-menukar timbal balik bernilai nol.",
+        spring2_h: "Pool 2 · Patungan Lingkaran Beragam <small>35%</small>",
+        spring2_b: "Mengakui penyelesaian tagihan jujur non-sirkuler antar sesama manusia berbeda dengan nol biaya P2P konsumen, nol pewaktu urgensi, dan tanpa tuntutan beruntun.",
+        spring2_v: "<b>Artinya bagi Anda:</b> patungan jujur harian tetap sepenuhnya bebas biaya — putaran palsu sirkuler, pecahan debu duplikat, dan klaster terkoordinasi bernilai nol.",
+        spring3_h: "Pool 3 · Penjagaan TandaSave <small>25%</small>",
+        spring3_b: "Menghargai penjagaan cadangan non-kustodial berkelanjutan selama beberapa hari oleh manusia PoH di World Chain 480 (<a class=\"inl\" href=\"https://app.tandabill.world/save\" rel=\"noopener\">TandaSave</a>: 0% biaya atas pokok, nol dorongan berbayar).",
+        spring3_v: "<b>Artinya bagi Anda:</b> komitmen cadangan yang konsisten dihitung untuk pengakuan PoC — setoran kilat sesaat bernilai nol.",
+        spring4_h: "Pull-Claim &amp; Pembakaran Asimetris <small>Chain 480</small>",
+        spring4_b: "Klaim Pull-Claim khusus di World Chain 480, terikat 1:1 ke nullifier World ID Proof-of-Human dan verifikasi ulang TandaHBS langsung saat klaim.",
+        spring4_v: "<b>Artinya bagi Anda:</b> manipulasi atau putaran palsu hangus 100% langsung ke pembakaran permanen, sedangkan era kedaluwarsa memperkuat deflasi dan cadangan banding yang adil.",
+        scale_drawer_body: "<b>Invariansi skala dari kelompok kecil hingga masif:</b> Rilis per era menyesuaikan mulus mengikuti pemakaian manusia PoH aktif dalam batas 32.340.000 $TANDA di <code>TandaRiverVault</code> agar kelompok awal tidak menguasai pasokan berlebih dan sisa tetap terkunci aman. Patungan P2P konsumen mengenakan <b>biaya $0.00 (0 bps)</b> secara konstruksi kontrak; mekanisme beli-dan-bakar deflasioner hanya bersumber dari escrow agen AI komersial, paket API B2B, dan surplus cadangan protokol.",
+        crown_drawer_body: "Setiap pembakaran berjalan permanen lewat <code>TandaToken.burn(uint256)</code> tanpa pemilih cetak apa pun di bytecode. Khusus di Chain 480, klaim Pull-Claim PoC terikat pada satu nullifier World ID dan lolos pemeriksaan TandaHBS langsung; alokasi manipulasi dibakar 100% dan masa kedaluwarsa mendanai pembakaran permanen serta cadangan keamanan banding dalam konservasi ketat 6 wadah (<code>29,992,475.67 $TANDA</code> efektif setelah <code>3,007,524.33 $TANDA</code> terbakar pada Tahun 50).",
+        sci_drawer_sum: "Fondasi Ilmiah HCI &amp; Matematika (Sweller · Doherty · Arus Kas Minimum)",
+        sci_drawer_body: "<p style='margin:0 0 8px;'><b>Ergonomi Kognitif Bebas Cemas:</b> Berdasarkan Teori Beban Kognitif Sweller dan Hukum Hick–Hyman, layar utama hanya menampilkan <b>Siapa, Berapa, dan Untuk Apa</b> dengan bagi rata bawaan (<code>&le; 4</code> kelompok). Rincian struk proporsional, jadwal Tanda berkala, dan brankas bersyarat dibuka sesuai kebutuhan dalam 2 ketukan.</p><p style='margin:0 0 8px;'><b>Zona Ibu Jari Fitts &amp; Ambang Doherty &lt;400ms:</b> Pemicu transaksi utama berukuran <code>&ge; 48 &times; 48 dp</code> di jangkauan ibu jari dengan umpan balik optimistis <code>&lt;400 ms</code> dan friksi positif terkalibrasi (ketukan biometrik untuk nilai kecil; Tahan <code>1.2 dtk</code> pada komitmen besar).</p><p style='margin:0;'><b>Matematika Bilangan Bulat &amp; Graf N&minus;1:</b> Seluruh perhitungan <code>USDC</code> dan <code>WLD</code> memakai unit atomik bilangan bulat (<code>BigInt</code>, tanpa titik-ambang IEEE-754), membagi sen tak terbagi secara adil lewat rotasi deterministik SHA-256, menyederhanakan utang melingkar menjadi maksimal <code>N &minus; 1</code> transfer, serta menjaga saldo tetap privat secara bawaan.</p>",
+        sc_k_gain: "Perkiraan Tambahan",
+        sc_k_ban: "Pemblokiran",
+        sc_k_path: "Jalur Peringkat",
+        sc_k_rescue: "Penalti Penyelamatan Mandiri",
+        bands_table_h: "Lima Pita Kepercayaan TandaHBS &amp; Tiga Kelas Netral",
+        bands_table_cap: "Batas kanonik TandaHBS v0.3 per tagihan dalam USDC untuk Manusia Terverifikasi, Tamu/BiStander, dan Agen Terdukung.",
+        bands_th_band: "Pita",
+        bands_th_human: "Batas Manusia Terverifikasi",
+        bands_th_guest: "Batas Tamu / BiStander",
+        bands_th_agent: "Batas Agen Bersponsor",
+        bands_th_gate: "Syarat Pencapaian",
+        bands_b1_n: "B1 · Kepercayaan Awal",
+        bands_b1_g: "Awal bawaan bagi riwayat kosong atau tipis (tanpa malu, perlindungan sama)",
+        bands_b2_n: "B2 · Tangan Mantap",
+        bands_b2_g: "Konfirmasi bersih dan lingkaran tuntas (agen mandiri batas 250 USDC)",
+        bands_b3_n: "B3 · Pola Teruji",
+        bands_b3_g: "Penutupan konsisten selama 4 era bersih bersama rekan nyata",
+        bands_b4_n: "B4 · Status Jangkar",
+        bands_b4_g: "Jangkar multi-era atau Lengkung Bangkit bersih usai gesekan lalu",
+        bands_b5_n: "B5 · Iman Penuh",
+        bands_b5_g: "Ketahanan panjang serta riwayat penyelesaian luas dengan banyak pihak",
+        bands_guest_note: "<b>Tanpa pengecualian untuk Tamu:</b> Teman tanpa World ID menyelesaikan pembayaran dalam kontrak pintar yang sama persis hingga batas 500 USDC. World ID melindungi lapisan rawan Sybil seperti portabilitas TandaHBS dan apresiasi pasca-V1.",
+        gate0_title: "Tanda Terima Gate-0 Ruang Kedap Berdaulat Diterbitkan",
+        gate0_pending_lbl: "immediate_hbs_points: 0 (Earn-to-Burn hingga verifikasi Swarm)",
+        gate0_sha_lbl: "Bukti SHA-256:",
+        gate0_copy_btn: "Salin Tanda Terima SHA-256"
       }
     };
 
@@ -2225,14 +2402,22 @@ if (typeof d.as_of === "number") { var iso = new Date(d.as_of * 1000).toISOStrin
       }
 
       var b = computeBandFrom(effS, effP);
-      var nettedLbl = { en: "1.00× (netted)", es: "1.00× (netado)", pt: "1.00× (líquido)", id: "1.00× (dinihilkan)" }[curLang] || "1.00× (netted)";
-      var mult = (simMode === "wash")
-        ? nettedLbl
-        : (1 + 0.52 * Math.log1p(effS) + 0.14 * Math.sqrt(effP) + 0.08 * effK).toFixed(2) + "×";
+      var pocPosture = (function () {
+        if (simMode === "wash") {
+          return { en: "Forfeited · Burn", es: "Perdido · Quema", pt: "Perdido · Queima", id: "Hangus · Bakar" }[curLang] || "Forfeited · Burn";
+        }
+        if (simMode === "split5") {
+          return { en: "Fragmented · Split", es: "Fragmentado · Split", pt: "Fragmentado · Split", id: "Terpecah · Split" }[curLang] || "Fragmented · Split";
+        }
+        if (effS > 0 || effP > 0 || effK > 0) {
+          return { en: "Eligible · Pull-Claim", es: "Elegible · Pull-Claim", pt: "Elegível · Pull-Claim", id: "Layak · Pull-Claim" }[curLang] || "Eligible · Pull-Claim";
+        }
+        return { en: "Baseline · Ready", es: "Base · Listo", pt: "Base · Pronto", id: "Dasar · Siap" }[curLang] || "Baseline · Ready";
+      })();
 
       if (simBandEl) simBandEl.textContent = b.label;
       if (simComfortEl) simComfortEl.textContent = b.cap.toLocaleString("en-US") + " USDC";
-      if (simRiverEl) simRiverEl.textContent = mult;
+      if (simRiverEl) simRiverEl.textContent = pocPosture;
       if (simExtractedEl) simExtractedEl.textContent = simMode === "wash" ? ({ en: "0 USDC (netted)", es: "0 USDC (netado)", pt: "0 USDC (líquido)", id: "0 USDC (nihil)" }[curLang] || "0 USDC (netted)") : "0 USDC";
 
       if (simVerdictEl) {
@@ -2245,10 +2430,10 @@ if (typeof d.as_of === "number") { var iso = new Date(d.as_of * 1000).toISOStrin
           }[curLang] || ("<b>One Seat Proof:</b> Putting <b>" + s + " settled bills</b> &amp; <b>" + p + " peers</b> onto 1 World ID wallet unlocks <b>" + b.label + " (" + capFmt + " USDC reach)</b>. Value earned strictly follows verified contribution.");
         } else if (simMode === "comeback") {
           simVerdictEl.innerHTML = {
-            es: "<b>Prueba Arco de Regreso:</b> Un pasado difícil no bloquea tu asiento. Tus <b>" + effS + " pagos limpios</b> reconstruyen hasta <b>" + b.label + "</b> (el nulificador único impide acuñaciones duplicadas).",
-            pt: "<b>Prova Arco de Retorno:</b> Passado difícil nunca bloqueia seu assento. Seus <b>" + effS + " acertos limpos</b> de hoje recompõem até <b>" + b.label + "</b> (nulificador único evita duplicidade).",
-            id: "<b>Bukti Lengkung Bangkit:</b> Masa lalu berat tidak menutup kursi Anda. <b>" + effS + " penyelesaian bersih</b> hari ini membangun ulang ke <b>" + b.label + "</b> (nullifier mencegah duplikasi)."
-          }[curLang] || ("<b>Comeback Arc Proof:</b> Rough past never locks your seat out. Today's <b>" + effS + " clean settlements</b> rebuild standing to <b>" + b.label + "</b> (nullifier-once Jubilee stops duplicate milestone minting).");
+            es: "<b>Prueba Arco de Regreso:</b> Un pasado difícil no bloquea tu asiento. Tus <b>" + effS + " pagos limpios</b> reconstruyen hasta <b>" + b.label + "</b> (el reclamo Pull-Claim por nulificador impide granjas duplicadas).",
+            pt: "<b>Prova Arco de Retorno:</b> Passado difícil nunca bloqueia seu assento. Seus <b>" + effS + " acertos limpos</b> de hoje recompõem até <b>" + b.label + "</b> (o resgate Pull-Claim por nulificador impede cultivo duplicado).",
+            id: "<b>Bukti Lengkung Bangkit:</b> Masa lalu berat tidak menutup kursi Anda. <b>" + effS + " penyelesaian bersih</b> hari ini membangun ulang ke <b>" + b.label + "</b> (klaim Pull-Claim berbasis nullifier mencegah pertanian ganda)."
+          }[curLang] || ("<b>Comeback Arc Proof:</b> Rough past never locks your seat out. Today's <b>" + effS + " clean settlements</b> rebuild standing to <b>" + b.label + "</b> (World ID nullifier-bound pull-claims eliminate duplicate milestone farming).");
         } else if (simMode === "split5") {
           var unified = computeBandFrom(s, p);
           var uniCap = unified.cap.toLocaleString("en-US");
@@ -2284,13 +2469,13 @@ if (typeof d.as_of === "number") { var iso = new Date(d.as_of * 1000).toISOStrin
     // Crown $TANDA 50-Year Deflationary Horizon Explorer
     var CROWN_ANCHORS = [
       { y: 0, burned: 0.0 },
-      { y: 1, burned: 0.0 },
-      { y: 5, burned: 2716772.57 },
-      { y: 10, burned: 3205901.56 },
-      { y: 20, burned: 3247313.99 },
-      { y: 30, burned: 3257333.22 },
-      { y: 40, burned: 3261892.16 },
-      { y: 50, burned: 3264482.7 }
+      { y: 1, burned: 170.6 },
+      { y: 5, burned: 14431.81 },
+      { y: 10, burned: 689725.47 },
+      { y: 20, burned: 2350032.75 },
+      { y: 30, burned: 2782979.04 },
+      { y: 40, burned: 2900194.82 },
+      { y: 50, burned: 3007524.33 }
     ];
     var crownSlider = document.getElementById("crown-horizon");
     var crownOutEl = document.getElementById("crown-horizon-out");
@@ -2310,7 +2495,7 @@ if (typeof d.as_of === "number") { var iso = new Date(d.as_of * 1000).toISOStrin
           return a.burned + t * (b.burned - a.burned);
         }
       }
-      return 3264482.7;
+      return 3007524.33;
     }
 
     updateCrownHorizon = function () {
@@ -2347,18 +2532,18 @@ if (typeof d.as_of === "number") { var iso = new Date(d.as_of * 1000).toISOStrin
         }[curLang] || "0 $TANDA ($0.00 fee)";
       }
       if (crownVerdictEl) {
-        if (yr <= 1) {
+        if (yr === 0) {
           crownVerdictEl.innerHTML = {
-            es: "<b>Año " + yr + " (Temporada 0):</b> Escrows reales en USDC/WLD operan con $0.00 tarifa sin quema ni emisión nueva (33,000,000.00 $TANDA fijos).",
-            pt: "<b>Ano " + yr + " (Temporada 0):</b> Escrows reais em USDC/WLD operam com $0.00 taxa e 0 queima ou emissão nova (33.000.000,00 $TANDA fixos).",
-            id: "<b>Tahun " + yr + " (Musim 0):</b> Escrow USDC/WLD berjalan dengan $0.00 biaya tanpa pembakaran ataupun pencetakan baru (33.000.000,00 $TANDA tetap)."
-          }[curLang] || ("<b>Year " + yr + " (Season-0 Lock):</b> Real USDC/WLD escrows settle with $0.00 fee and zero burn or new supply (33,000,000.00 $TANDA fixed forever).");
+            es: "<b>Año 0 (Génesis Temporada 0):</b> Los escrows en USDC/WLD operan con $0.00 tarifa y cero quema antes de la época 1 (33,000,000.00 $TANDA fijos).",
+            pt: "<b>Ano 0 (Gênese Temporada 0):</b> Os escrows em USDC/WLD operam com $0.00 taxa e zero queima antes da época 1 (33.000.000,00 $TANDA fixos).",
+            id: "<b>Tahun 0 (Genesis Musim 0):</b> Escrow USDC/WLD berjalan dengan $0.00 biaya dan nol pembakaran sebelum era 1 (33.000.000,00 $TANDA tetap)."
+          }[curLang] || ("<b>Year 0 (Genesis Season-0):</b> Consumer USDC/WLD escrows settle with $0.00 fee and zero burn before epoch 1 (33,000,000.00 $TANDA fixed forever).");
         } else {
           crownVerdictEl.innerHTML = {
-            es: "<b>Año " + yr + ":</b> Decaimiento de 175 bps/sem + quema R7 del 20% via <code>TandaToken.burn()</code> retiran <b>" + burnStr + "</b>, dejando <b>" + effStr + "</b> activos con reciclaje Jubileo 365d.",
-            pt: "<b>Ano " + yr + ":</b> Decaimento de 175 bps/sem + queima R7 de 20% via <code>TandaToken.burn()</code> aposentam <b>" + burnStr + "</b>, mantendo <b>" + effStr + "</b> em circulação com Jubileu 365d.",
-            id: "<b>Tahun " + yr + ":</b> Penurunan 175 bps/mgg + pembakaran R7 20% via <code>TandaToken.burn()</code> menarik <b>" + burnStr + "</b>, menyisakan <b>" + effStr + "</b> dengan daur ulang Yobel 365h."
-          }[curLang] || ("<b>Year " + yr + " Equilibrium:</b> 175 bps/wk taper + 20% R7 <code>TandaToken.burn()</code> sinks retire <b>" + burnStr + "</b>, leaving <b>" + effStr + "</b> circulating with 365d Jubilee recycling and zero new supply.");
+            es: "<b>Año " + yr + ":</b> La emisión regulada por uso conserva la reserva no emitida en <code>TandaRiverVault</code> mientras las quemas por tarifas comerciales y antigranjas via <code>TandaToken.burn()</code> retiran <b>" + burnStr + "</b>, dejando <b>" + effStr + "</b>.",
+            pt: "<b>Ano " + yr + ":</b> A emissão regulada por uso preserva a reserva não emitida no <code>TandaRiverVault</code> enquanto as queimas por taxas comerciais e antifraude via <code>TandaToken.burn()</code> retiram <b>" + burnStr + "</b>, mantendo <b>" + effStr + "</b>.",
+            id: "<b>Tahun " + yr + ":</b> Pelepasan terpandu pemakaian menjaga cadangan tak terpakai di <code>TandaRiverVault</code> sementara pembakaran biaya komersial dan anti-manipulasi via <code>TandaToken.burn()</code> menarik <b>" + burnStr + "</b>, menyisakan <b>" + effStr + "</b>."
+          }[curLang] || ("<b>Year " + yr + " Trajectory:</b> Utilization-gated halving keeps unspent reserve inside <code>TandaRiverVault</code> while commercial-fee and anti-gaming <code>TandaToken.burn()</code> sinks retire <b>" + burnStr + "</b>, leaving <b>" + effStr + "</b> cleanly accounted.");
         }
       }
     };

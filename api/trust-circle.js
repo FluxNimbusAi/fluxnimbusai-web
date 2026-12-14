@@ -4,6 +4,7 @@ import {
   extractIpKey,
   hasValidInternalApiKey,
   inspectWalletBehavior,
+  isCanaryHba,
 } from "./wallet-behavior.js";
 import {
   applyGradientMasking,
@@ -34,6 +35,7 @@ export const ATTESTATION_CAUTION_BITS = [
   [16, "public_sink_low_poh_usage"],
   [32, "unfunded_draft_abandonment"],
   [64, "single_peer_loop_pattern"],
+  [128, "wts_sanctions_exploit_veto"],
 ];
 
 export function canonicalizeJson(value) {
@@ -537,7 +539,9 @@ export async function evaluatePublicCircleRoster(inputs = {}, deps = {}) {
   const maskedPreSeats = seatResults.map((ev, idx) => {
     const rawScore100 = Number(ev.trust_score?.score_100 ?? 50);
     const classification = String(ev.trust_score?.classification || "new");
-    const vetoed = rawScore100 <= 0 || classification.toLowerCase() === "quarantined";
+    const vetoed =
+      Boolean(ev.veto_zero) || rawScore100 <= 0 || classification.toLowerCase() === "quarantined";
+    const canaryZero = Boolean(ev.canary_zero_tanda || isCanaryHba(ev.address));
     const score100 = vetoed ? 0 : rawScore100;
     const assurance01 = Number(ev.trust_score?.assurance_0_1 ?? 0.05);
     const ci90Halfwidth = Number(ev.trust_score?.ci90_halfwidth ?? 24.5);
@@ -557,6 +561,7 @@ export async function evaluatePublicCircleRoster(inputs = {}, deps = {}) {
       riskOrDelegateClones += 1;
     }
 
+    const seatQueryToken = ev.world_handle || ev.address;
     const rawSeat = {
       slot: idx + 1,
       query_token: entries[idx],
@@ -564,6 +569,7 @@ export async function evaluatePublicCircleRoster(inputs = {}, deps = {}) {
       world_handle: ev.world_handle || null,
       posture: ev.posture,
       veto_zero: vetoed,
+      canary_zero_tanda: canaryZero,
       score_100: score100,
       assurance_0_1: Math.round(assurance01 * 10000) / 10000,
       ci90_halfwidth: Math.round(ci90Halfwidth * 100) / 100,
@@ -578,7 +584,11 @@ export async function evaluatePublicCircleRoster(inputs = {}, deps = {}) {
       bistander_cap_usdc: bistanderCapUsdc,
       caution_count: cautions.length,
       cautions: cautions.map((c) => ({ id: c.id, label: c.label, severity: c.severity })),
-      report_url: `/tandabill/trust/?q=${encodeURIComponent(ev.world_handle || ev.address)}`,
+      report_url: `/tandabill/trust/?q=${encodeURIComponent(seatQueryToken)}`,
+      shareable_report_url: `https://fluxnimbusai.com/tandabill/trust/?q=${encodeURIComponent(seatQueryToken)}`,
+      recommended_escrow_url: vetoed
+        ? null
+        : `https://app.tandabill.world/create?to=${encodeURIComponent(seatQueryToken)}`,
       attestation_digest_sha256: ev.trust_attestation?.digest_sha256 || null,
     };
     return applyGradientMasking(rawSeat, circleShieldDecision);
@@ -778,6 +788,16 @@ export async function evaluatePublicCircleRoster(inputs = {}, deps = {}) {
       : {}),
   };
 
+  const walletsCsv = encodeURIComponent(
+    seatsOut.map((s) => s.world_handle || s.address).join(","),
+  );
+  const amtParam = encodeURIComponent(String(billTotalUsdc));
+  const shareableReportUrl = `https://fluxnimbusai.com/tandabill/trust/compare/?wallets=${walletsCsv}&amount=${amtParam}`;
+  const recommendedEscrowUrl =
+    vetoedSeatCount > 0
+      ? null
+      : `https://app.tandabill.world/create?to=${walletsCsv}&amount=${amtParam}`;
+
   return {
     schema: "tandahbs-circle-readiness/v1",
     seat_count: nSeats,
@@ -798,6 +818,7 @@ export async function evaluatePublicCircleRoster(inputs = {}, deps = {}) {
       default_visibility: "participants_only",
     },
     weakest_link_cap_usdc: weakestCapUsdc,
+    vetoed_seat_count: vetoedSeatCount,
     caution_seat_count: cautionSeatCount,
     new_seat_count: newSeatCount,
     readiness_score_100: readinessScore100,
@@ -806,6 +827,8 @@ export async function evaluatePublicCircleRoster(inputs = {}, deps = {}) {
     suggested_milestone_usdc: suggestedMilestoneUsdc,
     milestone_tranches_micro_usdc: milestoneAllocation.sharesMicro.map((m) => m.toString()),
     milestone_tranches_usdc: milestoneAllocation.sharesFormatted,
+    recommended_escrow_url: recommendedEscrowUrl,
+    shareable_report_url: shareableReportUrl,
     recommendations,
     seats: seatsOut,
     attestation,

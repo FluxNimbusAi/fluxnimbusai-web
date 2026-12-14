@@ -13,7 +13,7 @@ const FONT = Promise.resolve(fs.readFileSync(new URL("./fonts/Inter-Regular.ttf"
 const OG_RATE_WINDOW_MS = 10 * 60 * 1000;
 const OG_RATE_MAX_DISTINCT = 24;
 const MAX_OG_RATE_BUCKETS = 2048;
-const CANONICAL_EXEMPT_HANDLES = new Set(["builder", "samaltman", "d3b0m3n", "harry"]);
+const CANONICAL_EXEMPT_HANDLES = new Set(["builder", "samaltman", "d3b0m3n", "harry", "vitalik.eth"]);
 const _ogRateBuckets = new Map();
 
 registerTestResetHook(() => {
@@ -66,11 +66,27 @@ function shortAddr(addr) {
   return s.length > 16 ? `${s.slice(0, 8)}...${s.slice(-6)}` : s;
 }
 
-function postureBadge(data) {
+function isHardQuarantined(data) {
+  return Boolean(
+    data?.veto_zero === true ||
+      data?.trust_score?.score_100 === 0 ||
+      data?.posture === "quarantined_contract",
+  );
+}
+
+function isAdvisoryOnlyCaution(data) {
+  if (isHardQuarantined(data)) return false;
+  const cautions = Array.isArray(data?.caution_indicators) ? data.caution_indicators : [];
+  if (cautions.length === 0) return false;
+  return cautions.every((c) => c?.severity === "advisory");
+}
+
+export function postureBadge(data) {
   const score = data?.trust_score?.score_100;
   const tag = typeof score === "number" ? ` · ${score}/100` : "";
-  if (data.posture === "quarantined_contract") return `${data.preview_band} · CAUTION${tag}`;
+  if (isHardQuarantined(data)) return `QUARANTINED${tag || " · 0/100"}`;
   if (data.posture === "founder_excluded") return `B1 · FOUNDER NEUTRAL${tag}`;
+  if (isAdvisoryOnlyCaution(data)) return `${data.preview_band} · PUBLIC INFO${tag}`;
   if (data?.trust_score?.classification === "risky_caution") return `${data.preview_band} · CAUTION${tag}`;
   if (data.preview_band !== "B1") return `${data.preview_band} · CONTRIBUTION${tag}`;
   if (data.metrics.bills_settled > 0) return `${data.preview_band} · BUILDING${tag}`;
@@ -79,9 +95,13 @@ function postureBadge(data) {
 }
 
 function cardTree(data) {
-  const isQuarantined = data.posture === "quarantined_contract" || data?.trust_score?.classification === "risky_caution";
-  const badgeColor = isQuarantined ? "#ff7b9c" : data.preview_band !== "B1" ? "#7ee2a8" : "#38bdf8";
-  const badgeBorder = isQuarantined ? "#5c2233" : data.preview_band !== "B1" ? "#1f4733" : "#1f3a52";
+  const hardQuarantined = isHardQuarantined(data);
+  const elevatedCaution =
+    !hardQuarantined &&
+    !isAdvisoryOnlyCaution(data) &&
+    data?.trust_score?.classification === "risky_caution";
+  const badgeColor = hardQuarantined || elevatedCaution ? "#ff7b9c" : data.preview_band !== "B1" ? "#7ee2a8" : "#38bdf8";
+  const badgeBorder = hardQuarantined || elevatedCaution ? "#5c2233" : data.preview_band !== "B1" ? "#1f4733" : "#1f3a52";
   const col = (c) => ({
     type: "span",
     props: {
@@ -106,10 +126,18 @@ function cardTree(data) {
   const p2 = data?.two_part_score?.part2_tandabill_usage?.score_100 ?? 0;
   const irScore = data?.internal_hbs_rewards?.composite_score_100 ?? p1;
   const irBand = data?.internal_hbs_rewards?.internal_band || data.preview_band;
+  const canaryZero = Boolean(data?.canary_zero_tanda || data?.tanda_river_utility?.canary_hba_excluded);
   const assurancePct = typeof data?.trust_score?.assurance_0_1 === "number" ? Math.round(data.trust_score.assurance_0_1 * 100) : null;
   const archetypeLbl = data?.historic_insights?.archetype_label || "";
-  const comfortHeadline = `Fair Escrow Comfort: up to ${data.caps_usdc.human.toLocaleString("en-US")} USDC`;
-  const subLine = `${clsLabel} · Wallet ${p1}/100 · Coop ${p2}/100 · $TANDA ${irScore}/100 (${irBand})`;
+  const comfortHeadline = hardQuarantined
+    ? "Quarantined ($0 Cap) · Escrow Split Disabled"
+    : `Fair Escrow Comfort: up to ${data.caps_usdc.human.toLocaleString("en-US")} USDC`;
+  const tandaTag = hardQuarantined
+    ? "$TANDA 0 (Quarantined)"
+    : canaryZero
+      ? "$TANDA 0 (Canary HBA)"
+      : `$TANDA ${irScore}/100 (${irBand})`;
+  const subLine = `${clsLabel} · Wallet ${p1}/100 · Coop ${p2}/100 · ${tandaTag}`;
   const metricsLine = `${chainsActive}/${chainsScanned} chains active${assurancePct !== null ? ` · Assurance ${assurancePct}%` : ""}${archetypeLbl ? ` · ${archetypeLbl}` : ""}`;
   const evidenceLine = `${data.metrics.bills_settled} settled · ${data.metrics.distinct_counterparties} peers · Guest ${data.caps_usdc.bistander.toLocaleString("en-US")} USDC · SHA-256 ${data.swarm_evaluation.evidence_sha256.slice(0, 12)}...`;
   const footerLine = "fluxnimbusai.com/tandabill/trust  ·  scan across 6 blockchains";

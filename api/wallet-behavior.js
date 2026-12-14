@@ -67,6 +67,70 @@ const D1_REFUNDED_BILL = "0xfc584eb1e11f32bd9794ff5cac67486d6e33e7fe";
 const FOUNDER_EXCLUDED = "0xb3d6c7745d84bcd845dbbc996994fe698dd171f8";
 const QUARANTINED_DUST = "0x07fbbf42c9ab4c400932ff46ae6565f3d92f2142";
 
+export const BENCHMARK_HANDLE_MAP = Object.freeze({
+  "vitalik.eth": "0xd8da6bf26964af9d7eed9e03e53415d37aa96045",
+});
+
+export function resolveBenchmarkHandle(raw) {
+  const clean = String(raw || "").trim().replace(/^@+/, "").toLowerCase();
+  if (!clean) return null;
+  const lower = Object.prototype.hasOwnProperty.call(BENCHMARK_HANDLE_MAP, clean)
+    ? BENCHMARK_HANDLE_MAP[clean]
+    : null;
+  if (!lower) return null;
+  return { handle: clean, lower, token: `@${clean}` };
+}
+
+export const SYNCED_VETO_SEEDS = Object.freeze(
+  new Set([
+    "0x098b716b8aaf21512996dc57eb0615e2383e2f96", // OFAC SDN — Lazarus Group (Ronin Bridge Exploiter)
+    "0xc8a65fadf0e0ddaf421f28feab69bf6e2e589963", // Poly Network Attacker (public post-mortem)
+  ]),
+);
+
+const WTS_AUDITED_DELEGATES = Object.freeze(
+  new Set([
+    "0x29fcb43b46531bca003ddc8fcb67ffe91900c762", // SafeL2 v1.4.1
+    "0x0000000071727de22e5e9d8baf0edac6f37da032", // ERC-4337 EntryPoint v0.7
+    "0x5ff137d4b0fdcd49dca30c7cf57e578a026d2789", // ERC-4337 EntryPoint v0.6
+    "0x000000000022d473030f116ddee9f6b43ac78ba3", // Canonical Permit2
+    "0x720febe8d0856ac74f2c191e4a3ee6130faea0b6", // TandaBill Router
+    "0x0eb13774afc2583bb75126a8f7edbd53b9eb3691", // TandaBill Factory
+    "0x783661cb862b5044ad9f0be8a4afb4e91041d95a", // TandaBill Implementation
+    "0x5a7fc11397e9a8ad41bf10bf13f22b0a63f96f6d", // Ambire AmbireAccount7702
+    "0x000000009b1daf20d8c6d0a44e162d11f9b8f00", // Uniswap calibur
+    "0x69007702764179f14f51cdce752f4f775d74e139", // Alchemy modular-account
+    "0x63c0c19a282a1b52b07dd5a65b58948a07dae32b", // MetaMask delegation-framework
+  ]),
+);
+
+export function delegationAuditedClear(delegates) {
+  if (!Array.isArray(delegates) || delegates.length === 0) return false;
+  return delegates.every((d) => typeof d === "string" && WTS_AUDITED_DELEGATES.has(`0x${d.toLowerCase()}`));
+}
+
+export function multiplicativeVeto(rawScore, quarantined) {
+  return quarantined ? 0 : rawScore;
+}
+
+export function isQuarantinedAddress(addr, profile = null) {
+  const lower = String(addr || "").trim().toLowerCase();
+  if (!lower || WTS_AUDITED_DELEGATES.has(lower)) return false;
+  if (lower === QUARANTINED_DUST || SYNCED_VETO_SEEDS.has(lower)) return true;
+  const list = profile?.quarantined_addresses;
+  return Array.isArray(list) ? list.includes(lower) : false;
+}
+
+export const CANARY_HBAS = Object.freeze([
+  "0xb8723534bdFe0D2b0b35103d50AE6387839d0e5A",
+  "0xf19E3F24040824D96fb95eb904d7c868f2E5db51",
+]);
+
+export function isCanaryHba(addr) {
+  const lower = String(addr || "").trim().toLowerCase();
+  return CANARY_HBAS.some((c) => c.toLowerCase() === lower);
+}
+
 export const CROWN_TOKEN_PHYSICS = {
   schema: "crown-tanda-physics/v1",
   fixed_genesis_supply_tanda: 33_000_000,
@@ -126,11 +190,15 @@ export function buildRiverUtilityRoadmap({
   refunded = 0,
   distinctCounterparties = 0,
   isFounder = false,
+  isQuarantined = false,
   whatIf = null,
 } = {}) {
   const addrLower = typeof lower === "string" ? lower.trim().toLowerCase() : null;
   const founder = Boolean(isFounder || (addrLower && addrLower === FOUNDER_EXCLUDED));
-  const bandKey = founder ? "B1" : RIVER_BAND_ORDER[previewBand] ? previewBand : "B1";
+  const canary = Boolean(addrLower && isCanaryHba(addrLower));
+  const quarantined = Boolean(isQuarantined || (addrLower && isQuarantinedAddress(addrLower)));
+  const excludedFromRiver = founder || canary || quarantined;
+  const bandKey = excludedFromRiver ? "B1" : RIVER_BAND_ORDER[previewBand] ? previewBand : "B1";
   const currentOrder = RIVER_BAND_ORDER[bandKey] || 1;
   const lookupMap = { open_guest: 15, B1: 40, B2: 120, B3: 400, B4: 1000, B5: 2500 };
 
@@ -138,22 +206,28 @@ export function buildRiverUtilityRoadmap({
     const order = RIVER_BAND_ORDER[m.band];
     let status = "locked";
     if (founder) status = "founder_excluded";
+    else if (canary) status = "canary_hba_excluded";
+    else if (quarantined) status = "quarantined_excluded";
     else if (verified && currentOrder >= order) status = "unlocked";
     else if (!verified && currentOrder >= order) status = "provisional_ready";
     return { ...m, status };
   });
 
-  const unlockedTanda = founder
+  const unlockedTanda = excludedFromRiver
     ? 0
     : milestones.reduce((acc, m) => (m.status === "unlocked" ? acc + m.tanda_award : acc), 0);
-  const remainingTanda = founder ? 0 : Math.max(0, 480 - unlockedTanda);
+  const remainingTanda = excludedFromRiver ? 0 : Math.max(0, 480 - unlockedTanda);
 
   const scenarios = {
     settle_diverse_circle: {
       scenario: "settle_diverse_circle",
       summary: founder
         ? "Founder remains locked at B1 with 0 $TANDA progression."
-        : "Adds 1 settled USDC bill with a distinct peer toward higher band ceilings and Spring-1 Verified Work.",
+        : canary
+          ? "Canary HBA wallet is permanently excluded from $TANDA River accrual (0 $TANDA)."
+          : quarantined
+            ? "Quarantined wallet is capped at $0 USDC and excluded from $TANDA River accrual (0 $TANDA)."
+            : "Adds 1 settled USDC bill with a distinct peer toward higher band ceilings and Spring-1 Verified Work.",
       wash_loop_net_gain: 0,
       sacred_checkout_tanda_required: 0,
     },
@@ -168,7 +242,11 @@ export function buildRiverUtilityRoadmap({
       scenario: "verify_world_id",
       summary: founder
         ? "Founder address stays excluded at B1 (0 $TANDA)."
-        : "World ID unlocks Verified Human caps up to 15,000 USDC and converts provisional holds into claimable B2..B5 Ascent milestones (480 $TANDA total).",
+        : canary
+          ? "Canary HBA address stays permanently at 0 $TANDA."
+          : quarantined
+            ? "Quarantined address remains excluded from $TANDA River accrual (0 $TANDA)."
+            : "World ID unlocks Verified Human caps up to 15,000 USDC and converts provisional holds into claimable B2..B5 Ascent milestones (480 $TANDA total).",
       wash_loop_net_gain: 0,
       sacred_checkout_tanda_required: 0,
     },
@@ -189,15 +267,18 @@ export function buildRiverUtilityRoadmap({
   return {
     schema: "tanda-river-utility/v1",
     founder_excluded: founder,
+    canary_hba_excluded: canary,
+    canary_zero_tanda: canary,
+    quarantined_excluded: quarantined,
     band: bandKey,
     verified: Boolean(verified),
     daily_bureau_lookup_allowance: lookupMap[bandKey] ?? 40,
     valid_ascent_mask: "0x3c",
     ascent_unlocked_tanda: unlockedTanda,
     ascent_remaining_tanda: remainingTanda,
-    total_possible_ascent_tanda: 480,
-    provisional_hold_active: !founder && !verified,
-    stewardship_active: !founder && refunded > 0,
+    total_possible_ascent_tanda: canary || quarantined ? 0 : 480,
+    provisional_hold_active: !excludedFromRiver && !verified,
+    stewardship_active: !excludedFromRiver && refunded > 0,
     sacred_checkout_tanda_required: 0,
     crown_token_physics: CROWN_TOKEN_PHYSICS,
     springs: [
@@ -1046,6 +1127,7 @@ async function scanSingleChain(chain, lower, fetchImpl, timeoutMs) {
     const eip7702Delegated = Boolean(
       codeHex && codeHex.startsWith(EIP7702_PREFIX) && codeHex.length === 48,
     );
+    const eip7702Delegate = eip7702Delegated && codeHex ? codeHex.slice(8) : null;
     const hasContractCode =
       codeHex && codeHex.startsWith("0x")
         ? codeHex !== "0x" && codeHex !== "0x0" && !eip7702Delegated
@@ -1124,6 +1206,7 @@ async function scanSingleChain(chain, lower, fetchImpl, timeoutMs) {
       active: txCount !== null && txCount > 0,
       has_contract_code: hasContractCode,
       eip7702_delegated: eip7702Delegated,
+      eip7702_delegate: eip7702Delegate,
       balance_known: balWei !== null,
       balance_nonzero: balWei !== null ? balWei > 0n : null,
       native_balance: nativeBalance !== null ? Number(nativeBalance.toFixed(6)) : null,
@@ -1216,6 +1299,7 @@ function normalizeBillStatus(bill) {
 
 function evaluateCautionSignals({ lower, multichain, settled, open, billsTotal, distinctCounterparties, profile }) {
   const quarantinedSet = new Set(profile.quarantined_addresses || [QUARANTINED_DUST]);
+  const isHardQuarantined = isQuarantinedAddress(lower, profile);
   const thresholds = profile.thresholds;
   const flags = [];
 
@@ -1232,8 +1316,22 @@ function evaluateCautionSignals({ lower, multichain, settled, open, billsTotal, 
     });
   }
 
-  const delegatedChains = multichain.networks.filter((n) => n.eip7702_delegated).map((n) => n.name);
-  if (delegatedChains.length > 0) {
+  if (SYNCED_VETO_SEEDS.has(lower) && !WTS_AUDITED_DELEGATES.has(lower)) {
+    flags.push({
+      id: "wts_sanctions_exploit_veto",
+      severity: "high",
+      label: "Sanctions / Exploit Registry Veto",
+      detail:
+        "Listed in the synced sanctions and public-exploit seed registry (OFAC SDN + cited exploit post-mortems). Standing is capped at $0 USDC claim ceiling; existing settlement and 72h self-rescue rights remain untouched.",
+    });
+  }
+
+  const delegatedRows = multichain.networks.filter((n) => n.eip7702_delegated);
+  const delegatedChains = delegatedRows.map((n) => n.name);
+  if (
+    delegatedChains.length > 0 &&
+    !delegationAuditedClear(delegatedRows.map((n) => n.eip7702_delegate))
+  ) {
     flags.push({
       id: "eip7702_delegation_caution",
       severity: "elevated",
@@ -1276,7 +1374,7 @@ function evaluateCautionSignals({ lower, multichain, settled, open, billsTotal, 
     multichain.chain480?.stable_nonzero || multichain.chain480?.balance_nonzero,
   );
   if (
-    !quarantinedSet.has(lower) &&
+    !isHardQuarantined &&
     multichain.totalVerifiedTxs >= (thresholds.public_sink_min_external_tx ?? 500) &&
     world480Txs === 0 &&
     world480PassiveAssets &&
@@ -1422,13 +1520,17 @@ function buildTwoPartAndRewards({
       },
       internalHbsRewards: {
         schema: "tanda-internal-hbs/v2",
-        composite_score_100: 50,
+        composite_score_100: isCanaryHba(lower) ? 0 : 50,
         internal_band: "B1",
         poh_non_bypass_enforced: true,
-        river_status: "b1_poh_gate_required",
+        river_status: isCanaryHba(lower) ? "canary_zero_tanda" : "b1_poh_gate_required",
+        canary_zero_tanda: isCanaryHba(lower),
         earn_to_burn_bound: PUBLIC_EARN_TO_BURN_BOUND,
-        synthesis_note: "Ready — Complete your first Chain-480 split to initiate $TANDA HBS flow (Value Out < Value In).",
+        synthesis_note: isCanaryHba(lower)
+          ? "Canary HBA wallet: permanently 0 $TANDA accrual (excluded from River and rewards)."
+          : "Ready — Complete your first Chain-480 split to initiate $TANDA HBS flow (Value Out < Value In).",
       },
+      independentScore: 50,
     };
   }
 
@@ -1436,8 +1538,8 @@ function buildTwoPartAndRewards({
   const activeNets = multichain.networks.filter((n) => n.active);
   const nActive = activeNets.length;
   const nTotal = Math.max(1, SCAN_CHAINS.length);
-  let breadthScore = isQuarantined ? 45.0 : 50.0;
-  if (nActive > 0 && multichain.totalVerifiedTxs > 0) {
+  let breadthScore = isQuarantined ? 0.0 : 50.0;
+  if (!isQuarantined && nActive > 0 && multichain.totalVerifiedTxs > 0) {
     let shannon = 0.0;
     for (const n of activeNets) {
       const p = Number(n.tx_count || 0) / Number(multichain.totalVerifiedTxs);
@@ -1453,8 +1555,9 @@ function buildTwoPartAndRewards({
     : multichain.vintage90dActive
       ? p1p.vintage_90d_bonus
       : 0.0;
-  const depthScore =
-    multichain.totalVerifiedTxs > 0
+  const depthScore = isQuarantined
+    ? 0.0
+    : multichain.totalVerifiedTxs > 0
       ? clampScore(
           p1p.tx_log_base +
             p1p.tx_log_coef * Math.log1p(multichain.totalVerifiedTxs) +
@@ -1469,8 +1572,8 @@ function buildTwoPartAndRewards({
   const hasAaActive = activeNets.some((n) => isAaNetwork(n));
   const nativeFunded = activeNets.filter((n) => (n.balance_known && n.balance_nonzero) || isAaNetwork(n)).length;
   const stableFunded = multichain.networks.filter((n) => n.ok && n.stable_nonzero).length;
-  let economicScore = 50.0;
-  if (nActive > 0) {
+  let economicScore = isQuarantined ? 0.0 : 50.0;
+  if (!isQuarantined && nActive > 0) {
     if (balancesKnown && nativeFunded === 0 && !multichain.anyStableNonzero && !hasAaActive && multichain.totalVerifiedTxs >= 50) {
       economicScore = 18.0;
     } else if (!multichain.anyBalanceKnown) {
@@ -1489,6 +1592,7 @@ function buildTwoPartAndRewards({
 
   const walletCautionIds = new Set([
     "quarantined_dust_contract",
+    "wts_sanctions_exploit_veto",
     "eip7702_delegation_caution",
     "swept_burner_posture",
     "extreme_automation_velocity",
@@ -1497,11 +1601,13 @@ function buildTwoPartAndRewards({
   const walletCautionPenalty = cautionIndicators
     .filter((c) => walletCautionIds.has(c.id))
     .reduce((sum, c) => sum + Number(deductions[c.id] ?? 10), 0);
-  const hygieneScore = clampScore(
-    (multichain.totalVerifiedTxs > 0 ? 98.0 : 50.0) - 1.45 * walletCautionPenalty,
-    5.0,
-    99.0,
-  );
+  const hygieneScore = isQuarantined
+    ? 0.0
+    : clampScore(
+        (multichain.totalVerifiedTxs > 0 ? 98.0 : 50.0) - 1.45 * walletCautionPenalty,
+        5.0,
+        99.0,
+      );
 
   const part1Raw =
     p1w.chain_breadth * breadthScore +
@@ -1511,12 +1617,12 @@ function buildTwoPartAndRewards({
 
   // --- PART II: TandaBill Cooperative Activity Subscores ---
   const uninitiated = billsTotal === 0 && settled === 0 && refunded === 0 && open === 0;
-  let relScore = 50.0;
-  let divScore = 50.0;
-  let stewScore = 50.0;
-  let pohKScore = 50.0;
-  let part2Score = 50.0;
-  let part2Status = "uninitiated";
+  let relScore = isQuarantined ? 0.0 : 50.0;
+  let divScore = isQuarantined ? 0.0 : 50.0;
+  let stewScore = isQuarantined ? 0.0 : 50.0;
+  let pohKScore = isQuarantined ? 0.0 : 50.0;
+  let part2Score = isQuarantined ? 0.0 : 50.0;
+  let part2Status = isQuarantined ? "quarantined" : "uninitiated";
 
   if (!uninitiated && !isQuarantined) {
     part2Status = "active";
@@ -1553,35 +1659,41 @@ function buildTwoPartAndRewards({
       ? Math.min(p2p.corroboration_max_lift, p2p.corroboration_log_coef * Math.log1p(settled))
       : 0.0;
   let indepRaw = isQuarantined
-    ? 10.0
+    ? 0.0
     : clampScore(part1Raw + corroborationLift, 5.0, Number(profile.max_contribution_score));
 
   const hasSevere = cautionIndicators.some((c) => c.severity === "high" || c.severity === "elevated");
-  if (cautionIndicators.length > 0) {
+  if (!isQuarantined && cautionIndicators.length > 0) {
     indepRaw = Math.min(indepRaw, hasSevere ? 48.0 : 64.0);
   }
 
-  const independentScore = Math.round(indepRaw);
-  const part1Int = isQuarantined ? 10 : Math.round(clampScore(part1Raw, 5.0, 99.0));
-  const part2Int = isQuarantined ? 10 : Math.round(part2Score);
+  const independentScore = multiplicativeVeto(Math.round(indepRaw), isQuarantined);
+  const part1Int = isQuarantined ? 0 : Math.round(clampScore(part1Raw, 5.0, 99.0));
+  const part2Int = isQuarantined ? 0 : Math.round(part2Score);
 
-  let compositeRaw = isQuarantined
-    ? 10.0
-    : icw.wallet_hbs * independentScore + icw.tandabill_activity * part2Int;
-  if (cautionIndicators.length > 0 && !isQuarantined) {
+  const canaryZero = isCanaryHba(lower);
+  let compositeRaw =
+    isQuarantined || canaryZero
+      ? 0.0
+      : icw.wallet_hbs * independentScore + icw.tandabill_activity * part2Int;
+  if (cautionIndicators.length > 0 && !isQuarantined && !canaryZero) {
     compositeRaw = Math.min(compositeRaw, hasSevere ? 44.0 : 62.0);
   }
-  const compositeInt = isQuarantined ? 10 : Math.round(clampScore(compositeRaw, 5.0, 99.0));
-  const internalBand = settled >= 1 && !isQuarantined ? previewBand : "B1";
-  const pohNonBypassEnforced = settled === 0 || isQuarantined;
-  const riverStatus =
-    isQuarantined || hasSevere
-      ? "quarantined"
-      : internalBand !== "B1" && cautionIndicators.length === 0
-        ? "eligible"
-        : settled >= 1
-          ? "building_b1"
-          : "b1_poh_gate_required";
+  const compositeInt =
+    isQuarantined || canaryZero ? 0 : Math.round(clampScore(compositeRaw, 5.0, 99.0));
+  const internalBand = settled >= 1 && !isQuarantined && !canaryZero ? previewBand : "B1";
+  const pohNonBypassEnforced = settled === 0 || isQuarantined || canaryZero;
+  const riverStatus = isQuarantined
+    ? "quarantined"
+    : canaryZero
+      ? "canary_zero_tanda"
+      : hasSevere
+        ? "quarantined"
+        : internalBand !== "B1" && cautionIndicators.length === 0
+          ? "eligible"
+          : settled >= 1
+            ? "building_b1"
+            : "b1_poh_gate_required";
 
   const breadthInt = Math.round(breadthScore);
   const depthInt = Math.round(depthScore);
@@ -1593,21 +1705,21 @@ function buildTwoPartAndRewards({
       id: "chain_breadth",
       label: "Multi-Chain Ecosystem Breadth",
       score_100: breadthInt,
-      tier: tierForSubscore(breadthInt),
+      tier: isQuarantined ? "Caution" : tierForSubscore(breadthInt),
       detail: `${nActive} of ${SCAN_CHAINS.length} scanned EVM networks active${ethTxs > 0 ? " including Ethereum L1" : ""}.`,
     },
     {
       id: "alltime_depth",
       label: "All-Time Tx Depth & Vintage",
       score_100: depthInt,
-      tier: tierForSubscore(depthInt),
+      tier: isQuarantined ? "Caution" : tierForSubscore(depthInt),
       detail: `${multichain.totalVerifiedTxs.toLocaleString("en-US")} verified outbound txs${multichain.vintage1yActive ? " · 1y+ Chain-480 vintage" : multichain.vintage90dActive ? " · 90d+ vintage" : ""}.`,
     },
     {
       id: "economic_posture",
       label: "Economic & Stablecoin Posture",
       score_100: econInt,
-      tier: tierForSubscore(econInt),
+      tier: isQuarantined ? "Caution" : tierForSubscore(econInt),
       detail: !multichain.anyBalanceKnown
         ? "Read-only nonce & contract mode (balance snapshot skipped)."
         : `${nativeFunded} active chain${nativeFunded === 1 ? "" : "s"} with native gas · ${stableFunded} chain${stableFunded === 1 ? "" : "s"} with USDC/WLD.`,
@@ -1616,7 +1728,7 @@ function buildTwoPartAndRewards({
       id: "hygiene_shield",
       label: "Contract Hygiene & Risk Shield",
       score_100: hygieneInt,
-      tier: cautionIndicators.length > 0 ? "Caution" : tierForSubscore(hygieneInt),
+      tier: cautionIndicators.length > 0 || isQuarantined ? "Caution" : tierForSubscore(hygieneInt),
       detail:
         cautionIndicators.length > 0
           ? `${cautionIndicators.length} observable risk caution signal${cautionIndicators.length === 1 ? "" : "s"} active.`
@@ -1636,7 +1748,7 @@ function buildTwoPartAndRewards({
       id: "settlement_reliability",
       label: "Escrow Settlement Reliability",
       score_100: relInt,
-      tier: part2Status === "uninitiated" ? "Baseline" : tierForSubscore(relInt),
+      tier: isQuarantined ? "Caution" : part2Status === "uninitiated" ? "Baseline" : tierForSubscore(relInt),
       detail:
         settled > 0
           ? `${settled} completed settlement${settled === 1 ? "" : "s"} pulled cleanly via claimSettlement().`
@@ -1646,7 +1758,7 @@ function buildTwoPartAndRewards({
       id: "circle_diversity",
       label: "Counterparty Graph Diversity",
       score_100: divInt,
-      tier: part2Status === "uninitiated" ? "Baseline" : tierForSubscore(divInt),
+      tier: isQuarantined ? "Caution" : part2Status === "uninitiated" ? "Baseline" : tierForSubscore(divInt),
       detail:
         distinctCounterparties > 0
           ? `${distinctCounterparties} unique counterparty circle${distinctCounterparties === 1 ? "" : "s"} (wash loops netted to 0).`
@@ -1656,7 +1768,7 @@ function buildTwoPartAndRewards({
       id: "escrow_stewardship",
       label: "72h Self-Rescue Stewardship",
       score_100: stewInt,
-      tier: part2Status === "uninitiated" ? "Baseline" : tierForSubscore(stewInt),
+      tier: isQuarantined ? "Caution" : part2Status === "uninitiated" ? "Baseline" : tierForSubscore(stewInt),
       detail:
         refunded > 0
           ? `${refunded} clean 72h refundExpired() self-rescue recorded with zero penalty.`
@@ -1666,7 +1778,7 @@ function buildTwoPartAndRewards({
       id: "poh_kaizen_mastery",
       label: "World PoH & Curated Mastery",
       score_100: pohKInt,
-      tier: part2Status === "uninitiated" ? "Baseline" : tierForSubscore(pohKInt),
+      tier: isQuarantined ? "Caution" : part2Status === "uninitiated" ? "Baseline" : tierForSubscore(pohKInt),
       detail: worldUsername
         ? `@${worldUsername} anchored on World Chain 480.`
         : "Link World App Proof-of-Human + Chain-480 bills to unlock B2–B5 & $TANDA River tiers.",
@@ -1696,11 +1808,15 @@ function buildTwoPartAndRewards({
       internal_band: internalBand,
       poh_non_bypass_enforced: pohNonBypassEnforced,
       river_status: riverStatus,
+      canary_zero_tanda: canaryZero,
       earn_to_burn_bound: PUBLIC_EARN_TO_BURN_BOUND,
-      synthesis_note:
-        pohNonBypassEnforced && settled === 0
-          ? `Multi-chain wallet score is ${independentScore}/100, while internal $TANDA rewards stay anchored at B1 until verified Chain-480 Proof-of-Human settlements complete (Value Out < Value In).`
-          : `Internal $TANDA HBS Index (${compositeInt}/100 · ${internalBand}) combines 6-chain HBS trust (${independentScore}/100) with cooperative TandaBill standing (${part2Int}/100) under Value Out < Value In conservation.`,
+      synthesis_note: isQuarantined
+        ? "Quarantined ($0 Cap): registry veto sets spend ceiling and $TANDA accrual to 0 while preserving existing settlement and 72h self-rescue rights."
+        : canaryZero
+          ? "Canary HBA wallet: permanently 0 $TANDA accrual (excluded from River and rewards)."
+          : pohNonBypassEnforced && settled === 0
+            ? `Multi-chain wallet score is ${independentScore}/100, while internal $TANDA rewards stay anchored at B1 until verified Chain-480 Proof-of-Human settlements complete (Value Out < Value In).`
+            : `Internal $TANDA HBS Index (${compositeInt}/100 · ${internalBand}) combines 6-chain HBS trust (${independentScore}/100) with cooperative TandaBill standing (${part2Int}/100) under Value Out < Value In conservation.`,
     },
     independentScore,
   };
@@ -1752,8 +1868,7 @@ function deriveBehaviorSummary({
     };
   }
 
-  const quarantinedSet = new Set(profile?.quarantined_addresses || [QUARANTINED_DUST]);
-  if (lower === QUARANTINED_DUST || quarantinedSet.has(lower)) {
+  if (isQuarantinedAddress(lower, profile)) {
     const qTwoPart = buildTwoPartAndRewards({
       lower,
       isFounder: false,
@@ -1773,13 +1888,13 @@ function deriveBehaviorSummary({
     });
     return {
       classification: "risky_caution",
-      classificationLabel: "Caution · Risk Indicators Detected",
-      score100: 10,
+      classificationLabel: "Quarantined ($0 Cap)",
+      score100: 0,
       previewBand: "B1",
       posture: "quarantined_contract",
-      bandTitle: "Quarantined Contract (Human Wallets Never Banned)",
+      bandTitle: "Quarantined ($0 Cap)",
       guidance:
-        "Contract-level dust quarantine blocks interaction with a known scam contract; human participants are never permanently exiled and can build cleanly from Band 1.",
+        "Registry veto active — spend cap is $0 USDC and new split prefill is disabled. Existing settlement and 72h self-rescue rights remain untouched.",
       twoPartScore: qTwoPart.twoPartScore,
       internalHbsRewards: qTwoPart.internalHbsRewards,
     };
@@ -2006,7 +2121,7 @@ function summarizeBillStats(bills, lower) {
 
 async function resolveRequesterBand(requesterLower, fetchImpl, timeoutMs) {
   if (!requesterLower) return "open_guest";
-  if (requesterLower === FOUNDER_EXCLUDED || requesterLower === QUARANTINED_DUST) return "B1";
+  if (requesterLower === FOUNDER_EXCLUDED || isQuarantinedAddress(requesterLower)) return "B1";
   const cached = readCache(requesterLower);
   if (cached?.preview_band && DAILY_LOOKUP_LIMITS[cached.preview_band]) {
     return cached.preview_band;
@@ -2035,7 +2150,7 @@ function buildEscrowComfortVerdict({
   chainsActive,
 }) {
   if (posture === "quarantined_contract") {
-    return "Known spam/dust contract quarantined at contract level — avoid direct token approvals. Human wallets remain unbanned at Band 1.";
+    return "Registry veto active ($0 USDC Spend Cap) — new split creation with this address is disabled. Existing settlement claims and 72h self-rescue remain protected.";
   }
   if (posture === "founder_excluded") {
     return "Founder Neutrality baseline (50 USDC Human / 25 USDC Guest) — held cleanly inside identical non-custodial escrow with zero insider advantage.";
@@ -2073,9 +2188,11 @@ function buildBackgroundCheck({
   const chain480TxCount = multichain.chain480?.tx_count ?? null;
   let entityType = "personal_wallet";
   let entityLabel = "Standard Wallet";
-  if (lower === QUARANTINED_DUST) {
+  if (isQuarantinedAddress(lower)) {
     entityType = "quarantined_contract";
-    entityLabel = "Quarantined Dust Contract";
+    entityLabel = SYNCED_VETO_SEEDS.has(lower)
+      ? "Quarantined Sanctions / Exploit Address"
+      : "Quarantined Dust Contract";
   } else if (isFounder) {
     entityType = "founder_neutral_wallet";
     entityLabel = "Founder Neutrality Baseline";
@@ -2212,9 +2329,13 @@ function buildHistoricInsights({
   if (isFounder) {
     archetypeId = "founder_neutral_anchor";
     archetypeLabel = "Founder Neutrality Anchor";
-  } else if (lower === QUARANTINED_DUST || cautionIds.has("quarantined_dust_contract")) {
+  } else if (
+    isQuarantinedAddress(lower) ||
+    cautionIds.has("quarantined_dust_contract") ||
+    cautionIds.has("wts_sanctions_exploit_veto")
+  ) {
     archetypeId = "quarantined_contract";
-    archetypeLabel = "Quarantined Contract Boundary";
+    archetypeLabel = "Quarantined Registry Veto ($0 Cap)";
   } else if (cautionIds.has("eip7702_delegation_caution")) {
     archetypeId = "eip7702_delegated_account";
     archetypeLabel = "EIP-7702 Delegated Account";
@@ -2495,6 +2616,7 @@ function buildEip712TrustAttestation({
     else if (c.id === "public_sink_low_poh_usage") cautionBitmap |= 16;
     else if (c.id === "unfunded_draft_abandonment") cautionBitmap |= 32;
     else if (c.id === "single_peer_loop_pattern") cautionBitmap |= 64;
+    else if (c.id === "wts_sanctions_exploit_veto") cautionBitmap |= 128;
   }
 
   const rootSrc = canonicalJson(
@@ -2726,44 +2848,50 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
       }
     }
 
-    const handleMissKey = !isAuthenticatedRequester
-      ? shieldIpKey || ipFloorKey || callerKey || "anon"
-      : null;
-    if (handleMissKey) {
-      const now = Date.now();
-      const recentMisses = (_handleMissStore.get(handleMissKey) || []).filter(
-        (ts) => now - ts < HANDLE_MISS_WINDOW_MS,
-      );
-      if (recentMisses.length > 0) _handleMissStore.set(handleMissKey, recentMisses);
-      else _handleMissStore.delete(handleMissKey);
-      if (recentMisses.length >= MAX_HANDLE_MISSES_PER_WINDOW) {
-        const err = new Error(
-          "Too many unresolved @username lookups from this network; wait a few minutes or paste a 0x address.",
-        );
-        err.statusCode = 429;
-        err.code = "username_lookup_throttled";
-        throw err;
-      }
-    }
-
-    try {
-      const rec = await resolveWorldHandle(parsed.handle, fetchImpl, timeoutMs);
-      lower = rec.address;
-      worldUsername = rec.username;
-      profilePictureUrl = rec.profile_picture_url;
-    } catch (err) {
-      if (err?.statusCode === 404 && handleMissKey) {
+    const bench = resolveBenchmarkHandle(parsed.handle);
+    if (bench) {
+      lower = bench.lower;
+      worldUsername = bench.handle;
+    } else {
+      const handleMissKey = !isAuthenticatedRequester
+        ? shieldIpKey || ipFloorKey || callerKey || "anon"
+        : null;
+      if (handleMissKey) {
         const now = Date.now();
-        const prev = (_handleMissStore.get(handleMissKey) || []).filter(
+        const recentMisses = (_handleMissStore.get(handleMissKey) || []).filter(
           (ts) => now - ts < HANDLE_MISS_WINDOW_MS,
         );
-        if (_handleMissStore.size >= MAX_QUOTA_KEYS && !_handleMissStore.has(handleMissKey)) {
-          const oldest = _handleMissStore.keys().next().value;
-          if (oldest !== undefined) _handleMissStore.delete(oldest);
+        if (recentMisses.length > 0) _handleMissStore.set(handleMissKey, recentMisses);
+        else _handleMissStore.delete(handleMissKey);
+        if (recentMisses.length >= MAX_HANDLE_MISSES_PER_WINDOW) {
+          const err = new Error(
+            "Too many unresolved @username lookups from this network; wait a few minutes or paste a 0x address.",
+          );
+          err.statusCode = 429;
+          err.code = "username_lookup_throttled";
+          throw err;
         }
-        _handleMissStore.set(handleMissKey, [...prev, now]);
       }
-      throw err;
+
+      try {
+        const rec = await resolveWorldHandle(parsed.handle, fetchImpl, timeoutMs);
+        lower = rec.address;
+        worldUsername = rec.username.replace(/^@+/, "");
+        profilePictureUrl = rec.profile_picture_url;
+      } catch (err) {
+        if (err?.statusCode === 404 && handleMissKey) {
+          const now = Date.now();
+          const prev = (_handleMissStore.get(handleMissKey) || []).filter(
+            (ts) => now - ts < HANDLE_MISS_WINDOW_MS,
+          );
+          if (_handleMissStore.size >= MAX_QUOTA_KEYS && !_handleMissStore.has(handleMissKey)) {
+            const oldest = _handleMissStore.keys().next().value;
+            if (oldest !== undefined) _handleMissStore.delete(oldest);
+          }
+          _handleMissStore.set(handleMissKey, [...prev, now]);
+        }
+        throw err;
+      }
     }
   }
 
@@ -2920,8 +3048,13 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
       consume: deps.consumeQuota !== false,
     });
 
-  const caps = BAND_CAPS[previewBand];
-  const resetDelta = caps.human - BAND_CAPS.B1.human;
+  const isQuarantined = isQuarantinedAddress(lower, profile);
+  const canaryZeroTanda = isCanaryHba(lower);
+  const rawBandCaps = BAND_CAPS[previewBand];
+  const caps = isQuarantined
+    ? { human: 0, bistander: 0, sponsored_hba: 0, standalone_agent: 0 }
+    : rawBandCaps;
+  const resetDelta = isQuarantined ? 0 : Math.max(0, caps.human - BAND_CAPS.B1.human);
   const degraded = !billsRes.ok && multichain.chainsReachable === 0;
 
   const isFounder = lower === FOUNDER_EXCLUDED;
@@ -2980,27 +3113,34 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
 
   const nextSteps = isFounder
     ? ["Founder wallets stay permanently pinned at neutral Band 1 with zero score advantage."]
-    : cautionIndicators.length > 0
+    : isQuarantined
       ? [
-          `Review flagged signal (${cautionIndicators[0].label}) before raising escrow amounts above starter bounds.`,
-          "Keep all splits inside non-custodial Chain-480 contracts with exact-amount permits and 72h self-rescue.",
-          "Submit calibration feedback below if you want the AI Swarm to inspect additional honest context.",
+          "Registry safety veto is active ($0 USDC Spend Cap) — do not initiate new splits or open token approvals with this address.",
+          "Existing escrow participants always retain permissionless settlement claim and 72h refundExpired() self-rescue rights.",
+          "Submit verifiable subgraph context on the Contributions Portal if an address requires registry review.",
         ]
-      : [
-          settled < 3
-            ? `Settle ${Math.max(1, 3 - settled)} more clean bill circle${3 - settled === 1 ? "" : "s"} with real peers to advance toward Band 2 (250 USDC Human / 100 USDC Guest).`
-            : "Maintain clean circle settlements across distinct peers to climb toward Band 5 (15,000 USDC Human / 500 USDC Guest ceiling).",
-          ...(chain480.has_contract_code === true
-            ? [
-                "Smart Contract / Account-Abstraction wallet detected — World App Safe accounts and bounded AI agent wallets share identical Chain-480 escrow & 72h refundExpired() protections; HBA agents must stay inside min(mandate, band, rolling 24h / n).",
-              ]
-            : []),
-          "Keep settlement exits clean — never lose standing when rescuing stalled bills after 72h via refundExpired().",
-          "Submit helpful UX observations, scan feedback, or PRs through Gate-0 for verified Community River appreciation.",
-        ];
+      : cautionIndicators.length > 0
+        ? [
+            `Review flagged signal (${cautionIndicators[0].label}) before raising escrow amounts above starter bounds.`,
+            "Keep all splits inside non-custodial Chain-480 contracts with exact-amount permits and 72h self-rescue.",
+            "Submit calibration feedback below if you want the AI Swarm to inspect additional honest context.",
+          ]
+        : [
+            settled < 3
+              ? `Settle ${Math.max(1, 3 - settled)} more clean bill circle${3 - settled === 1 ? "" : "s"} with real peers to advance toward Band 2 (250 USDC Human / 100 USDC Guest).`
+              : "Maintain clean circle settlements across distinct peers to climb toward Band 5 (15,000 USDC Human / 500 USDC Guest ceiling).",
+            ...(chain480.has_contract_code === true
+              ? [
+                  "Smart Contract / Account-Abstraction wallet detected — World App Safe accounts and bounded AI agent wallets share identical Chain-480 escrow & 72h refundExpired() protections; HBA agents must stay inside min(mandate, band, rolling 24h / n).",
+                ]
+              : []),
+            "Keep settlement exits clean — never lose standing when rescuing stalled bills after 72h via refundExpired().",
+            "Submit helpful UX observations, scan feedback, or PRs through Gate-0 for verified Community River appreciation.",
+          ];
 
-  const firstSplitSuggestion =
-    posture === "quarantined_contract" || classification === "risky_caution"
+  const firstSplitSuggestion = isQuarantined
+    ? 0
+    : classification === "risky_caution"
       ? 10
       : previewBand === "B1"
         ? settled >= 1 ? 25 : 10
@@ -3023,8 +3163,8 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
     verified_human_usdc: caps.human,
     guest_bistander_usdc: caps.bistander,
     sponsored_agent_usdc: caps.sponsored_hba,
-    standalone_bot_ceiling_usdc: 250,
-    first_split_suggestion_usdc: posture === "quarantined_contract" ? 0 : firstSplitSuggestion,
+    standalone_bot_ceiling_usdc: isQuarantined ? 0 : 250,
+    first_split_suggestion_usdc: isQuarantined ? 0 : firstSplitSuggestion,
     micro_handshake_usdc: 0.02,
     protection_mode:
       "Per-bill non-custodial escrow + claimSettlement() pull + 72h refundExpired() self-rescue ($0.00 / 0 bps MVP fee)",
@@ -3144,12 +3284,44 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
   });
 
   const queryToken = worldUsername ? `@${worldUsername}` : lower;
+  const shareableReportUrl = `https://fluxnimbusai.com/tandabill/trust/?q=${encodeURIComponent(queryToken)}`;
+  const recommendedEscrowUrl = isQuarantined
+    ? null
+    : `https://app.tandabill.world/create?to=${encodeURIComponent(queryToken)}`;
   const share = {
     query_token: queryToken,
-    report_url: `https://fluxnimbusai.com/tandabill/trust/?q=${encodeURIComponent(queryToken)}`,
+    report_url: shareableReportUrl,
+    shareable_report_url: shareableReportUrl,
     badge_png_url: `https://fluxnimbusai.com/api/trust-og?q=${encodeURIComponent(queryToken)}`,
-    split_with_url: `https://app.tandabill.world/create?to=${encodeURIComponent(queryToken)}`,
+    split_with_url: recommendedEscrowUrl,
+    recommended_escrow_url: recommendedEscrowUrl,
   };
+
+  const reasonBullets = isQuarantined
+    ? [
+        "A registry safety veto is active; this wallet is capped at $0 USDC for new splits.",
+        "Existing settlement claims and 72h automatic self-rescue rights remain intact.",
+        "No $TANDA rewards or band promotions accrue while quarantined.",
+      ]
+    : isFounder
+      ? [
+          "Founder neutrality rule holds standing permanently at Band 1 (50 USDC Human / 25 USDC Guest).",
+          "Founder wallet holds zero escrow custody and accrues zero $TANDA appreciation.",
+          "All splits run inside identical non-custodial World Chain contracts.",
+        ]
+      : [
+          cautionIndicators.length > 0
+            ? `Observed caution signal (${cautionIndicators[0].label}); keep split sizes bounded inside escrow.`
+            : multichain.chainsActive > 0
+              ? `Verified activity across ${multichain.chainsActive} of ${multichain.networks.length} scanned networks with clean contract hygiene.`
+              : "Clean fresh wallet baseline with zero adverse flags across 6 scanned networks.",
+          settled > 0
+            ? `${settled} settled World Chain circle${settled === 1 ? "" : "s"} across ${distinctCounterparties} distinct peer${distinctCounterparties === 1 ? "" : "s"}.`
+            : "Peer settlement diversity is ready to build from Band 1 ($50 Human / $25 Guest).",
+          canaryZeroTanda
+            ? "Canary HBA wallet operates safely in escrow and accrues permanently 0 $TANDA."
+            : "Exact-amount Permit2 approvals and 72h automatic refund protect every split ($0.00 fee).",
+        ];
 
   const cacheableResult = {
     schema: "tanda-wallet-behavior/v2",
@@ -3164,6 +3336,12 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
     posture,
     preview_band: previewBand,
     band_title: bandTitle,
+    spend_cap_usdc: caps.human,
+    veto_zero: isQuarantined,
+    canary_zero_tanda: canaryZeroTanda,
+    reason_bullets: reasonBullets,
+    recommended_escrow_url: recommendedEscrowUrl,
+    shareable_report_url: shareableReportUrl,
     guidance,
     trust_score: {
       score_100: score100,
@@ -3179,6 +3357,10 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
       ip_notice:
         "TandaHBS Trust Score formulas & weights are private proprietary IP of TandaHBS / TandaBill / FluxNimbusAi (hosted privately server-side); public outputs preserve full auditability without exposing raw weights.",
     },
+    trust_engine: {
+      reason: isQuarantined ? "REASON_QUARANTINED" : score100 < 64 ? "REASON_CAPPED" : "REASON_SAFE",
+      canary_zero_tanda: canaryZeroTanda,
+    },
     two_part_score: twoPartScore,
     internal_hbs_rewards: internalHbsRewards,
     historic_insights: historicInsights,
@@ -3192,6 +3374,7 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
       refunded,
       distinctCounterparties,
       isFounder,
+      isQuarantined,
     }),
     multichain_scan: {
       zero_expensive_apis: true,

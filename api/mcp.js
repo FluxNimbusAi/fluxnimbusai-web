@@ -410,18 +410,27 @@ function sanitizeWalletReportForMcp(report) {
       ? sanitizeHandleToken(report.world_handle, { preserveAt: true }) || null
       : null;
   const queryToken = cleanHandle || report.address;
+  const isQuarantined = Boolean(report.veto_zero || report.trust_score?.score_100 === 0);
+  const shareableReportUrl = `https://fluxnimbusai.com/tandabill/trust/?q=${encodeURIComponent(queryToken)}`;
+  const recommendedEscrowUrl = isQuarantined
+    ? null
+    : `https://app.tandabill.world/create?to=${encodeURIComponent(queryToken)}`;
   return {
     ...report,
     world_username: cleanUser,
     world_handle: cleanHandle,
+    recommended_escrow_url: recommendedEscrowUrl,
+    shareable_report_url: shareableReportUrl,
     ...(report.share && typeof report.share === "object"
       ? {
           share: {
             ...report.share,
             query_token: queryToken,
-            report_url: `https://fluxnimbusai.com/tandabill/trust/?q=${encodeURIComponent(queryToken)}`,
+            report_url: shareableReportUrl,
+            shareable_report_url: shareableReportUrl,
             badge_png_url: `https://fluxnimbusai.com/api/trust-og?q=${encodeURIComponent(queryToken)}`,
-            split_with_url: `https://app.tandabill.world/create?to=${encodeURIComponent(queryToken)}`,
+            split_with_url: recommendedEscrowUrl,
+            recommended_escrow_url: recommendedEscrowUrl,
           },
         }
       : {}),
@@ -486,26 +495,34 @@ function formatWalletMarkdown(r) {
     `- **Behavior Context:** ${bg.entity_label || "Wallet"} | ${bg.activity_maturity || "Multi-Chain EVM"} | ${bg.escrow_history_summary || "0 settled"} | Caution flags: ${(bg.adverse_flags || []).length}`,
     `- **Code-is-Code Proof:** \`${r.swarm_evaluation?.evidence_sha256}\` (paywall: false, human override: false, IP exposed: false)`,
     attLine,
-    `- **Shareable Report:** ${r.share?.report_url}`,
+    `- **Shareable Report:** ${r.shareable_report_url || r.share?.report_url}`,
     `- **1200x630 Trust Card:** ${r.share?.badge_png_url}`,
-    `- **Split via TandaBill Escrow:** ${r.share?.split_with_url}`,
+    `- **Split via TandaBill Escrow:** ${r.recommended_escrow_url || "Blocked ($0 Cap — Quarantined)"}`,
   ]
     .filter(Boolean)
     .join("\n");
 }
 
 function buildPrepareSplit(data, amountUsdc, mode) {
+  const isQuarantined = Boolean(data.veto_zero || data.trust_score?.score_100 === 0);
   const caps = data.caps_usdc || { human: 50, bistander: 25, sponsored_hba: 0, standalone_agent: 50 };
-  let modeCap = caps.human;
-  if (mode === "bistander") modeCap = caps.bistander;
-  else if (mode === "sponsored_hba") modeCap = caps.sponsored_hba;
-  else if (mode === "standalone_agent") modeCap = Math.min(250, caps.standalone_agent || caps.human);
+  let modeCap = isQuarantined ? 0 : caps.human;
+  if (!isQuarantined) {
+    if (mode === "bistander") modeCap = caps.bistander;
+    else if (mode === "sponsored_hba") modeCap = caps.sponsored_hba;
+    else if (mode === "standalone_agent") modeCap = Math.min(250, caps.standalone_agent || caps.human);
+  }
 
   let recommendation = "within_comfort_cap";
   let tranches = 1;
   let rationale = `${amountUsdc} USDC fits inside ${data.preview_band} ${mode} comfort cap (${modeCap} USDC) in a single non-custodial TandaBill escrow.`;
 
-  if (modeCap <= 0) {
+  if (isQuarantined) {
+    recommendation = "quarantined_veto_blocked";
+    tranches = 0;
+    rationale =
+      "Registry safety veto active ($0 USDC Spend Cap): new escrow split creation with this address is blocked. Existing settlement claims and 72h self-rescue rights remain intact.";
+  } else if (modeCap <= 0) {
     recommendation = "sponsor_warmup_or_human_mode";
     tranches = Math.max(1, Math.ceil(amountUsdc / Math.max(10, caps.bistander || 25)));
     rationale = `Sponsored HBA cap is 0 USDC at ${data.preview_band}. Have a Verified Human sponsor open or verify in Band 3+, or start with a ${data.fair_escrow_guideline_usdc?.first_split_suggestion_usdc || 10} USDC split as Verified Human (${caps.human} USDC) / BiStander (${caps.bistander} USDC).`;
@@ -516,12 +533,19 @@ function buildPrepareSplit(data, amountUsdc, mode) {
   }
 
   const safeHandle = data.world_handle ? sanitizeMcpHandle(data.world_handle) || null : null;
+  const queryToken = safeHandle || data.address;
+  const shareableReportUrl = `https://fluxnimbusai.com/tandabill/trust/?q=${encodeURIComponent(queryToken)}`;
+  const recommendedEscrowUrl = isQuarantined
+    ? null
+    : `https://app.tandabill.world/create?to=${encodeURIComponent(queryToken)}&amount=${encodeURIComponent(String(amountUsdc))}`;
   return {
     counterparty: {
       address: data.address,
       world_handle: safeHandle,
       preview_band: data.preview_band,
       posture: data.posture,
+      veto_zero: isQuarantined,
+      canary_zero_tanda: Boolean(data.canary_zero_tanda),
       evidence_sha256: data.swarm_evaluation?.evidence_sha256,
     },
     requested_amount_usdc: amountUsdc,
@@ -530,9 +554,13 @@ function buildPrepareSplit(data, amountUsdc, mode) {
     recommendation,
     recommended_tranches: tranches,
     rationale,
+    recommended_escrow_url: recommendedEscrowUrl,
+    shareable_report_url: shareableReportUrl,
     action_urls: {
-      create_escrow_split: "https://app.tandabill.world/create",
-      trust_report: data.share?.report_url,
+      create_escrow_split: isQuarantined ? null : "https://app.tandabill.world/create",
+      recommended_escrow_url: recommendedEscrowUrl,
+      shareable_report_url: shareableReportUrl,
+      trust_report: shareableReportUrl,
       trust_badge_png: data.share?.badge_png_url,
     },
     contract_safety: CODE_IS_CODE_PROOF.escrow_invariants,
@@ -980,19 +1008,25 @@ export async function handleMcpRpc(msg, ctx = {}) {
         const sanitizedSeats = (circleRaw.seats || []).map((seat) => {
           const cleanHandle = seat.world_handle ? sanitizeMcpHandle(seat.world_handle) || null : null;
           const safeToken = cleanHandle || seat.address;
+          const seatReportUrl = `https://fluxnimbusai.com/tandabill/trust/?q=${encodeURIComponent(safeToken)}${
+            requestedLang ? `&lang=${requestedLang}` : ""
+          }`;
           return {
             ...seat,
             query_token: sanitizeMcpHandle(seat.query_token) || seat.address,
             world_handle: cleanHandle,
-            report_url: `https://fluxnimbusai.com/tandabill/trust/?q=${encodeURIComponent(safeToken)}${
-              requestedLang ? `&lang=${requestedLang}` : ""
-            }`,
+            report_url: seatReportUrl,
+            shareable_report_url: seatReportUrl,
+            recommended_escrow_url: seat.veto_zero
+              ? null
+              : `https://app.tandabill.world/create?to=${encodeURIComponent(safeToken)}`,
           };
         });
         const seatTokens = sanitizedSeats.map((s) => s.world_handle || s.address);
         const walletsCsv = encodeURIComponent(seatTokens.join(","));
         const amtParam = encodeURIComponent(String(circleRaw.bill_total_usdc));
         const langSuffix = requestedLang ? `&lang=${requestedLang}` : "";
+        const hasVetoedSeat = sanitizedSeats.some((s) => s.veto_zero === true);
         const counterpartyToken =
           sanitizedSeats.find((s) => s.address !== reqLower)?.world_handle ||
           sanitizedSeats.find((s) => s.address !== reqLower)?.address ||
@@ -1003,17 +1037,27 @@ export async function handleMcpRpc(msg, ctx = {}) {
           circleRaw.milestone_tranches_usdc?.[0] ||
           Number(circleRaw.suggested_milestone_usdc || circleRaw.bill_total_usdc).toFixed(2);
         const cleanMilestoneAmt = String(exactFirstMilestone).replace(/\.00$/, "");
+        const shareableCircleUrl = `https://fluxnimbusai.com/tandabill/trust/compare/?wallets=${walletsCsv}&amount=${amtParam}${langSuffix}`;
+        const recommendedCircleEscrowUrl = hasVetoedSeat
+          ? null
+          : `https://app.tandabill.world/create?to=${walletsCsv}&amount=${encodeURIComponent(cleanMilestoneAmt)}`;
         const actionUrls = {
-          public_circle_oracle: `https://fluxnimbusai.com/tandabill/trust/compare/?wallets=${walletsCsv}&amount=${amtParam}${langSuffix}`,
+          public_circle_oracle: shareableCircleUrl,
+          shareable_report_url: shareableCircleUrl,
           miniapp_circle_studio: `https://app.tandabill.world/trust?tab=circle&wallets=${walletsCsv}&amount=${amtParam}${langSuffix}`,
           miniapp_home_group_check: `https://app.tandabill.world/?to=${walletsCsv}#wallet-trust-showcase`,
-          create_milestone_split: counterpartyToken
-            ? `https://app.tandabill.world/create?amount=${encodeURIComponent(cleanMilestoneAmt)}&to=${encodeURIComponent(counterpartyToken)}`
-            : "https://app.tandabill.world/create",
+          recommended_escrow_url: recommendedCircleEscrowUrl,
+          create_milestone_split: hasVetoedSeat
+            ? null
+            : counterpartyToken
+              ? `https://app.tandabill.world/create?amount=${encodeURIComponent(cleanMilestoneAmt)}&to=${encodeURIComponent(counterpartyToken)}`
+              : "https://app.tandabill.world/create",
         };
         const structuredContent = {
           ...circleRaw,
           ...(requestedLang ? { lang: requestedLang } : {}),
+          recommended_escrow_url: recommendedCircleEscrowUrl,
+          shareable_report_url: shareableCircleUrl,
           seats: sanitizedSeats,
           action_urls: actionUrls,
         };

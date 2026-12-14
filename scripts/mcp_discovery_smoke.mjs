@@ -103,6 +103,7 @@ const requiredFiles = [
   "openapi.json",
   "llms.txt",
   "llms-full.txt",
+  "agents.md",
   "robots.txt",
   "sitemap.xml",
 ];
@@ -698,6 +699,102 @@ resetQuotaForTests();
   const circlePromptText = circlePrompt.response.result.messages[0].content.text;
   assert.match(circlePromptText, /tandahbs_evaluate_circle_readiness/);
   assert.equal(/<script>|\u200B/i.test(circlePromptText), false);
+}
+
+// 8. AI-DISCOVERY-1 Distribution, Protocol Comparison & Zero-Trademark Parity Gate
+{
+  const cardDisk = JSON.parse(
+    fs.readFileSync(path.join(ROOT, "well-known/mcp/server-card.json"), "utf8"),
+  );
+  assert.deepEqual(
+    cardDisk.tools.map((t) => t.name),
+    TOOLS.map((t) => t.name),
+    "server-card.json tools must match live api/mcp.js TOOLS 1:1",
+  );
+  assert.equal(cardDisk.authentication?.required, false);
+  assert.equal(cardDisk.transport?.type, "streamable-http");
+  assert.equal(cardDisk.transport?.url, "https://fluxnimbusai.com/mcp");
+  assert.equal(cardDisk.discovery?.agents_md, "https://fluxnimbusai.com/agents.md");
+  assert.equal(
+    cardDisk.discovery?.comparison_matrix_ui,
+    "https://fluxnimbusai.com/tandabill/trust/compare/#protocol-comparison",
+  );
+  assert.equal(
+    cardDisk.discovery?.circle_oracle_ui,
+    "https://fluxnimbusai.com/tandabill/trust/compare/",
+  );
+
+  const BANNED_TRADEMARK_RX =
+    /(?<![\p{L}\p{N}])(Beacon|KBB|Kelley|Equifax|TransUnion|Experian|FICO|VantageScore|Credit Karma)(?![\p{L}\p{N}])|HBR Code of Ethics|\bHBR Ethics\b/iu;
+  const STALE_MVP_RX = /(?<![\p{L}\p{N}])MVP(?![\p{L}\p{N}])/iu;
+  for (const rel of [
+    "well-known/mcp/server-card.json",
+    "well-known/agent.json",
+    "well-known/ai-catalog.json",
+    "well-known/agent-skills/index.json",
+    "skills/tandahbs-trust-bureau/SKILL.md",
+    "server.json",
+    "llms.txt",
+    "llms-full.txt",
+    "agents.md",
+    "tandabill/trust/compare/index.html",
+  ]) {
+    const content = fs.readFileSync(path.join(ROOT, rel), "utf8");
+    assert.equal(
+      BANNED_TRADEMARK_RX.test(content),
+      false,
+      `${rel} must contain zero banned trademarks and zero HBR Ethics copy`,
+    );
+    if (rel === "tandabill/trust/compare/index.html") {
+      const ldJson = (content.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/i) || [])[1] || "";
+      const cmpSection = (content.match(/<section id="protocol-comparison"[\s\S]*?<\/section>/i) || [])[0] || "";
+      assert.ok(ldJson.length > 0 && cmpSection.length > 0, "compare/index.html missing added JSON-LD or #protocol-comparison section");
+      assert.equal(STALE_MVP_RX.test(ldJson + "\n" + cmpSection), false, `${rel} added comparison/JSON-LD must contain zero MVP strings`);
+    } else {
+      assert.equal(
+        STALE_MVP_RX.test(content),
+        false,
+        `${rel} must contain zero stale MVP strings`,
+      );
+    }
+  }
+
+  for (const rel of [
+    "llms.txt",
+    "llms-full.txt",
+    "agents.md",
+    "tandabill/trust/compare/index.html",
+  ]) {
+    const doc = fs.readFileSync(path.join(ROOT, rel), "utf8");
+    for (const needle of [
+      "Trustless Work",
+      "Vaultion",
+      "TandaSave",
+      "Morpho",
+      "TandaRiver",
+      "World ID v4",
+      "TandaHBS v3.1",
+    ]) {
+      assert.ok(doc.includes(needle), `${rel} missing Category 6 comparison/4-pillar token: ${needle}`);
+    }
+  }
+
+  const headerRules = vercelCfg.headers || [];
+  const agentsRule = headerRules.find((h) => h.source === "/agents.md");
+  assert.ok(agentsRule, "vercel.json must define headers for /agents.md");
+  const agentsMap = Object.fromEntries((agentsRule.headers || []).map((h) => [h.key.toLowerCase(), h.value]));
+  assert.equal(agentsMap["access-control-allow-origin"], "*");
+  assert.match(agentsMap["content-type"] || "", /text\/markdown/);
+
+  const { default: middleware } = await import("../middleware.js");
+  const cmpMdRes = await middleware(
+    new Request("https://fluxnimbusai.com/tandabill/trust/compare/", {
+      headers: { accept: "text/markdown" },
+    }),
+  );
+  assert.equal(cmpMdRes.status, 200);
+  const cmpMdText = await cmpMdRes.text();
+  assert.ok(cmpMdText.includes("Trustless Work") && cmpMdText.includes("Vaultion"));
 }
 
 console.log("MCP & DISCOVERY SMOKE GREEN");

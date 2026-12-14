@@ -5,12 +5,12 @@
   <url><loc>https://fluxnimbusai.com/tandabill/welcome/</loc><priority>0.95</priority></url>
   <url><loc>https://fluxnimbusai.com/tandabill/invite/</loc><priority>0.9</priority></url>
   <url><loc>https://fluxnimbusai.com/tandabill/trust/</loc><priority>1.0</priority></url>
-  <url><loc>https://fluxnimbusai.com/tandabill/trust/compare/</loc><priority>0.85</priority></url>
+  <url><loc>https://fluxnimbusai.com/tandabill/trust/compare/</loc><priority>0.95</priority></url>
   <url><loc>https://fluxnimbusai.com/tandabill/circles/</loc><priority>0.85</priority></url>
   <url><loc>https://fluxnimbusai.com/tandabill/rewards/</loc><priority>0.9</priority></url>
-  <url><loc>https://fluxnimbusai.com/tandabill/faq/</loc><priority>0.8</priority></url>
-  <url><loc>https://fluxnimbusai.com/tandabill/support/</loc><priority>0.75</priority></url>
-  <url><loc>https://fluxnimbusai.com/llms.txt</loc><priority>0.8</priority></url>
-  <url><loc>https://fluxnimbusai.com/llms-full.txt</loc><priority>0.8</priority></url>
+  <url><loc>https://fluxnimbusai.com/tandabill/support/</loc><priority>0.85</priority></url>
+  <url><loc>https://fluxnimbusai.com/agents.md</loc><priority>0.9</priority></url>
+  <url><loc>https://fluxnimbusai.com/llms.txt</loc><priority>0.85</priority></url>
+  <url><loc>https://fluxnimbusai.com/llms-full.txt</loc><priority>0.85</priority></url>
   <url><loc>https://fluxnimbusai.com/openapi.json</loc><priority>0.8</priority></url>
 </urlset>

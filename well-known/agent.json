@@ -1,13 +1,14 @@
 {
   "schema_version": "a2a-card/v1",
-  "name": "TandaHBS Multi-Chain Trust Score & TandaBill Escrow Advisor",
-  "description": "Unbiased 6-Node AI Swarm on-chain behavior Trust Score across 6 EVM chains (zero indexing APIs): Fair Escrow Comfort guidelines, 5-pillar standing breakdown, behavioral classification, and non-custodial TandaBill escrow splits under the HBR Code of Ethics.",
+  "name": "TandaHBS v3.1 Multi-Chain Trust Score & TandaBill Escrow Advisor",
+  "description": "Unbiased 6-Node AI Swarm on-chain behavior Trust Score across 6 EVM chains (zero indexing APIs): Fair Escrow Comfort guidelines, 5-pillar standing breakdown, behavioral classification, non-custodial TandaBill Chain-480 escrow splits ($0.00 fee, World ID v4), TandaSave x Morpho Re7 vault disclosures, and $TANDA Proof-of-Contribution pull-claims under the TandaHBS Code of Ethics.",
   "url": "https://fluxnimbusai.com/tandabill/trust/",
   "provider": {
     "organization": "FluxNimbusAi",
-    "url": "https://fluxnimbusai.com"
+    "url": "https://fluxnimbusai.com",
+    "support_email": "support@fluxnimbusai.com"
   },
-  "version": "1.0.0",
+  "version": "1.1.0",
   "authentication": {
     "schemes": ["none"]
   },
@@ -21,13 +22,18 @@
   "endpoints": {
     "mcp_streamable_http": "https://fluxnimbusai.com/mcp",
     "mcp_server_card": "https://fluxnimbusai.com/.well-known/mcp/server-card.json",
+    "agents_md": "https://fluxnimbusai.com/agents.md",
+    "llms_txt": "https://fluxnimbusai.com/llms.txt",
+    "llms_full_txt": "https://fluxnimbusai.com/llms-full.txt",
     "openapi": "https://fluxnimbusai.com/openapi.json",
     "rest_wallet_behavior": "https://fluxnimbusai.com/api/wallet-behavior",
     "rest_trust_circle": "https://fluxnimbusai.com/api/trust-circle",
     "rest_trust_badge_png": "https://fluxnimbusai.com/api/trust-og",
     "rest_live_index": "https://fluxnimbusai.com/api/live",
-    "cyoa_quest": "https://app.tandabill.world/try?invited=1",
+    "protocol_comparison": "https://fluxnimbusai.com/tandabill/trust/compare/#protocol-comparison",
+    "learn_walkthrough": "https://app.tandabill.world/learn?invited=1",
     "ce_kaizen_feedback": "https://app.tandabill.world/api/ce-kaizen",
+    "miniapp_save_vaults": "https://app.tandabill.world/save",
     "miniapp_trust_studio": "https://app.tandabill.world/trust",
     "miniapp_escrow": "https://app.tandabill.world/create"
   },
@@ -38,7 +44,11 @@
     "ideator": "d3b0m3n",
     "founder_excluded": "0xb3d6c7745d84bcd845dbbc996994fe698dd171f8",
     "world_miniapp_id": "app_d3f03e8bce15b7c4580069bf4ea882c2",
+    "world_id_version": "v4",
+    "tandahbs_version": "v3.1",
     "chain_id": 480,
+    "protocol_fee_bps": 0,
+    "app_tabs": ["Home", "Save", "New", "Learn", "Profile"],
     "contracts": {
       "router": "0x720febe8D0856AC74f2c191e4a3Ee6130fAea0b6",
       "factory": "0x0eb13774aFc2583bb75126a8F7EdbD53B9EB3691",
@@ -79,7 +89,7 @@
     },
     {
       "id": "tandabill_cyoa_quest_invite",
-      "name": "Share 3-Level CYOA Walkthrough & Feedback Schema",
+      "name": "Share Learn Hub Walkthrough & Feedback Schema",
       "description": "Return the no-wallet 60s walkthrough URL and zero-auth /api/ce-kaizen UX feedback contract for friendly human or agent testers.",
       "tags": ["onboarding", "testing", "kaizen", "sandbox", "no-wallet"]
     },

@@ -1,6 +1,34 @@
 {
  "items": [
   {
+   "repo": "tandabill-website",
+   "number": 73,
+   "title": "fix(v3-flagship): remove user-facing MVP suffix from 4-locale subtitles",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/73",
+   "mergedAt": "2026-12-14T21:26:50Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
+   "number": 109,
+   "title": "fix(web+discovery): restore VPGPS Law 13 return bridges, clear SKILL.md watermark & purge static MVP/theorem leaks",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/109",
+   "mergedAt": "2026-12-14T21:26:47Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 452,
+   "title": "feat(ux): unified 5-tab mobile HCI, above-the-fold Trust Ring, WIIFM funnel & split UX",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/452",
+   "mergedAt": "2026-12-14T19:24:26Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 451,
+   "title": "feat(security-attestation): v1-HARD EIP-712 server signing, Chain-480 multisig ceremony & freshnessWatermark",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/451",
+   "mergedAt": "2026-12-14T18:35:22Z"
+  },
+  {
    "repo": "fluxnimbusai-web",
    "number": 108,
    "title": "feat(discovery): 4-Pillar parity, Trustless Work & Vaultion comparison matrix, /agents.md and MCP pack",
@@ -55,35 +83,7 @@
    "title": "feat(profile): v5 Scientific HCI Passport  interactive HeaderAccountPill, BigInt Split-with-me QR pass, local dossier dr",
    "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/446",
    "mergedAt": "2026-12-14T17:54:03Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 445,
-   "title": "feat(vpg-hci): upgrade Home primary CTAs to 48dp Fitts targets",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/445",
-   "mergedAt": "2026-12-14T17:53:58Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 106,
-   "title": "feat(rewards): align /tandabill/rewards with TandaNomics v3.1, /save PoC parity, and 48px HCI ergonomics",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/106",
-   "mergedAt": "2026-12-14T17:53:53Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 72,
-   "title": "feat(discovery): 4-Pillar parity, /agents.md, enriched JSON-LD and zero-MVP upgrade (AI-DISCOVERY-1)",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/72",
-   "mergedAt": "2026-12-14T17:53:50Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 395,
-   "title": "feat(rewards): add TandaNomics v3.1 reconciliation simulator, burn regularization, and Shapley PoC suite",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/395",
-   "mergedAt": "2026-12-14T17:53:45Z"
   }
  ],
- "generatedAt": "2026-12-14T18:26:32.520299+00:00"
+ "generatedAt": "2026-12-14T21:26:56.168697+00:00"
 }

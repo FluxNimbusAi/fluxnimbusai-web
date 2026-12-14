@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import handler, {
+  CANARY_HBAS,
   DAILY_LOOKUP_LIMITS,
   inspectWalletBehavior,
   resetQuotaForTests,
 } from "../api/wallet-behavior.js";
-import trustOgHandler, { renderTrustOgPng } from "../api/trust-og.js";
+import trustOgHandler, { postureBadge, renderTrustOgPng } from "../api/trust-og.js";
 import { normalizeClientIpToSubnet, scoreExtractionAnomaly } from "../lib/cso_hbs_shield.js";
 
 function jsonResp(obj, status = 200) {
@@ -1557,6 +1558,129 @@ await assert.rejects(
   resetQuotaForTests();
 }
 
+// 6h. Door-A Cross-Site Split-Brain Parity: ?q=vitalik.eth, 0/100 Quarantined ($0 Cap) + Ronin, Canary HBAs (0 $TANDA), & A2A fields
+{
+  resetQuotaForTests();
+  let hitWorldUsernamesForVitalik = false;
+  const vitalikFetch = async (url) => {
+    const s = String(url);
+    if (s.includes("usernames.worldcoin.org")) {
+      hitWorldUsernamesForVitalik = true;
+      return jsonResp({ error: "not found" }, 404);
+    }
+    if (s.includes("bills-for")) return jsonResp({ bills: [] });
+    if (s.includes("worldchain")) {
+      return jsonResp([
+        { jsonrpc: "2.0", id: 1, result: "0x0" },
+        { jsonrpc: "2.0", id: 2, result: "0x" },
+        { jsonrpc: "2.0", id: 3, result: "0x0" },
+        { jsonrpc: "2.0", id: 4, result: "0x5f5e100" },
+        { jsonrpc: "2.0", id: 5, result: "0xde0b6b3a7640000" },
+      ]);
+    }
+    return jsonResp([
+      { jsonrpc: "2.0", id: 1, result: "0x258" },
+      { jsonrpc: "2.0", id: 2, result: "0x" },
+      { jsonrpc: "2.0", id: 3, result: "0xde0b6b3a7640000" },
+      { jsonrpc: "2.0", id: 4, result: "0x5f5e100" },
+    ]);
+  };
+
+  let statusCode = 0;
+  let body = null;
+  const mockHttp = {
+    setHeader() {},
+    status(c) { statusCode = c; return this; },
+    json(j) { body = j; return this; },
+  };
+  await handler(
+    { method: "GET", url: "/api/wallet-behavior?q=vitalik.eth", query: { q: "vitalik.eth" } },
+    mockHttp,
+    { fetch: vitalikFetch, useCache: false },
+  );
+  assert.equal(statusCode, 200);
+  assert.equal(hitWorldUsernamesForVitalik, false);
+  assert.equal(body.address, "0xd8da6bf26964af9d7eed9e03e53415d37aa96045");
+  assert.equal(body.world_username, "vitalik.eth");
+  assert.equal(body.world_handle, "@vitalik.eth");
+  assert.equal(body.trust_score.score_100, 64);
+  assert.equal(body.veto_zero, false);
+  assert.equal(body.caps_usdc.human, 50);
+  assert.equal(body.recommended_escrow_url, "https://app.tandabill.world/create?to=%40vitalik.eth");
+  assert.equal(body.shareable_report_url, "https://fluxnimbusai.com/tandabill/trust/?q=%40vitalik.eth");
+  assert.equal(Array.isArray(body.reason_bullets) && body.reason_bullets.length === 3, true);
+  assert.equal(postureBadge(body), "B1 · PUBLIC INFO · 64/100");
+
+  // Ronin Bridge Exploiter (OFAC SDN) -> 0/100 Quarantined ($0 Cap), recommended_escrow_url === null, OG badge QUARANTINED · 0/100
+  const roninAddr = "0x098B716B8Aaf21512996dC57EB0615e2383E2f96";
+  const roninRes = await inspectWalletBehavior(roninAddr, {
+    useCache: false,
+    fetch: vitalikFetch,
+  });
+  assert.equal(roninRes.trust_score.score_100, 0);
+  assert.equal(roninRes.trust_score.classification_label, "Quarantined ($0 Cap)");
+  assert.equal(roninRes.veto_zero, true);
+  assert.equal(roninRes.spend_cap_usdc, 0);
+  assert.deepEqual(roninRes.caps_usdc, { human: 0, bistander: 0, sponsored_hba: 0, standalone_agent: 0 });
+  assert.equal(roninRes.fair_escrow_guideline_usdc.verified_human_usdc, 0);
+  assert.equal(roninRes.fair_escrow_guideline_usdc.guest_bistander_usdc, 0);
+  assert.equal(roninRes.fair_escrow_guideline_usdc.first_split_suggestion_usdc, 0);
+  assert.equal(roninRes.recommended_escrow_url, null);
+  assert.equal(roninRes.share.split_with_url, null);
+  assert.equal(roninRes.trust_engine.reason, "REASON_QUARANTINED");
+  assert.equal(roninRes.tanda_river_utility.ascent_unlocked_tanda, 0);
+  assert.equal(roninRes.tanda_river_utility.ascent_remaining_tanda, 0);
+  assert.equal(roninRes.tanda_river_utility.total_possible_ascent_tanda, 0);
+  assert.equal(postureBadge(roninRes), "QUARANTINED · 0/100");
+
+  const roninPng = await renderTrustOgPng(roninAddr, { fetch: vitalikFetch });
+  assert.equal(roninPng.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
+
+  // Canary HBAs -> permanently 0 $TANDA across River & internal rewards while escrow remains functional
+  assert.deepEqual(CANARY_HBAS, [
+    "0xb8723534bdFe0D2b0b35103d50AE6387839d0e5A",
+    "0xf19E3F24040824D96fb95eb904d7c868f2E5db51",
+  ]);
+  for (const canaryAddr of CANARY_HBAS) {
+    const canaryRes = await inspectWalletBehavior(canaryAddr, {
+      useCache: false,
+      verified: true,
+      fetch: async (url) => {
+        const s = String(url);
+        if (s.includes("usernames.worldcoin.org")) return jsonResp([]);
+        if (s.includes("bills-for")) {
+          return jsonResp({
+            bills: Array.from({ length: 12 }, (_, idx) => ({
+              bill_id: `0x${(idx + 1).toString(16).padStart(40, "a")}`,
+              status: "executed",
+              amount_units: "250000000",
+              counterparty: `0x${(idx + 50).toString(16).padStart(40, "b")}`,
+            })),
+          });
+        }
+        return jsonResp([
+          { jsonrpc: "2.0", id: 1, result: "0x10" },
+          { jsonrpc: "2.0", id: 2, result: "0x" },
+          { jsonrpc: "2.0", id: 3, result: "0x100" },
+        ]);
+      },
+    });
+    assert.equal(canaryRes.canary_zero_tanda, true);
+    assert.equal(canaryRes.trust_engine.canary_zero_tanda, true);
+    assert.equal(canaryRes.internal_hbs_rewards.composite_score_100, 0);
+    assert.equal(canaryRes.internal_hbs_rewards.river_status, "canary_zero_tanda");
+    assert.equal(canaryRes.tanda_river_utility.canary_hba_excluded, true);
+    assert.equal(canaryRes.tanda_river_utility.ascent_unlocked_tanda, 0);
+    assert.equal(canaryRes.tanda_river_utility.ascent_remaining_tanda, 0);
+    assert.equal(canaryRes.tanda_river_utility.total_possible_ascent_tanda, 0);
+    const wireStr = JSON.stringify(canaryRes);
+    for (const rawLeak of ["1.2462", "LCB90_Q", "TAINT_DECAY_LAMBDA", "w_local"]) {
+      assert.equal(wireStr.includes(rawLeak), false, `Wire leaked internal formula token: ${rawLeak}`);
+    }
+  }
+  resetQuotaForTests();
+}
+
 // 7. Live Chain 480 + World Username integration probe (skip only if OFFLINE=1)
 if (process.env.OFFLINE !== "1") {
   const live = await inspectWalletBehavior("0x2cF606F6cA5a5159816AC3C55eed64c672e54a1b");
@@ -1574,9 +1698,12 @@ if (process.env.OFFLINE !== "1") {
   assert.ok((sam.chain480_tx_count ?? 0) >= 15, `expected sam Safe nonce >= 15, got ${sam.chain480_tx_count}`);
   assert.equal(sam.multichain_scan.networks[0].contract_subtype, "safe_proxy_aa");
 
-  const vitalik = await inspectWalletBehavior("0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045");
+  const vitalik = await inspectWalletBehavior("vitalik.eth");
+  assert.equal(vitalik.world_handle, "@vitalik.eth");
+  assert.equal(vitalik.trust_score.score_100, 64);
   assert.equal(vitalik.trust_score.classification, "risky_caution");
   assert.equal(vitalik.caution_indicators.some((c) => c.id === "public_sink_low_poh_usage"), true);
+  assert.equal(vitalik.caution_indicators.some((c) => c.id === "eip7702_delegation_caution"), false);
 
   const byName = await inspectWalletBehavior("d3b0m3n");
   assert.equal(byName.address, "0xb3d6c7745d84bcd845dbbc996994fe698dd171f8");

@@ -2,8 +2,12 @@ import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 import { readFileSync } from "node:fs";
 import handler, {
+  allocateDeterministicMicroShares,
   canonicalizeJson,
+  classifySplitCeremonyTier,
   evaluatePublicCircleRoster,
+  formatMicroUsdc,
+  parseUsdcToMicroBigInt,
   verifyTrustAttestation,
 } from "../api/trust-circle.js";
 import { inspectWalletBehavior, resetQuotaForTests } from "../api/wallet-behavior.js";
@@ -276,6 +280,49 @@ const issuedAt = 1765000000;
   assert.ok(html.includes("50 / 250 / 1,500 / 5,000 / 15,000"));
   assert.ok(html.includes("25 / 100 / 300 / 500 / 500"));
   assert.ok(html.includes("claimSettlement()"));
+  assert.ok(html.includes("min-block-size:48px"), "Primary buttons must meet Fitts >=48px touch target");
+  assert.ok(html.includes('id="privacy-shield-pill"'), "Default Balance Privacy Shield pill required");
+  assert.ok(html.includes('id="circle-proof-details"'), "<details> progressive disclosure required");
+  assert.ok(html.includes('id="circle-penny-determinism"'), "Penny allocation strip required");
+}
+
+// 5. Wave 5 BigInt micro-USDC remainder determinism, ceremony tiers & privacy shield
+{
+  assert.equal(parseUsdcToMicroBigInt("100.00"), 100_000_000n);
+  assert.equal(formatMicroUsdc(33_340_000n), "33.34");
+  assert.throws(() => parseUsdcToMicroBigInt("0"));
+  assert.throws(() => parseUsdcToMicroBigInt("1000001"));
+
+  const alloc3 = allocateDeterministicMicroShares(100_000_000n, 3, "00000001abcdef00");
+  assert.equal(alloc3.exactSumVerified, true);
+  assert.equal(alloc3.remainderCount, 1);
+  assert.equal(alloc3.rotationStartSlot, 2);
+  assert.deepEqual(alloc3.sharesFormatted, ["33.33", "33.34", "33.33"]);
+  assert.equal(
+    alloc3.sharesMicro.reduce((a, b) => a + b, 0n),
+    100_000_000n,
+  );
+
+  assert.equal(classifySplitCeremonyTier(40_000_000n), "express_1tap_under_100");
+  assert.equal(classifySplitCeremonyTier(150_000_000n), "guided_hold_confirm_100_to_499");
+  assert.equal(classifySplitCeremonyTier(500_000_000n), "macro_milestone_escrow_500_plus");
+
+  const SEASONED_C = "0x4cf606f6ca5a5159816ac3c55eed64c672e54a1d";
+  const threeSeats100 = await evaluatePublicCircleRoster(
+    { wallets: [SEASONED_A, SEASONED_B, SEASONED_C], bill_total_usdc: "100.00" },
+    { skipShield: true, consumeQuota: false, useCache: false, issuedAt, fetch: mockFetch },
+  );
+  assert.equal(threeSeats100.exact_atomic_sum_verified, true);
+  assert.equal(threeSeats100.bill_total_micro_usdc, "100000000");
+  assert.equal(threeSeats100.seat_shares_total_micro_usdc, "100000000");
+  assert.equal(threeSeats100.remainder_allocated_seats, 1);
+  assert.equal(threeSeats100.ceremony_tier, "guided_hold_confirm_100_to_499");
+  assert.equal(threeSeats100.privacy_shield.peer_balances_exposed, false);
+  assert.equal(threeSeats100.privacy_shield.default_visibility, "participants_only");
+  assert.deepEqual(
+    threeSeats100.seats.map((s) => s.seat_share_exact_usdc).sort(),
+    ["33.33", "33.33", "33.34"],
+  );
 }
 
 console.log("trust_circle_smoke: ALL ASSERTIONS PASSED");

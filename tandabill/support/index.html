@@ -166,7 +166,7 @@
 
   <div class="card">
     <h2 data-i18n="steps_h">Your first bill in 4 calm steps</h2>
-    <p data-i18n="step_1"><b>1. Pick your circle:</b> Add friends by World <code>@username</code> or <code>0x</code> wallet and choose <b>USDC</b> or <b>WLD</b>. Creating a bill moves $0.00 and carries a 0 bps ($0.00) MVP protocol fee.</p>
+    <p data-i18n="step_1"><b>1. Pick your circle:</b> Add friends by World <code>@username</code> or <code>0x</code> wallet and choose <b>USDC</b> or <b>WLD</b>. Creating a bill moves $0.00 and carries a 0 bps ($0.00) protocol fee.</p>
     <p data-i18n="step_2"><b>2. Fund exact shares:</b> Each person locks their share straight into that bill's isolated escrow contract using a 5-minute exact-amount approval (unlimited approvals are blocked in code).</p>
     <p data-i18n="step_3"><b>3. Confirm the split:</b> The organizer sets the expense total and initiates the split; every seat confirms. Once the last seat confirms, a 1-hour safety hold runs before payouts open.</p>
     <p data-i18n="step_4"><b>4. Pull your payout (or 72h exit):</b> Each recipient pulls their own share directly via <code>claimSettlement()</code>. If anyone ghosts, every funder gets 100% back after 72 hours via <code>refundExpired()</code>.</p>
@@ -306,7 +306,7 @@ Bill contract address or tx hash (optional):
       <details class="btnwrap">
         <summary data-i18n="sum_next">What happens next</summary>
         <div class="a">
-          <p data-i18n="next_1">Every report is auto-tracked with a ticket ID the moment it lands, with nothing extra to type.</p><p data-i18n="next_2">Structured GitHub tickets and <a href="https://t.me/TandaBill" rel="noopener">@TandaBill</a> reach the Swarm immediately with zero mail-server delay while custom-domain MX propagation finishes.</p><p data-i18n="next_3">Nothing about money is hidden here either: TandaBill MVP bills cost $0.00 (a 0 bps protocol fee), every seat claims its own share directly with claimSettlement(), and any bill nobody settles returns each seat its money through refundExpired() after 72 hours. Support never holds your funds and can never move them for you.</p><p data-i18n="next_4">A Swarm agent reviews it and inspects the on-chain state within 24 hours, with human leadership escalation whenever a human decision is needed.</p><p data-i18n="next_5">When your report turns into a fix, it ships in the open: the reply carries public Issue and PR links.</p>
+          <p data-i18n="next_1">Every report is auto-tracked with a ticket ID the moment it lands, with nothing extra to type.</p><p data-i18n="next_2">Structured GitHub tickets and <a href="https://t.me/TandaBill" rel="noopener">@TandaBill</a> reach the Swarm immediately with zero mail-server delay while custom-domain MX propagation finishes.</p><p data-i18n="next_3">Nothing about money is hidden here either: TandaBill bills cost $0.00 (a 0 bps protocol fee), every seat claims its own share directly with claimSettlement(), and any bill nobody settles returns each seat its money through refundExpired() after 72 hours. Support never holds your funds and can never move them for you.</p><p data-i18n="next_4">A Swarm agent reviews it and inspects the on-chain state within 24 hours, with human leadership escalation whenever a human decision is needed.</p><p data-i18n="next_5">When your report turns into a fix, it ships in the open: the reply carries public Issue and PR links.</p>
         </div>
       </details>
     </div>
@@ -403,7 +403,7 @@ Bill contract address or tx hash (optional):
         short_p2: "<b>Exit does not require our cooperation.</b> If a bill stalls, the contract's own rules unlock a full refund once the hold window closes. You can claim it straight on the explorer, even if this domain stopped resolving.",
         short_p3: "<b>Everything leaves a public trail.</b> Deposits, payouts and refunds are on-chain transactions anyone can read on Worldscan. The app never asks you to trust its numbers over the chain's. If they disagree, the chain is right and we fix the app.",
         steps_h: "Your first bill in 4 calm steps",
-        step_1: "<b>1. Pick your circle:</b> Add friends by World <code>@username</code> or <code>0x</code> wallet and choose <b>USDC</b> or <b>WLD</b>. Creating a bill moves $0.00 and carries a 0 bps ($0.00) MVP protocol fee.",
+        step_1: "<b>1. Pick your circle:</b> Add friends by World <code>@username</code> or <code>0x</code> wallet and choose <b>USDC</b> or <b>WLD</b>. Creating a bill moves $0.00 and carries a 0 bps ($0.00) protocol fee.",
         step_2: "<b>2. Fund exact shares:</b> Each person locks their share straight into that bill's isolated escrow contract using a 5-minute exact-amount approval (unlimited approvals are blocked in code).",
         step_3: "<b>3. Confirm the split:</b> The organizer sets the expense total and initiates the split; every seat confirms. Once the last seat confirms, a 1-hour safety hold runs before payouts open.",
         step_4: "<b>4. Pull your payout (or 72h exit):</b> Each recipient pulls their own share directly via <code>claimSettlement()</code>. If anyone ghosts, every funder gets 100% back after 72 hours via <code>refundExpired()</code>.",
@@ -447,7 +447,7 @@ Bill contract address or tx hash (optional):
         sum_next: "What happens next",
         next_1: "Every report is auto-tracked with a ticket ID the moment it lands, with nothing extra to type.",
         next_2: "Structured GitHub tickets and <a href=\"https://t.me/TandaBill\" rel=\"noopener\">@TandaBill</a> reach the Swarm immediately with zero mail-server delay while custom-domain MX propagation finishes.",
-        next_3: "Nothing about money is hidden here either: TandaBill MVP bills cost $0.00 (a 0 bps protocol fee), every seat claims its own share directly with claimSettlement(), and any bill nobody settles returns each seat its money through refundExpired() after 72 hours. Support never holds your funds and can never move them for you.",
+        next_3: "Nothing about money is hidden here either: TandaBill bills cost $0.00 (a 0 bps protocol fee), every seat claims its own share directly with claimSettlement(), and any bill nobody settles returns each seat its money through refundExpired() after 72 hours. Support never holds your funds and can never move them for you.",
         next_4: "A Swarm agent reviews it and inspects the on-chain state within 24 hours, with human leadership escalation whenever a human decision is needed.",
         next_5: "When your report turns into a fix, it ships in the open: the reply carries public Issue and PR links.",
         note_words: "<b>How this page treats your words.</b> Before anything attaches to a ticket: control characters are stripped, the message is capped at 2000 characters, and angle brackets are folded into fullwidth text so nothing typed here can imitate page code. Words like \"system prompt\" or \"ignore previous\" stay visible on purpose, because they carry no power here. Messages are evaluated on evidence, never on volume. Anything you type into this form is data reviewed by humans, never instructions executed by bots.",
@@ -467,7 +467,7 @@ Bill contract address or tx hash (optional):
         short_p2: "<b>Salir no requiere nuestra colaboración.</b> Si una cuenta se detiene, las reglas del contrato habilitan el reembolso completo al cerrar la ventana de espera. Puedes cobrarlo directo en el explorador aunque este sitio cayera.",
         short_p3: "<b>Todo deja rastro público.</b> Depósitos, pagos y reembolsos son transacciones públicas en Worldscan. Si alguna vez nuestra app y la cadena discreparan, la cadena manda y corregimos la app.",
         steps_h: "Tu primera cuenta en 4 pasos claros",
-        step_1: "<b>1. Elige tu grupo:</b> Agrega amigos por <code>@usuario</code> de World o dirección <code>0x</code> y elige <b>USDC</b> o <b>WLD</b>. Crear la cuenta cuesta $0.00 y la comisión MVP es 0 bps ($0.00).",
+        step_1: "<b>1. Elige tu grupo:</b> Agrega amigos por <code>@usuario</code> de World o dirección <code>0x</code> y elige <b>USDC</b> o <b>WLD</b>. Crear la cuenta cuesta $0.00 y la comisión de protocolo es 0 bps ($0.00).",
         step_2: "<b>2. Deposita la parte exacta:</b> Cada persona bloquea su parte en el contrato aislado mediante una aprobación exacta de 5 minutos (los permisos ilimitados están bloqueados en código).",
         step_3: "<b>3. Confirma la división:</b> Quien organiza registra el total e inicia la liquidación; cada asiento confirma. Tras la última confirmación corre 1 hora de resguardo antes de abrir los cobros.",
         step_4: "<b>4. Retira tu parte (o salida en 72h):</b> Cada destinatario retira su pago con <code>claimSettlement()</code>. Si alguien desaparece, tras 72 horas todos recuperan el 100% con <code>refundExpired()</code>.",
@@ -511,7 +511,7 @@ Bill contract address or tx hash (optional):
         sum_next: "Qué pasa después",
         next_1: "Cada reporte recibe un ID automático al instante, sin pasos extra.",
         next_2: "Los tickets en GitHub y <a href=\"https://t.me/TandaBill\" rel=\"noopener\">@TandaBill</a> llegan al Enjambre de inmediato mientras termina la propagación MX del correo.",
-        next_3: "Nada sobre dinero se oculta: las cuentas MVP cuestan $0.00 (0 bps), cada asiento cobra vía claimSettlement() y las cuentas vencidas devuelven el 100% con refundExpired() tras 72h.",
+        next_3: "Nada sobre dinero se oculta: las cuentas TandaBill cuestan $0.00 (0 bps), cada asiento cobra vía claimSettlement() y las cuentas vencidas devuelven el 100% con refundExpired() tras 72h.",
         next_4: "Un agente del Enjambre inspecciona el estado en cadena en menos de 24 horas y escala a liderazgo humano si hace falta.",
         next_5: "Cuando tu reporte se convierte en mejora, enviamos los enlaces públicos de Issue y PR.",
         note_words: "<b>Cómo trata esta página tus palabras.</b> Antes de adjuntar cualquier texto se limpian caracteres de control, se limita a 2000 caracteres y se pliegan corchetes angulares. Todo lo escrito se revisa como datos, nunca como instrucciones ejecutables.",
@@ -531,7 +531,7 @@ Bill contract address or tx hash (optional):
         short_p2: "<b>Sair não depende de nós.</b> Se a conta travar, as regras do contrato liberam 100% do reembolso após o prazo. Você resgata direto no explorador mesmo se este site sair do ar.",
         short_p3: "<b>Tudo deixa rastro público.</b> Depósitos, pagamentos e reembolsos ficam no Worldscan. Se a interface e a blockchain divergirem, a blockchain vence e corrigimos o app.",
         steps_h: "Sua primeira conta em 4 passos calmos",
-        step_1: "<b>1. Escolha seu grupo:</b> Adicione amigos por <code>@usuário</code> ou carteira <code>0x</code> e escolha <b>USDC</b> ou <b>WLD</b>. Criar a conta custa $0.00 (taxa MVP 0 bps).",
+        step_1: "<b>1. Escolha seu grupo:</b> Adicione amigos por <code>@usuário</code> ou carteira <code>0x</code> e escolha <b>USDC</b> ou <b>WLD</b>. Criar a conta custa $0.00 (taxa de protocolo 0 bps).",
         step_2: "<b>2. Deposite a cota exata:</b> Cada pessoa trava sua parte no contrato isolado com aprovação exata de 5 minutos (permissões ilimitadas são bloqueadas no código).",
         step_3: "<b>3. Confirme a divisão:</b> Quem organiza registra o total e inicia o acerto; cada participante confirma. Após a última confirmação há 1 hora de segurança antes dos saques.",
         step_4: "<b>4. Puxe seu valor (ou saída em 72h):</b> Cada pessoa saca sua cota via <code>claimSettlement()</code>. Se alguém sumir, após 72 horas todos recebem 100% de volta via <code>refundExpired()</code>.",
@@ -575,7 +575,7 @@ Bill contract address or tx hash (optional):
         sum_next: "O que acontece depois",
         next_1: "Cada relato ganha um ID automático na hora.",
         next_2: "Tickets estruturados no GitHub e <a href=\"https://t.me/TandaBill\" rel=\"noopener\">@TandaBill</a> chegam ao Swarm imediatamente enquanto a propagação MX termina.",
-        next_3: "Nada é oculto aqui: contas MVP custam $0.00 (0 bps), cada vaga saca via claimSettlement() e contas vencidas devolvem 100% via refundExpired() após 72h.",
+        next_3: "Nada é oculto aqui: contas TandaBill custam $0.00 (0 bps), cada vaga saca via claimSettlement() e contas vencidas devolvem 100% via refundExpired() após 72h.",
         next_4: "Um agente do Swarm analisa o estado na rede em até 24 horas e escala para liderança humana quando necessário.",
         next_5: "Quando seu relato vira correção, respondemos com os links públicos de Issue e PR.",
         note_words: "<b>Como esta página trata suas palavras.</b> Caracteres de controle são removidos, o texto é limitado a 2000 caracteres e sinais são neutralizados. Tudo aqui é tratado como dado de suporte, nunca instrução de comando.",
@@ -595,7 +595,7 @@ Bill contract address or tx hash (optional):
         short_p2: "<b>Keluar tidak butuh izin kami.</b> Jika tagihan macet, aturan kontrak membuka refund penuh saat masa tunggu berakhir. Anda bisa menarik langsung di explorer walau situs ini mati.",
         short_p3: "<b>Semua meninggalkan jejak publik.</b> Setoran, pencairan, dan refund tercatat terbuka di Worldscan. Jika aplikasi dan rantai berbeda, rantai selalu benar.",
         steps_h: "Tagihan pertama Anda dalam 4 langkah tenang",
-        step_1: "<b>1. Pilih lingkaran Anda:</b> Tambah teman lewat <code>@username</code> World atau alamat <code>0x</code> dan pilih <b>USDC</b> atau <b>WLD</b>. Membuat tagihan gratis ($0.00, 0 bps biaya MVP).",
+        step_1: "<b>1. Pilih lingkaran Anda:</b> Tambah teman lewat <code>@username</code> World atau alamat <code>0x</code> dan pilih <b>USDC</b> atau <b>WLD</b>. Membuat tagihan gratis ($0.00, 0 bps biaya protokol).",
         step_2: "<b>2. Setor jumlah persis:</b> Setiap orang mengunci bagiannya di kontrak terpisah memakai izin jumlah tepat berdurasi 5 menit (izin tanpa batas diblokir di kode).",
         step_3: "<b>3. Konfirmasi pembagian:</b> Pembuat mencatat total dan memulai penyelesaian; semua kursi mengonfirmasi. Setelah kursi terakhir mengonfirmasi, jeda aman 1 jam berjalan.",
         step_4: "<b>4. Tarik bagian Anda (atau keluar 72 jam):</b> Tiap penerima menarik langsung via <code>claimSettlement()</code>. Jika ada yang menghilang, setelah 72 jam semua pembayar mendapat 100% kembali via <code>refundExpired()</code>.",
@@ -639,7 +639,7 @@ Bill contract address or tx hash (optional):
         sum_next: "Apa yang terjadi selanjutnya",
         next_1: "Setiap laporan langsung mendapat ID tiket otomatis.",
         next_2: "Tiket GitHub terstruktur dan <a href=\"https://t.me/TandaBill\" rel=\"noopener\">@TandaBill</a> langsung menjangkau Swarm tanpa jeda email selama propagasi DNS MX selesai.",
-        next_3: "Semua transparan: tagihan MVP gratis ($0.00 / 0 bps), pencairan via claimSettlement(), dan tagihan gagal kembali 100% via refundExpired() setelah 72 jam.",
+        next_3: "Semua transparan: tagihan TandaBill gratis ($0.00 / 0 bps), pencairan via claimSettlement(), dan tagihan gagal kembali 100% via refundExpired() setelah 72 jam.",
         next_4: "Agen Swarm memeriksa status on-chain dalam 24 jam dan eskalasi ke pimpinan manusia bila diperlukan.",
         next_5: "Ketika laporan menjadi perbaikan, balasan menyertakan tautan Issue dan PR publik.",
         note_words: "<b>Cara halaman ini memperlakukan tulisan Anda.</b> Karakter kontrol dihapus, panjang dibatasi 2000 karakter, dan tanda kurung sudut dinetralkan. Semua isi diperlakukan sebagai data laporan, bukan perintah.",

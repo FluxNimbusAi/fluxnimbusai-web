@@ -1,6 +1,13 @@
 {
  "items": [
   {
+   "repo": "tanda-miniapp",
+   "number": 453,
+   "title": "feat(webview): same-origin /api/chain-read shield, AddressBook standing badge, signed-out handle lookup",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/453",
+   "mergedAt": "2026-12-14T22:01:43Z"
+  },
+  {
    "repo": "tandabill-website",
    "number": 73,
    "title": "fix(v3-flagship): remove user-facing MVP suffix from 4-locale subtitles",
@@ -76,14 +83,7 @@
    "title": "feat(learn): PhD HCI/Web3 craft for /learn LearnHub, BigInt split determinism, 1.2s hold friction & Pillar-6 audit",
    "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/447",
    "mergedAt": "2026-12-14T17:54:07Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 446,
-   "title": "feat(profile): v5 Scientific HCI Passport  interactive HeaderAccountPill, BigInt Split-with-me QR pass, local dossier dr",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/446",
-   "mergedAt": "2026-12-14T17:54:03Z"
   }
  ],
- "generatedAt": "2026-12-14T21:26:56.168697+00:00"
+ "generatedAt": "2026-12-15T01:38:39.038831+00:00"
 }

@@ -15,7 +15,7 @@ Neither humans nor agents have to take anyone on faith:
 - `code_is_code: true`
 - `human_score_override_possible: false`
 - `paid_boosts_possible: false`
-- `d3b0m3n` ideates and proposes upgrades for the FluxNimbusAi Swarm; `d3b0m3n` holds zero custody over user escrow funds and zero score override keys.
+- The human ideator proposes upgrades for the FluxNimbusAi Swarm while holding zero custody over user escrow funds and zero score override keys.
 - Founder wallet `0xb3d6c7745d84bcd845dbbc996994fe698dd171f8` is permanently pinned (`founder_excluded: true`) to Band 1 (`50 USDC` Human / `25 USDC` BiStander) so insiders have zero advantage.
 - Fresh wallets start at Band 1 (`reset_advantage_usdc == 0`). Circular `A <-> B` wash cycles are cluster-netted out (`0` standing added).
 - Every TandaBill clone executes strictly via on-chain smart contracts on World Chain `480`:

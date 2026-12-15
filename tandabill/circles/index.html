@@ -222,7 +222,7 @@
 
     <div class="pill-row">
       <button type="button" id="c-rescue-btn" class="btn" aria-pressed="false">Test 72h refundExpired()</button>
-      <button type="button" id="c-unlock-btn" class="btn" aria-pressed="true">[A3] Retroactive World ID Unlock: ON</button>
+      <button type="button" id="c-unlock-btn" class="btn" aria-pressed="true">Retroactive World ID Unlock: ON</button>
     </div>
 
     <div class="grid-3">
@@ -239,7 +239,7 @@
     <details>
       <summary>Why Guest BiStanders enjoy identical escrow custody</summary>
       <p>
-        Guests without Orb verification join splits cleanly up to 25 / 100 / 300 / 500 USDC total-bill limits with 0.40x [A3] provisional accrual, claim via claimSettlement(), and exit past 72 hours via refundExpired() with strictly zero [A4] penalty.
+        Guests without Orb verification join splits cleanly up to 25 / 100 / 300 / 500 USDC total-bill limits with 0.40x provisional accrual, claim via claimSettlement(), and exit past 72 hours via refundExpired() with strictly zero standing penalty.
       </p>
     </details>
   </section>
@@ -294,7 +294,7 @@
 
     <div class="field">
       <div class="field-head">
-        <label for="a-splits">Concurrent Splits (RT-H3)</label>
+        <label for="a-splits">Concurrent Splits</label>
         <span id="a-splits-out" class="field-val">2</span>
       </div>
       <input id="a-splits" type="range" min="1" max="5" step="1" value="2" aria-valuetext="2 concurrent splits">
@@ -337,13 +337,13 @@
   var ATTACKS = {
     wash_pair_10x: {
       vec: "2 wallets · 10x 100 USDC A<->B loops",
-      out: "ROI 0.2534 (< 1.0 cost)",
-      law: "Concave Saturation + 0.5x Decay"
+      out: "0 standing gain · below 1.0 cost",
+      law: "Concave Saturation + Repeat Decay"
     },
     staggered_ring_28d: {
       vec: "A->B->C->A · 4,500 USDC over 28 days",
-      out: "Net 0.00 USDC · 62.5% Forfeit",
-      law: "[A1] Rolling Cycle Cancellation"
+      out: "Net 0.00 USDC · unvested flow forfeited",
+      law: "Rolling Cycle Cancellation"
     },
     founder_insider_probe: {
       vec: "0xb3d6c7745d84bcd845dbbc996994fe698dd171f8",
@@ -400,12 +400,12 @@
     var vCopy = document.getElementById("c-verdict-copy");
     if (rescueActive) {
       vBox.className = "verdict-box";
-      vTitle.textContent = "✓ 72h refundExpired() Clear [A4]";
+      vTitle.textContent = "✓ 72h refundExpired() Clear";
       vCopy.textContent = "Stalled bills unwind after 72h via refundExpired() with 100% principal back and 0 TandaHBS standing penalty.";
     } else if (ok) {
       vBox.className = "verdict-box";
       vTitle.textContent = "✓ Within Total-Bill Ceiling";
-      vCopy.textContent = "Settles via claimSettlement() at 0 bps protocol fee. " + (gSeats > 0 ? (unlockA3 ? "Guest [A3] weight unlocks to 1.0x upon World ID check." : "Guest accrual holds safely at 0.40x [A3].") : "All seats verified 1.0x.");
+      vCopy.textContent = "Settles via claimSettlement() at 0 bps protocol fee. " + (gSeats > 0 ? (unlockA3 ? "Guest provisional weight unlocks to 1.0x upon World ID check." : "Guest accrual holds safely at 0.40x.") : "All seats verified 1.0x.");
     } else {
       vBox.className = "verdict-box warn";
       vTitle.textContent = "△ Above Roster Ceiling (" + cap + " USDC)";
@@ -443,8 +443,8 @@
     var noteEl = document.getElementById("a-note");
     noteEl.className = agentRevoked ? "verdict-box warn" : "verdict-box";
     noteEl.textContent = agentRevoked
-      ? "MANDATE_REVOKED (RT-H5): Effective cap snapped to 0 USDC immediately; unspent mandate returns via 72h refundExpired()."
-      : "RT-H3 Active: cap bounded by min(Mandate " + mandate + ", Band HBA " + band.hba + ", floor(1200/" + splits + ")) = " + eff + " USDC.";
+      ? "MANDATE_REVOKED: Effective cap snapped to 0 USDC immediately; unspent mandate returns via 72h refundExpired()."
+      : "Bounded Mandate Active: effective cap constrained by sponsor standing, signed mandate (" + mandate + " USDC), and " + splits + " concurrent splits = " + eff + " USDC.";
   }
 
   document.querySelectorAll(".studio-tab").forEach(function (btn) {
@@ -493,7 +493,7 @@
   document.getElementById("c-unlock-btn").addEventListener("click", function (e) {
     unlockA3 = !unlockA3;
     e.currentTarget.setAttribute("aria-pressed", String(unlockA3));
-    e.currentTarget.textContent = unlockA3 ? "[A3] Retroactive World ID Unlock: ON" : "[A3] Hold 0.40x Only";
+    e.currentTarget.textContent = unlockA3 ? "Retroactive World ID Unlock: ON" : "Hold 0.40x Provisional Only";
     updateCircles();
   });
 

@@ -41,7 +41,7 @@
     "code_is_code": true,
     "human_score_override_possible": false,
     "paid_boosts_possible": false,
-    "ideator": "d3b0m3n",
+    "ideator": "human_founder_excluded",
     "founder_excluded": "0xb3d6c7745d84bcd845dbbc996994fe698dd171f8",
     "world_miniapp_id": "app_d3f03e8bce15b7c4580069bf4ea882c2",
     "world_id_version": "v4",
@@ -72,7 +72,7 @@
     {
       "id": "tandahbs_evaluate_circle_readiness",
       "name": "Evaluate 2-8 Seat Circle Readiness & Weakest-Link Comfort",
-      "description": "Pre-check any 2-8 wallet TandaBill circle for weakest-link PSTI single-bill comfort, [A1] effective independent seats, non-punitive milestone splits, and signed EIP-712 CircleReadinessAttestation.",
+      "description": "Pre-check any 2-8 wallet TandaBill circle for weakest-link PSTI single-bill comfort, effective independent seats, non-punitive milestone splits, and signed EIP-712 CircleReadinessAttestation.",
       "tags": ["circle-oracle", "multi-seat", "psti", "eip-712", "escrow"]
     },
     {

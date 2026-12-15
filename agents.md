@@ -31,7 +31,7 @@ Canonical interactive page: https://fluxnimbusai.com/tandabill/trust/compare/#pr
   4. `tandabill_code_is_code_facts` — Chain-480 contracts & `FounderExcluded()` neutrality proof
   5. `tandabill_cyoa_quest_invite` — Zero-wallet walkthrough (`https://app.tandabill.world/learn?invited=1`) & telemetry schema
   6. `tandahbs_plan_standing_and_river_utility` — `B1–B5` progression & `$TANDA` TandaRiver PoC physics
-  7. `tandahbs_evaluate_circle_readiness` — 2–8 seat weakest-link comfort, independence `[A1]`, & micro-USDC shares
+  7. `tandahbs_evaluate_circle_readiness` — 2–8 seat weakest-link comfort, independent seat count, & micro-USDC shares
   8. `tandahbs_verify_trust_attestation` — Offline/zero-RPC EIP-712 + SHA-256 TrustAttestation verification
 - **Sibling Playbook:** `https://tandabill.world/agents.md`
 - **Support (24h Builder SLA):** `https://fluxnimbusai.com/tandabill/support/` (`support@fluxnimbusai.com`)

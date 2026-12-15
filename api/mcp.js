@@ -250,7 +250,7 @@ export const TOOLS = [
   {
     name: "tandahbs_evaluate_circle_readiness",
     description:
-      "Evaluate a 2-8 participant TandaBill circle roster (World @usernames or 0x wallets) for weakest-link PSTI single-bill comfort, [A1] effective independent seats, non-punitive cold-start milestone splits, and signed EIP-712 CircleReadinessAttestation receipt.",
+      "Evaluate a 2-8 participant TandaBill circle roster (World @usernames or 0x wallets) for weakest-link PSTI single-bill comfort, effective independent seats, non-punitive cold-start milestone splits, and signed EIP-712 CircleReadinessAttestation receipt.",
     inputSchema: {
       type: "object",
       additionalProperties: false,
@@ -466,7 +466,7 @@ function formatWalletMarkdown(r) {
       ? `- **Two-Part Split:** Part I Multi-Chain Wallet **${p1.score_100}/100** (${(p1.subcategories || []).map((s) => `${s.label}: ${s.score_100}`).join(", ")}) | Part II TandaBill Coop **${p2.score_100}/100** (${p2.status}) | **Internal $TANDA HBS:** ${ir.composite_score_100 ?? scoreVal}/100 (${ir.internal_band || r.preview_band}, ${ir.river_status || "b1_poh_gate_required"})`
       : null;
   const hillStr =
-    typeof mc.hill_effective_chains === "number" ? ` · Hill Neff: ${mc.hill_effective_chains}` : "";
+    typeof mc.hill_effective_chains === "number" ? ` · Effective chains: ${mc.hill_effective_chains}` : "";
   const chainLine =
     typeof mc.chains_scanned === "number"
       ? `- **6-Chain Zero-API Scan:** ${mc.chains_active ?? 0}/${mc.chains_scanned} chains active (${mc.chains_reachable ?? mc.chains_scanned}/${mc.chains_scanned} reachable${hillStr}) · Framework: ${ts.ethics_framework || "HBR Code of Ethics (Private IP weights)"}`
@@ -1067,7 +1067,7 @@ export async function handleMcpRpc(msg, ctx = {}) {
         const text = [
           `## TandaHBS Circle Readiness Oracle (${circleRaw.seat_count} Seats · $${circleRaw.bill_total_exact_usdc || circleRaw.bill_total_usdc.toFixed(2)} USDC)`,
           `- **Readiness Score:** ${circleRaw.readiness_score_100}/100 (\`${circleRaw.readiness_verdict}\`) · **Ceremony Tier:** \`${circleRaw.ceremony_tier}\``,
-          `- **Effective Independent Seats ([A1]):** ${circleRaw.effective_independent_seats} / ${circleRaw.seat_count} · **Weakest-Link Cap:** $${circleRaw.weakest_link_cap_usdc.toLocaleString("en-US")} USDC`,
+          `- **Effective Independent Seats:** ${circleRaw.effective_independent_seats} / ${circleRaw.seat_count} · **Weakest-Link Cap:** $${circleRaw.weakest_link_cap_usdc.toLocaleString("en-US")} USDC`,
           `- **Exact Atomic USDC Shares:** ${sharesSummary} = $${circleRaw.bill_total_exact_usdc || circleRaw.bill_total_usdc.toFixed(2)} (0¢ drift · peer balances exposed: \`false\`)`,
           `- **Milestone Split Plan:** ${circleRaw.suggested_milestone_count} x $${exactFirstMilestone} USDC ($0.00 / 0 bps protocol fee, 72h \`refundExpired()\`)`,
           `- **Circle Attestation Digest:** \`${circleRaw.attestation?.digest_sha256 || "--"}\``,
@@ -1222,7 +1222,7 @@ export async function handleMcpRpc(msg, ctx = {}) {
             {
               name: "audit_circle_and_verify_receipt",
               description:
-                "Pre-check a 2-8 participant TandaBill circle roster for weakest-link PSTI comfort and [A1] seat independence, then verify its signed EIP-712 TrustAttestation receipts.",
+                "Pre-check a 2-8 participant TandaBill circle roster for weakest-link PSTI comfort and seat independence, then verify its signed EIP-712 TrustAttestation receipts.",
               arguments: [
                 {
                   name: "wallets",

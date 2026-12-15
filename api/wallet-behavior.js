@@ -262,7 +262,7 @@ export function buildRiverUtilityRoadmap({
     stewardship_72h_rescue: {
       scenario: "stewardship_72h_rescue",
       summary:
-        "[A4] Using 72h refundExpired() rescues adds 0 standing penalty while crediting Spring-4 Public-Good Stewardship.",
+        "Using 72h refundExpired() rescues adds 0 standing penalty while crediting Public-Good Stewardship.",
       wash_loop_net_gain: 0,
       sacred_checkout_tanda_required: 0,
     },
@@ -281,7 +281,7 @@ export function buildRiverUtilityRoadmap({
     wash_loop_10x: {
       scenario: "wash_loop_10x",
       summary:
-        "Circular A<->B transfers net to 0 under rolling 4-epoch [A1] netting: 0 standing gain, 0 band gain, 0 $TANDA.",
+        "Circular A<->B transfers net to 0 under rolling 4-epoch cycle netting: 0 standing gain, 0 band gain, 0 $TANDA.",
       wash_loop_net_gain: 0,
       sacred_checkout_tanda_required: 0,
     },
@@ -1561,7 +1561,7 @@ function buildTwoPartAndRewards({
         earn_to_burn_bound: PUBLIC_EARN_TO_BURN_BOUND,
         synthesis_note: isCanaryHba(lower)
           ? "Canary HBA wallet: permanently 0 $TANDA accrual (excluded from River and rewards)."
-          : "Ready — Complete your first Chain-480 split to initiate $TANDA HBS flow (Value Out < Value In).",
+          : "Ready — Complete your first Chain-480 split to initiate $TANDA HBS standing (supported by verified usage).",
       },
       independentScore: 50,
     };
@@ -1848,8 +1848,8 @@ function buildTwoPartAndRewards({
         : canaryZero
           ? "Canary HBA wallet: permanently 0 $TANDA accrual (excluded from River and rewards)."
           : pohNonBypassEnforced && settled === 0
-            ? `Multi-chain wallet score is ${independentScore}/100, while internal $TANDA rewards stay anchored at B1 until verified Chain-480 Proof-of-Human settlements complete (Value Out < Value In).`
-            : `Internal $TANDA HBS Index (${compositeInt}/100 · ${internalBand}) combines 6-chain HBS trust (${independentScore}/100) with cooperative TandaBill standing (${part2Int}/100) under Value Out < Value In conservation.`,
+            ? `Multi-chain wallet score is ${independentScore}/100, while internal $TANDA rewards stay anchored at B1 until verified Chain-480 Proof-of-Human settlements complete.`
+            : `Internal $TANDA HBS Index (${compositeInt}/100 · ${internalBand}) combines 6-chain HBS trust (${independentScore}/100) with cooperative TandaBill standing (${part2Int}/100) backed by verified usage.`,
     },
     independentScore,
   };
@@ -2456,9 +2456,9 @@ function buildHistoricInsights({
     narrative =
       "No historical outbound activity or caution flags across 6 EVM chains — begins cleanly at the 50/100 Cold-Start Dignity baseline.";
   } else if (cautionIds.size > 0) {
-    narrative = `${archetypeLabel}: verifiable caution telemetry flagged (${cautionIndicators.map((c) => c.label).join("; ")}) across ${multichain.totalVerifiedTxs.toLocaleString("en-US")} verified txs (${multichain.chainsActive}/6 chains, Neff ${nEff}).`;
+    narrative = `${archetypeLabel}: verifiable caution telemetry flagged (${cautionIndicators.map((c) => c.label).join("; ")}) across ${multichain.totalVerifiedTxs.toLocaleString("en-US")} verified txs (${multichain.chainsActive}/6 chains, ${nEff} effective).`;
   } else {
-    narrative = `${archetypeLabel} active across ${multichain.chainsActive} of 6 scanned networks (Hill Neff ${nEff}, ${multichain.totalVerifiedTxs.toLocaleString("en-US")} verified outbound/AA txs) with ${settled} settled Chain-480 TandaBill${settled === 1 ? "" : "s"}.`;
+    narrative = `${archetypeLabel} active across ${multichain.chainsActive} of 6 scanned networks (${nEff} effective networks, ${multichain.totalVerifiedTxs.toLocaleString("en-US")} verified outbound/AA txs) with ${settled} settled Chain-480 TandaBill${settled === 1 ? "" : "s"}.`;
   }
 
   return {
@@ -2532,7 +2532,7 @@ function buildFairnessAudit({
     },
     {
       id: "a4_self_rescue_mercy",
-      label: "[A4] 0-Penalty 72h Self-Rescue",
+      label: "0-Penalty 72h Self-Rescue",
       applied: true,
       constitutionally_guaranteed: true,
       detail:
@@ -2542,14 +2542,14 @@ function buildFairnessAudit({
     },
     {
       id: "hill_dust_poke_immunity",
-      label: "Hill Dust-Poke Immunity",
+      label: "Dust-Poke Multi-Chain Immunity",
       applied: multichain.chainsActive >= 1,
       constitutionally_guaranteed: true,
-      detail: "1-tx sidechain spam pokes shift Hill Effective Chain Diversity by under 0.02 alongside mature usage.",
+      detail: "1-tx sidechain spam pokes do not materially inflate multi-chain diversity alongside mature usage.",
     },
     {
       id: "a1_wash_cycle_netting",
-      label: "[A1] Wash-Cycle Netting",
+      label: "Wash-Cycle Netting",
       applied: true,
       constitutionally_guaranteed: true,
       detail: "Circular counterparty loops cancel cleanly in peer diversity and band advancement.",
@@ -3164,7 +3164,7 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
               : "Maintain clean circle settlements across distinct peers to climb toward Band 5 (15,000 USDC Human / 500 USDC Guest ceiling).",
             ...(chain480.has_contract_code === true
               ? [
-                  "Smart Contract / Account-Abstraction wallet detected — World App Safe accounts and bounded AI agent wallets share identical Chain-480 escrow & 72h refundExpired() protections; HBA agents must stay inside min(mandate, band, rolling 24h / n).",
+                  "Smart Contract / Account-Abstraction wallet detected — World App Safe accounts and bounded AI agent wallets share identical Chain-480 escrow & 72h refundExpired() protections; HBA agents must stay inside bounded per-transaction and rolling authorization limits.",
                 ]
               : []),
             "Keep settlement exits clean — never lose standing when rescuing stalled bills after 72h via refundExpired().",

@@ -711,7 +711,7 @@ export async function evaluatePublicCircleRoster(inputs = {}, deps = {}) {
   }
   if (ringDensity >= 0.5) {
     recommendations.push(
-      `Circular counterparty concentration flagged ([A1] effective independent seats ${effectiveIndependentSeats.toFixed(2)}/${nSeats}): closed self-transfers do not advance PSTI standing.`,
+      `Circular counterparty concentration flagged (effective independent seats ${effectiveIndependentSeats.toFixed(2)}/${nSeats}): closed self-transfers do not advance PSTI standing.`,
     );
   }
   if (cautionSeatCount > 0) {

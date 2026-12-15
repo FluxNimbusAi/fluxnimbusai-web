@@ -726,7 +726,7 @@ export async function evaluatePublicCircleRoster(inputs = {}, deps = {}) {
   }
   if (recommendations.length === 0) {
     recommendations.push(
-      `All ${nSeats} distinct seats fit within PSTI single-bill comfort bounds ($${weakestCapUsdc.toLocaleString("en-US")} USDC weakest-link cap, 0 bps MVP fee, 72h refundExpired() active).`,
+      `All ${nSeats} distinct seats fit within PSTI single-bill comfort bounds ($${weakestCapUsdc.toLocaleString("en-US")} USDC weakest-link cap, 0 bps protocol fee, 72h refundExpired() active).`,
     );
   }
 
@@ -835,7 +835,7 @@ export async function evaluatePublicCircleRoster(inputs = {}, deps = {}) {
     quota: seatResults[0]?.quota || null,
     escrow_protocol: {
       chain_id: 480,
-      mvp_fee_bps: 0,
+      protocol_fee_bps: 0,
       settlement_fn: "claimSettlement()",
       self_rescue_fn: "refundExpired()",
       self_rescue_window_hours: 72,

@@ -65,7 +65,7 @@ const CODE_IS_CODE_PROOF = {
   human_score_override_possible: false,
   paid_boosts_possible: false,
   founder_ideation_boundary: {
-    ideator: "d3b0m3n",
+    ideator: "human_founder_excluded",
     role: "Ideates for FluxNimbusAi Swarm; never touches user escrow funds and never alters wallet scores.",
     founder_wallet: "0xb3d6c7745d84bcd845dbbc996994fe698dd171f8",
     founder_excluded: true,
@@ -76,7 +76,7 @@ const CODE_IS_CODE_PROOF = {
     custody: "Non-custodial Chain-480 contracts only (0 admin drain keys)",
     settlement_verb: "claimSettlement()",
     self_rescue_verb: "refundExpired() after 72 hours (0 TandaHBS penalty)",
-    mvp_protocol_fee: "$0.00 (0 bps)",
+    protocol_fee: "$0.00 (0 bps)",
     wash_cycle_guard: "Cluster-netted (offsetting A <-> B loops add 0 standing)",
     fresh_wallet_reset_advantage_usdc: 0,
   },
@@ -350,13 +350,13 @@ export const SERVER_CARD = {
 const CODE_IS_CODE_MARKDOWN = `# TandaHBS Wallet Trust Bureau — Code is Code Verification
 
 - **Evaluator:** FluxNimbusAi 6-Node AI Swarm (100% autonomous; zero human score overrides)
-- **Human Ideator Boundary:** d3b0m3n ideates for FluxNimbusAi Swarm; founder wallet \`0xb3d6c7745d84bcd845dbbc996994fe698dd171f8\` stays permanently pinned to neutral Band 1 (\`founder_excluded: true\`)
+- **Human Ideator Boundary:** human_founder_excluded ideates for FluxNimbusAi Swarm; founder wallet \`0xb3d6c7745d84bcd845dbbc996994fe698dd171f8\` stays permanently pinned to neutral Band 1 (\`founder_excluded: true\`)
 - **Escrow Custody:** 100% immutable Chain-480 contracts with zero admin drain keys:
   - Router: \`0x720febe8D0856AC74f2c191e4a3Ee6130fAea0b6\`
   - Factory: \`0x0eb13774aFc2583bb75126a8F7EdbD53B9EB3691\`
   - Implementation: \`0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a\`
   - Settlement pull: \`claimSettlement()\` | 72h rescue: \`refundExpired()\` (0 TandaHBS penalty)
-  - MVP protocol fee: \`$0.00\` (\`0 bps\`)
+  - Protocol fee: \`$0.00\` (\`0 bps\`)
 - **Zero-Paywall Give-and-Take Quota:** Open Guest \`15/day\`, Connected \`B1..B5\` \`40 -> 120 -> 400 -> 1000 -> 2500/day\`, Own-Wallet self-checks unlimited.
 
 ## MCP Streamable HTTP Endpoint
@@ -1069,7 +1069,7 @@ export async function handleMcpRpc(msg, ctx = {}) {
           `- **Readiness Score:** ${circleRaw.readiness_score_100}/100 (\`${circleRaw.readiness_verdict}\`) · **Ceremony Tier:** \`${circleRaw.ceremony_tier}\``,
           `- **Effective Independent Seats ([A1]):** ${circleRaw.effective_independent_seats} / ${circleRaw.seat_count} · **Weakest-Link Cap:** $${circleRaw.weakest_link_cap_usdc.toLocaleString("en-US")} USDC`,
           `- **Exact Atomic USDC Shares:** ${sharesSummary} = $${circleRaw.bill_total_exact_usdc || circleRaw.bill_total_usdc.toFixed(2)} (0¢ drift · peer balances exposed: \`false\`)`,
-          `- **Milestone Split Plan:** ${circleRaw.suggested_milestone_count} x $${exactFirstMilestone} USDC ($0.00 / 0 bps MVP fee, 72h \`refundExpired()\`)`,
+          `- **Milestone Split Plan:** ${circleRaw.suggested_milestone_count} x $${exactFirstMilestone} USDC ($0.00 / 0 bps protocol fee, 72h \`refundExpired()\`)`,
           `- **Circle Attestation Digest:** \`${circleRaw.attestation?.digest_sha256 || "--"}\``,
           `- **Public Web Circle Oracle:** ${actionUrls.public_circle_oracle}`,
           `- **Mini App /trust Studio:** ${actionUrls.miniapp_circle_studio}`,
@@ -1267,7 +1267,7 @@ export async function handleMcpRpc(msg, ctx = {}) {
                 role: "user",
                 content: {
                   type: "text",
-                  text: `Call tandahbs_evaluate_circle_readiness with wallets=${JSON.stringify(rosterList)} and bill_total_usdc=${billAmt}, then verify one seat's signed receipt via tandahbs_verify_trust_attestation. Report the readiness verdict, weakest-link PSTI cap, [A1] effective independent seats, non-punitive milestone split plan ($0.00 MVP fee, 72h refundExpired()), and share both the public Circle Oracle link and Mini App /trust deep link.`,
+                  text: `Call tandahbs_evaluate_circle_readiness with wallets=${JSON.stringify(rosterList)} and bill_total_usdc=${billAmt}, then verify one seat's signed receipt via tandahbs_verify_trust_attestation. Report the readiness verdict, weakest-link PSTI cap, effective independent seats, non-punitive milestone split plan ($0.00 protocol fee, 72h refundExpired()), and share both the public Circle Oracle link and Mini App /#wallet-trust-showcase deep link.`,
                 },
               },
             ],

@@ -2,6 +2,34 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 111,
+   "title": "feat(web-api): Door-A parity  calm-info contract + MVP/[A1]/founder-handle purge + 8-vector regression (V1-C slice 3)",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/111",
+   "mergedAt": "2026-12-15T05:12:09Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 457,
+   "title": "V1-C Sprint F-2: HbsTrustCard De-Box + v3.1 40/35/25 Effort-Fair Scrubs",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/457",
+   "mergedAt": "2026-12-15T05:10:09Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 456,
+   "title": "feat(v1c): PART-1  80/20 color system + 5-tab proportional UX overhaul + $85 purge",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/456",
+   "mergedAt": "2026-12-15T03:59:46Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 455,
+   "title": "feat(learn): V1-C PART-2  preset repin [20,50,100,500], default 20, test mirror",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/455",
+   "mergedAt": "2026-12-15T03:53:27Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 110,
    "title": "feat(web-api): Door-A purge  MVP strings, internal [A1], raw /trust link, founder handles (V1-C slice 3 part 1)",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/110",
@@ -55,35 +83,7 @@
    "title": "feat(discovery): 4-Pillar parity, Trustless Work & Vaultion comparison matrix, /agents.md and MCP pack",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/108",
    "mergedAt": "2026-12-14T18:26:21Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 449,
-   "title": "feat(security-hci): add 4-Step Scientific HCI CI Gate & Invisible-Chain error leak scrubber",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/449",
-   "mergedAt": "2026-12-14T18:17:33Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 393,
-   "title": "docs(cso): ingest Scientific HCI, Behavioral Economics & Web3 Architecture Spec + invariant suite",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/393",
-   "mergedAt": "2026-12-14T18:17:04Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 448,
-   "title": "feat(trust): BigInt circle math, Group Check 50 USDC default & u6Prb standing/surge fixes",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/448",
-   "mergedAt": "2026-12-14T18:16:49Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 107,
-   "title": "feat(trust): Door-A cross-site parity, BigInt circle math, 0/100 veto & A2A fields",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/107",
-   "mergedAt": "2026-12-14T18:16:42Z"
   }
  ],
- "generatedAt": "2026-12-15T03:51:52.703190+00:00"
+ "generatedAt": "2026-12-15T05:12:17.427484+00:00"
 }

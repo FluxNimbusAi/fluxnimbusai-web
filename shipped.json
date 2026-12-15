@@ -2,6 +2,55 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 112,
+   "title": "fix(trust): scrub Door-A internal tags, formulas, and raw handle",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/112",
+   "mergedAt": "2026-12-15T18:27:21Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 462,
+   "title": "fix(ip,discovery): scrub public wire Value Out < Value In, [A1], Live MVP & handle leaks + silence snapshots deploys",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/462",
+   "mergedAt": "2026-12-15T18:27:17Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 461,
+   "title": "feat(auth): N-1b single Sign Out - UserInfo duplicate retired, 3 fences re-pinned (t_9d121082)",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/461",
+   "mergedAt": "2026-12-15T17:09:07Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 460,
+   "title": "fix(v1c,c6): Sprint F-3A HbsTrustCard flatten, #93C5FD cascade, LearnHub Dark Blue links & C6 chain-read",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/460",
+   "mergedAt": "2026-12-15T16:14:52Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 397,
+   "title": "feat(index): Chain-480 backfill staging script + dry-run census (spec-premise conflict escalated, no apply)",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/397",
+   "mergedAt": "2026-12-15T13:08:14Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 459,
+   "title": "feat(profile): N-1 shell  verification shield section + shell contract test",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/459",
+   "mergedAt": "2026-12-15T07:24:24Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 458,
+   "title": "V1-C Sprint F-1: /learn 2x2 Flagship Suite Grid + Explorer Quick-Inspect card",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/458",
+   "mergedAt": "2026-12-15T06:36:55Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 111,
    "title": "feat(web-api): Door-A parity  calm-info contract + MVP/[A1]/founder-handle purge + 8-vector regression (V1-C slice 3)",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/111",
@@ -34,56 +83,7 @@
    "title": "feat(web-api): Door-A purge  MVP strings, internal [A1], raw /trust link, founder handles (V1-C slice 3 part 1)",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/110",
    "mergedAt": "2026-12-15T03:51:42Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 454,
-   "title": "feat(save): V1-C strategic desk  Zima 34px action system, portal-safe hybrid browser writes, sovereign auto-fill",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/454",
-   "mergedAt": "2026-12-15T01:54:30Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 453,
-   "title": "feat(webview): same-origin /api/chain-read shield, AddressBook standing badge, signed-out handle lookup",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/453",
-   "mergedAt": "2026-12-14T22:01:43Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 73,
-   "title": "fix(v3-flagship): remove user-facing MVP suffix from 4-locale subtitles",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/73",
-   "mergedAt": "2026-12-14T21:26:50Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 109,
-   "title": "fix(web+discovery): restore VPGPS Law 13 return bridges, clear SKILL.md watermark & purge static MVP/theorem leaks",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/109",
-   "mergedAt": "2026-12-14T21:26:47Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 452,
-   "title": "feat(ux): unified 5-tab mobile HCI, above-the-fold Trust Ring, WIIFM funnel & split UX",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/452",
-   "mergedAt": "2026-12-14T19:24:26Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 451,
-   "title": "feat(security-attestation): v1-HARD EIP-712 server signing, Chain-480 multisig ceremony & freshnessWatermark",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/451",
-   "mergedAt": "2026-12-14T18:35:22Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 108,
-   "title": "feat(discovery): 4-Pillar parity, Trustless Work & Vaultion comparison matrix, /agents.md and MCP pack",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/108",
-   "mergedAt": "2026-12-14T18:26:21Z"
   }
  ],
- "generatedAt": "2026-12-15T05:12:17.427484+00:00"
+ "generatedAt": "2026-12-15T18:27:37.256070+00:00"
 }

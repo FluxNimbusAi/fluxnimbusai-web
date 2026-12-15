@@ -89,7 +89,7 @@ export function publicSinkCalmState(addr) {
   if (!CANONICAL_HIGH_TRAFFIC_PUBLIC_WALLETS.has(lower)) return null;
   return Object.freeze({
     id: "public_sink_low_poh_usage",
-    severity: "info",
+    severity: "advisory",
     label: "Info: Public High-Traffic Wallet",
     detail:
       "Canonical high-traffic public wallet (e.g. vitalik.eth): passive inbound balance without personal World Chain PoH usage is expected public-sink behavior — calm info only, zero false alarm, Split enabled.",
@@ -1632,7 +1632,7 @@ function buildTwoPartAndRewards({
     "public_sink_low_poh_usage",
   ]);
   const walletCautionPenalty = cautionIndicators
-    .filter((c) => walletCautionIds.has(c.id) && c.severity !== "info")
+    .filter((c) => walletCautionIds.has(c.id))
     .reduce((sum, c) => sum + Number(deductions[c.id] ?? 10), 0);
   const hygieneScore = isQuarantined
     ? 0.0

@@ -51,7 +51,7 @@ assert.equal(vResolve && vResolve.lower ? vResolve.lower : vResolve, VITALIK_HEX
 assert.equal(CANONICAL_HIGH_TRAFFIC_PUBLIC_WALLETS.has(VITALIK_HEX), true);
 const calm = publicSinkCalmState(VITALIK_HEX);
 assert.ok(calm, "calm state must exist for canonical wallet");
-assert.equal(calm.severity, "info");
+assert.equal(calm.severity, "advisory");
 assert.equal(calm.label, "Info: Public High-Traffic Wallet");
 assert.equal(calm.display_tier, "public_info");
 assert.equal(calm.split_enabled, true);

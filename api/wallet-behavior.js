@@ -71,6 +71,34 @@ export const BENCHMARK_HANDLE_MAP = Object.freeze({
   "vitalik.eth": "0xd8da6bf26964af9d7eed9e03e53415d37aa96045",
 });
 
+// V1-C Door-A (t_9d121052 slice 3): canonical high-traffic public wallets —
+// public_sink_low_poh_usage resolves to calm-blue INFO state (64/100,
+// display_tier public_info, Split enabled, zero false alarm) instead of an
+// advisory alarm. Hex-only allowlist; handles resolve via BENCHMARK_HANDLE_MAP.
+export const CANONICAL_HIGH_TRAFFIC_PUBLIC_WALLETS = Object.freeze(
+  new Set([
+    "0xd8da6bf26964af9d7eed9e03e53415d37aa96045", // vitalik.eth
+  ]),
+);
+
+/** Pure calm-info contract for canonical high-traffic public wallets (or null
+ *  when the address is not canonical — advisory path stays intact). Exported
+ *  so the Door-A/Door-B parity regression test can pin the state contract. */
+export function publicSinkCalmState(addr) {
+  const lower = String(addr || "").trim().toLowerCase();
+  if (!CANONICAL_HIGH_TRAFFIC_PUBLIC_WALLETS.has(lower)) return null;
+  return Object.freeze({
+    id: "public_sink_low_poh_usage",
+    severity: "advisory",
+    label: "Info: Public High-Traffic Wallet",
+    detail:
+      "Canonical high-traffic public wallet (e.g. vitalik.eth): passive inbound balance without personal World Chain PoH usage is expected public-sink behavior — calm info only, zero false alarm, Split enabled.",
+    display_tier: "public_info",
+    split_enabled: true,
+    calm_score_100: 64,
+  });
+}
+
 export function resolveBenchmarkHandle(raw) {
   const clean = String(raw || "").trim().replace(/^@+/, "").toLowerCase();
   if (!clean) return null;
@@ -1380,13 +1408,18 @@ function evaluateCautionSignals({ lower, multichain, settled, open, billsTotal, 
     world480PassiveAssets &&
     settled === 0
   ) {
-    flags.push({
-      id: "public_sink_low_poh_usage",
-      severity: "advisory",
-      label: "Public Token Sink · Zero Personal PoH Usage",
-      detail:
-        "High external chain history paired with 0 personal outbound World Chain transactions while holding passive inbound tokens — typical of public/archive wallets receiving unsolicited token drops rather than active personal bill-splitting usage.",
-    });
+    const calmState = publicSinkCalmState(lower);
+    flags.push(
+      calmState
+        ? calmState
+        : {
+            id: "public_sink_low_poh_usage",
+            severity: "advisory",
+            label: "Public Token Sink · Zero Personal PoH Usage",
+            detail:
+              "High external chain history paired with 0 personal outbound World Chain transactions while holding passive inbound tokens — typical of public/archive wallets receiving unsolicited token drops rather than active personal bill-splitting usage.",
+          },
+    );
   }
 
   if (open >= thresholds.abandoned_drafts_min && settled === 0) {

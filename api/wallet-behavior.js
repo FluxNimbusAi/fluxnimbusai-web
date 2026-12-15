@@ -162,7 +162,7 @@ export const CROWN_TOKEN_PHYSICS = {
     conservation_error_bound_tanda: 1e-7,
   },
   horizon_milestones: [
-    { year: 0, effective_supply_tanda: 33_000_000.0, cumulative_burned_tanda: 0.0, phase: "Phase-1 shadow (0% burn, $0.00 MVP fees)" },
+    { year: 0, effective_supply_tanda: 33_000_000.0, cumulative_burned_tanda: 0.0, phase: "Phase-1 shadow (0% burn, $0.00 (0 bps) platform fee)" },
     { year: 1, effective_supply_tanda: 33_000_000.0, cumulative_burned_tanda: 0.0, phase: "Phase-2 launch (104-wk POL seed + 4-Spring River)" },
     { year: 5, effective_supply_tanda: 30_283_227.43, cumulative_burned_tanda: 2_716_772.57, phase: "R7 machine rails + 20% TandaToken.burn() sink" },
     { year: 10, effective_supply_tanda: 29_794_098.44, cumulative_burned_tanda: 3_205_901.56, phase: "Decade deflation + 365d Jubilee flow" },
@@ -3167,7 +3167,7 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
     first_split_suggestion_usdc: isQuarantined ? 0 : firstSplitSuggestion,
     micro_handshake_usdc: 0.02,
     protection_mode:
-      "Per-bill non-custodial escrow + claimSettlement() pull + 72h refundExpired() self-rescue ($0.00 / 0 bps MVP fee)",
+      "Per-bill non-custodial escrow + claimSettlement() pull + 72h refundExpired() self-rescue ($0.00 / 0 bps protocol fee)",
     comfort_verdict: comfortVerdict,
   };
 
@@ -3447,7 +3447,7 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
       escrow_custody:
         "100% immutable smart-contract code on World Chain 480 (0 admin drain keys; claimSettlement pull + 72h refundExpired self-rescue)",
       ideator_role:
-        "d3b0m3n ideates for FluxNimbusAi Swarm; founder wallet is pinned to neutral Band 1 (founder_excluded) with 0 score or custody privileges",
+        "human_founder_excluded ideates for FluxNimbusAi Swarm; founder wallet pinned to neutral Band 1 (FounderExcluded) with 0 score or custody privileges",
       contracts_chain_480: {
         chain_id: 480,
         router: "0x720febe8D0856AC74f2c191e4a3Ee6130fAea0b6",

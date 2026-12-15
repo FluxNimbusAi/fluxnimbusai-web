@@ -1,6 +1,20 @@
 {
  "items": [
   {
+   "repo": "fluxnimbusai-web",
+   "number": 110,
+   "title": "feat(web-api): Door-A purge  MVP strings, internal [A1], raw /trust link, founder handles (V1-C slice 3 part 1)",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/110",
+   "mergedAt": "2026-12-15T03:51:42Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 454,
+   "title": "feat(save): V1-C strategic desk  Zima 34px action system, portal-safe hybrid browser writes, sovereign auto-fill",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/454",
+   "mergedAt": "2026-12-15T01:54:30Z"
+  },
+  {
    "repo": "tanda-miniapp",
    "number": 453,
    "title": "feat(webview): same-origin /api/chain-read shield, AddressBook standing badge, signed-out handle lookup",
@@ -69,21 +83,7 @@
    "title": "feat(trust): Door-A cross-site parity, BigInt circle math, 0/100 veto & A2A fields",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/107",
    "mergedAt": "2026-12-14T18:16:42Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 450,
-   "title": "feat(web3): Chain-480 Morpho ERC-4626 + Merkl builders, Multicall3 sovereign exit, WLD hydration & World ID v4 desktop Q",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/450",
-   "mergedAt": "2026-12-14T17:54:11Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 447,
-   "title": "feat(learn): PhD HCI/Web3 craft for /learn LearnHub, BigInt split determinism, 1.2s hold friction & Pillar-6 audit",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/447",
-   "mergedAt": "2026-12-14T17:54:07Z"
   }
  ],
- "generatedAt": "2026-12-15T01:38:39.038831+00:00"
+ "generatedAt": "2026-12-15T03:51:52.703190+00:00"
 }

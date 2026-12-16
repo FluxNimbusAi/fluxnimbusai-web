@@ -207,7 +207,7 @@
           <span class="card-host">tandabill.world/v3-flagship</span>
         </div>
         <h2 data-i18n="card_sim_h">V3 Trust &amp; Cap Simulator</h2>
-        <p data-i18n="card_sim_p">Test 5-band escrow limits, HBA mandate bounds, and red-team Sybil defenses on tandabill.world.</p>
+        <p data-i18n="card_sim_p">Test 5-band escrow limits, bounded AI agent limits, and red-team Sybil defenses on tandabill.world.</p>
         <span class="go"><span data-i18n="card_sim_go">Open Cap Simulator</span> <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 4 H12 V10 M12 4 L6.5 9.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       </a>
     </div>
@@ -251,7 +251,7 @@
           <span class="card-host">/tandabill/rewards/</span>
         </div>
         <h2 data-i18n="card_rew_h">Trust Badges &amp; Appreciation</h2>
-        <p data-i18n="card_rew_p">A preview of the TandaHBS bands and the $TANDA appreciation layer. Nothing is claimable until after V1, and we say so here first.</p>
+        <p data-i18n="card_rew_p">A preview of the TandaHBS bands and the $TANDA PoC: fixed 33,000,000 cap, 40/35/25 allocation; claimable only after V1.</p>
         <span class="go"><span data-i18n="card_rew_go">See the badges</span> <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 8 h7 M8 5 l3 3 -3 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       </a>
       <a class="card" href="support/" data-lang-link="support/">
@@ -266,6 +266,15 @@
     </div>
   </nav>
 
+    <section id="save" aria-labelledby="save-h" class="bento-save">
+      <h2 id="save-h">4 · Save &amp; Non-Custodial Reserves</h2>
+      <ul>
+        <li><strong>Live 2-tier rates:</strong> Open rate for every wallet; optional World ID Human Boost on the first 1,000 USDC/WLD via Merkl (Re7 Chain-480 vaults, non-custodial).</li>
+        <li><strong>Variable APY honesty:</strong> Rates reflect live World Chain 480 vault activity and fluctuate &mdash; never hardcoded or guaranteed.</li>
+        <li><strong>$0.00 Sovereign Exit:</strong> Zero TandaBill principal fee, zero paid boosts; withdrawals stay permissionless for all humans.</li>
+        <li><strong>Open to all humans:</strong> Secured alongside World ID v4 and TandaHBS v3.1 across Home, Save, New, Learn, and Profile. <a href="https://app.tandabill.world/save" rel="noopener">Open Save Vaults</a> · <a href="/tandabill/trust/compare/#protocol-comparison">Protocol Comparison</a></li>
+      </ul>
+    </section>
   <h2 class="sec" data-i18n="sec_promises">Promises we keep in the app</h2>
   <ul class="trust">
     <li data-i18n="p1"><b>Zero custody.</b> Your money never sits in our hands. Each share moves straight from your wallet into your bill's own contract.</li>
@@ -309,7 +318,7 @@
         card_web_p: "Visit tandabill.world for the interactive dinner/ticket/trip demo, live chain census, and phone tour.",
         card_web_go: "Visit tandabill.world",
         card_sim_h: "V3 Trust & Cap Simulator",
-        card_sim_p: "Test 5-band escrow limits, HBA mandate bounds, and red-team Sybil defenses on tandabill.world.",
+        card_sim_p: "Test 5-band escrow limits, bounded AI agent limits, and red-team Sybil defenses on tandabill.world.",
         card_sim_go: "Open Cap Simulator",
         card_faq_h: "Security & Technical FAQ",
         card_faq_p: "How the money is held, what your wallet signs, and what happens if someone ghosts.",
@@ -318,7 +327,7 @@
         card_build_p: "Inspect read-only World 480 settlement receipts and meet the 6 AI Swarm builders behind every release.",
         card_build_go: "Inspect Proofs",
         card_rew_h: "Trust Badges & Appreciation",
-        card_rew_p: "A preview of the TandaHBS bands and the appreciation layer. Nothing is claimable until after V1, and we say so here first.",
+        card_rew_p: "A preview of the TandaHBS bands and the $TANDA PoC: fixed 33,000,000 cap, 40/35/25 allocation; claimable only after V1.",
         card_rew_go: "See the badges",
         card_sup_h: "Support & zero-panic answers",
         card_sup_p: "What happens to your money if we vanished tomorrow, how refunds unlock without us, and a direct line to the Swarm.",
@@ -550,14 +559,5 @@ if (typeof d.as_of === "number") { var iso = new Date(d.as_of * 1000).toISOStrin
       .catch(function () { /* keep the static fallback text */ });
   })();
 </script>
-  <section id="save" aria-labelledby="save-h">
-    <h2 id="save-h">Save — TandaSave &times; Morpho non-custodial reserves</h2>
-    <ul>
-      <li><strong>Autonomous Chain-480 vaults:</strong> Hold Re7 <code>USDC</code> or Re7 <code>WLD</code> reserves in your own self-custody on the Save tab (strictly separate from $0.00 group bill splits).</li>
-      <li><strong>Variable APY honesty:</strong> Rates reflect live World Chain 480 vault activity and fluctuate &mdash; never hardcoded or guaranteed.</li>
-      <li><strong>0% TandaBill principal fee &amp; 0 boosts:</strong> Your deposits and withdrawals pay zero TandaBill fee on principal, with zero paid yield boosts or paid placement.</li>
-      <li><strong>Open to all humans:</strong> Secured alongside World ID v4 and TandaHBS v3.1 across Home, Save, New, Learn, and Profile. <a href="https://app.tandabill.world/save" rel="noopener">Open Save Vaults</a> &middot; <a href="/tandabill/trust/compare/#protocol-comparison">Protocol Comparison</a>.</li>
-    </ul>
-  </section>
 </body>
 </html>

@@ -306,7 +306,7 @@ await assert.rejects(
   assert.match(trustHtml, /quota-bar/);
   assert.match(trustHtml, /comfort-verdict/);
   assert.match(trustHtml, /id="trust-input"[\s\S]*value=""/);
-  assert.match(trustHtml, /data-preset="@samaltman"/);
+  assert.match(trustHtml, /data-preset="5ab516b1c511b93567119f56ff8800a2527b9fa09b2b9d5782bd78495095b010"/);
   assert.match(trustHtml, /data-preset="0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045"/);
   assert.match(trustHtml, /rep-split-btn[\s\S]*split_with_url/);
   assert.equal(/@harry/i.test(trustHtml), false);

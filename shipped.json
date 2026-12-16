@@ -2,6 +2,55 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 114,
+   "title": "feat(web): V1-D N1 rewards copy + discovery doors + JSON-LD (t_9d121141)",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/114",
+   "mergedAt": "2026-12-16T01:31:04Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 473,
+   "title": "P1.5-F: Group Handoff + Learn 4-Border + ProofBar 1-row + Neff scrub",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/473",
+   "mergedAt": "2026-12-16T01:20:28Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 472,
+   "title": "fix(app): P1.5-N save summary 1-line + signed-out public-proof copy + llms /save link + profile separation line (t_9d121",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/472",
+   "mergedAt": "2026-12-16T00:46:03Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 471,
+   "title": "P1-F3: Live Chain-480 proof bar copy + in-app chip accents (t_9d121125)",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/471",
+   "mergedAt": "2026-12-15T23:06:39Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 467,
+   "title": "fix(save): P1-N1 deposit race + Sovereign Exit overflow (t_9d121122)",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/467",
+   "mergedAt": "2026-12-15T23:06:35Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 470,
+   "title": "fix(profile): P1-N2 HbsTrustCard unclip + accordion + rounded-lg + UserInfo identity lock (t_9d121124)",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/470",
+   "mergedAt": "2026-12-15T23:01:48Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 469,
+   "title": "P1-F2: TopBar pill + Live Chain-480 ticker + bento borders + Dark Blue footer + wrap presets (t_9d121121)",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/469",
+   "mergedAt": "2026-12-15T22:18:36Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 113,
    "title": "fix(ip,web): scrub raw founder handle from static Door-A HTML and OpenAPI surfaces",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/113",
@@ -34,56 +83,7 @@
    "title": "fix(mobile): M-1 fix-forward  root-shell inset publisher + viewport export (Gate-B 54/60)",
    "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/464",
    "mergedAt": "2026-12-15T19:13:33Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 463,
-   "title": "fix(mobile): M-1 real-phone hotfix  flush bottom strip, x-overflow clip, header lock (t_9d121102)",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/463",
-   "mergedAt": "2026-12-15T18:42:05Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 112,
-   "title": "fix(trust): scrub Door-A internal tags, formulas, and raw handle",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/112",
-   "mergedAt": "2026-12-15T18:27:21Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 462,
-   "title": "fix(ip,discovery): scrub public wire Value Out < Value In, [A1], Live MVP & handle leaks + silence snapshots deploys",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/462",
-   "mergedAt": "2026-12-15T18:27:17Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 461,
-   "title": "feat(auth): N-1b single Sign Out - UserInfo duplicate retired, 3 fences re-pinned (t_9d121082)",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/461",
-   "mergedAt": "2026-12-15T17:09:07Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 460,
-   "title": "fix(v1c,c6): Sprint F-3A HbsTrustCard flatten, #93C5FD cascade, LearnHub Dark Blue links & C6 chain-read",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/460",
-   "mergedAt": "2026-12-15T16:14:52Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 397,
-   "title": "feat(index): Chain-480 backfill staging script + dry-run census (spec-premise conflict escalated, no apply)",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/397",
-   "mergedAt": "2026-12-15T13:08:14Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 459,
-   "title": "feat(profile): N-1 shell  verification shield section + shell contract test",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/459",
-   "mergedAt": "2026-12-15T07:24:24Z"
   }
  ],
- "generatedAt": "2026-12-15T22:17:59.053306+00:00"
+ "generatedAt": "2026-12-16T01:31:14.201522+00:00"
 }

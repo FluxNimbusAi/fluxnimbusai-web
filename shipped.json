@@ -1,6 +1,13 @@
 {
  "items": [
   {
+   "repo": "fluxnimbusai-web",
+   "number": 120,
+   "title": "fix(web): zero-leak scrub  homepage scan chip + llms-full/openapi/MCP descriptions",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/120",
+   "mergedAt": "2026-12-16T07:48:45Z"
+  },
+  {
    "repo": "tanda-miniapp",
    "number": 485,
    "title": "O2-F1b: Explorer read-only Search -> Zima + tb-input + de-pilled chips; HomeLive new-split -> Zima (t_9d121172)",
@@ -76,14 +83,7 @@
    "title": "feat(monitoring): V1-D F3b - Sentry tunnel scrubber + /api/monitoring route",
    "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/478",
    "mergedAt": "2026-12-16T03:53:15Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 115,
-   "title": "feat(monitoring): V1-D F3b - web Sentry tunnel + contract smoke",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/115",
-   "mergedAt": "2026-12-16T03:53:09Z"
   }
  ],
- "generatedAt": "2026-12-16T07:27:08.604126+00:00"
+ "generatedAt": "2026-12-16T07:48:54.061761+00:00"
 }

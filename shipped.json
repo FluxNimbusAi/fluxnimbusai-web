@@ -1,6 +1,55 @@
 {
  "items": [
   {
+   "repo": "tanda-miniapp",
+   "number": 478,
+   "title": "feat(monitoring): V1-D F3b - Sentry tunnel scrubber + /api/monitoring route",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/478",
+   "mergedAt": "2026-12-16T03:53:15Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
+   "number": 115,
+   "title": "feat(monitoring): V1-D F3b - web Sentry tunnel + contract smoke",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/115",
+   "mergedAt": "2026-12-16T03:53:09Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 477,
+   "title": "feat(discovery): AI-DISCOVERY-2 U1 - /try->/learn cutover + agents.md + JSON-LD",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/477",
+   "mergedAt": "2026-12-16T03:27:03Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 476,
+   "title": "fix(hbs,chain): V1-D N2b ?wallet= alias + inflation removal + OFAC veto + Catch-C getCode (t_9d121151)",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/476",
+   "mergedAt": "2026-12-16T03:14:18Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 475,
+   "title": "feat(save): V1-D N2a 2-tier Open vs PoH-boosted rates + 1,000-cap teaser (t_9d121151)",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/475",
+   "mergedAt": "2026-12-16T03:14:15Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 474,
+   "title": "V1D-F2: TandaRiver /save parity - AddressVerifiedBadge + 34px tabs + 33M/40-35-25 + Dark Blue Kaizen earn door (t_9d1211",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/474",
+   "mergedAt": "2026-12-16T01:57:55Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 74,
+   "title": "V1D-F1: AI-Discovery U3  mainnet-truth metas + /learn funnel cutover + AI-bot robots (t_9d121142)",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/74",
+   "mergedAt": "2026-12-16T01:32:17Z"
+  },
+  {
    "repo": "fluxnimbusai-web",
    "number": 114,
    "title": "feat(web): V1-D N1 rewards copy + discovery doors + JSON-LD (t_9d121141)",
@@ -34,56 +83,7 @@
    "title": "fix(save): P1-N1 deposit race + Sovereign Exit overflow (t_9d121122)",
    "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/467",
    "mergedAt": "2026-12-15T23:06:35Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 470,
-   "title": "fix(profile): P1-N2 HbsTrustCard unclip + accordion + rounded-lg + UserInfo identity lock (t_9d121124)",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/470",
-   "mergedAt": "2026-12-15T23:01:48Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 469,
-   "title": "P1-F2: TopBar pill + Live Chain-480 ticker + bento borders + Dark Blue footer + wrap presets (t_9d121121)",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/469",
-   "mergedAt": "2026-12-15T22:18:36Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 113,
-   "title": "fix(ip,web): scrub raw founder handle from static Door-A HTML and OpenAPI surfaces",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/113",
-   "mergedAt": "2026-12-15T22:17:48Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 468,
-   "title": "P1-F1: LearnHub unwrap + HeaderAccountPill hydration + CYOA de-pill + identity accents (t_9d121121)",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/468",
-   "mergedAt": "2026-12-15T22:17:44Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 466,
-   "title": "fix(profile): M-2 re-gate fix-forward  community link specificity + dead testid retarget (t_9d121112)",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/466",
-   "mergedAt": "2026-12-15T20:18:40Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 465,
-   "title": "fix(profile): M-2 /profile 5-bug glass & copy polish (t_9d121112)",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/465",
-   "mergedAt": "2026-12-15T19:50:34Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 464,
-   "title": "fix(mobile): M-1 fix-forward  root-shell inset publisher + viewport export (Gate-B 54/60)",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/464",
-   "mergedAt": "2026-12-15T19:13:33Z"
   }
  ],
- "generatedAt": "2026-12-16T01:31:14.201522+00:00"
+ "generatedAt": "2026-12-16T03:53:23.708657+00:00"
 }

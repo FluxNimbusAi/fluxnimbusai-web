@@ -90,6 +90,43 @@
   }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } * { animation:none !important; transition:none !important; } }
 </style>
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "SoftwareApplication",
+          "name": "TandaBill",
+          "applicationCategory": "FinanceApplication",
+          "operatingSystem": "Web, World App",
+          "url": "https://app.tandabill.world/",
+          "description": "Non-custodial group bill splitting on World Chain: escrowed settlements, pull-claim payouts, and sovereign AI comfort caps.",
+          "offers": { "@type": "Offer", "price": "0.00", "priceCurrency": "USDC" }
+        },
+        {
+          "@type": "FAQPage",
+          "mainEntity": [
+            {
+              "@type": "Question",
+              "name": "How are payouts settled?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "Every payout is a pull-claim receipt on World Chain; participants claim their share straight into their own wallet."
+              }
+            },
+            {
+              "@type": "Question",
+              "name": "Is there a custody fee?",
+              "acceptedAnswer": {
+                "@type": "Answer",
+                "text": "No custody and no checkout fee; settlement runs on World Chain receipts in USDC or WLD."
+              }
+            }
+          ]
+        }
+      ]
+    }
+  </script>
 </head>
 <body>
 <a class="skip-link" href="#main-content">Skip to content</a>
@@ -129,7 +166,8 @@
 
   <div class="actions">
     <a class="pill" href="https://world.org/mini-app?app_id=app_d3f03e8bce15b7c4580069bf4ea882c2" rel="noopener"><span data-i18n="cta_wa">Open in World App</span> <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 8 h7 M8 5 l3 3 -3 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-    <a class="pill2" href="https://app.tandabill.world/try?invited=1" data-lang-link="https://app.tandabill.world/try?invited=1" rel="noopener"><span data-i18n="cta_quest">Play 60s Quest ($0)</span></a>
+    <a class="pill2" href="https://app.tandabill.world/learn?invited=1" data-lang-link="https://app.tandabill.world/learn?invited=1" rel="noopener"><span data-i18n="cta_quest">Play 60s Quest ($0)</span></a>
+    <a class="pill2" href="/tandabill/trust/compare/" rel="noopener">Trust Compare · How standing is verified</a>
     <a class="link2" href="https://app.tandabill.world" rel="noopener" data-i18n="cta_web">On a computer? Open the web app</a>
   </div>
 
@@ -145,10 +183,10 @@
         <p data-i18n="card_app_p">Create a bill, add your people, fund your share. It takes under a minute.</p>
         <span class="go"><span data-i18n="card_app_go">Launch TandaBill</span> <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 4 H12 V10 M12 4 L6.5 9.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       </a>
-      <a class="card" href="https://app.tandabill.world/try?invited=1" data-lang-link="https://app.tandabill.world/try?invited=1" rel="noopener" data-testid="hub-cyoa-card">
+      <a class="card" href="https://app.tandabill.world/learn?invited=1" data-lang-link="https://app.tandabill.world/learn?invited=1" rel="noopener" data-testid="hub-cyoa-card">
         <div class="card-meta">
           <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M4.5 3.5L12.5 8l-8 4.5V3.5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></span>
-          <span class="card-host">app.tandabill.world/try</span>
+          <span class="card-host">app.tandabill.world/learn</span>
         </div>
         <h2 data-i18n="card_cyoa_h">Try the 60s Quest Arcade</h2>
         <p data-i18n="card_cyoa_p">Play the 3-level Choose Your Own Adventure guide as a human, guest, or AI agent and drop UX feedback. No wallet needed.</p>
@@ -483,7 +521,7 @@
       var cyoaCard = document.querySelector('[data-testid="hub-cyoa-card"]');
       if (cyoaCard) {
         var cyoaLang = ["en", "es", "pt", "id"].indexOf(active) > -1 ? active : "en";
-        cyoaCard.setAttribute("href", "https://app.tandabill.world/try?invited=1&lang=" + encodeURIComponent(cyoaLang));
+        cyoaCard.setAttribute("href", "https://app.tandabill.world/learn?invited=1&lang=" + encodeURIComponent(cyoaLang));
       }
       try { window.localStorage.setItem("tb_lang", active); } catch (e) {}
     }

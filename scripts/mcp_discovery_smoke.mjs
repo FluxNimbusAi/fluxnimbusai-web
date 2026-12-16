@@ -269,7 +269,7 @@ resetQuotaForTests();
   });
   assert.equal(
     cyoaRes.response.result.structuredContent.quest_url,
-    "https://app.tandabill.world/try?invited=1&persona=agent",
+    "https://app.tandabill.world/learn?invited=1&persona=agent",
   );
   assert.equal(
     cyoaRes.response.result.structuredContent.symbiotic_digest_url,
@@ -285,7 +285,7 @@ resetQuotaForTests();
   });
   assert.equal(
     cyoaLocaleRes.response.result.structuredContent.quest_url,
-    "https://app.tandabill.world/try?invited=1&persona=everyday&lang=es",
+    "https://app.tandabill.world/learn?invited=1&persona=everyday&lang=es",
   );
   assert.equal(cyoaLocaleRes.response.result.structuredContent.lang, "es");
 

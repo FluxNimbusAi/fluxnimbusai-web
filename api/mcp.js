@@ -343,7 +343,7 @@ export const SERVER_CARD = {
     trust_bureau_ui: "https://fluxnimbusai.com/tandabill/trust/",
     circle_oracle_ui: "https://fluxnimbusai.com/tandabill/trust/compare/",
     miniapp_trust_studio: "https://app.tandabill.world/trust",
-    cyoa_quest_url: "https://app.tandabill.world/try?invited=1",
+    cyoa_quest_url: "https://app.tandabill.world/learn?invited=1",
   },
 };
 
@@ -678,7 +678,7 @@ export async function handleMcpRpc(msg, ctx = {}) {
       const requestedLang = ["en", "es", "pt", "id"].includes(String(args.lang || ""))
         ? String(args.lang)
         : null;
-      const questUrl = `https://app.tandabill.world/try?invited=1&persona=${requestedPersona}${
+      const questUrl = `https://app.tandabill.world/learn?invited=1&persona=${requestedPersona}${
         requestedLang ? `&lang=${requestedLang}` : ""
       }`;
       const invitePayload = {

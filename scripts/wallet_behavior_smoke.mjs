@@ -317,7 +317,8 @@ await assert.rejects(
   assert.match(homeHtml, /\/api\/wallet-behavior/);
   assert.match(homeHtml, /\/tandabill\/trust\//);
   assert.match(homeHtml, /id="home-trust-q"[\s\S]*value=""/);
-  assert.match(homeHtml, /data-q="@samaltman"/);
+  assert.match(homeHtml, /data-q="0x7ea61cafc89b90b70d99380153037ce21b8fb20c"/);
+  assert.equal(/@samaltman/i.test(homeHtml), false); // red-line (d): raw founder handle never ships on / (O4-R4)
   assert.match(homeHtml, /data-q="0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045"/);
   assert.equal(/@harry/i.test(homeHtml), false);
   const bannedBrandRe = /kelley|kelly|blue book|\bkbb\b/i;

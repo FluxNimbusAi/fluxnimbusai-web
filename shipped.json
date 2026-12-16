@@ -2,6 +2,48 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 117,
+   "title": "fix(web): O1-N1a zero-leak scrubs + #save Bento + rewards numbering/preview align (t_9d121171)",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/117",
+   "mergedAt": "2026-12-16T06:38:03Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 483,
+   "title": "O1-F2: Group @username resolution + verify CTA + plain-English drawer headers",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/483",
+   "mergedAt": "2026-12-16T06:19:55Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 482,
+   "title": "feat(v1d): S3-F1 decree batch  TopBar/twitter 3, PillarStrip CTA, HomeLive token tail, LearnHub slice, agents.md parity,",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/482",
+   "mergedAt": "2026-12-16T05:35:12Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 480,
+   "title": "fix(bills): V1-D S3-N2 signed-out Participant payout claim + /learn?door=both (t_9d121161)",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/480",
+   "mergedAt": "2026-12-16T04:14:25Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 479,
+   "title": "fix(save,profile): V1-D S3-N1 /save unclip + race guard + /profile stacking (t_9d121161)",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/479",
+   "mergedAt": "2026-12-16T04:13:36Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 481,
+   "title": "chore(test): rename F3b contract test to sentryMonitoringTunnel.test.ts (t_9d121162)",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/481",
+   "mergedAt": "2026-12-16T04:09:58Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 116,
    "title": "chore(copy): scrub CYOA label -> Interactive Split Walkthrough (t_9d121162)",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/116",
@@ -41,49 +83,7 @@
    "title": "feat(save): V1-D N2a 2-tier Open vs PoH-boosted rates + 1,000-cap teaser (t_9d121151)",
    "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/475",
    "mergedAt": "2026-12-16T03:14:15Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 474,
-   "title": "V1D-F2: TandaRiver /save parity - AddressVerifiedBadge + 34px tabs + 33M/40-35-25 + Dark Blue Kaizen earn door (t_9d1211",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/474",
-   "mergedAt": "2026-12-16T01:57:55Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 74,
-   "title": "V1D-F1: AI-Discovery U3  mainnet-truth metas + /learn funnel cutover + AI-bot robots (t_9d121142)",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/74",
-   "mergedAt": "2026-12-16T01:32:17Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 114,
-   "title": "feat(web): V1-D N1 rewards copy + discovery doors + JSON-LD (t_9d121141)",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/114",
-   "mergedAt": "2026-12-16T01:31:04Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 473,
-   "title": "P1.5-F: Group Handoff + Learn 4-Border + ProofBar 1-row + Neff scrub",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/473",
-   "mergedAt": "2026-12-16T01:20:28Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 472,
-   "title": "fix(app): P1.5-N save summary 1-line + signed-out public-proof copy + llms /save link + profile separation line (t_9d121",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/472",
-   "mergedAt": "2026-12-16T00:46:03Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 471,
-   "title": "P1-F3: Live Chain-480 proof bar copy + in-app chip accents (t_9d121125)",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/471",
-   "mergedAt": "2026-12-15T23:06:39Z"
   }
  ],
- "generatedAt": "2026-12-16T04:07:09.818055+00:00"
+ "generatedAt": "2026-12-16T06:38:12.759314+00:00"
 }

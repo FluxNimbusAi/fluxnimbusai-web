@@ -52,12 +52,12 @@ Interactive matrix: `https://fluxnimbusai.com/tandabill/trust/compare/#protocol-
 ## 5. Machine Endpoints
 - **Agents Playbook (`agents.md`):** `https://fluxnimbusai.com/agents.md` and `https://tandabill.world/agents.md`
 - **MCP (Streamable HTTP JSON-RPC 2.0):** `POST https://fluxnimbusai.com/mcp` (`GET` returns server card JSON or Markdown with `Accept: text/markdown`; 8 read-only zero-auth tools including `tandahbs_evaluate_circle_readiness` and `tandahbs_verify_trust_attestation`).
-- **REST Trust Lookup:** `GET https://fluxnimbusai.com/api/wallet-behavior?address=@samaltman`
+- **REST Trust Lookup:** `GET https://fluxnimbusai.com/api/wallet-behavior?address=0x7ea61cafc89b90b70d99380153037ce21b8fb20c`
 - **REST 2–8 Seat Circle Oracle & EIP-712 Receipt Verifier:** `GET` / `POST https://fluxnimbusai.com/api/trust-circle` (UI: `https://fluxnimbusai.com/tandabill/trust/compare/`)
-- **Visual Badge PNG (1200x630 + QR):** `GET https://fluxnimbusai.com/api/trust-og?q=@samaltman`
+- **Visual Badge PNG (1200x630 + QR):** `GET https://fluxnimbusai.com/api/trust-og?q=0x7ea61cafc89b90b70d99380153037ce21b8fb20c`
 - **Sovereign Gate-0 Contribution & Kaizen Airlock:** `GET` / `POST https://fluxnimbusai.com/api/contributions` (screens prompt injections `422` & key/bribe attempts `403`; `immediate_hbs_points: 0`)
 - **Learn Hub & 3-Level CYOA Walkthrough (No Wallet Required):** `https://app.tandabill.world/learn?invited=1` + `POST https://app.tandabill.world/api/ce-kaizen` (legacy `/welcome` and `/try` redirect cleanly; exposed via MCP tool `tandabill_cyoa_quest_invite`)
-- **Mini-App Standing API & 3-Tab `/trust` Studio:** `GET https://app.tandabill.world/api/hbs-standing?address=@samaltman`, `POST https://app.tandabill.world/api/trust-circle`, and `https://app.tandabill.world/trust` (`?q=`, `?tab=dossier|circle|verifier`, `?lang=en|es|pt|id`)
+- **Mini-App Standing API & 3-Tab `/trust` Studio:** `GET https://app.tandabill.world/api/hbs-standing?address=0x7ea61cafc89b90b70d99380153037ce21b8fb20c`, `POST https://app.tandabill.world/api/trust-circle`, and `https://app.tandabill.world/trust` (`?q=`, `?tab=dossier|circle|verifier`, `?lang=en|es|pt|id`)
 - **Discovery Metadata:**
   - `https://fluxnimbusai.com/.well-known/agent.json`
   - `https://fluxnimbusai.com/.well-known/mcp/server-card.json`

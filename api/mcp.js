@@ -109,7 +109,7 @@ export const TOOLS = [
       properties: {
         query: {
           type: "string",
-          description: "World @username (e.g. @samaltman or samaltman) or 42-char Chain-480 0x wallet address.",
+          description: "World @username or 42-char Chain-480 0x wallet address.",
         },
         requester: {
           type: "string",

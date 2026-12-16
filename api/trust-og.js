@@ -1,5 +1,6 @@
 // TandaHBS Trust Bureau Share Card OG generator (1200x630 PNG)
 // GET /api/trust-og?q=<@username|0x...> -> scannable unbiased AI Swarm standing & Fair Escrow badge.
+import { createHash } from "node:crypto";
 import fs from "node:fs";
 import satori from "satori";
 import { Resvg } from "@resvg/resvg-js";
@@ -13,7 +14,12 @@ const FONT = Promise.resolve(fs.readFileSync(new URL("./fonts/Inter-Regular.ttf"
 const OG_RATE_WINDOW_MS = 10 * 60 * 1000;
 const OG_RATE_MAX_DISTINCT = 24;
 const MAX_OG_RATE_BUCKETS = 2048;
-const CANONICAL_EXEMPT_HANDLES = new Set(["builder", "samaltman", "d3b0m3n", "harry", "vitalik.eth"]);
+const CANONICAL_EXEMPT_HANDLES = new Set(["builder", "d3b0m3n", "harry", "vitalik.eth"]);
+// O1-N1b: founder handle never stored raw — SHA-256 hash-compare only
+// (matches api/wallet-behavior.js createHash("sha256") pattern).
+const EXEMPT_HANDLE_SHA256 = new Set([
+  "5ab516b1c511b93567119f56ff8800a2527b9fa09b2b9d5782bd78495095b010", // sha256("@samaltman")
+]);
 const _ogRateBuckets = new Map();
 
 registerTestResetHook(() => {
@@ -29,7 +35,10 @@ function isExemptOgTarget(rawQuery) {
   if (!q) return true;
   if (CANONICAL_EXEMPT_ADDRESSES.has(q)) return true;
   const handle = q.replace(/^@+/, "");
-  return CANONICAL_EXEMPT_HANDLES.has(handle);
+  return (
+    CANONICAL_EXEMPT_HANDLES.has(handle) ||
+    EXEMPT_HANDLE_SHA256.has(createHash("sha256").update(String(handle)).digest("hex"))
+  );
 }
 
 function enforceTrustOgRateFloor(ipKey, query, now = Date.now()) {

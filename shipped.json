@@ -1,6 +1,27 @@
 {
  "items": [
   {
+   "repo": "tanda-miniapp",
+   "number": 485,
+   "title": "O2-F1b: Explorer read-only Search -> Zima + tb-input + de-pilled chips; HomeLive new-split -> Zima (t_9d121172)",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/485",
+   "mergedAt": "2026-12-16T07:27:04Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
+   "number": 119,
+   "title": "fix(web): O1 zero-leak follow-up  visible founder label/hint/fallback hashed (t_9d121171)",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/119",
+   "mergedAt": "2026-12-16T07:26:54Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 484,
+   "title": "O2-F1a: screen-flex CSS foundation + 3-intent Zima HBS pill (t_9d121172)",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/484",
+   "mergedAt": "2026-12-16T06:52:06Z"
+  },
+  {
    "repo": "fluxnimbusai-web",
    "number": 117,
    "title": "fix(web): O1-N1a zero-leak scrubs + #save Bento + rewards numbering/preview align (t_9d121171)",
@@ -62,28 +83,7 @@
    "title": "feat(monitoring): V1-D F3b - web Sentry tunnel + contract smoke",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/115",
    "mergedAt": "2026-12-16T03:53:09Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 477,
-   "title": "feat(discovery): AI-DISCOVERY-2 U1 - /try->/learn cutover + agents.md + JSON-LD",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/477",
-   "mergedAt": "2026-12-16T03:27:03Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 476,
-   "title": "fix(hbs,chain): V1-D N2b ?wallet= alias + inflation removal + OFAC veto + Catch-C getCode (t_9d121151)",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/476",
-   "mergedAt": "2026-12-16T03:14:18Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 475,
-   "title": "feat(save): V1-D N2a 2-tier Open vs PoH-boosted rates + 1,000-cap teaser (t_9d121151)",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/475",
-   "mergedAt": "2026-12-16T03:14:15Z"
   }
  ],
- "generatedAt": "2026-12-16T06:38:12.759314+00:00"
+ "generatedAt": "2026-12-16T07:27:08.604126+00:00"
 }

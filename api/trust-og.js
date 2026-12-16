@@ -19,6 +19,7 @@ const CANONICAL_EXEMPT_HANDLES = new Set(["builder", "d3b0m3n", "harry", "vitali
 // (matches api/wallet-behavior.js createHash("sha256") pattern).
 const EXEMPT_HANDLE_SHA256 = new Set([
   "5ab516b1c511b93567119f56ff8800a2527b9fa09b2b9d5782bd78495095b010", // sha256("@samaltman")
+  "54db644cb8034cff93fae5bafeb7e83cedbd7b5b5c6ae43a05be3d41b8c53f45", // owner morning closeout t_9d121181: sha256("d3b0m3n") hash-allow
 ]);
 const _ogRateBuckets = new Map();
 

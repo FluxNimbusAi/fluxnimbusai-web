@@ -306,7 +306,7 @@ await assert.rejects(
   assert.match(trustHtml, /quota-bar/);
   assert.match(trustHtml, /comfort-verdict/);
   assert.match(trustHtml, /id="trust-input"[\s\S]*value=""/);
-  assert.match(trustHtml, /data-preset="5ab516b1c511b93567119f56ff8800a2527b9fa09b2b9d5782bd78495095b010"/);
+  assert.match(trustHtml, /data-preset="@samaltman"/);
   assert.match(trustHtml, /data-preset="0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045"/);
   assert.match(trustHtml, /rep-split-btn[\s\S]*split_with_url/);
   assert.equal(/@harry/i.test(trustHtml), false);
@@ -317,8 +317,9 @@ await assert.rejects(
   assert.match(homeHtml, /\/api\/wallet-behavior/);
   assert.match(homeHtml, /\/tandabill\/trust\//);
   assert.match(homeHtml, /id="home-trust-q"[\s\S]*value=""/);
-  assert.match(homeHtml, /data-q="0x7ea61cafc89b90b70d99380153037ce21b8fb20c"/);
-  assert.equal(/@samaltman/i.test(homeHtml), false); // red-line (d): raw founder handle never ships on / (O4-R4)
+  assert.match(homeHtml, /data-q="@samaltman"/);
+  assert.equal(/@samaltman/i.test(homeHtml), true); // owner morning closeout t_9d121181: @samaltman preset restored on / (red-line (d) reversed by owner ruling)
+  assert.equal(/54db644c/i.test(homeHtml + trustHtml), false); // owner hash token never ships on public HTML
   assert.match(homeHtml, /data-q="0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045"/);
   assert.equal(/@harry/i.test(homeHtml), false);
   const bannedBrandRe = /kelley|kelly|blue book|\bkbb\b/i;

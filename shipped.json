@@ -1,6 +1,13 @@
 {
  "items": [
   {
+   "repo": "fluxnimbusai-web",
+   "number": 116,
+   "title": "chore(copy): scrub CYOA label -> Interactive Split Walkthrough (t_9d121162)",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/116",
+   "mergedAt": "2026-12-16T04:07:00Z"
+  },
+  {
    "repo": "tanda-miniapp",
    "number": 478,
    "title": "feat(monitoring): V1-D F3b - Sentry tunnel scrubber + /api/monitoring route",
@@ -76,14 +83,7 @@
    "title": "P1-F3: Live Chain-480 proof bar copy + in-app chip accents (t_9d121125)",
    "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/471",
    "mergedAt": "2026-12-15T23:06:39Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 467,
-   "title": "fix(save): P1-N1 deposit race + Sovereign Exit overflow (t_9d121122)",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/467",
-   "mergedAt": "2026-12-15T23:06:35Z"
   }
  ],
- "generatedAt": "2026-12-16T03:53:23.708657+00:00"
+ "generatedAt": "2026-12-16T04:07:09.818055+00:00"
 }

@@ -1,6 +1,48 @@
 {
  "items": [
   {
+   "repo": "tanda",
+   "number": 404,
+   "title": "feat(hbs): Phase-1 atomic PSTI reservation ledger (lineage_reservations)",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/404",
+   "mergedAt": "2026-12-17T22:05:50Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 403,
+   "title": "docs(hygiene): sweep residual P2P brand refs and clarify $0 Glama MCP directory policy",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/403",
+   "mergedAt": "2026-12-17T20:12:20Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 513,
+   "title": "feat(trust-dossier): elevate TandaHBS scan into single-surface institutional dossier (Wave V-LUXE)",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/513",
+   "mergedAt": "2026-12-17T19:42:47Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 512,
+   "title": "fix(trust): render public Assurance chip wording on /trust/:handle",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/512",
+   "mergedAt": "2026-12-17T19:08:29Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 511,
+   "title": "feat(trust-ux): Wave U proof hoist, anti-scam share hygiene & gauntlet polish",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/511",
+   "mergedAt": "2026-12-17T14:15:12Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 510,
+   "title": "security(cso): add gate_cso_sp0_redteam harness and scrub raw handle + MVP doc residue",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/510",
+   "mergedAt": "2026-12-17T14:04:04Z"
+  },
+  {
    "repo": "fluxnimbusai-web",
    "number": 126,
    "title": "fix(tandabill): Wave U anti-scam invite hygiene & neutral Merkl save rate copy",
@@ -41,49 +83,7 @@
    "title": "feat(home): Two-Crown Top Row -> Ethical TandaHBS Hook -> Live 6-Chain Scan (IHITL, t_9d121241)",
    "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/507",
    "mergedAt": "2026-12-17T09:31:40Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 506,
-   "title": "feat(save): Slice A sleek polish  Row-1 Open Rate header, USDC teaser, Merkl incentive, 45px Slate Use Max, Royal Navy o",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/506",
-   "mergedAt": "2026-12-17T08:36:47Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 504,
-   "title": "feat(g1-f): growth wave - IndexNow key, live /save SSOT, viral share chips, Verified Freelancer Escrow Badge, zero-cold-",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/504",
-   "mergedAt": "2026-12-17T08:33:30Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 401,
-   "title": "chore(discovery): reconcile DIRECTORY_SUBMISSION_PACK.json with Wave G1 live routes (G1-N)",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/401",
-   "mergedAt": "2026-12-17T08:32:04Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 76,
-   "title": "chore(discovery): add IndexNow verification key file (G1-N)",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/76",
-   "mergedAt": "2026-12-17T08:32:00Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 123,
-   "title": "feat(discovery): bump MCP 1.1.0, valid 2025-12-11 server.json, /tandabuild/ sitemap, and 32-URL IndexNow (G1-N)",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/123",
-   "mergedAt": "2026-12-17T08:31:55Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 122,
-   "title": "chore(vercel): add ignoreCommand to skip builds on docs/scripts-only commits",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/122",
-   "mergedAt": "2026-12-17T06:27:32Z"
   }
  ],
- "generatedAt": "2026-12-17T14:04:00.761424+00:00"
+ "generatedAt": "2026-12-17T22:06:56.373636+00:00"
 }

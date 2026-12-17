@@ -14,12 +14,12 @@ const FONT = Promise.resolve(fs.readFileSync(new URL("./fonts/Inter-Regular.ttf"
 const OG_RATE_WINDOW_MS = 10 * 60 * 1000;
 const OG_RATE_MAX_DISTINCT = 24;
 const MAX_OG_RATE_BUCKETS = 2048;
-const CANONICAL_EXEMPT_HANDLES = new Set(["builder", "d3b0m3n", "harry", "vitalik.eth"]);
+const CANONICAL_EXEMPT_HANDLES = new Set(["builder", "harry", "samaltman", "vitalik.eth"]);
 // O1-N1b: founder handle never stored raw — SHA-256 hash-compare only
 // (matches api/wallet-behavior.js createHash("sha256") pattern).
 const EXEMPT_HANDLE_SHA256 = new Set([
   "5ab516b1c511b93567119f56ff8800a2527b9fa09b2b9d5782bd78495095b010", // sha256("@samaltman")
-  "54db644cb8034cff93fae5bafeb7e83cedbd7b5b5c6ae43a05be3d41b8c53f45", // owner morning closeout t_9d121181: sha256("d3b0m3n") hash-allow
+  "54db644cb8034cff93fae5bafeb7e83cedbd7b5b5c6ae43a05be3d41b8c53f45", // owner morning closeout t_9d121181: founder handle hash-allow
 ]);
 const _ogRateBuckets = new Map();
 
@@ -150,7 +150,10 @@ function cardTree(data) {
   const subLine = `${clsLabel} · Wallet ${p1}/100 · Coop ${p2}/100 · ${tandaTag}`;
   const metricsLine = `${chainsActive}/${chainsScanned} chains active${assurancePct !== null ? ` · Assurance ${assurancePct}%` : ""}${archetypeLbl ? ` · ${archetypeLbl}` : ""}`;
   const evidenceLine = `${data.metrics.bills_settled} settled · ${data.metrics.distinct_counterparties} peers · Guest ${data.caps_usdc.bistander.toLocaleString("en-US")} USDC · SHA-256 ${data.swarm_evaluation.evidence_sha256.slice(0, 12)}...`;
-  const footerLine = "fluxnimbusai.com/tandabill/trust  ·  scan across 6 blockchains";
+  const evalIso = typeof data?.evaluated_at === "string" && data.evaluated_at.length >= 16 ? data.evaluated_at : new Date().toISOString();
+  const evalUtc = `${evalIso.slice(0, 16).replace("T", " ")} UTC`;
+  const attestMode = data?.trust_attestation?.signature ? "EIP-712 Signed" : "Snapshot · Re-verify at checkout";
+  const footerLine = `fluxnimbusai.com/tandabill/trust · ${evalUtc} · ${attestMode}`;
 
   return {
     type: "div",

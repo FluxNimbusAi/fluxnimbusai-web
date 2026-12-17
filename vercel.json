@@ -1,4 +1,5 @@
 {
+  "ignoreCommand": "git diff --quiet HEAD^ HEAD -- . ':(exclude)docs' ':(exclude)scripts' ':(exclude).github' ':(exclude)README.md' ':(exclude)SECURITY.md'",
   "redirects": [
     {
       "source": "/TandaBill/FAQs",

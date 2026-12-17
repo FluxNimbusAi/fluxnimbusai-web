@@ -2,88 +2,88 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
-   "number": 121,
-   "title": "fix(web): owner morning closeout  restore @samaltman preset + hash-allow d3b0m3n (t_9d121181)",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/121",
-   "mergedAt": "2026-12-16T14:30:06Z"
+   "number": 122,
+   "title": "chore(vercel): add ignoreCommand to skip builds on docs/scripts-only commits",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/122",
+   "mergedAt": "2026-12-17T06:27:32Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 75,
+   "title": "chore(vercel): add ignoreCommand to skip builds on docs/scripts/bridge-only commits",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/75",
+   "mergedAt": "2026-12-17T06:27:27Z"
   },
   {
    "repo": "tanda-miniapp",
-   "number": 495,
-   "title": "docs: COS_AUDIT retro-record  #490/#491 landed-body corruption corrected (forward commit only)",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/495",
-   "mergedAt": "2026-12-16T13:34:40Z"
+   "number": 505,
+   "title": "chore(ci): add vercel ignoreCommand, permanent gate_b_mobile.cjs, and comment-safe Sacred Checkout test",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/505",
+   "mergedAt": "2026-12-17T06:27:21Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 400,
+   "title": "docs(ssot): replace live MVP phrasing in discovery & marketing docs (t_9d121192)",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/400",
+   "mergedAt": "2026-12-17T05:25:45Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 399,
+   "title": "docs(ssot): replace Live MVP wording in governance charters (t_9d121190)",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/399",
+   "mergedAt": "2026-12-17T05:25:41Z"
   },
   {
    "repo": "tanda-miniapp",
-   "number": 494,
-   "title": "feat(api): O3-N1b remainders - terminal receipt cache, factory fallback, attestation badge (t_9d121171)",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/494",
-   "mergedAt": "2026-12-16T13:33:52Z"
+   "number": 503,
+   "title": "fix(ui): restore split Auto-Fit $, omit 0x @, gap dossier badge, and branch ghosts Learn step",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/503",
+   "mergedAt": "2026-12-17T05:25:34Z"
   },
   {
    "repo": "tanda-miniapp",
-   "number": 493,
-   "title": "feat(api): O3-N1b display_tier Door-B + 60s bill-cache memo (t_9d121171)",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/493",
-   "mergedAt": "2026-12-16T12:33:58Z"
+   "number": 502,
+   "title": "fix(save): P1 cert-block  apy card into grid-cols-2 row-1 beside balance (t_9d121213)",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/502",
+   "mergedAt": "2026-12-17T01:44:29Z"
   },
   {
    "repo": "tanda-miniapp",
-   "number": 492,
-   "title": "fix(ui): O3-F1b create-form tb-input chrome + receipts explorer divider (t_9d121172)",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/492",
-   "mergedAt": "2026-12-16T11:26:46Z"
+   "number": 501,
+   "title": "feat(ui): Final UI Perfection - reactive group include-me, Zima wiifm CTA, $ spacing, LearnHub wallet-trust (t_9d121212)",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/501",
+   "mergedAt": "2026-12-17T01:09:10Z"
   },
   {
    "repo": "tanda-miniapp",
-   "number": 491,
-   "title": "fix(ui): O3-F1a proofBar prefix, FAQ disclosure, cent-exact split (t_9d121172)",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/491",
-   "mergedAt": "2026-12-16T11:02:30Z"
+   "number": 500,
+   "title": "feat(ui): Final UI Perfection wave  /save order + 45px Slate Use Max + Zima Inspect + locksteps (t_9d121211)",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/500",
+   "mergedAt": "2026-12-16T23:27:01Z"
   },
   {
    "repo": "tanda-miniapp",
-   "number": 490,
-   "title": "feat(trust): O3-N1a HbsTrustCard 3-intent polish + 10000.05 WLD format safeguard (t_9d121171)",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/490",
-   "mergedAt": "2026-12-16T10:42:10Z"
+   "number": 499,
+   "title": "docs(ssot): replace live MVP phrasing in VPGB_WEB3_CHARTER (t_9d121192)",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/499",
+   "mergedAt": "2026-12-16T23:26:57Z"
   },
   {
    "repo": "tanda-miniapp",
-   "number": 489,
-   "title": "fix(save): pink micro-fix  save-tanda-earnings inline PINK -> Emerald (t_9d121171)",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/489",
-   "mergedAt": "2026-12-16T09:44:32Z"
+   "number": 498,
+   "title": "docs(ip): scrub banned trademark from VISION_NORTH_STAR (t_9d121190)",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/498",
+   "mergedAt": "2026-12-16T23:26:07Z"
   },
   {
    "repo": "tanda-miniapp",
-   "number": 487,
-   "title": "feat(profile): O2-N1b 3-intent polish  tb-disclosure Zima panels + group headers + outbound arrows (t_9d121171)",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/487",
-   "mergedAt": "2026-12-16T09:15:13Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 486,
-   "title": "feat(save): O2-N1a 3-intent color/copy + initialMorpho server seed (t_9d121171)",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/486",
-   "mergedAt": "2026-12-16T08:48:04Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 120,
-   "title": "fix(web): zero-leak scrub  homepage scan chip + llms-full/openapi/MCP descriptions",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/120",
-   "mergedAt": "2026-12-16T07:48:45Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 485,
-   "title": "O2-F1b: Explorer read-only Search -> Zima + tb-input + de-pilled chips; HomeLive new-split -> Zima (t_9d121172)",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/485",
-   "mergedAt": "2026-12-16T07:27:04Z"
+   "number": 496,
+   "title": "fix(home): pulse-140 fix-forward  FAQ chevron #38BDF8 + inline royal outbound CTAs (t_9d121182)",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/496",
+   "mergedAt": "2026-12-16T14:36:00Z"
   }
  ],
- "generatedAt": "2026-12-16T14:30:17.464335+00:00"
+ "generatedAt": "2026-12-17T06:27:43.299195+00:00"
 }

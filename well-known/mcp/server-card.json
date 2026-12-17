@@ -58,7 +58,7 @@
     },
     {
       "name": "tandabill_cyoa_quest_invite",
-      "title": "Get CYOA Walkthrough & Friendly Tester Invite",
+      "title": "Get Interactive Split Walkthrough & Friendly Tester Invite",
       "description": "Return the zero-wallet 60-second Learn Hub walkthrough link and Gate-0 feedback contract across EN, ES, PT, and ID.",
       "readOnlyHint": true
     },

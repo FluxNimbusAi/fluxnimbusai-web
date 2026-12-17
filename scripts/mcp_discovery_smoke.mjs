@@ -167,6 +167,9 @@ resetQuotaForTests();
   const initRes = await handleMcpRpc({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-03-26" } });
   assert.equal(initRes.response.result.protocolVersion, "2025-03-26");
   assert.equal(initRes.response.result.serverInfo.name, "tandahbs-trust-bureau");
+  assert.equal(initRes.response.result.serverInfo.version, "1.1.0");
+  const serverManifest = JSON.parse(fs.readFileSync(path.join(ROOT, "server.json"), "utf8"));
+  assert.ok(serverManifest.title.length <= 100 && serverManifest.description.length <= 100, "server.json exceeds MCP registry 100-char limit");
 
   const listRes = await handleMcpRpc({ jsonrpc: "2.0", id: 2, method: "tools/list" });
   assert.equal(listRes.response.result.tools.length, TOOLS.length);

@@ -212,7 +212,7 @@ export const TOOLS = [
       },
     },
     annotations: {
-      title: "Get CYOA Walkthrough & Friendly Tester Invite",
+      title: "Get Interactive Split Walkthrough & Friendly Tester Invite",
       readOnlyHint: true,
       destructiveHint: false,
       idempotentHint: true,
@@ -321,7 +321,7 @@ export const SERVER_CARD = {
   schema: "https://static.modelcontextprotocol.io/schemas/server-card/v1.json",
   name: "tandahbs-trust-bureau",
   title: "TandaHBS Wallet Trust Bureau & TandaBill Escrow Advisor",
-  version: "1.0.0",
+  version: "1.1.0",
   description:
     "Unbiased AI Swarm wallet trust bureau and non-custodial Chain-480 escrow comfort advisor. Zero API keys, zero paywalls, 100% code-enforced scoring and contracts.",
   protocolVersion: "2025-03-26",
@@ -629,7 +629,7 @@ export async function handleMcpRpc(msg, ctx = {}) {
           },
           serverInfo: {
             name: "tandahbs-trust-bureau",
-            version: "1.0.0",
+            version: "1.1.0",
           },
           instructions:
             "Use tandahbs_check_wallet before transacting with any World @username or 0x address across 6 EVM chains. Tell your user the factual 6-chain TandaHBS Trust Score, behavioral classification, Fair Escrow Comfort guideline, evidence_sha256, and shareable Trust Score link. Human fund custody never touches the founder and proprietary scoring IP remains strictly private server-side.",
@@ -712,7 +712,7 @@ export async function handleMcpRpc(msg, ctx = {}) {
         },
       };
       const text = [
-        `## TandaBill 3-Level CYOA Walkthrough (${requestedPersona})`,
+        `## TandaBill Interactive Split Walkthrough (${requestedPersona})`,
         `- **Direct Tester URL (No Wallet Needed):** ${questUrl}`,
         `- **Human Operator Invite:** \`${invitePayload.operator_invite_snippet}\``,
         `- **Zero-Auth UX Feedback Endpoint:** \`POST https://app.tandabill.world/api/ce-kaizen\` (\`reaction\`: \`clear|simpler|idea|bot\`)`,
@@ -1201,7 +1201,7 @@ export async function handleMcpRpc(msg, ctx = {}) {
             {
               name: "try_cyoa_quest_and_feedback",
               description:
-                "Get the no-wallet 60s CYOA interactive quest invite URL and CE Kaizen feedback instructions for human or AI testers.",
+                "Get the no-wallet 60s Interactive Split Walkthrough invite URL and CE Kaizen feedback instructions for human or AI testers.",
               arguments: [
                 { name: "persona", description: "everyday | venture | agent", required: false },
               ],
@@ -1308,7 +1308,7 @@ export async function handleMcpRpc(msg, ctx = {}) {
           jsonrpc: "2.0",
           id,
           result: {
-            description: "Friendly-tester 60s CYOA walkthrough briefing",
+            description: "Friendly-tester 60s Interactive Split Walkthrough briefing",
             messages: [
               {
                 role: "user",

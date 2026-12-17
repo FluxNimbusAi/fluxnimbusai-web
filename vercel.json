@@ -44,6 +44,14 @@
   ],
   "rewrites": [
     {
+      "source": "/.well-known/glama.json",
+      "destination": "/well-known/glama.json"
+    },
+    {
+      "source": "/mcp/.well-known/glama.json",
+      "destination": "/well-known/glama.json"
+    },
+    {
       "source": "/mcp",
       "destination": "/api/mcp"
     },

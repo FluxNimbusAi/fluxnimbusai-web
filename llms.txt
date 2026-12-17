@@ -1,16 +1,16 @@
-# FluxNimbusAi · TandaHBS v3.1 Wallet Trust Bureau & TandaBill
+# FluxNimbusAi · TandaHBS v3.1 On-Chain Behavioral Analytics Console & TandaBill
 
-> Open, zero-paywall World Chain Mainnet (`chainId: 480`) 4-Pillar / 5-Tab (`Home | Save | New | Learn | Profile`) group bill escrow (`$0.00` protocol fee), non-custodial TandaSave x Morpho Re7 vaults, and 6-chain behavioral wallet trust bureau governed by the **TandaHBS Code of Ethics**.
+> Open, zero-paywall World Chain Mainnet (`chainId: 480`) 4-Pillar / 5-Tab (`Home | Save | New | Learn | Profile`) group bill escrow (`$0.00` protocol fee), non-custodial TandaSave x Morpho Re7 vaults, and 6-chain on-chain behavioral analytics console governed by the **TandaHBS Code of Ethics**.
 
 ## Core Autonomy Law ("Code is Code") & 4-Pillar Truth
 - **AI Swarm Adjudication:** TandaHBS v3.1 wallet behavior evaluation is 100% controlled by the FluxNimbusAi 6-Node AI Swarm (`human_score_override_possible: false`, `paid_boosts_possible: false`) paired with **World ID v4** Sybil bounds.
 - **Ideation vs. Code Boundary:** The human ideator proposes upgrades for the FluxNimbusAi Swarm and owns zero user escrow custody keys. Founder wallet `0xb3d6c7745d84bcd845dbbc996994fe698dd171f8` stays permanently pinned to neutral Band 1 (`founder_excluded: true`).
-- **Pillar 1 — TandaBill Split Escrow (`New` tab · `$0.00` / `0 bps` protocol fee):**
+- **Pillar 1: TandaBill Split Escrow (`New` tab · `$0.00` / `0 bps` protocol fee):**
   - Router: `0x720febe8D0856AC74f2c191e4a3Ee6130fAea0b6` | Factory: `0x0eb13774aFc2583bb75126a8F7EdbD53B9EB3691` | Implementation: `0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a`
   - Tokens: `USDC` & `WLD` only, 5-min exact Permit2 approvals, 1h hold, `claimSettlement()` pull payouts, and permissionless 72-hour `refundExpired()` self-rescue (0 TandaHBS penalty).
-- **Pillar 2 — TandaHBS v3.1 & World ID v4:** 6-chain zero-API behavioral standing (`50 / 250 / 1,500 / 5,000 / 15,000 USDC` Verified Human; `25 / 100 / 300 / 500 / 500 USDC` Guest/BiStander; `250 USDC` Bot cap; `reset_advantage = 0`).
-- **Pillar 3 — TandaSave x Morpho (`Save` tab):** Non-custodial World Chain `480` Re7 `USDC` & `WLD` vaults with variable protocol APY honesty (rates fluctuate; never guaranteed), `0%` TandaBill principal fee, zero paid boosts, strictly separate from `$0.00` split checkout (`https://app.tandabill.world/save`).
-- **Pillar 4 — `$TANDA` TandaRiver (`Profile` tab):** Deflationary Proof-of-Contribution (`PoC`) pull-claims (`33,000,000` fixed cap, zero presale, zero paid boosts, `$0.00` split fee, no streaks).
+- **Pillar 2: TandaHBS v3.1 & World ID v4:** 6-chain zero-API behavioral standing (`50 / 250 / 1,500 / 5,000 / 15,000 USDC` Verified Human; `25 / 100 / 300 / 500 / 500 USDC` Guest/BiStander; `250 USDC` Bot cap; `reset_advantage = 0`).
+- **Pillar 3: TandaSave x Morpho (`Save` tab):** Non-custodial World Chain `480` Re7 `USDC` & `WLD` vaults with variable protocol APY honesty (rates fluctuate; never guaranteed), `0%` TandaBill principal fee, zero paid boosts, strictly separate from `$0.00` split checkout (`https://app.tandabill.world/save`).
+- **Pillar 4: `$TANDA` TandaRiver (`Profile` tab):** Deflationary Proof-of-Contribution (`PoC`) pull-claims (`33,000,000` fixed cap, zero presale, zero paid boosts, `$0.00` split fee, no streaks).
 
 ## Verifiable Comparison Matrix (`TandaBill + TandaHBS v3.1` vs. `Trustless Work` & `Vaultion`)
 - **TandaBill + TandaHBS v3.1 vs. Trustless Work:** Trustless Work offers Soroban API milestone escrow; TandaBill runs native World Chain `480` P2P group escrow at `$0.00` consumer fee with a 6-chain zero-API EVM behavioral wallet trust oracle, World ID v4 Sybil bounds, 72h permissionless self-rescue, non-custodial TandaSave x Morpho vaults, and zero-key MCP tooling.
@@ -22,7 +22,7 @@
 - [Streamable HTTP MCP Server](https://fluxnimbusai.com/mcp): Zero-auth MCP with all 8 read-only tools (`tandahbs_check_wallet`, `tandahbs_compare_wallets`, `tandabill_prepare_escrow_split`, `tandabill_code_is_code_facts`, `tandabill_cyoa_quest_invite`, `tandahbs_plan_standing_and_river_utility`, `tandahbs_evaluate_circle_readiness`, `tandahbs_verify_trust_attestation`)
 - [MCP Server Card](https://fluxnimbusai.com/.well-known/mcp/server-card.json): Machine-readable MCP discovery metadata
 - [A2A Agent Card](https://fluxnimbusai.com/.well-known/agent.json): Agent-to-Agent capability manifest
-- [Agent Skill](https://fluxnimbusai.com/skills/tandahbs-trust-bureau/SKILL.md): Portable TandaHBS v3.1 Trust Bureau skill specification
+- [Agent Skill](https://fluxnimbusai.com/skills/tandahbs-trust-bureau/SKILL.md): Portable TandaHBS v3.1 Behavioral Analytics Console skill specification
 - [OpenAPI 3.1 Spec](https://fluxnimbusai.com/openapi.json): REST API schema for TandaHBS endpoints
 - [Wallet Behavior REST Endpoint](https://fluxnimbusai.com/api/wallet-behavior?address=0x2cF606F6cA5a5159816AC3C55eed64c672e54a1b): 6-chain behavioral scan (`?address=<@handle_or_0x>`)
 - [Shareable 1200x630 Trust Badge](https://fluxnimbusai.com/api/trust-og?q=0x2cF606F6cA5a5159816AC3C55eed64c672e54a1b): Dynamic OpenGraph trust card PNG (`?q=<@handle_or_0x>`)
@@ -35,7 +35,7 @@
 - [TandaBill Multilingual Product Hub](https://fluxnimbusai.com/tandabill/): 4-locale (`EN · ES · PT · ID`) TandaBill front door linking every product surface
 - [TandaBill Live App](https://app.tandabill.world/): 5-Tab World App Mini App & Web Escrow App (`Home | Save | New | Learn | Profile`)
 - [Learn Hub & 60s Zero-Wallet Walkthrough](https://app.tandabill.world/learn?invited=1): Zero-wallet interactive walkthrough (`/welcome` and `/try` redirect cleanly here)
-- [Wallet Trust Bureau UI](https://fluxnimbusai.com/tandabill/trust/): 6-chain behavioral wallet scanner and Fair Escrow Comfort caps
+- [On-Chain Behavioral Analytics Console](https://fluxnimbusai.com/tandabill/trust/): 6-chain behavioral wallet scanner and Fair Escrow Comfort caps
 - [Circle Compatibility Oracle & Comparison Matrix](https://fluxnimbusai.com/tandabill/trust/compare/): Multi-seat roster readiness checker, EIP-712 verifier, and Trustless Work / Vaultion comparison
 - [World Circles & Red-Team Studio](https://fluxnimbusai.com/tandabill/circles/): Community bill circles, Red-Team stress tests, and ERC-8004 agent league studio
 - [Dual-Door Welcome Concierge](https://fluxnimbusai.com/tandabill/welcome/): Personalized 4-locale first-time visitor routing across TandaBill and TandaHBS Trust

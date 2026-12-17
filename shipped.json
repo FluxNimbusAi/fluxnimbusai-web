@@ -2,6 +2,20 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 125,
+   "title": "security(og): CSO-P1-02b Trust-OG UTC attestation watermark & founder literal scrub",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/125",
+   "mergedAt": "2026-12-17T10:40:17Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 402,
+   "title": "security(index): CSO-P0-02b global 1:1 nullifier bindings & /api/human-verified",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/402",
+   "mergedAt": "2026-12-17T10:40:09Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 124,
    "title": "chore(audit): align vpg_homepage_audit.mjs with unmounted PillarStrip 2-Crown Home (t_9d121241)",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/124",
@@ -69,21 +83,7 @@
    "title": "chore(ci): add vercel ignoreCommand, permanent gate_b_mobile.cjs, and comment-safe Sacred Checkout test",
    "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/505",
    "mergedAt": "2026-12-17T06:27:21Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 400,
-   "title": "docs(ssot): replace live MVP phrasing in discovery & marketing docs (t_9d121192)",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/400",
-   "mergedAt": "2026-12-17T05:25:45Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 399,
-   "title": "docs(ssot): replace Live MVP wording in governance charters (t_9d121190)",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/399",
-   "mergedAt": "2026-12-17T05:25:41Z"
   }
  ],
- "generatedAt": "2026-12-17T09:31:52.463514+00:00"
+ "generatedAt": "2026-12-17T10:40:32.436240+00:00"
 }

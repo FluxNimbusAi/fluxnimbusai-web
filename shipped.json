@@ -1,6 +1,27 @@
 {
  "items": [
   {
+   "repo": "tanda",
+   "number": 401,
+   "title": "chore(discovery): reconcile DIRECTORY_SUBMISSION_PACK.json with Wave G1 live routes (G1-N)",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/401",
+   "mergedAt": "2026-12-17T08:32:04Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 76,
+   "title": "chore(discovery): add IndexNow verification key file (G1-N)",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/76",
+   "mergedAt": "2026-12-17T08:32:00Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
+   "number": 123,
+   "title": "feat(discovery): bump MCP 1.1.0, valid 2025-12-11 server.json, /tandabuild/ sitemap, and 32-URL IndexNow (G1-N)",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/123",
+   "mergedAt": "2026-12-17T08:31:55Z"
+  },
+  {
    "repo": "fluxnimbusai-web",
    "number": 122,
    "title": "chore(vercel): add ignoreCommand to skip builds on docs/scripts-only commits",
@@ -62,28 +83,7 @@
    "title": "feat(ui): Final UI Perfection wave  /save order + 45px Slate Use Max + Zima Inspect + locksteps (t_9d121211)",
    "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/500",
    "mergedAt": "2026-12-16T23:27:01Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 499,
-   "title": "docs(ssot): replace live MVP phrasing in VPGB_WEB3_CHARTER (t_9d121192)",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/499",
-   "mergedAt": "2026-12-16T23:26:57Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 498,
-   "title": "docs(ip): scrub banned trademark from VISION_NORTH_STAR (t_9d121190)",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/498",
-   "mergedAt": "2026-12-16T23:26:07Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 496,
-   "title": "fix(home): pulse-140 fix-forward  FAQ chevron #38BDF8 + inline royal outbound CTAs (t_9d121182)",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/496",
-   "mergedAt": "2026-12-16T14:36:00Z"
   }
  ],
- "generatedAt": "2026-12-17T06:27:43.299195+00:00"
+ "generatedAt": "2026-12-17T08:32:10.485411+00:00"
 }

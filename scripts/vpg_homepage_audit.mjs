@@ -268,11 +268,11 @@ export function auditBundle({ fluxFiles, tandabillWebsiteFiles = null, tandaMini
     check(homeTsx.includes('data-testid="home-door-row"') && homeTsx.includes('data-testid="home-door-circles"') && homeTsx.includes('data-testid="home-door-proofs"'), "tanda-miniapp/src/app/page.tsx: missing U6-C 2-card home-door-row");
     const pHero = homeTsx.search(/<HomeHero\b/);
     const pTrust = homeTsx.search(/<(?:WalletTrustShowcase|LazyWalletTrustShowcase)\b/);
-    const pPillars = homeTsx.indexOf("<PillarStrip />");
     const pCue = homeTsx.indexOf('data-testid="home-scroll-cue"');
     const pHiw = homeTsx.indexOf("<HowItWorks />");
     const pDoors = homeTsx.indexOf('data-testid="home-door-row"');
-    check(pHero > -1 && pTrust > pHero && pPillars > pTrust && pCue > pPillars && pHiw > pCue && pDoors > pHiw, "tanda-miniapp/src/app/page.tsx: mounted sections must follow U6-A/U6-C order (HomeHero -> WalletTrustShowcase -> PillarStrip -> scroll cue -> HowItWorks -> home-door-row)");
+    check(!/<PillarStrip\b/.test(homeTsx), "tanda-miniapp/src/app/page.tsx: duplicate PillarStrip must stay unmounted (Crowns live in HomeHero)");
+    check(pHero > -1 && pTrust > pHero && pCue > pTrust && pHiw > pCue && pDoors > pHiw, "tanda-miniapp/src/app/page.tsx: mounted sections must follow U6-A/U6-C order (HomeHero -> WalletTrustShowcase -> scroll cue -> HowItWorks -> home-door-row)");
     check(/<(?:WalletTrustShowcase|LazyWalletTrustShowcase)[\s\S]*compactOnHome/.test(homeTsx), "tanda-miniapp/src/app/page.tsx: WalletTrustShowcase must pass compactOnHome");
 
     const navTsx = tandaMiniappFiles["src/components/Navigation/index.tsx"] || "";

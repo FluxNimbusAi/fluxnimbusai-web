@@ -1,10 +1,10 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "ai.fluxnimbusai/tandahbs-trust-bureau",
-  "title": "TandaHBS v3.1 Multi-Chain Trust Score & TandaBill Escrow Advisor",
-  "description": "Zero-paywall 6-chain zero-API AI Swarm Trust Score (TandaHBS v3.1), 2-8 seat Circle Pre-Check, World ID v4 Sybil bounds, TandaSave x Morpho Re7 vaults, $TANDA TandaRiver pull-claims, and Chain-480 non-custodial escrow advisor ($0.00 split fee) under the TandaHBS Code of Ethics.",
+  "name": "io.github.fluxnimbusai/tandahbs-trust-bureau",
+  "title": "TandaHBS Trust Bureau and TandaBill Escrow Advisor",
+  "description": "Free 6-chain wallet trust oracle and non-custodial USDC/WLD escrow advisor for AI agents.",
   "version": "1.1.0",
-  "websiteUrl": "https://fluxnimbusai.com/tandabill/trust/",
+  "websiteUrl": "https://app.tandabill.world",
   "remotes": [
     {
       "type": "streamable-http",

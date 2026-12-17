@@ -259,7 +259,7 @@ export function auditBundle({ fluxFiles, tandabillWebsiteFiles = null, tandaMini
 
     const showcase = tandaMiniappFiles["src/components/WalletTrustShowcase/index.tsx"] || "";
     check(showcase.includes("compactOnHome"), "WalletTrustShowcase/index.tsx: missing compactOnHome prop");
-    check(showcase.includes('data-testid="showcase-deep-breakdown"'), "WalletTrustShowcase/index.tsx: missing collapsible showcase-deep-breakdown details");
+    check(showcase.includes('data-testid="showcase-deep-breakdown"'), "WalletTrustShowcase/index.tsx: missing expanded showcase-deep-breakdown section");
 
     const homeTsx = tandaMiniappFiles["src/app/page.tsx"] || "";
     check(!homeTsx.includes('data-testid="home-guided-doors"'), "tanda-miniapp/src/app/page.tsx: retired home-guided-doors STEP pills must stay absent");

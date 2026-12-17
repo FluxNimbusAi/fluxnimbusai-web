@@ -2,6 +2,20 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 126,
+   "title": "fix(tandabill): Wave U anti-scam invite hygiene & neutral Merkl save rate copy",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/126",
+   "mergedAt": "2026-12-17T14:03:46Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 509,
+   "title": "security(standing): CSO-P0 anti-scammer trust moat  server-side verified_human, verify-proof fail-closed, wash-ring stan",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/509",
+   "mergedAt": "2026-12-17T11:19:52Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 125,
    "title": "security(og): CSO-P1-02b Trust-OG UTC attestation watermark & founder literal scrub",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/125",
@@ -69,21 +83,7 @@
    "title": "chore(vercel): add ignoreCommand to skip builds on docs/scripts-only commits",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/122",
    "mergedAt": "2026-12-17T06:27:32Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 75,
-   "title": "chore(vercel): add ignoreCommand to skip builds on docs/scripts/bridge-only commits",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/75",
-   "mergedAt": "2026-12-17T06:27:27Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 505,
-   "title": "chore(ci): add vercel ignoreCommand, permanent gate_b_mobile.cjs, and comment-safe Sacred Checkout test",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/505",
-   "mergedAt": "2026-12-17T06:27:21Z"
   }
  ],
- "generatedAt": "2026-12-17T10:40:32.436240+00:00"
+ "generatedAt": "2026-12-17T14:04:00.761424+00:00"
 }

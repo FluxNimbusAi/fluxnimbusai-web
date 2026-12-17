@@ -93,6 +93,8 @@ const mockFetch = async (url) => {
 
 // 1. Validate static discovery files & SHA-256 parity
 const requiredFiles = [
+  "glama.json",
+  "well-known/glama.json",
   "well-known/agent.json",
   "well-known/ai-catalog.json",
   "well-known/mcp/server-card.json",
@@ -125,6 +127,8 @@ const vercelCfg = JSON.parse(fs.readFileSync(path.join(ROOT, "vercel.json"), "ut
 const rewriteSources = new Set((vercelCfg.rewrites || []).map((r) => r.source));
 for (const expectedRoute of [
   "/mcp",
+  "/.well-known/glama.json",
+  "/mcp/.well-known/glama.json",
   "/.well-known/agent.json",
   "/.well-known/ai-catalog.json",
   "/.well-known/mcp/server-card.json",

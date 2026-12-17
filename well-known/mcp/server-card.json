@@ -1,7 +1,7 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/server-card/v1.json",
   "name": "tandahbs-trust-bureau",
-  "title": "TandaHBS v3.1 Multi-Chain Trust Score & TandaBill Escrow Advisor",
+  "title": "TandaHBS v3.1 On-Chain Behavioral Analytics Console & TandaBill Escrow Advisor",
   "version": "1.1.0",
   "description": "Unbiased 6-chain zero-API AI Swarm wallet Trust Score (TandaHBS v3.1), 2-8 seat Circle Pre-Check, non-custodial World Chain 480 group bill escrow ($0.00 protocol fee, World ID v4 caps, 72h self-rescue), TandaSave x Morpho Re7 vault disclosures, and $TANDA TandaRiver utility planner under the TandaHBS Code of Ethics. Zero API keys, zero paywalls, proprietary IP protected server-side.",
   "protocolVersion": "2025-03-26",

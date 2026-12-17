@@ -320,10 +320,10 @@ export const TOOLS = [
 export const SERVER_CARD = {
   schema: "https://static.modelcontextprotocol.io/schemas/server-card/v1.json",
   name: "tandahbs-trust-bureau",
-  title: "TandaHBS Wallet Trust Bureau & TandaBill Escrow Advisor",
+  title: "TandaHBS On-Chain Behavioral Analytics Console & TandaBill Escrow Advisor",
   version: "1.1.0",
   description:
-    "Unbiased AI Swarm wallet trust bureau and non-custodial Chain-480 escrow comfort advisor. Zero API keys, zero paywalls, 100% code-enforced scoring and contracts.",
+    "Unbiased AI Swarm on-chain behavioral analytics console and non-custodial Chain-480 escrow comfort advisor. Zero API keys, zero paywalls, 100% code-enforced scoring and contracts.",
   protocolVersion: "2025-03-26",
   transport: {
     type: "streamable-http",
@@ -347,7 +347,7 @@ export const SERVER_CARD = {
   },
 };
 
-const CODE_IS_CODE_MARKDOWN = `# TandaHBS Wallet Trust Bureau — Code is Code Verification
+const CODE_IS_CODE_MARKDOWN = `# TandaHBS On-Chain Behavioral Analytics Console: Code is Code Verification
 
 - **Evaluator:** FluxNimbusAi 6-Node AI Swarm (100% autonomous; zero human score overrides)
 - **Human Ideator Boundary:** human_founder_excluded ideates for FluxNimbusAi Swarm; founder wallet \`0xb3d6c7745d84bcd845dbbc996994fe698dd171f8\` stays permanently pinned to neutral Band 1 (\`founder_excluded: true\`)
@@ -472,7 +472,7 @@ function formatWalletMarkdown(r) {
       ? `- **6-Chain Zero-API Scan:** ${mc.chains_active ?? 0}/${mc.chains_scanned} chains active (${mc.chains_reachable ?? mc.chains_scanned}/${mc.chains_scanned} reachable${hillStr}) · Framework: ${ts.ethics_framework || "HBR Code of Ethics (Private IP weights)"}`
       : null;
   const historicLine = hi.archetype_label
-    ? `- **Historic Archetype & Hygiene:** ${hi.archetype_label} (${hi.account_architecture || "Wallet"} · ${hi.steadiness_label || "Verified"}) · Permit2: ${hi.permit2_hygiene?.label || "Unavailable"} (0 penalty) — ${hi.narrative}`
+    ? `- **Historic Archetype & Hygiene:** ${hi.archetype_label} (${hi.account_architecture || "Wallet"} · ${hi.steadiness_label || "Verified"}) · Permit2: ${hi.permit2_hygiene?.label || "Unavailable"} (0 penalty): ${hi.narrative}`
     : null;
   const activeShieldNames = Array.isArray(fa.active_protections)
     ? fa.active_protections.filter((p) => p.applied).map((p) => p.label)
@@ -484,7 +484,7 @@ function formatWalletMarkdown(r) {
     ? `- **EIP-712 Attestation Digest:** \`${ta.digest_sha256}\` (\`${ta.schema}\`)`
     : null;
   return [
-    `## TandaHBS Trust Score Report — ${subj}`,
+    `## TandaHBS Trust Score Report: ${subj}`,
     scoreLine,
     twoPartLine,
     chainLine,
@@ -497,7 +497,7 @@ function formatWalletMarkdown(r) {
     attLine,
     `- **Shareable Report:** ${r.shareable_report_url || r.share?.report_url}`,
     `- **1200x630 Trust Card:** ${r.share?.badge_png_url}`,
-    `- **Split via TandaBill Escrow:** ${r.recommended_escrow_url || "Blocked ($0 Cap — Quarantined)"}`,
+    `- **Split via TandaBill Escrow:** ${r.recommended_escrow_url || "Blocked ($0 Cap: Quarantined)"}`,
   ]
     .filter(Boolean)
     .join("\n");
@@ -529,7 +529,7 @@ function buildPrepareSplit(data, amountUsdc, mode) {
   } else if (amountUsdc > modeCap) {
     recommendation = "split_into_tranches";
     tranches = Math.ceil(amountUsdc / modeCap);
-    rationale = `${amountUsdc} USDC exceeds the ${mode} comfort cap (${modeCap} USDC at ${data.preview_band}). Recommended neutral action: stage ${tranches} milestone escrows <= ${modeCap} USDC each — never banned, zero custody lock.`;
+    rationale = `${amountUsdc} USDC exceeds the ${mode} comfort cap (${modeCap} USDC at ${data.preview_band}). Recommended neutral action: stage ${tranches} milestone escrows <= ${modeCap} USDC each: never banned, zero custody lock.`;
   }
 
   const safeHandle = data.world_handle ? sanitizeMcpHandle(data.world_handle) || null : null;

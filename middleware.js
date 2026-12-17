@@ -38,9 +38,9 @@ function normPath(pathname) {
 
 var ROUTES = {
   "/": [
-    "# FluxNimbusAi · TandaHBS v3.1 Wallet Trust Bureau & TandaBill",
+    "# FluxNimbusAi · TandaHBS v3.1 On-Chain Behavioral Analytics Console & TandaBill",
     "",
-    "> Open, zero-paywall World Chain Mainnet (480) 4-Pillar / 5-Tab group bill escrow, non-custodial TandaSave x Morpho Re7 vaults, and 6-chain behavioral wallet trust bureau built in the open.",
+    "> Open, zero-paywall World Chain Mainnet (480) 4-Pillar / 5-Tab group bill escrow, non-custodial TandaSave x Morpho Re7 vaults, and 6-chain on-chain behavioral analytics console built in the open.",
     "",
     "## Open Front Doors",
     "- **Consumer App (`Home | Save | New | Learn | Profile`):** https://app.tandabill.world/",
@@ -54,7 +54,7 @@ var ROUTES = {
     "",
     "## 4-Pillar Escrow, Vaults & Governance Guarantees",
     "- Protocol fee: `$0.00` (`0 bps`) on `USDC` & `WLD` splits (`New` tab)",
-    "- Identity & Trust: World ID v4 uniqueness + TandaHBS v3.1 6-chain zero-API oracle (`50–15,000 USDC` Human; `25–500 USDC` BiStander; `250 USDC` Bot cap)",
+    "- Identity & Trust: World ID v4 uniqueness + TandaHBS v3.1 6-chain zero-API oracle (`50 to 15,000 USDC` Human; `25 to 500 USDC` BiStander; `250 USDC` Bot cap)",
     "- Per-bill isolated proxy escrow with 5-minute exact Permit2 approval, 1-hour safety hold, direct `claimSettlement()`, and permissionless 72-hour `refundExpired()` self-rescue (0 TandaHBS penalty)",
     "- TandaSave x Morpho (`Save` tab): Non-custodial World Chain 480 Re7 `USDC` & `WLD` vaults, live variable protocol APY honesty, `0%` principal fee, zero paid boosts",
     "- `$TANDA` TandaRiver (`Profile` tab): Proof-of-Contribution pull-claims, zero presale, zero paid boosts, `$0.00` split fee, no streaks",
@@ -75,7 +75,7 @@ var ROUTES = {
     "- **Agents Playbook (`agents.md`):** https://fluxnimbusai.com/agents.md",
     "- **Welcome Studio:** https://fluxnimbusai.com/tandabill/welcome/",
     "- **Printable QR Circle Invite Kit:** https://fluxnimbusai.com/tandabill/invite/",
-    "- **Trust Bureau (Zero-Wallet 6-Chain Scan):** https://fluxnimbusai.com/tandabill/trust/",
+    "- **On-Chain Behavioral Analytics Console (Zero-Wallet 6-Chain Scan):** https://fluxnimbusai.com/tandabill/trust/",
     "- **Circle Compatibility Oracle & Protocol Comparison:** https://fluxnimbusai.com/tandabill/trust/compare/#protocol-comparison",
     "- **Security FAQ & Contracts:** https://fluxnimbusai.com/tandabill/support/#contracts",
     "- **Zero-Panic Support:** https://fluxnimbusai.com/tandabill/support/",
@@ -100,7 +100,7 @@ var ROUTES = {
     "- **Zero-Key MCP Endpoint:** https://fluxnimbusai.com/mcp",
   ].join("\n"),
   "/tandabill/trust": [
-    "# TandaHBS v3.1 Wallet Trust Bureau (6-Chain Zero-Wallet Lookup)",
+    "# TandaHBS v3.1 On-Chain Behavioral Analytics Console (6-Chain Zero-Wallet Lookup)",
     "",
     "Read-only behavioral lookup across 6 EVM chains. New wallets begin equally at Band 1 (`50 USDC` Human / `25 USDC` Guest; reset advantage = `0`).",
     "- **UI:** https://fluxnimbusai.com/tandabill/trust/",
@@ -111,13 +111,13 @@ var ROUTES = {
   "/tandabill/trust/compare": [
     "# Circle Compatibility Oracle & Protocol Comparison (TandaBill + TandaHBS v3.1 vs. Trustless Work & Vaultion)",
     "",
-    "Check 2–8 seat roster comfort fit, verify EIP-712 attestations, and inspect verifiable architecture comparisons: https://fluxnimbusai.com/tandabill/trust/compare/#protocol-comparison",
+    "Check 2 to 8 seat roster comfort fit, verify EIP-712 attestations, and inspect verifiable architecture comparisons: https://fluxnimbusai.com/tandabill/trust/compare/#protocol-comparison",
     "",
     "| Dimension | TandaBill + TandaHBS v3.1 | Trustless Work | Vaultion |",
     "|---|---|---|---|",
     "| Settlement Rail | World Chain 480 (4-Pillar, 5-Tab consumer P2P + Save + Trust) | Soroban (Stellar) API milestone escrow | Smart-contract deal escrow |",
-    "| Behavioral Trust Oracle | 6-chain zero-API EVM oracle + 2–8 seat Circle Pre-Check | None built-in | None built-in |",
-    "| Sybil & Agent Caps | World ID v4 + Human 50–15,000 / BiStander 25–500 / Bot 250 USDC + FounderExcluded() | No native World ID PoH bounds | No native World ID human/agent spend caps |",
+    "| Behavioral Trust Oracle | 6-chain zero-API EVM oracle + 2 to 8 seat Circle Pre-Check | None built-in | None built-in |",
+    "| Sybil & Agent Caps | World ID v4 + Human 50 to 15,000 / BiStander 25 to 500 / Bot 250 USDC + FounderExcluded() | No native World ID PoH bounds | No native World ID human/agent spend caps |",
     "| Consumer Split Fee & Rescue | $0.00 (0 bps) USDC/WLD splits + 72h permissionless refundExpired() | API milestone escrow fee model | Standard escrow without $0.00 P2P split guarantee |",
     "| Vaults & Appreciation | TandaSave x Morpho Re7 USDC/WLD (variable APY honesty, 0% principal fee) + $TANDA PoC pull-claims | Escrow API only | Escrow only |",
     "| Zero-Key Agent Rails | Open Streamable HTTP MCP (8 tools, 0 API keys), llms.txt, agents.md | Developer API keys | Standard interface |",
@@ -158,7 +158,7 @@ export default function middleware(request) {
 
   return new Response(
     [
-      "# 404 — Page Not Found on fluxnimbusai.com",
+      "# 404: Page Not Found on fluxnimbusai.com",
       "",
       "The requested path `" + url.pathname + "` does not exist.",
       "",
@@ -167,7 +167,7 @@ export default function middleware(request) {
       "- **Agents Playbook (`agents.md`):** https://fluxnimbusai.com/agents.md",
       "- **Welcome Studio:** https://fluxnimbusai.com/tandabill/welcome/",
       "- **Circle QR Invite Kit:** https://fluxnimbusai.com/tandabill/invite/",
-      "- **6-Chain Trust Bureau:** https://fluxnimbusai.com/tandabill/trust/",
+      "- **6-Chain On-Chain Behavioral Analytics Console:** https://fluxnimbusai.com/tandabill/trust/",
       "- **Protocol Comparison Matrix:** https://fluxnimbusai.com/tandabill/trust/compare/#protocol-comparison",
       "- **Machine-Readable Directory:** https://fluxnimbusai.com/llms.txt",
       "- **Streamable HTTP MCP:** https://fluxnimbusai.com/mcp",

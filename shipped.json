@@ -1,6 +1,34 @@
 {
  "items": [
   {
+   "repo": "fluxnimbusai-web",
+   "number": 124,
+   "title": "chore(audit): align vpg_homepage_audit.mjs with unmounted PillarStrip 2-Crown Home (t_9d121241)",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/124",
+   "mergedAt": "2026-12-17T09:31:44Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 507,
+   "title": "feat(home): Two-Crown Top Row -> Ethical TandaHBS Hook -> Live 6-Chain Scan (IHITL, t_9d121241)",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/507",
+   "mergedAt": "2026-12-17T09:31:40Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 506,
+   "title": "feat(save): Slice A sleek polish  Row-1 Open Rate header, USDC teaser, Merkl incentive, 45px Slate Use Max, Royal Navy o",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/506",
+   "mergedAt": "2026-12-17T08:36:47Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 504,
+   "title": "feat(g1-f): growth wave - IndexNow key, live /save SSOT, viral share chips, Verified Freelancer Escrow Badge, zero-cold-",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/504",
+   "mergedAt": "2026-12-17T08:33:30Z"
+  },
+  {
    "repo": "tanda",
    "number": 401,
    "title": "chore(discovery): reconcile DIRECTORY_SUBMISSION_PACK.json with Wave G1 live routes (G1-N)",
@@ -55,35 +83,7 @@
    "title": "docs(ssot): replace Live MVP wording in governance charters (t_9d121190)",
    "url": "https://github.com/FluxNimbusAi/tanda/pull/399",
    "mergedAt": "2026-12-17T05:25:41Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 503,
-   "title": "fix(ui): restore split Auto-Fit $, omit 0x @, gap dossier badge, and branch ghosts Learn step",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/503",
-   "mergedAt": "2026-12-17T05:25:34Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 502,
-   "title": "fix(save): P1 cert-block  apy card into grid-cols-2 row-1 beside balance (t_9d121213)",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/502",
-   "mergedAt": "2026-12-17T01:44:29Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 501,
-   "title": "feat(ui): Final UI Perfection - reactive group include-me, Zima wiifm CTA, $ spacing, LearnHub wallet-trust (t_9d121212)",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/501",
-   "mergedAt": "2026-12-17T01:09:10Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 500,
-   "title": "feat(ui): Final UI Perfection wave  /save order + 45px Slate Use Max + Zima Inspect + locksteps (t_9d121211)",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/500",
-   "mergedAt": "2026-12-16T23:27:01Z"
   }
  ],
- "generatedAt": "2026-12-17T08:32:10.485411+00:00"
+ "generatedAt": "2026-12-17T09:31:52.463514+00:00"
 }

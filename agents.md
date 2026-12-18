@@ -24,6 +24,9 @@ Canonical interactive page: https://fluxnimbusai.com/tandabill/trust/compare/#pr
 ## 3. Streamable HTTP MCP Quickstart (`0` API Keys · `$0` Paywall)
 - **Endpoint:** `POST https://fluxnimbusai.com/mcp` (`GET` returns server card JSON or Markdown)
 - **Server Card:** `https://fluxnimbusai.com/.well-known/mcp/server-card.json`
+- **ARD v0.91 Catalog:** `https://fluxnimbusai.com/.well-known/ard.json`
+- **Auth & x402 Guide:** `https://fluxnimbusai.com/auth.md`
+- **x402 / EIP-712 Receipt Verifier:** `POST https://app.tandabill.world/api/verify-receipt`
 - **All 8 Read-Only Tools:**
   1. `tandahbs_check_wallet`: 6-chain zero-API behavioral scan & EIP-712 TrustAttestation
   2. `tandahbs_compare_wallets`: Pairwise counterparty standing comparison
@@ -34,4 +37,4 @@ Canonical interactive page: https://fluxnimbusai.com/tandabill/trust/compare/#pr
   7. `tandahbs_evaluate_circle_readiness`: 2 to 8 seat weakest-link comfort, independent seat count, & micro-USDC shares
   8. `tandahbs_verify_trust_attestation`: Offline/zero-RPC EIP-712 + SHA-256 TrustAttestation verification
 - **Sibling Playbook:** `https://tandabill.world/agents.md`
-- **Support (24h Builder SLA):** `https://tandabill.world/support/` (`tandabill-support@agentmail.to`) · Executive Advisory: `https://fluxnimbusai.com/#executive-advisory`
+- **Support (24h Builder SLA):** `https://tandabill.world/proofs/` (`tandabill-support@agentmail.to`) · Executive Advisory: `https://fluxnimbusai.com/#executive-advisory`

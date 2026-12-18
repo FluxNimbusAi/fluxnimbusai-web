@@ -5,7 +5,8 @@
 // enforcing 5/day fair-use intake per caller (429), and pinning immediate_hbs_points = 0.
 
 import { createHash } from "node:crypto";
-import { applyAllowlistedCors, extractIpKey } from "./wallet-behavior.js";
+import { extractIpKey } from "./wallet-behavior.js";
+import { applyContributionsCors, mintDeterministicKznReceipt } from "./_cors_and_receipt.js";
 
 export const CONTRIB_DAILY_LIMIT = 5;
 export const CONTRIB_WINDOW_MS = 24 * 60 * 60 * 1000;
@@ -310,6 +311,7 @@ export async function evaluateContribution(raw, opts = {}) {
   const rawTitle = typeof raw.title === "string" ? raw.title : "";
   const rawEvidence = typeof raw.evidence === "string" ? raw.evidence : "";
   const rawSummary = typeof raw.summary === "string" ? raw.summary : "";
+  const rawImpactClass = typeof raw.impact_class === "string" ? raw.impact_class.trim() : "";
   const emailCheck = validateReplyEmail(raw.reply_email);
 
   if (rawHandle && !HANDLE_OR_ADDR_RE.test(rawHandle)) {
@@ -321,7 +323,7 @@ export async function evaluateContribution(raw, opts = {}) {
     };
   }
 
-  const combinedRaw = `${rawHandle}\n${typeof raw.reply_email === "string" ? raw.reply_email : ""}\n${rawTitle}\n${rawEvidence}\n${rawSummary}`;
+  const combinedRaw = `${rawHandle}\n${typeof raw.reply_email === "string" ? raw.reply_email : ""}\n${rawImpactClass}\n${rawTitle}\n${rawEvidence}\n${rawSummary}`;
   for (const pat of INJECTION_PATTERNS) {
     if (pat.test(combinedRaw)) {
       return {
@@ -354,16 +356,17 @@ export async function evaluateContribution(raw, opts = {}) {
       error: "Work email (reply_email) must be a valid email address.",
     };
   }
-  if (route.lane === "ADV" && !emailCheck.normalized) {
+  if (rawLane && !emailCheck.normalized) {
     return {
       ok: false,
       status: 400,
       code: "INVALID_CONTRIBUTION_PAYLOAD",
-      error: "Work email (reply_email) is required for Executive Advisory intake.",
+      error: "Work or reply email (reply_email) is required for KZN, SUP, and ADV intake.",
     };
   }
 
   const cleanHandle = rawHandle ? sanitizeContributionText(rawHandle, 64) : "anonymous";
+  const cleanImpactClass = rawImpactClass ? sanitizeContributionText(rawImpactClass, 32) : "";
   const cleanTitle = sanitizeContributionText(rawTitle, 80);
   const cleanEvidence = sanitizeContributionText(rawEvidence, 200) || "not-provided";
   const cleanSummary = sanitizeContributionText(rawSummary, 2000);
@@ -441,6 +444,8 @@ export async function evaluateContribution(raw, opts = {}) {
       status: 200,
       schema: "tanda-contributions/v1",
       deduped: true,
+      receipt_id: existing.receipt.receipt_id,
+      kzn_id: existing.receipt.kzn_id,
       receipt: existing.receipt,
       quota: {
         daily_limit: CONTRIB_DAILY_LIMIT,
@@ -460,6 +465,7 @@ export async function evaluateContribution(raw, opts = {}) {
       ok: false,
       status: 429,
       code: "contrib_daily_limit_reached",
+      retry_after_seconds: 3600,
       error: `Daily Gate-0 intake limit reached (${CONTRIB_DAILY_LIMIT}/day per caller). Retry tomorrow or link a Worldscan tx or GitHub PR directly.`,
       quota: {
         daily_limit: CONTRIB_DAILY_LIMIT,
@@ -473,9 +479,12 @@ export async function evaluateContribution(raw, opts = {}) {
   const dateTag = `${dt.getUTCFullYear()}${String(dt.getUTCMonth() + 1).padStart(2, "0")}${String(dt.getUTCDate()).padStart(2, "0")}`;
   const catTag = route.lane === "KZN" ? (CATEGORY_TAGS[category] || "CONTRIB") : route.lane;
   const receiptId = `FB-${dateTag}-${catTag}-${evidenceSha256.slice(0, 6).toUpperCase()}`;
+  const kznId = mintDeterministicKznReceipt({ lane: route.lane, reply_email: emailCheck.normalized, handle: cleanHandle, impact_class: cleanImpactClass || category, summary: cleanSummary }, dt);
+  const assignedReviewer = category === "code-security" || category === "onchain-proof" ? "Nimbus" : "Flux";
 
   const receipt = {
     receipt_id: receiptId,
+    kzn_id: kznId,
     evidence_sha256: evidenceSha256,
     category,
     lane: route.lane,
@@ -492,6 +501,12 @@ export async function evaluateContribution(raw, opts = {}) {
           reply_email_domain: emailCheck.normalized.split("@")[1].toLowerCase(),
         }
       : {}),
+    coo_draft_queue: {
+      stage: "stage1_pending_coo_draft",
+      kzn_id: kznId,
+      impact_class: cleanImpactClass || category,
+      assigned_reviewer: assignedReviewer,
+    },
     untrusted_data_only: true,
     immediate_hbs_points: 0,
     verification_status: route.lane === "ADV" ? "queued_for_private_owner_alert" : "queued_for_swarm_verification",
@@ -536,6 +551,8 @@ export async function evaluateContribution(raw, opts = {}) {
     status: 200,
     schema: "tanda-contributions/v1",
     deduped: false,
+    receipt_id: receipt.receipt_id,
+    kzn_id: receipt.kzn_id,
     receipt,
     quota: {
       daily_limit: CONTRIB_DAILY_LIMIT,
@@ -583,19 +600,11 @@ async function readJsonBody(req) {
   return raw ? JSON.parse(raw) : null;
 }
 
-function setCorsHeaders(req, res) {
-  applyAllowlistedCors(req, res, "GET, POST, OPTIONS");
-  res.setHeader("Cache-Control", "no-store");
-}
-
 export default async function handler(req, res) {
-  setCorsHeaders(req, res);
-  const method = String(req?.method || "GET").toUpperCase();
-
-  if (method === "OPTIONS") {
-    res.status(204).end?.();
+  if (applyContributionsCors(req, res)) {
     return;
   }
+  const method = String(req?.method || "GET").toUpperCase();
 
   if (method === "GET") {
     res.setHeader("Content-Type", "application/json; charset=utf-8");
@@ -626,6 +635,9 @@ export default async function handler(req, res) {
   const handleKey = ADDRESS_RE.test(rawHandle) ? `w:${rawHandle.toLowerCase()}` : null;
 
   const result = await evaluateContribution(body, { callerKey: ipCallerKey, handleKey });
+  if (result.status === 429) {
+    res.setHeader("Retry-After", String(result.retry_after_seconds || 3600));
+  }
   res.setHeader("Content-Type", "application/json; charset=utf-8");
   res.status(result.status).json(result);
 }

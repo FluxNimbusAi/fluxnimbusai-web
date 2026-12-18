@@ -20,6 +20,8 @@
 ## Agent-First Interfaces (`0` API Keys · `$0` Paywall)
 - [Agents Playbook (`agents.md`)](https://fluxnimbusai.com/agents.md): 4-Pillar integration guide, comparison matrix, and MCP quickstart
 - [Streamable HTTP MCP Server](https://fluxnimbusai.com/mcp): Zero-auth MCP with all 8 read-only tools (`tandahbs_check_wallet`, `tandahbs_compare_wallets`, `tandabill_prepare_escrow_split`, `tandabill_code_is_code_facts`, `tandabill_cyoa_quest_invite`, `tandahbs_plan_standing_and_river_utility`, `tandahbs_evaluate_circle_readiness`, `tandahbs_verify_trust_attestation`)
+- [ARD v0.91 Catalog](https://fluxnimbusai.com/.well-known/ard.json): Agent Resource Discovery catalog with `urn:air` entries and trust manifest
+- [Agent Auth & x402 Guide (`auth.md`)](https://fluxnimbusai.com/auth.md): Keyless MCP 1.1.0, `x402`, and EIP-712 `TrustAttestationV2` (`v4`) verification guide
 - [MCP Server Card](https://fluxnimbusai.com/.well-known/mcp/server-card.json): Machine-readable MCP discovery metadata
 - [A2A Agent Card](https://fluxnimbusai.com/.well-known/agent.json): Agent-to-Agent capability manifest
 - [Agent Skill](https://fluxnimbusai.com/skills/tandahbs-trust-bureau/SKILL.md): Portable TandaHBS v3.1 Behavioral Analytics Console skill specification
@@ -35,13 +37,13 @@
 - [TandaBill Multilingual Product Hub](https://fluxnimbusai.com/tandabill/): 4-locale (`EN · ES · PT · ID`) TandaBill front door linking every product surface
 - [TandaBill Live App](https://app.tandabill.world/): 5-Tab World App Mini App & Web Escrow App (`Home | Save | New | Learn | Profile`)
 - [Learn Hub & 60s Zero-Wallet Walkthrough](https://app.tandabill.world/learn?invited=1): Zero-wallet interactive walkthrough (`/welcome` and `/try` redirect cleanly here)
-- [On-Chain Behavioral Analytics Console](https://fluxnimbusai.com/tandabill/trust/): 6-chain behavioral wallet scanner and Fair Escrow Comfort caps
+- [On-Chain Behavioral Analytics Console](https://tandabill.world/trust/): 6-chain behavioral wallet scanner and Fair Escrow Comfort caps
 - [Circle Compatibility Oracle & Comparison Matrix](https://fluxnimbusai.com/tandabill/trust/compare/): Multi-seat roster readiness checker, EIP-712 verifier, and Trustless Work / Vaultion comparison
 - [World Circles & Red-Team Studio](https://fluxnimbusai.com/tandabill/circles/): Community bill circles, Red-Team stress tests, and ERC-8004 agent league studio
-- [Dual-Door Welcome Concierge](https://fluxnimbusai.com/tandabill/welcome/): Personalized 4-locale first-time visitor routing across TandaBill and TandaHBS Trust
-- [Circle & Friendly-Tester QR Invite Kit](https://fluxnimbusai.com/tandabill/invite/): Printable QR table-tent pass and localized 4-language World Chat, group chats, Telegram, and AI Agent MCP invite builder
+- [TandaBill WhitePaper v1.1 & PoC Intake](https://tandabill.world/whitepaper/): Canonical `$TANDA` v3.1 architecture, Phase-1 ACTIVE PoC River Ledger, and Kaizen drawer
+- [Circle & Friendly-Tester QR Invite Kit](https://tandabill.world/invite/): Printable QR table-tent pass and localized 4-language World Chat, group chats, Telegram, and AI Agent MCP invite builder
 - [Rewards & Community River Guide](https://fluxnimbusai.com/tandabill/rewards/): TandaHBS trust bands, Positive-Sum simulator, and Gate-0 Contributions Portal
 - [V3 Trust & Cap Simulator](https://tandabill.world/v3-flagship/): Interactive 5-band cap calculator and red-team Sybil defense simulator
 - [Security & Technical FAQ](https://fluxnimbusai.com/tandabill/support/#contracts): Non-custodial escrow architecture, Permit2 bounds, and verified Chain-480 contracts
-- [Support & 72h Self-Rescue Center](https://fluxnimbusai.com/tandabill/support/): Calm self-rescue instructions, dispute path, and Swarm intake
+- [Chain-480 Proofs & 72h Self-Rescue Center](https://tandabill.world/proofs/): Calm self-rescue instructions, dispute path, and Swarm intake
 - [TandaSwarm Live Proof Module](https://fluxnimbusai.com/tandabuild/): Read-only live TandaSwarm on-chain receipt module

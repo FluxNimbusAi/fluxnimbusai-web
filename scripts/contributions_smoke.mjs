@@ -67,6 +67,16 @@ resetContributionsForTests();
     allowedOriginRes.getHeaders()["access-control-allow-origin"],
     "https://app.tandabill.world",
   );
+  assert.ok(allowedOriginRes.getHeaders()["access-control-allow-headers"].includes("X-Payment"));
+  assert.ok(allowedOriginRes.getHeaders()["access-control-allow-headers"].includes("X-TandaHBS-Receipt"));
+
+  const apexOriginRes = makeMockRes();
+  await contribHandler(
+    { method: "OPTIONS", headers: { origin: "https://tandabill.world" } },
+    apexOriginRes,
+  );
+  assert.equal(apexOriginRes.getStatus(), 204);
+  assert.equal(apexOriginRes.getHeaders()["access-control-allow-origin"], "https://tandabill.world");
 
   const evilOriginRes = makeMockRes();
   await contribHandler(
@@ -234,6 +244,7 @@ resetContributionsForTests();
     limitRes,
   );
   assert.equal(limitRes.getStatus(), 429);
+  assert.equal(limitRes.getHeaders()["retry-after"], "3600");
   assert.equal(limitRes.getBody().code, "contrib_daily_limit_reached");
 
   // Rotating 0x handle addresses + forged leading XFF hops cannot bypass ip:${trustedIp} daily limit
@@ -493,6 +504,22 @@ resetContributionsForTests();
   assert.equal(JSON.stringify(supRes.getBody()).toLowerCase().includes("agentmail.to"), false);
   assert.equal(supRes.getBody().receipt.public_github_mirror_allowed, false);
 
+  const kznMissingEmail = makeMockRes();
+  await contribHandler(
+    {
+      method: "POST",
+      headers: { "x-forwarded-for": "198.51.100.224" },
+      body: {
+        category: "locale-community",
+        lane: "KZN",
+        title: "Spanish copy clarification missing email",
+        summary: "Verified that explicit KZN lane rejects submissions without a reply email address.",
+      },
+    },
+    kznMissingEmail,
+  );
+  assert.equal(kznMissingEmail.getStatus(), 400);
+
   const kznRes = makeMockRes();
   await contribHandler(
     {
@@ -501,6 +528,8 @@ resetContributionsForTests();
       body: {
         category: "locale-community",
         lane: "KZN",
+        reply_email: "contributor@example.org",
+        impact_class: "docs_i18n",
         title: "Spanish copy clarification on /learn",
         summary: "Verified that the 72h self-rescue guide renders cleanly in Spanish across 360px.",
       },
@@ -508,6 +537,8 @@ resetContributionsForTests();
     kznRes,
   );
   assert.equal(kznRes.getStatus(), 200);
+  assert.match(kznRes.getBody().kzn_id, /^KZN-\d{8}-[0-9A-F]{6}$/);
+  assert.equal(kznRes.getBody().receipt.kzn_id, kznRes.getBody().kzn_id);
   assert.equal(kznRes.getBody().receipt.lane, "KZN");
   assert.equal(kznRes.getBody().receipt.routing_channel, "kaizen_poc_intake");
   assert.equal(kznRes.getBody().receipt.target_inbox, undefined);

@@ -88,6 +88,8 @@
     "llms_txt": "https://fluxnimbusai.com/llms.txt",
     "llms_full_txt": "https://fluxnimbusai.com/llms-full.txt",
     "agents_md": "https://fluxnimbusai.com/agents.md",
+    "ard": "https://fluxnimbusai.com/.well-known/ard.json",
+    "auth_md": "https://fluxnimbusai.com/auth.md",
     "skill": "https://fluxnimbusai.com/skills/tandahbs-trust-bureau/SKILL.md",
     "trust_bureau_ui": "https://fluxnimbusai.com/tandabill/trust/",
     "circle_oracle_ui": "https://fluxnimbusai.com/tandabill/trust/compare/",

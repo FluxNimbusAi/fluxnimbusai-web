@@ -95,6 +95,8 @@ const mockFetch = async (url) => {
 const requiredFiles = [
   "glama.json",
   "well-known/glama.json",
+  "well-known/ard.json",
+  "auth.md",
   "well-known/agent.json",
   "well-known/ai-catalog.json",
   "well-known/mcp/server-card.json",
@@ -129,6 +131,7 @@ for (const expectedRoute of [
   "/mcp",
   "/.well-known/glama.json",
   "/mcp/.well-known/glama.json",
+  "/.well-known/ard.json",
   "/.well-known/agent.json",
   "/.well-known/ai-catalog.json",
   "/.well-known/mcp/server-card.json",
@@ -736,7 +739,9 @@ resetQuotaForTests();
   const STALE_MVP_RX = /(?<![\p{L}\p{N}])MVP(?![\p{L}\p{N}])/iu;
   for (const rel of [
     "well-known/mcp/server-card.json",
-    "well-known/agent.json",
+    "well-known/ard.json",
+  "auth.md",
+  "well-known/agent.json",
     "well-known/ai-catalog.json",
     "well-known/agent-skills/index.json",
     "skills/tandahbs-trust-bureau/SKILL.md",

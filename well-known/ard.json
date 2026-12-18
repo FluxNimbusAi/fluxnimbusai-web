@@ -1,6 +1,11 @@
 {
+  "specVersion": "0.91",
   "ard_version": "0.91",
   "domain": "fluxnimbusai.com",
+  "host": {
+    "displayName": "FluxNimbusAi",
+    "documentationUrl": "https://fluxnimbusai.com/"
+  },
   "publisher": {
     "name": "FluxNimbusAi (ValorCorp LLC)",
     "url": "https://fluxnimbusai.com"
@@ -13,36 +18,130 @@
     "privacy_policy": "https://app.tandabill.world/privacy",
     "terms_of_service": "https://app.tandabill.world/terms"
   },
-  "resources": [
+  "entries": [
     {
-      "id": "urn:air:fluxnimbusai.com:mcp:tandahbs-v1",
-      "name": "TandaHBS Multi-Chain Trust and Split MCP Server (1.1.0)",
-      "media_type": "application/mcp+json",
-      "url": "https://fluxnimbusai.com/mcp"
+      "identifier": "urn:air:fluxnimbusai.com:site:home",
+      "displayName": "FluxNimbusAi Sovereign AI Studio",
+      "type": "text/html",
+      "url": "https://fluxnimbusai.com/",
+      "description": "Sovereign AI engineering studio home, Model Risk Management, and TandaBill Case Study #01.",
+      "tags": [
+        "website",
+        "studio",
+        "governance"
+      ],
+      "trustManifest": {
+        "identity": "https://fluxnimbusai.com",
+        "identityType": "https"
+      }
     },
     {
-      "id": "urn:air:fluxnimbusai.com:openapi:studio-v1",
-      "name": "FluxNimbusAi and TandaHBS OpenAPI Specification",
-      "media_type": "application/vnd.oai.openapi+json",
-      "url": "https://fluxnimbusai.com/openapi.json"
+      "identifier": "urn:air:fluxnimbusai.com:mcp:tandahbs-v1",
+      "displayName": "TandaHBS Multi-Chain Trust and Split MCP Server (1.1.0)",
+      "type": "application/mcp-server-card+json",
+      "url": "https://fluxnimbusai.com/.well-known/mcp/server-card.json",
+      "description": "Keyless Streamable HTTP MCP 1.1.0 server exposing 8 read-only analytics and split preparation tools.",
+      "tags": [
+        "mcp",
+        "product",
+        "trust",
+        "escrow"
+      ],
+      "capabilities": [
+        "tandahbs_check_wallet",
+        "tandahbs_compare_wallets",
+        "tandabill_prepare_escrow_split",
+        "tandabill_code_is_code_facts",
+        "tandabill_cyoa_quest_invite",
+        "tandahbs_plan_standing_and_river_utility",
+        "tandahbs_evaluate_circle_readiness",
+        "tandahbs_verify_trust_attestation"
+      ],
+      "trustManifest": {
+        "identity": "https://fluxnimbusai.com",
+        "identityType": "https"
+      }
     },
     {
-      "id": "urn:air:fluxnimbusai.com:auth:guide",
-      "name": "Agent Authentication and x402 EIP-712 Receipt Guide",
-      "media_type": "text/markdown",
-      "url": "https://fluxnimbusai.com/auth.md"
+      "identifier": "urn:air:fluxnimbusai.com:api:openapi",
+      "displayName": "FluxNimbusAi and TandaHBS OpenAPI Specification",
+      "type": "application/vnd.oai.openapi+json;version=3.1",
+      "url": "https://fluxnimbusai.com/openapi.json",
+      "description": "OpenAPI 3.1 description for wallet-behavior, circle pre-check, and Gate-0 contributions intake APIs.",
+      "tags": [
+        "api",
+        "rest",
+        "openapi"
+      ],
+      "trustManifest": {
+        "identity": "https://fluxnimbusai.com",
+        "identityType": "https"
+      }
     },
     {
-      "id": "urn:air:fluxnimbusai.com:docs:llms",
-      "name": "Studio and TandaBill LLM Reference Index",
-      "media_type": "text/markdown",
-      "url": "https://fluxnimbusai.com/llms.txt"
+      "identifier": "urn:air:fluxnimbusai.com:auth:guide",
+      "displayName": "Agent Authentication and x402 EIP-712 Receipt Guide",
+      "type": "text/markdown",
+      "url": "https://fluxnimbusai.com/auth.md",
+      "description": "WorkOS Agent-Auth structured guide for keyless MCP 1.1.0, x402, and EIP-712 TrustAttestationV2 v4 receipts.",
+      "tags": [
+        "auth",
+        "x402",
+        "eip712"
+      ],
+      "trustManifest": {
+        "identity": "https://fluxnimbusai.com",
+        "identityType": "https"
+      }
     },
     {
-      "id": "urn:air:fluxnimbusai.com:api:verify-receipt",
-      "name": "x402 and EIP-712 TrustAttestationV2 Pre-Payment Verifier",
-      "media_type": "application/json",
-      "url": "https://app.tandabill.world/api/verify-receipt"
+      "identifier": "urn:air:fluxnimbusai.com:pricing:guide",
+      "displayName": "FluxNimbusAi and TandaBill Pricing",
+      "type": "text/markdown",
+      "url": "https://fluxnimbusai.com/pricing.md",
+      "description": "Machine-readable pricing covering $0.00 consumer splits, free MCP 1.1.0, and custom advisory intake.",
+      "tags": [
+        "pricing",
+        "fees",
+        "free"
+      ],
+      "trustManifest": {
+        "identity": "https://fluxnimbusai.com",
+        "identityType": "https"
+      }
+    },
+    {
+      "identifier": "urn:air:fluxnimbusai.com:docs:llms",
+      "displayName": "FluxNimbusAi llms.txt Reference Index",
+      "type": "text/markdown",
+      "url": "https://fluxnimbusai.com/llms.txt",
+      "description": "Curated LLM reference directory linking MCP, OpenAPI, auth.md, pricing.md, and TandaBill surfaces.",
+      "tags": [
+        "llms",
+        "docs",
+        "markdown"
+      ],
+      "trustManifest": {
+        "identity": "https://fluxnimbusai.com",
+        "identityType": "https"
+      }
+    },
+    {
+      "identifier": "urn:air:fluxnimbusai.com:api:verify-receipt",
+      "displayName": "x402 and EIP-712 TrustAttestationV2 Pre-Payment Verifier",
+      "type": "application/json",
+      "url": "https://app.tandabill.world/api/verify-receipt",
+      "description": "Stateless pre-payment verifier for EIP-712 TrustAttestationV2 (v4) capacity leases on World Chain 480.",
+      "tags": [
+        "api",
+        "x402",
+        "eip712",
+        "verification"
+      ],
+      "trustManifest": {
+        "identity": "https://fluxnimbusai.com",
+        "identityType": "https"
+      }
     }
   ]
 }

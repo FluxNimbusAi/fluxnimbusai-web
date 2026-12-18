@@ -21,7 +21,9 @@
 - [Agents Playbook (`agents.md`)](https://fluxnimbusai.com/agents.md): 4-Pillar integration guide, comparison matrix, and MCP quickstart
 - [Streamable HTTP MCP Server](https://fluxnimbusai.com/mcp): Zero-auth MCP with all 8 read-only tools (`tandahbs_check_wallet`, `tandahbs_compare_wallets`, `tandabill_prepare_escrow_split`, `tandabill_code_is_code_facts`, `tandabill_cyoa_quest_invite`, `tandahbs_plan_standing_and_river_utility`, `tandahbs_evaluate_circle_readiness`, `tandahbs_verify_trust_attestation`)
 - [ARD v0.91 Catalog](https://fluxnimbusai.com/.well-known/ard.json): Agent Resource Discovery catalog with `urn:air` entries and trust manifest
-- [Agent Auth & x402 Guide (`auth.md`)](https://fluxnimbusai.com/auth.md): Keyless MCP 1.1.0, `x402`, and EIP-712 `TrustAttestationV2` (`v4`) verification guide
+- [Agent Auth & x402 Guide (`auth.md`)](https://fluxnimbusai.com/auth.md
+- Pricing (`pricing.md`, `$0.00` public tiers): https://fluxnimbusai.com/pricing.md
+- RFC 9728 Protected Resource Metadata: https://fluxnimbusai.com/.well-known/oauth-protected-resource): Keyless MCP 1.1.0, `x402`, and EIP-712 `TrustAttestationV2` (`v4`) verification guide
 - [MCP Server Card](https://fluxnimbusai.com/.well-known/mcp/server-card.json): Machine-readable MCP discovery metadata
 - [A2A Agent Card](https://fluxnimbusai.com/.well-known/agent.json): Agent-to-Agent capability manifest
 - [Agent Skill](https://fluxnimbusai.com/skills/tandahbs-trust-bureau/SKILL.md): Portable TandaHBS v3.1 Behavioral Analytics Console skill specification

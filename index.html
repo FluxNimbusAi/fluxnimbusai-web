@@ -28,6 +28,11 @@
     {
       "@type": "Organization",
       "name": "FluxNimbusAi (ValorCorp)",
+      "description": "Sovereign AI engineering studio building governed multi-agent systems, live MCP 1.1.0 infrastructure, TandaBill escrow, and TandaHBS wallet trust analytics.",
+      "address": {
+        "@type": "PostalAddress",
+        "addressCountry": "US"
+      },
       "url": "https://fluxnimbusai.com/",
       "sameAs": [
         "https://github.com/FluxNimbusAi",
@@ -540,6 +545,8 @@
             <ul class="surface-list">
               <li><a href="/">fluxnimbusai.com Studio Home</a><br>Sovereign AI engineering studio, governance roster, and advisory intake.</li>
               <li><a href="/mcp">Live Streamable HTTP MCP 1.1.0 (/mcp)</a><br>Zero-auth Streamable HTTP server with 8 read-only analytics and split tools.</li>
+              <li><a href="/openapi.json">OpenAPI 3.1 Specification (/openapi.json)</a><br>Typed REST schema with RateLimit headers, Idempotency-Key, and sandbox dry runs.</li>
+              <li><a href="/auth.md">Agent Auth &amp; x402 Guide (/auth.md)</a> &middot; <a href="/pricing.md">Pricing (/pricing.md)</a><br>Keyless discovery, EIP-712 TrustAttestationV2 (v4) receipts, and $0.00 public tiers.</li>
               <li><a href="/tandabuild/">TandaSwarm Live Telemetry (/tandabuild/)</a><br>Read-only World Chain 480 settlement and verification artifact log.</li>
               <li><a href="/agents.md">/agents.md</a> &middot; <a href="/llms.txt">/llms.txt</a> &middot; <a href="/openapi.json">/openapi.json</a><br>Machine-readable specifications, REST endpoints, and protocol comparison.</li>
             </ul>
@@ -1168,6 +1175,59 @@
         advSubmit.disabled = false;
       });
   });
+
+  try {
+    var mc = (typeof navigator !== "undefined" && navigator.modelContext) || (typeof document !== "undefined" && document.modelContext);
+    if (mc && typeof mc.registerTool === "function") {
+      mc.registerTool({
+        name: "tandahbs_check_wallet",
+        description: "Inspect a World @username or 0x wallet across 6 EVM chains using keyless TandaHBS v3.1 analytics.",
+        inputSchema: {
+          type: "object",
+          properties: { address: { type: "string", description: "World @username or 42-char 0x address" } },
+          required: ["address"]
+        },
+        execute: function (args) {
+          var q = encodeURIComponent(String((args && args.address) || ""));
+          return fetch("/api/wallet-behavior?address=" + q).then(function (r) { return r.json(); });
+        }
+      });
+      mc.registerTool({
+        name: "tandabill_prepare_escrow_split",
+        description: "Return the live World Chain 480 protected bill split studio URL ($0.00 consumer fee, 72h self-rescue).",
+        inputSchema: {
+          type: "object",
+          properties: { seats: { type: "number", description: "Participant seat count (2 to 5)" } }
+        },
+        execute: function (args) {
+          var s = Math.max(2, Math.min(5, Number((args && args.seats) || 3)));
+          return Promise.resolve({ url: "https://app.tandabill.world/create?openTable=1&seats=" + s, fee_usd: "0.00" });
+        }
+      });
+      mc.registerTool({
+        name: "fluxnimbusai_submit_contribution",
+        description: "Validate a structured KZN, SUP, or ADV intake payload in non-destructive sandbox mode.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            category: { type: "string" },
+            lane: { type: "string", enum: ["KZN", "SUP", "ADV"] },
+            reply_email: { type: "string" },
+            title: { type: "string" },
+            summary: { type: "string" }
+          },
+          required: ["category", "reply_email", "title", "summary"]
+        },
+        execute: function (args) {
+          return fetch("/api/contributions?sandbox=1", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(args || {})
+          }).then(function (r) { return r.json(); });
+        }
+      });
+    }
+  } catch (_e) {}
 })();
 </script>
 </body>

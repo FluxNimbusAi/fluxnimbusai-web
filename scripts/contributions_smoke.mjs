@@ -552,6 +552,49 @@ resetContributionsForTests();
   assert.equal(pubJson.includes("jane.doe"), false);
   assert.equal(pubJson.includes("valorcorp@agentmail.to"), false);
   assert.equal(pubJson.includes("agentmail.to"), false);
+
+  // Idempotency-Key, RateLimit-*, and ?sandbox=1 non-destructive validation
+  const sbRes = makeMockRes();
+  await contribHandler(
+    {
+      method: "POST",
+      url: "/api/contributions?sandbox=1",
+      headers: {
+        origin: "https://tandabill.world",
+        "x-forwarded-for": "198.51.100.77",
+        "idempotency-key": "idem-smoke-001",
+      },
+      body: {
+        category: "locale-community",
+        lane: "KZN",
+        reply_email: "sandbox.user@example.org",
+        title: "Sandbox dry run validation",
+        summary: "Verify sandbox mode validates cleanly without persisting or emailing alerts.",
+      },
+    },
+    sbRes,
+  );
+  assert.equal(sbRes.getStatus(), 200);
+  assert.equal(sbRes.getBody().sandbox, true);
+  assert.equal(sbRes.getBody().status_label, "sandbox_validated");
+  assert.equal(sbRes.getHeaders()["idempotency-key"], "idem-smoke-001");
+  assert.ok(sbRes.getHeaders()["ratelimit-limit"]);
+  assert.ok(sbRes.getHeaders()["ratelimit-remaining"]);
+  assert.equal(sbRes.getHeaders()["x-api-version"], "2026-12");
+  assert.equal(JSON.stringify(sbRes.getBody()).toLowerCase().includes("agentmail.to"), false);
+
+  const badIdemRes = makeMockRes();
+  await contribHandler(
+    {
+      method: "POST",
+      url: "/api/contributions",
+      headers: { "idempotency-key": "bad key with spaces" },
+      body: { category: "locale-community", lane: "KZN", reply_email: "a@example.org", title: "Bad idem", summary: "Summary text long enough for validation pass." },
+    },
+    badIdemRes,
+  );
+  assert.equal(badIdemRes.getStatus(), 400);
+  assert.equal(badIdemRes.getBody().code, "INVALID_IDEMPOTENCY_KEY");
 }
 
 console.log("CONTRIBUTIONS & REWARDS FLAGSHIP SMOKE GREEN");

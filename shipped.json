@@ -2,6 +2,69 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 131,
+   "title": "feat(wave-sovereign-11): CORS allowlist, KZN receipts, and Ora agent readiness",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/131",
+   "mergedAt": "2026-12-18T23:24:24Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 533,
+   "title": "feat(tfh): WAVE_TFH_VERIFY MiniKit WebView chrome, @layer vendor cache bump, /save calculator, and Pass 43",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/533",
+   "mergedAt": "2026-12-18T21:43:55Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 530,
+   "title": "fix(copy): KZ-009 compliant rate copy and UX slice (Pay verb, de-jargoned hero, contrast floor)",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/530",
+   "mergedAt": "2026-12-18T21:30:50Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 532,
+   "title": "fix(ui): route-title integrity  /proofs Live Receipts relabel + /create?view=my-splits My Splits title",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/532",
+   "mergedAt": "2026-12-18T21:24:18Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 81,
+   "title": "fix(copy): P0-B compliant rate copy rewrite (APY vocabulary removed)",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/81",
+   "mergedAt": "2026-12-18T21:00:54Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 531,
+   "title": "feat(ui): WAVE_UNLEASHED Sprint 1 cascade wrap, 64px header, 380x88 shield, and tab craft",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/531",
+   "mergedAt": "2026-12-18T20:40:39Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 528,
+   "title": "fix(app): arm cold-load named exit via root-layout watchdog (P0-A)",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/528",
+   "mergedAt": "2026-12-18T20:29:39Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 526,
+   "title": "feat(api): Wave G3 /api/verify-receipt TrustAttestationV2 verifier",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/526",
+   "mergedAt": "2026-12-18T18:52:27Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 524,
+   "title": "feat(wave-g2-lite): resilient standing SWR cache, Open Table split links, and /profile copy alignment",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/524",
+   "mergedAt": "2026-12-18T18:01:03Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 130,
    "title": "Wave PC-CORE-02: Work Email field, 3-inbox routing, and homepage audit parity",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/130",
@@ -20,70 +83,7 @@
    "title": "feat(web): Wave V-POLISH footer continuity, live Morpho APY proxy, and root typography",
    "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/79",
    "mergedAt": "2026-12-18T15:43:31Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 522,
-   "title": "feat(ui): Wave V-GREAT signature footer, R1 rate SSOT, in-app auth modal, #520/#521 fold and rose fixes, and Pass 40",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/522",
-   "mergedAt": "2026-12-18T15:22:50Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 129,
-   "title": "fix(security,tandanomics): redact private ratio/tuple strings and sync v3.1 40/35/25 springs",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/129",
-   "mergedAt": "2026-12-18T14:24:48Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 519,
-   "title": "fix(ui): remove Law S0 em-dashes on /save and un-truncate 360px passport tabs",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/519",
-   "mergedAt": "2026-12-18T14:24:45Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 78,
-   "title": "fix(wave2.1): clamp 6-route horizontal overflow and align Save-Standard hero boxes",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/78",
-   "mergedAt": "2026-12-18T13:26:45Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 518,
-   "title": "feat(ui): Wave V-CONTINUITY 5-tab Save standard and 1:1 score parity",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/518",
-   "mergedAt": "2026-12-18T08:09:00Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 128,
-   "title": "feat(studio): Wave 3 Obsidian Chapters Studio, Case Study #01, Live MCP 1.1.0, and 308 domain redirects",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/128",
-   "mergedAt": "2026-12-18T06:42:24Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 517,
-   "title": "feat(ui): Wave V-CLEAN Obsidian Chapters layout, 1080px desktop nav, and dossier lens tabs",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/517",
-   "mergedAt": "2026-12-18T05:46:24Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 77,
-   "title": "feat(wave2): tandabill.world Obsidian Suite, Live HBS Scanner & v1.0 Readers",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/77",
-   "mergedAt": "2026-12-18T04:54:29Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 516,
-   "title": "feat(wave1): Obsidian Instrument Glass, Snapshot Passport, SVG badge, and Gauntlet 35",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/516",
-   "mergedAt": "2026-12-17T23:11:12Z"
   }
  ],
- "generatedAt": "2026-12-18T17:08:51.079403+00:00"
+ "generatedAt": "2026-12-18T23:24:37.347436+00:00"
 }

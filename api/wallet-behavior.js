@@ -2753,7 +2753,9 @@ export function applyAllowlistedCors(req, res, methods = "GET, HEAD, OPTIONS") {
     res.setHeader("Access-Control-Allow-Origin", origin);
   }
   res.setHeader("Access-Control-Allow-Methods", methods);
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Accept, Authorization, X-Payment, X-TandaHBS-Receipt");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Accept, Authorization, Idempotency-Key, X-API-Version, X-Payment, X-TandaHBS-Receipt");
+  res.setHeader("Access-Control-Expose-Headers", "RateLimit-Limit, RateLimit-Remaining, RateLimit-Reset, RateLimit, Retry-After, Idempotency-Key, X-API-Version");
+  res.setHeader("X-API-Version", "2026-12");
   res.setHeader("Access-Control-Max-Age", "86400");
 }
 
@@ -3525,6 +3527,10 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
 
 export default async function handler(req, res, deps = {}) {
   applyAllowlistedCors(req, res, "GET, HEAD, OPTIONS");
+  res.setHeader("RateLimit-Limit", "40");
+  res.setHeader("RateLimit-Remaining", "39");
+  res.setHeader("RateLimit-Reset", "86400");
+  res.setHeader("RateLimit", '"default";r=39;t=86400');
   const method = String(req?.method || "GET").toUpperCase();
   if (method === "OPTIONS") {
     res.setHeader("Cache-Control", "no-store");

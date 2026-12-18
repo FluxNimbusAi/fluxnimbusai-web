@@ -1,0 +1,10 @@
+{
+  "resource": "https://fluxnimbusai.com/mcp",
+  "authorization_servers": [],
+  "scopes_supported": [
+    "public:read",
+    "x402:verify-receipt"
+  ],
+  "bearer_methods_supported": [],
+  "resource_documentation": "https://fluxnimbusai.com/auth.md"
+}

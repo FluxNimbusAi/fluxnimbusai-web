@@ -807,6 +807,35 @@ resetQuotaForTests();
   assert.equal(cmpMdRes.status, 200);
   const cmpMdText = await cmpMdRes.text();
   assert.ok(cmpMdText.includes("Trustless Work") && cmpMdText.includes("Vaultion"));
+
+  // WAVE_UNLEASHED_MASTERY_12 Ora A-grade & WebMCP checks
+  const ardJson = JSON.parse(fs.readFileSync(path.join(ROOT, "well-known/ard.json"), "utf8"));
+  assert.equal(ardJson.specVersion, "0.91");
+  assert.ok(Array.isArray(ardJson.entries) && ardJson.entries.length >= 6);
+  for (const e of ardJson.entries) {
+    assert.match(e.identifier, /^urn:air:fluxnimbusai\.com:/);
+    assert.ok(e.type && e.url && e.trustManifest && e.trustManifest.identity === "https://fluxnimbusai.com");
+  }
+  const aiCatJson = JSON.parse(fs.readFileSync(path.join(ROOT, "well-known/ai-catalog.json"), "utf8"));
+  assert.equal(aiCatJson.specVersion, "0.9");
+  assert.ok(Array.isArray(aiCatJson.entries) && aiCatJson.entries.length >= 6);
+  const apiCatJson = JSON.parse(fs.readFileSync(path.join(ROOT, "well-known/api-catalog.json"), "utf8"));
+  assert.ok(Array.isArray(apiCatJson.linkset[0].item) && apiCatJson.linkset[0].item.length >= 3);
+  const scJson = JSON.parse(fs.readFileSync(path.join(ROOT, "well-known/mcp/server-card.json"), "utf8"));
+  assert.equal(scJson.serverUrl, "https://fluxnimbusai.com/mcp");
+  assert.ok(scJson.icon && Array.isArray(scJson.remotes) && scJson.remotes[0].url === "https://fluxnimbusai.com/mcp");
+  const prmJson = JSON.parse(fs.readFileSync(path.join(ROOT, "well-known/oauth-protected-resource.json"), "utf8"));
+  assert.equal(prmJson.resource, "https://fluxnimbusai.com/mcp");
+  assert.ok(fs.existsSync(path.join(ROOT, "pricing.md")));
+  const authTxt = fs.readFileSync(path.join(ROOT, "auth.md"), "utf8");
+  for (const anchor of ["## Discover", "## Pick a method", "## Register", "## Claim", "## Exchange", "## Use the access_token", "## Errors"]) {
+    assert.ok(authTxt.includes(anchor), `auth.md missing WorkOS anchor: ${anchor}`);
+  }
+  const indexMdRes = await middleware(new Request("https://fluxnimbusai.com/index.md", { headers: { accept: "text/html" } }));
+  assert.equal(indexMdRes.status, 200);
+  assert.match(indexMdRes.headers.get("content-type") || "", /text\/markdown/);
+  const idxHtml = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
+  assert.ok(idxHtml.includes("navigator.modelContext") && idxHtml.includes("registerTool"));
 }
 
 console.log("MCP & DISCOVERY SMOKE GREEN");

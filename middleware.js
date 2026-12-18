@@ -1,7 +1,7 @@
 export const config = {
   runtime: "edge",
   matcher: [
-    "/((?!api/|assets/|mcp(?:/|$)|well-known/|\\.well-known/|skills/|lib/|llms|agents\\.md|auth\\.md|AUTH\\.md|openapi\\.json|server\\.json|glama\\.json|4f8a2e9c71d34b60a5e819c2d70f3b84\\.txt|sitemap\\.xml|robots\\.txt|favicon\\.).*)",
+    "/((?!api/|assets/|mcp(?:/|$)|well-known/|\\.well-known/|skills/|lib/|llms|agents\\.md|auth\\.md|AUTH\\.md|pricing\\.md|openapi\\.json|server\\.json|glama\\.json|4f8a2e9c71d34b60a5e819c2d70f3b84\\.txt|sitemap\\.xml|robots\\.txt|favicon\\.).*)",
   ],
 };
 
@@ -132,6 +132,17 @@ var ROUTES = {
 };
 
 export default function middleware(request) {
+  var reqUrl = new URL(request.url);
+  if (normPath(reqUrl.pathname) === "/index.md") {
+    return new Response(ROUTES["/"] + "\n", {
+      status: 200,
+      headers: {
+        "Content-Type": "text/markdown; charset=utf-8",
+        "Vary": "Accept",
+        "Cache-Control": "public, max-age=60",
+      },
+    });
+  }
   if (!prefersMarkdown(request.headers.get("accept"))) {
     return new Response(null, {
       headers: {

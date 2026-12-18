@@ -160,6 +160,10 @@
     {
       "source": "/AUTH.md",
       "destination": "/auth.md"
+    },
+    {
+      "source": "/.well-known/oauth-protected-resource",
+      "destination": "/well-known/oauth-protected-resource.json"
     }
   ],
   "headers": [
@@ -318,6 +322,10 @@
         {
           "key": "Vary",
           "value": "Accept"
+        },
+        {
+          "key": "Link",
+          "value": "</.well-known/ard.json>; rel=\"ard\", </openapi.json>; rel=\"service-desc\", </auth.md>; rel=\"describedby\"; type=\"text/markdown\", </pricing.md>; rel=\"describedby\"; type=\"text/markdown\", </llms.txt>; rel=\"alternate\"; type=\"text/markdown\", </sitemap.xml>; rel=\"sitemap\""
         }
       ]
     },
@@ -336,6 +344,32 @@
         {
           "key": "Vary",
           "value": "Accept"
+        }
+      ]
+    },
+    {
+      "source": "/.well-known/oauth-protected-resource",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/json; charset=utf-8"
+        },
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        }
+      ]
+    },
+    {
+      "source": "/pricing.md",
+      "headers": [
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        },
+        {
+          "key": "Content-Type",
+          "value": "text/markdown; charset=utf-8"
         }
       ]
     }

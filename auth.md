@@ -1,19 +1,41 @@
-# Agent Authentication and Transaction Guide (FluxNimbusAi and TandaBill)
+# FluxNimbusAi Agent Authentication and x402 Receipt Guide
 
-## 1. Keyless Read-Only Discovery and MCP 1.1.0 (Zero API Keys Required)
-All read-only behavioral standing, World Chain 480 live census, and MCP 1.1.0 tools are intentionally public and require no OAuth token or API key (`auth: "none"`):
-- Streamable HTTP MCP Endpoint: `https://fluxnimbusai.com/mcp`
-- ARD v0.91 Catalog: `https://fluxnimbusai.com/.well-known/ard.json`
-- OpenAPI Schema: `https://fluxnimbusai.com/openapi.json`
-- Standing and SVG Shield API: `https://app.tandabill.world/api/hbs-standing` and `https://app.tandabill.world/api/badge/{wallet}`
+Last updated: 2026-12-18
+Base domain: `https://fluxnimbusai.com`
+Protected resource metadata (RFC 9728): `https://fluxnimbusai.com/.well-known/oauth-protected-resource`
+ARD catalog (v0.91): `https://fluxnimbusai.com/.well-known/ard.json`
 
-## 2. Cryptographic Pre-Payment Verification (`x402` and EIP-712 `TrustAttestationV2` v4)
-Agents and merchant APIs verifying counterparty standing or `x402` capacity leases authenticate requests statelessly via signed EIP-712 receipts (`tandahbs-eip712-attestation/v4`):
-- Verification Endpoint: `POST https://app.tandabill.world/api/verify-receipt`
-- Accepted Headers: `Content-Type: application/json`, optional `X-Payment` (`x402` payment proof), and `X-TandaHBS-Receipt`
-- Isolation Guarantee: Upstream RPC degradation returns `degraded_starter_b1` with `freshnessWatermark` metadata and remains distinct from `quarantined_bypass` (`0/100` blocked addresses).
-- Client Pre-Payment Guard: `@tandabill/trust-guard` (non-custodial pre-payment middleware verifying signed capacity leases without blocking legitimate newcomers).
+## Discover
 
-## 3. Non-Custodial Escrow and Proof-of-Contribution Intake
-- Consumer and Agent Bill Splits (`$0.00` protocol fee): Created on World Chain 480 via `https://app.tandabill.world/create` using single-bill 300-second exact-amount `Permit2` signatures and unpausable 72-hour `refundExpired()` self-rescue.
-- Proof-of-Contribution and Advisory Intake: `POST https://fluxnimbusai.com/api/contributions` with `lane` (`KZN`, `SUP`, or `ADV`), `category`, and required `reply_email`. Cross-origin `OPTIONS` preflight allows `https://tandabill.world` and `https://app.tandabill.world`, returns deterministic `KZN-YYYYMMDD-SHA6` receipt identifiers, and emits `Retry-After` on HTTP `429` throttle responses.
+Read `https://fluxnimbusai.com/.well-known/oauth-protected-resource` and `https://fluxnimbusai.com/.well-known/ard.json` to inspect supported resources, MCP tools, OpenAPI specs, and pricing (`https://fluxnimbusai.com/pricing.md`). All read-only analytics and split-preparation endpoints on `fluxnimbusai.com` are intentionally keyless (`authorization_servers: []`, zero API keys, zero paywall).
+
+## Pick a method
+
+1. **Keyless public read (default):** Call Streamable HTTP MCP 1.1.0 (`POST https://fluxnimbusai.com/mcp`), `GET https://fluxnimbusai.com/api/wallet-behavior`, and `GET https://fluxnimbusai.com/api/contributions` with no credentials.
+2. **Pre-payment receipt verification (x402 and EIP-712):** When interacting with payment-gated receivers or `@tandabill/trust-guard`, attach `X-Payment` (x402 challenge payload) or `X-TandaHBS-Receipt` (EIP-712 `TrustAttestationV2`, version `4`, World Chain `480`) and verify statelessly via `POST https://app.tandabill.world/api/verify-receipt`.
+3. **Structured intake submission:** Send `POST https://fluxnimbusai.com/api/contributions` with a required `reply_email` for `KZN`, `SUP`, or `ADV` lanes. Pass `Idempotency-Key` for safe retries and `?sandbox=1` for non-destructive dry runs.
+
+## Register
+
+No account registration or API key signup is required for public MCP or REST reads. For private enterprise advisory or Wave-0 PoC Kaizen follow-up, supply a valid `reply_email` in `POST https://fluxnimbusai.com/api/contributions` (deterministic receipt minted as `KZN-YYYYMMDD-SHA6`).
+
+## Claim
+
+On-chain escrows and standing badges on World Chain `480` use non-custodial user wallets and optional World ID `v4` Proof-of-Humanity claims directly inside `https://app.tandabill.world`. FluxNimbusAi never collects seed phrases, private keys, or custodial deposits.
+
+## Exchange
+
+Keyless read routes do not issue OAuth bearer tokens (`token_exchange: not_required`). When using EIP-712 `TrustAttestationV2` (`v4`) capacity leases, pass the signed attestation object and signature directly to `@tandabill/trust-guard` or `POST https://app.tandabill.world/api/verify-receipt`.
+
+## Use the access_token
+
+Public read tools require no `Authorization` header. For protected downstream integrations enforcing `@tandabill/trust-guard`, include the signed lease headers (`X-Payment` or `X-TandaHBS-Receipt`) on each request and honor `RateLimit-Limit`, `RateLimit-Remaining`, `RateLimit-Reset`, and `Retry-After` response headers.
+
+## Errors
+
+All API errors return structured JSON containing `ok: false`, `code`, `error`, and resolution context:
+* `400 INVALID_CONTRIBUTION_PAYLOAD`: Malformed JSON, missing `reply_email` on `KZN`/`SUP`/`ADV`, or invalid `Idempotency-Key`.
+* `403 KEY_CUSTODY_BOUNDARY_DENY` or `QUARANTINED`: Terminal custody boundary violation or invalid/untrusted/quarantined attestation (`recoverable: false`).
+* `409 DEGRADED`: Recoverable lease issue (not yet active, expired, or issuer status degraded; `recoverable: true`, retry after renewal).
+* `422 PROMPT_INJECTION_QUARANTINE`: Instruction or control-tag payload blocked by Gate-0 airlock.
+* `429 contrib_daily_limit_reached`: Daily caller quota reached; honor `Retry-After: 3600`.

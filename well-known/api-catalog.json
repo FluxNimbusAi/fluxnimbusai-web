@@ -3,20 +3,59 @@
     {
       "anchor": "https://fluxnimbusai.com/api/wallet-behavior",
       "service-desc": [
-        { "href": "https://fluxnimbusai.com/openapi.json", "type": "application/openapi+json" }
+        {
+          "href": "https://fluxnimbusai.com/openapi.json",
+          "type": "application/openapi+json"
+        }
       ],
       "service-doc": [
-        { "href": "https://fluxnimbusai.com/tandabill/trust/", "type": "text/html" },
-        { "href": "https://fluxnimbusai.com/llms.txt", "type": "text/markdown" }
+        {
+          "href": "https://tandabill.world/trust/",
+          "type": "text/html"
+        },
+        {
+          "href": "https://fluxnimbusai.com/llms.txt",
+          "type": "text/markdown"
+        },
+        {
+          "href": "https://fluxnimbusai.com/auth.md",
+          "type": "text/markdown"
+        }
+      ],
+      "item": [
+        {
+          "href": "https://fluxnimbusai.com/api/wallet-behavior",
+          "type": "application/json"
+        },
+        {
+          "href": "https://fluxnimbusai.com/api/contributions",
+          "type": "application/json"
+        },
+        {
+          "href": "https://fluxnimbusai.com/api/trust-circle",
+          "type": "application/json"
+        }
       ]
     },
     {
       "anchor": "https://fluxnimbusai.com/mcp",
       "service-desc": [
-        { "href": "https://fluxnimbusai.com/.well-known/mcp/server-card.json", "type": "application/json" }
+        {
+          "href": "https://fluxnimbusai.com/.well-known/mcp/server-card.json",
+          "type": "application/json"
+        }
       ],
       "service-doc": [
-        { "href": "https://fluxnimbusai.com/skills/tandahbs-trust-bureau/SKILL.md", "type": "text/markdown" }
+        {
+          "href": "https://fluxnimbusai.com/skills/tandahbs-trust-bureau/SKILL.md",
+          "type": "text/markdown"
+        }
+      ],
+      "item": [
+        {
+          "href": "https://fluxnimbusai.com/mcp",
+          "type": "application/json"
+        }
       ]
     }
   ]

@@ -11,7 +11,9 @@
   },
   "authentication": {
     "required": false,
-    "schemes": ["none"]
+    "schemes": [
+      "none"
+    ]
   },
   "pricing": {
     "model": "free",
@@ -30,7 +32,11 @@
     "circle-precheck",
     "eip-712"
   ],
-  "capabilities": ["tools", "resources", "prompts"],
+  "capabilities": [
+    "tools",
+    "resources",
+    "prompts"
+  ],
   "tools": [
     {
       "name": "tandahbs_check_wallet",
@@ -98,5 +104,13 @@
     "cyoa_quest_url": "https://app.tandabill.world/learn?invited=1",
     "consumer_front_door": "https://tandabill.world/",
     "consumer_agents_md": "https://tandabill.world/agents.md"
-  }
+  },
+  "serverUrl": "https://fluxnimbusai.com/mcp",
+  "icon": "https://fluxnimbusai.com/favicon.svg",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://fluxnimbusai.com/mcp"
+    }
+  ]
 }

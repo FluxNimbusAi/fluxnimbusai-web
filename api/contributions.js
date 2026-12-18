@@ -6,7 +6,7 @@
 
 import { createHash } from "node:crypto";
 import { extractIpKey } from "./wallet-behavior.js";
-import { applyContributionsCors, mintDeterministicKznReceipt } from "./_cors_and_receipt.js";
+import { applyContributionsCors, applyRateLimitHeaders, mintDeterministicKznReceipt } from "./_cors_and_receipt.js";
 
 export const CONTRIB_DAILY_LIMIT = 5;
 export const CONTRIB_WINDOW_MS = 24 * 60 * 60 * 1000;
@@ -388,6 +388,8 @@ export async function evaluateContribution(raw, opts = {}) {
     };
   }
 
+  const idempotencyKey = typeof opts.idempotencyKey === "string" ? opts.idempotencyKey.trim() : "";
+  const isSandbox = Boolean(opts.sandbox || raw.sandbox === true);
   const canonical = [
     category,
     route.lane,
@@ -396,6 +398,7 @@ export async function evaluateContribution(raw, opts = {}) {
     cleanTitle.toLowerCase(),
     cleanEvidence.toLowerCase(),
     cleanSummary.toLowerCase(),
+    idempotencyKey,
   ].join("|");
   const evidenceSha256 = sha256Hex(canonical);
 
@@ -479,7 +482,7 @@ export async function evaluateContribution(raw, opts = {}) {
   const dateTag = `${dt.getUTCFullYear()}${String(dt.getUTCMonth() + 1).padStart(2, "0")}${String(dt.getUTCDate()).padStart(2, "0")}`;
   const catTag = route.lane === "KZN" ? (CATEGORY_TAGS[category] || "CONTRIB") : route.lane;
   const receiptId = `FB-${dateTag}-${catTag}-${evidenceSha256.slice(0, 6).toUpperCase()}`;
-  const kznId = mintDeterministicKznReceipt({ lane: route.lane, reply_email: emailCheck.normalized, handle: cleanHandle, impact_class: cleanImpactClass || category, summary: cleanSummary }, dt);
+  const kznId = mintDeterministicKznReceipt({ lane: route.lane, reply_email: emailCheck.normalized, handle: cleanHandle, impact_class: cleanImpactClass || category, summary: cleanSummary, idempotency_key: idempotencyKey }, dt);
   const assignedReviewer = category === "code-security" || category === "onchain-proof" ? "Nimbus" : "Flux";
 
   const receipt = {
@@ -516,6 +519,26 @@ export async function evaluateContribution(raw, opts = {}) {
       "Standing unlocks only when verified contribution adds real community value (merged PR or Chain-480 receipt).",
     created_at_utc: dt.toISOString(),
   };
+
+  if (isSandbox) {
+    return {
+      ok: true,
+      status: 200,
+      schema: "tanda-contributions/v1",
+      sandbox: true,
+      deduped: false,
+      status_label: "sandbox_validated",
+      receipt_id: receipt.receipt_id,
+      kzn_id: receipt.kzn_id,
+      ...(idempotencyKey ? { idempotency_key: idempotencyKey } : {}),
+      receipt: { ...receipt, verification_status: "sandbox_validated" },
+      quota: {
+        daily_limit: CONTRIB_DAILY_LIMIT,
+        used_24h: usedBefore,
+        remaining_24h: Math.max(0, CONTRIB_DAILY_LIMIT - usedBefore),
+      },
+    };
+  }
 
   if (kvCfg) {
     if (callerKey) await kvWriteJson(kvCfg, kvRlKey(callerKey), [...activeCallerTimes, now], CONTRIB_WINDOW_SEC);
@@ -606,6 +629,7 @@ export default async function handler(req, res) {
   }
   const method = String(req?.method || "GET").toUpperCase();
 
+  applyRateLimitHeaders(res, { limit: CONTRIB_DAILY_LIMIT, remaining: CONTRIB_DAILY_LIMIT, resetSeconds: 86400 });
   if (method === "GET") {
     res.setHeader("Content-Type", "application/json; charset=utf-8");
     res.status(200).json(getContributionLedgerSummary());
@@ -634,7 +658,26 @@ export default async function handler(req, res) {
   const ipCallerKey = `ip:${extractIpKey(req)}`;
   const handleKey = ADDRESS_RE.test(rawHandle) ? `w:${rawHandle.toLowerCase()}` : null;
 
-  const result = await evaluateContribution(body, { callerKey: ipCallerKey, handleKey });
+  const rawIdem = req?.headers?.["idempotency-key"] ?? req?.headers?.["Idempotency-Key"] ?? "";
+  const idempotencyKey = Array.isArray(rawIdem) ? String(rawIdem[0] || "").trim() : String(rawIdem || "").trim();
+  if (idempotencyKey && (idempotencyKey.length > 128 || !/^[\x21-\x7E]+$/.test(idempotencyKey))) {
+    res.setHeader("Content-Type", "application/json; charset=utf-8");
+    res.status(400).json({ ok: false, code: "INVALID_IDEMPOTENCY_KEY", error: "Idempotency-Key must be 1 to 128 printable ASCII characters." });
+    return;
+  }
+  if (idempotencyKey) {
+    res.setHeader("Idempotency-Key", idempotencyKey);
+  }
+  const reqUrl = String(req?.url || "");
+  const sandboxQuery = req?.query?.sandbox === "1" || /[?&]sandbox=1(?:&|$)/.test(reqUrl);
+  const result = await evaluateContribution(body, { callerKey: ipCallerKey, handleKey, idempotencyKey, sandbox: sandboxQuery });
+  if (result?.quota) {
+    applyRateLimitHeaders(res, {
+      limit: result.quota.daily_limit,
+      remaining: result.quota.remaining_24h,
+      resetSeconds: result.status === 429 ? (result.retry_after_seconds || 3600) : 86400,
+    });
+  }
   if (result.status === 429) {
     res.setHeader("Retry-After", String(result.retry_after_seconds || 3600));
   }

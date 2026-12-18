@@ -2,6 +2,27 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 132,
+   "title": "feat(ora-a-grade): ARD v0.91 entries, WorkOS auth.md, WebMCP, and RateLimit comms",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/132",
+   "mergedAt": "2026-12-18T23:37:24Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 406,
+   "title": "feat(trust-guard): @tandabill/trust-guard  EIP-712 v4 pre-payment verification middleware",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/406",
+   "mergedAt": "2026-12-18T23:37:08Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 83,
+   "title": "feat(whitepaper): ship v1.1 Pinnacle upgrades, PoC drawer, and tuple scrub",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/83",
+   "mergedAt": "2026-12-18T23:25:41Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 131,
    "title": "feat(wave-sovereign-11): CORS allowlist, KZN receipts, and Ora agent readiness",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/131",
@@ -62,28 +83,7 @@
    "title": "feat(wave-g2-lite): resilient standing SWR cache, Open Table split links, and /profile copy alignment",
    "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/524",
    "mergedAt": "2026-12-18T18:01:03Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 130,
-   "title": "Wave PC-CORE-02: Work Email field, 3-inbox routing, and homepage audit parity",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/130",
-   "mergedAt": "2026-12-18T17:08:36Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 523,
-   "title": "feat(ui): Wave V-POLISH per-route titles, 375px header rect fit, and pre-bridge clarity",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/523",
-   "mergedAt": "2026-12-18T15:45:59Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 79,
-   "title": "feat(web): Wave V-POLISH footer continuity, live Morpho APY proxy, and root typography",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/79",
-   "mergedAt": "2026-12-18T15:43:31Z"
   }
  ],
- "generatedAt": "2026-12-18T23:24:37.347436+00:00"
+ "generatedAt": "2026-12-18T23:37:38.537051+00:00"
 }

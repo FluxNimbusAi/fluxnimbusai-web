@@ -195,7 +195,7 @@ export const SHIPPED_KAIZEN_LOOPS = [
   {
     id: "KZ-SHIPPED-06",
     title: "Interactive TandaHBS Growth & Contribution Lab + /try Share Card",
-    summary: "Added live B1-B5 (3/10/25/60) & zero-penalty rescue simulator, 4 contribution lanes, copyable KZ receipt passport, and 1200x630 /try OG card.",
+    summary: "Added live B1-B5 & zero-penalty rescue simulator, 4 contribution lanes, copyable KZ receipt passport, and 1200x630 /try OG card.",
     source: "Swarm-Card t_9cf50102 · VPG-Try-TandaBill",
   },
 ];

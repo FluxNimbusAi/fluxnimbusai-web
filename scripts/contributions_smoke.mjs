@@ -462,7 +462,9 @@ resetContributionsForTests();
   assert.equal(advValid.getStatus(), 200);
   const advBody = advValid.getBody();
   assert.equal(advBody.receipt.lane, "ADV");
-  assert.equal(advBody.receipt.target_inbox, "valorcorp@agentmail.to");
+  assert.equal(advBody.receipt.routing_channel, "private_owner_alert");
+  assert.equal(advBody.receipt.target_inbox, undefined);
+  assert.equal(JSON.stringify(advBody).toLowerCase().includes("agentmail.to"), false);
   assert.equal(advBody.receipt.private_lane, true);
   assert.equal(advBody.receipt.public_github_mirror_allowed, false);
   assert.equal(advBody.receipt.reply_email_verified, true);
@@ -486,7 +488,9 @@ resetContributionsForTests();
   );
   assert.equal(supRes.getStatus(), 200);
   assert.equal(supRes.getBody().receipt.lane, "SUP");
-  assert.equal(supRes.getBody().receipt.target_inbox, "tandabill-support@agentmail.to");
+  assert.equal(supRes.getBody().receipt.routing_channel, "support_draft_queue");
+  assert.equal(supRes.getBody().receipt.target_inbox, undefined);
+  assert.equal(JSON.stringify(supRes.getBody()).toLowerCase().includes("agentmail.to"), false);
   assert.equal(supRes.getBody().receipt.public_github_mirror_allowed, false);
 
   const kznRes = makeMockRes();
@@ -505,13 +509,18 @@ resetContributionsForTests();
   );
   assert.equal(kznRes.getStatus(), 200);
   assert.equal(kznRes.getBody().receipt.lane, "KZN");
-  assert.equal(kznRes.getBody().receipt.target_inbox, "tandabill@agentmail.to");
+  assert.equal(kznRes.getBody().receipt.routing_channel, "kaizen_poc_intake");
+  assert.equal(kznRes.getBody().receipt.target_inbox, undefined);
+  assert.equal(JSON.stringify(kznRes.getBody()).toLowerCase().includes("agentmail.to"), false);
   assert.equal(kznRes.getBody().receipt.public_github_mirror_allowed, true);
   assert.equal(kznRes.getBody().receipt.immediate_hbs_points, 0);
 
   const getPublic = makeMockRes();
   await contribHandler({ method: "GET", headers: {} }, getPublic);
-  assert.equal(JSON.stringify(getPublic.getBody()).toLowerCase().includes("jane.doe"), false);
+  const pubJson = JSON.stringify(getPublic.getBody()).toLowerCase();
+  assert.equal(pubJson.includes("jane.doe"), false);
+  assert.equal(pubJson.includes("valorcorp@agentmail.to"), false);
+  assert.equal(pubJson.includes("agentmail.to"), false);
 }
 
 console.log("CONTRIBUTIONS & REWARDS FLAGSHIP SMOKE GREEN");

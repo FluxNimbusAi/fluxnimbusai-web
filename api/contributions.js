@@ -246,19 +246,19 @@ const EMAIL_RE =
 export const LANE_ROUTING = Object.freeze({
   ADV: Object.freeze({
     lane: "ADV",
-    target_inbox: "valorcorp@agentmail.to",
+    routing_channel: "private_owner_alert",
     private_lane: true,
     public_github_mirror_allowed: false,
   }),
   SUP: Object.freeze({
     lane: "SUP",
-    target_inbox: "tandabill-support@agentmail.to",
+    routing_channel: "support_draft_queue",
     private_lane: false,
     public_github_mirror_allowed: false,
   }),
   KZN: Object.freeze({
     lane: "KZN",
-    target_inbox: "tandabill@agentmail.to",
+    routing_channel: "kaizen_poc_intake",
     private_lane: false,
     public_github_mirror_allowed: true,
   }),
@@ -479,7 +479,7 @@ export async function evaluateContribution(raw, opts = {}) {
     evidence_sha256: evidenceSha256,
     category,
     lane: route.lane,
-    target_inbox: route.target_inbox,
+    routing_channel: route.routing_channel,
     private_lane: route.private_lane,
     public_github_mirror_allowed: route.public_github_mirror_allowed,
     handle: cleanHandle,

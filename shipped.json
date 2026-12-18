@@ -2,6 +2,34 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 129,
+   "title": "fix(security,tandanomics): redact private ratio/tuple strings and sync v3.1 40/35/25 springs",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/129",
+   "mergedAt": "2026-12-18T14:24:48Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 519,
+   "title": "fix(ui): remove Law S0 em-dashes on /save and un-truncate 360px passport tabs",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/519",
+   "mergedAt": "2026-12-18T14:24:45Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 78,
+   "title": "fix(wave2.1): clamp 6-route horizontal overflow and align Save-Standard hero boxes",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/78",
+   "mergedAt": "2026-12-18T13:26:45Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 518,
+   "title": "feat(ui): Wave V-CONTINUITY 5-tab Save standard and 1:1 score parity",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/518",
+   "mergedAt": "2026-12-18T08:09:00Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 128,
    "title": "feat(studio): Wave 3 Obsidian Chapters Studio, Case Study #01, Live MCP 1.1.0, and 308 domain redirects",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/128",
@@ -55,35 +83,7 @@
    "title": "feat(mcp,trust): add Glama verification manifests and Law S0 trust copy",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/127",
    "mergedAt": "2026-12-17T22:21:59Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 404,
-   "title": "feat(hbs): Phase-1 atomic PSTI reservation ledger (lineage_reservations)",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/404",
-   "mergedAt": "2026-12-17T22:05:50Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 403,
-   "title": "docs(hygiene): sweep residual P2P brand refs and clarify $0 Glama MCP directory policy",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/403",
-   "mergedAt": "2026-12-17T20:12:20Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 513,
-   "title": "feat(trust-dossier): elevate TandaHBS scan into single-surface institutional dossier (Wave V-LUXE)",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/513",
-   "mergedAt": "2026-12-17T19:42:47Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 512,
-   "title": "fix(trust): render public Assurance chip wording on /trust/:handle",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/512",
-   "mergedAt": "2026-12-17T19:08:29Z"
   }
  ],
- "generatedAt": "2026-12-18T06:42:37.026029+00:00"
+ "generatedAt": "2026-12-18T14:25:03.782358+00:00"
 }

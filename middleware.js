@@ -48,7 +48,7 @@ var ROUTES = {
     "- **Live Application (`app.tandabill.world`):** https://app.tandabill.world/",
     "- **Live Streamable HTTP MCP 1.1.0 (`0` API keys, `$0` paywall):** https://fluxnimbusai.com/mcp",
     "- **Open-Source MCP Directory Manifest (`$0`):** https://fluxnimbusai.com/.well-known/glama.json and https://fluxnimbusai.com/server.json",
-    "- **Executive Advisory Intake (`24h` SLA):** `POST https://fluxnimbusai.com/api/contributions` or `support@fluxnimbusai.com`",
+    "- **Executive Advisory Intake (`24h` SLA):** `POST https://fluxnimbusai.com/api/contributions` or https://fluxnimbusai.com/#executive-advisory",
     "",
     "## Flagship Production Case Study #01: TandaBill & TandaHBS (World Chain 480)",
     "- Consumer Escrow Checkout (`Live Phase 1`): `$0.00` (`0 bps`) fee on `USDC` and `WLD` splits, 5-min exact Permit2 authorizations, pull-claim payouts (`claimSettlement()`), and permissionless 72-hour `refundExpired()` self-rescue (`0` TandaHBS penalty).",
@@ -85,7 +85,7 @@ var ROUTES = {
     "- **Door 2 · TandaHBS 6-Chain Standing Check:** Inspect any `@username` or `0x` wallet without connecting a wallet -> https://fluxnimbusai.com/tandabill/trust/",
     "- **Protocol Comparison Matrix:** https://fluxnimbusai.com/tandabill/trust/compare/#protocol-comparison",
     "- **Printable QR Circle & Friendly-Tester Invite Kit:** https://fluxnimbusai.com/tandabill/invite/",
-    "- **Gate-0 UX Feedback (24h reply):** `POST https://fluxnimbusai.com/api/contributions` or `support@fluxnimbusai.com`",
+    "- **Gate-0 UX Feedback (24h reply):** `POST https://fluxnimbusai.com/api/contributions` or `tandabill-support@agentmail.to`",
   ].join("\n"),
   "/tandabill/invite": [
     "# Circle Host & Friendly-Tester QR Invite Kit",
@@ -125,7 +125,7 @@ var ROUTES = {
   "/tandabill/circles": "# World Circles & Red-Team Studio\n\nExplore group bill templates and ERC-8004 verification studio: https://fluxnimbusai.com/tandabill/circles/\n",
   "/tandabill/rewards": "# TandaHBS Appreciation & Gate-0 Contributions\n\nRead how non-custodial trust bands and $TANDA Proof-of-Contribution pull-claims work (`immediate_hbs_points: 0`): https://fluxnimbusai.com/tandabill/rewards/\n",
   "/tandabill/faq": "# TandaBill Security & Technical FAQ\n\nCanonical contracts and self-rescue FAQ moved directly to `/tandabill/support/#contracts`: https://fluxnimbusai.com/tandabill/support/#contracts\n",
-  "/tandabill/support": "# Zero-Panic TandaBill Support (24h Reply)\n\nContract-backed exit paths require zero admin keys. Reach builders directly via `support@fluxnimbusai.com` or inspect verified Chain-480 contracts: https://fluxnimbusai.com/tandabill/support/#contracts\n",
+  "/tandabill/support": "# Zero-Panic TandaBill Support (24h Reply)\n\nContract-backed exit paths require zero admin keys. Reach builders directly via `tandabill-support@agentmail.to` or inspect verified Chain-480 contracts: https://fluxnimbusai.com/tandabill/support/#contracts\n",
   "/tandabuild": "# TandaSwarm Live Proof Module\n\nInspect live World Chain 480 indexed proof state: https://fluxnimbusai.com/tandabuild/\n",
 };
 

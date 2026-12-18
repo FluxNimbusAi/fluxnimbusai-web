@@ -27,19 +27,25 @@
       "@type": "Organization",
       "name": "FluxNimbusAi (ValorCorp)",
       "url": "https://fluxnimbusai.com/",
-      "email": "support@fluxnimbusai.com",
       "sameAs": [
         "https://github.com/FluxNimbusAi",
         "https://github.com/FluxNimbusAi/tanda",
         "https://tandabill.world/",
         "https://app.tandabill.world/"
       ],
-      "contactPoint": {
-        "@type": "ContactPoint",
-        "contactType": "executive advisory and support",
-        "email": "support@fluxnimbusai.com",
-        "url": "https://fluxnimbusai.com/#executive-advisory"
-      }
+      "contactPoint": [
+        {
+          "@type": "ContactPoint",
+          "contactType": "executive advisory",
+          "url": "https://fluxnimbusai.com/#executive-advisory"
+        },
+        {
+          "@type": "ContactPoint",
+          "contactType": "TandaBill support",
+          "email": "tandabill-support@agentmail.to",
+          "url": "https://tandabill.world/support/"
+        }
+      ]
     },
     {
       "@type": "SoftwareApplication",
@@ -265,11 +271,14 @@
   .tag { font: 600 11px/1 var(--mono); text-transform: uppercase; padding: 4px 8px; border-radius: 999px; background: rgba(56, 189, 248, 0.14); color: var(--ob-cyan); }
   .src { color: var(--ob-muted); font: 12px var(--mono); margin-left: auto; }
 
+  .mcp-config-card { padding-top: 24px; }
+  @media (max-width: 719px) { .mcp-config-card { margin-top: 4px; padding-top: 28px; } }
   .adv-form { display: grid; gap: 14px; margin-top: 14px; }
   .adv-field { display: flex; flex-direction: column; gap: 4px; }
   .adv-field label, .adv-fieldset legend { font-size: 13.5px; font-weight: 700; color: var(--ob-ink); }
   .adv-field input, .adv-field textarea { width: 100%; font: inherit; font-size: max(1rem, 1em); padding: 11px 13px; min-height: 48px; border-radius: 12px; border: 1px solid rgba(148, 163, 184, 0.30); background: var(--ob-canvas); color: var(--ob-ink); resize: vertical; }
-  .adv-field :is(input:user-invalid, textarea:user-invalid, .user-invalid-fallback) { border-color: #FDA4AF; background: rgba(244, 63, 94, 0.1); }
+  .adv-field :is(input:user-invalid, textarea:user-invalid, [aria-invalid="true"], .user-invalid-fallback) { border-color: #FDA4AF; background: rgba(244, 63, 94, 0.1); }
+  .field-error { color: #FDA4AF; font-size: 12.5px; font-weight: 600; margin-top: 2px; }
   .adv-fieldset { border: 0; display: grid; gap: 6px; }
   .adv-radios { display: grid; gap: 6px; margin-top: 4px; }
   .adv-radio { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 12px; border-radius: 10px; background: var(--ob-well); font-size: 13.5px; color: var(--ob-ink); cursor: pointer; }
@@ -543,7 +552,7 @@
       <p class="lede">AI agents inspect wallet standing, check 2 to 8 seat circle compatibility, prepare split plans, and verify offline attestations through <code>https://fluxnimbusai.com/mcp</code> with zero API keys and zero paywalls.</p>
 
       <div class="split-even">
-        <div class="obsidian-card">
+        <div class="obsidian-card mcp-config-card">
           <div class="code-toolbar">
             <h3>Copy-Ready MCP 1.1.0 Client Config</h3>
             <span class="copy-wrap">
@@ -632,10 +641,15 @@
           <h3 id="h-advisory">Executive Advisory Intake</h3>
           <p class="lede" style="font-size:14px;margin-top:4px;">Engage ValorCorp and FluxNimbusAi on multi-agent IHITL architecture, enterprise model risk validation, or non-custodial protocol systems.</p>
 
-          <form class="adv-form" id="advisory-form" aria-labelledby="h-advisory" action="mailto:support@fluxnimbusai.com" method="GET" novalidate>
+          <form class="adv-form" id="advisory-form" aria-labelledby="h-advisory" action="/api/contributions" method="POST" novalidate>
             <div class="adv-field">
               <label for="adv-org">Name and Organization</label>
-              <input id="adv-org" name="organization" type="text" autocomplete="organization" minlength="3" maxlength="100" placeholder="Jane Doe, Acme Risk Group" required>
+              <input id="adv-org" name="organization" type="text" autocomplete="organization" minlength="3" maxlength="100" placeholder="Jane Doe, Acme Risk Group" aria-invalid="false" required>
+            </div>
+            <div class="adv-field">
+              <label for="adv-email">Work Email <span aria-hidden="true">*</span></label>
+              <input id="adv-email" name="reply_email" type="email" autocomplete="email" autocorrect="off" autocapitalize="none" spellcheck="false" maxlength="160" placeholder="you@organization.com" aria-invalid="false" aria-describedby="adv-email-error" required>
+              <p id="adv-email-error" class="field-error" hidden>Enter a valid work email address so our principals can reply.</p>
             </div>
             <fieldset class="adv-fieldset">
               <legend>Advisory Focus</legend>
@@ -647,10 +661,10 @@
             </fieldset>
             <div class="adv-field">
               <label for="adv-brief">Engagement Scope and Timeline</label>
-              <textarea id="adv-brief" name="brief" rows="3" minlength="20" maxlength="800" placeholder="Summarize your architecture goals, model risk scope, and target timeline (minimum 20 characters)." required></textarea>
+              <textarea id="adv-brief" name="brief" rows="3" minlength="20" maxlength="800" placeholder="Summarize your architecture goals, model risk scope, and target timeline (minimum 20 characters)." aria-invalid="false" required></textarea>
             </div>
             <button type="submit" class="advisory-submit" id="advisory-submit">Submit Advisory Brief</button>
-            <div class="adv-status" id="advisory-status" role="status" aria-live="polite">Direct executive channel: <a href="mailto:support@fluxnimbusai.com">support@fluxnimbusai.com</a> (24h response target).</div>
+            <div class="adv-status" id="advisory-status" role="status" aria-live="polite">Direct executive intake routes over encrypted HTTPS with a 24h response target to your work email. TandaBill support: <a href="mailto:tandabill-support@agentmail.to">tandabill-support@agentmail.to</a>.</div>
           </form>
         </div>
       </div>
@@ -1033,29 +1047,71 @@
 (function () {
   var advForm = document.getElementById("advisory-form");
   var advOrg = document.getElementById("adv-org");
+  var advEmail = document.getElementById("adv-email");
+  var advEmailErr = document.getElementById("adv-email-error");
   var advBrief = document.getElementById("adv-brief");
   var advSubmit = document.getElementById("advisory-submit");
   var advStatus = document.getElementById("advisory-status");
-  if (!advForm || !advOrg || !advBrief || !advSubmit || !advStatus) { return; }
+  if (!advForm || !advOrg || !advEmail || !advEmailErr || !advBrief || !advSubmit || !advStatus) { return; }
 
-  [advOrg, advBrief].forEach(function (field) {
-    field.addEventListener("input", function () {
-      field.classList.remove("user-invalid-fallback");
-    });
+  var EMAIL_RE = /^[^\s@<>()[\]\\.,;:"']+(?:\.[^\s@<>()[\]\\.,;:"']+)*@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/;
+
+  function syncEmailValidity(showError) {
+    var val = advEmail.value.trim();
+    var ok = val.length <= 160 && EMAIL_RE.test(val);
+    if (!ok && showError) {
+      advEmail.classList.add("user-invalid-fallback");
+      advEmail.setAttribute("aria-invalid", "true");
+      advEmailErr.hidden = false;
+    } else if (ok) {
+      advEmail.classList.remove("user-invalid-fallback");
+      advEmail.setAttribute("aria-invalid", "false");
+      advEmailErr.hidden = true;
+    }
+    return ok;
+  }
+
+  advOrg.addEventListener("input", function () {
+    advOrg.classList.remove("user-invalid-fallback");
+    advOrg.setAttribute("aria-invalid", "false");
+  });
+  advBrief.addEventListener("input", function () {
+    advBrief.classList.remove("user-invalid-fallback");
+    advBrief.setAttribute("aria-invalid", "false");
+  });
+  advEmail.addEventListener("blur", function () {
+    if (advEmail.value.trim().length > 0 || advEmail.getAttribute("aria-invalid") === "true") {
+      syncEmailValidity(true);
+    }
+  });
+  advEmail.addEventListener("input", function () {
+    if (advEmail.getAttribute("aria-invalid") === "true") {
+      syncEmailValidity(true);
+    } else {
+      syncEmailValidity(false);
+    }
   });
 
   advForm.addEventListener("submit", function (e) {
     e.preventDefault();
     var org = advOrg.value.trim();
+    var email = advEmail.value.trim();
     var brief = advBrief.value.trim();
     if (org.length < 3) {
       advOrg.classList.add("user-invalid-fallback");
+      advOrg.setAttribute("aria-invalid", "true");
       advOrg.focus();
       advStatus.textContent = "Please enter your name or organization (at least 3 characters).";
       return;
     }
+    if (!syncEmailValidity(true)) {
+      advEmail.focus();
+      advStatus.textContent = "Please enter a valid work email address so we can reply.";
+      return;
+    }
     if (brief.length < 20) {
       advBrief.classList.add("user-invalid-fallback");
+      advBrief.setAttribute("aria-invalid", "true");
       advBrief.focus();
       advStatus.textContent = "Please summarize your advisory scope (at least 20 characters).";
       return;
@@ -1070,25 +1126,30 @@
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         category: "code-security",
-        title: ("Advisory: " + focusVal + " (" + org + ")").slice(0, 120),
+        lane: "ADV",
+        reply_email: email,
+        title: ("Advisory: " + focusVal + " (" + org + ")").slice(0, 80),
         summary: brief.slice(0, 500)
       })
     })
       .then(function (r) {
         return r.json().catch(function () { return {}; }).then(function (data) {
           if (!r.ok || !data.ok) {
-            throw new Error(data.error || "Please email support@fluxnimbusai.com directly.");
+            throw new Error(data.error || "Unable to record intake right now. Please retry cleanly.");
           }
           return data;
         });
       })
       .then(function (data) {
         var recId = (data.receipt && data.receipt.receipt_id) ? data.receipt.receipt_id : "CONFIRMED";
-        advStatus.textContent = "Advisory intake recorded under receipt " + recId + ". Expected response within 24 hours via support@fluxnimbusai.com.";
+        advStatus.textContent = "Advisory intake recorded under private receipt " + recId + ". Expected response within 24 hours to your work email.";
         advForm.reset();
+        advEmail.classList.remove("user-invalid-fallback");
+        advEmail.setAttribute("aria-invalid", "false");
+        advEmailErr.hidden = true;
       })
       .catch(function (err) {
-        advStatus.textContent = ((err && err.message) ? err.message + " " : "") + "Direct email: support@fluxnimbusai.com";
+        advStatus.textContent = (err && err.message) ? err.message : "Unable to record intake right now. Please verify your entries and retry.";
       })
       .finally(function () {
         advSubmit.disabled = false;

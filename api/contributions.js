@@ -240,6 +240,41 @@ function sha256Hex(text) {
   return createHash("sha256").update(text).digest("hex").toLowerCase();
 }
 
+const EMAIL_RE =
+  /^[^\s@<>()[\]\\.,;:"']+(?:\.[^\s@<>()[\]\\.,;:"']+)*@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/;
+
+export const LANE_ROUTING = Object.freeze({
+  ADV: Object.freeze({
+    lane: "ADV",
+    target_inbox: "valorcorp@agentmail.to",
+    private_lane: true,
+    public_github_mirror_allowed: false,
+  }),
+  SUP: Object.freeze({
+    lane: "SUP",
+    target_inbox: "tandabill-support@agentmail.to",
+    private_lane: false,
+    public_github_mirror_allowed: false,
+  }),
+  KZN: Object.freeze({
+    lane: "KZN",
+    target_inbox: "tandabill@agentmail.to",
+    private_lane: false,
+    public_github_mirror_allowed: true,
+  }),
+});
+
+export function validateReplyEmail(rawEmail) {
+  if (rawEmail === undefined || rawEmail === null) return { provided: false, valid: true, normalized: "" };
+  if (typeof rawEmail !== "string") return { provided: true, valid: false, normalized: "" };
+  const trimmed = rawEmail.trim();
+  if (!trimmed) return { provided: false, valid: true, normalized: "" };
+  if (trimmed.length > 160 || /[\r\n]/.test(trimmed) || !EMAIL_RE.test(trimmed)) {
+    return { provided: true, valid: false, normalized: "" };
+  }
+  return { provided: true, valid: true, normalized: trimmed };
+}
+
 export async function evaluateContribution(raw, opts = {}) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
     return {
@@ -260,10 +295,22 @@ export async function evaluateContribution(raw, opts = {}) {
     };
   }
 
+  const rawLane = raw.lane === undefined || raw.lane === null ? "" : String(raw.lane).trim().toUpperCase();
+  if (rawLane && !Object.prototype.hasOwnProperty.call(LANE_ROUTING, rawLane)) {
+    return {
+      ok: false,
+      status: 400,
+      code: "INVALID_CONTRIBUTION_PAYLOAD",
+      error: "Invalid routing lane. Expected one of: ADV, SUP, KZN.",
+    };
+  }
+  const route = LANE_ROUTING[rawLane || "KZN"];
+
   const rawHandle = typeof raw.handle === "string" ? raw.handle.trim() : "";
   const rawTitle = typeof raw.title === "string" ? raw.title : "";
   const rawEvidence = typeof raw.evidence === "string" ? raw.evidence : "";
   const rawSummary = typeof raw.summary === "string" ? raw.summary : "";
+  const emailCheck = validateReplyEmail(raw.reply_email);
 
   if (rawHandle && !HANDLE_OR_ADDR_RE.test(rawHandle)) {
     return {
@@ -274,7 +321,7 @@ export async function evaluateContribution(raw, opts = {}) {
     };
   }
 
-  const combinedRaw = `${rawHandle}\n${rawTitle}\n${rawEvidence}\n${rawSummary}`;
+  const combinedRaw = `${rawHandle}\n${typeof raw.reply_email === "string" ? raw.reply_email : ""}\n${rawTitle}\n${rawEvidence}\n${rawSummary}`;
   for (const pat of INJECTION_PATTERNS) {
     if (pat.test(combinedRaw)) {
       return {
@@ -297,6 +344,23 @@ export async function evaluateContribution(raw, opts = {}) {
           "Denied by Sovereign Custody Airlock: private keys, repository custody, CI gates, and TandaHBS bands cannot be requested, bought, or overridden.",
       };
     }
+  }
+
+  if (emailCheck.provided && !emailCheck.valid) {
+    return {
+      ok: false,
+      status: 400,
+      code: "INVALID_CONTRIBUTION_PAYLOAD",
+      error: "Work email (reply_email) must be a valid email address.",
+    };
+  }
+  if (route.lane === "ADV" && !emailCheck.normalized) {
+    return {
+      ok: false,
+      status: 400,
+      code: "INVALID_CONTRIBUTION_PAYLOAD",
+      error: "Work email (reply_email) is required for Executive Advisory intake.",
+    };
   }
 
   const cleanHandle = rawHandle ? sanitizeContributionText(rawHandle, 64) : "anonymous";
@@ -323,7 +387,9 @@ export async function evaluateContribution(raw, opts = {}) {
 
   const canonical = [
     category,
+    route.lane,
     cleanHandle.toLowerCase(),
+    emailCheck.normalized.toLowerCase(),
     cleanTitle.toLowerCase(),
     cleanEvidence.toLowerCase(),
     cleanSummary.toLowerCase(),
@@ -394,7 +460,7 @@ export async function evaluateContribution(raw, opts = {}) {
       ok: false,
       status: 429,
       code: "contrib_daily_limit_reached",
-      error: `Daily Gate-0 intake limit reached (${CONTRIB_DAILY_LIMIT}/day per caller). Retry tomorrow or link a Worldscan tx / GitHub PR directly.`,
+      error: `Daily Gate-0 intake limit reached (${CONTRIB_DAILY_LIMIT}/day per caller). Retry tomorrow or link a Worldscan tx or GitHub PR directly.`,
       quota: {
         daily_limit: CONTRIB_DAILY_LIMIT,
         used_24h: Math.max(CONTRIB_DAILY_LIMIT, usedBefore),
@@ -405,21 +471,32 @@ export async function evaluateContribution(raw, opts = {}) {
 
   const dt = new Date(now);
   const dateTag = `${dt.getUTCFullYear()}${String(dt.getUTCMonth() + 1).padStart(2, "0")}${String(dt.getUTCDate()).padStart(2, "0")}`;
-  const catTag = CATEGORY_TAGS[category] || "CONTRIB";
+  const catTag = route.lane === "KZN" ? (CATEGORY_TAGS[category] || "CONTRIB") : route.lane;
   const receiptId = `FB-${dateTag}-${catTag}-${evidenceSha256.slice(0, 6).toUpperCase()}`;
 
   const receipt = {
     receipt_id: receiptId,
     evidence_sha256: evidenceSha256,
     category,
+    lane: route.lane,
+    target_inbox: route.target_inbox,
+    private_lane: route.private_lane,
+    public_github_mirror_allowed: route.public_github_mirror_allowed,
     handle: cleanHandle,
     title: cleanTitle,
     evidence: cleanEvidence,
+    reply_email_verified: Boolean(emailCheck.normalized),
+    ...(emailCheck.normalized
+      ? {
+          reply_email_sha256: sha256Hex(emailCheck.normalized.toLowerCase()),
+          reply_email_domain: emailCheck.normalized.split("@")[1].toLowerCase(),
+        }
+      : {}),
     untrusted_data_only: true,
     immediate_hbs_points: 0,
-    verification_status: "queued_for_swarm_verification",
+    verification_status: route.lane === "ADV" ? "queued_for_private_owner_alert" : "queued_for_swarm_verification",
     sovereign_core_owner: "FluxNimbusAi",
-    adjudicator: "FluxNimbusAi 6-Node AI Swarm",
+    adjudicator: "FluxNimbusAi 5-Unit AI Swarm",
     earn_to_burn_law:
       "Standing unlocks only when verified contribution adds real community value (merged PR or Chain-480 receipt).",
     created_at_utc: dt.toISOString(),
@@ -476,7 +553,7 @@ export function getContributionLedgerSummary() {
     paid_boosts_possible: false,
     immediate_hbs_points_on_submit: 0,
     daily_limit_per_caller: CONTRIB_DAILY_LIMIT,
-    privacy_note: "Public summary exposes aggregate category counts and shipped Swarm Kaizen items only — never raw unverified text.",
+    privacy_note: "Public summary exposes aggregate category counts and shipped Swarm Kaizen items only: never raw unverified text or reply emails.",
     totals: {
       screened_in_window: _records.length,
       by_category: { ..._categoryCounts },

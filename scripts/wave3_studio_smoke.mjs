@@ -27,16 +27,21 @@ for (const token of [
   "tandahbs_verify_trust_attestation",
   "Signed off: FluxNimbusAi",
   'id="advisory-form"',
+  'id="adv-email"',
+  'name="reply_email"',
+  "mcp-config-card",
+  "tandabill-support@agentmail.to",
 ]) {
   assert.equal(html.includes(token), true, `index.html missing required Wave 3 token: ${token}`);
 }
 
-// 2. Zero pure-white tokens, zero world.org redirects, zero banned P2P brands, zero Part-1 IP leaks, zero dashes
+// 2. Zero pure-white tokens, zero world.org redirects, zero banned P2P brands, zero Part-1 IP leaks, zero dashes, zero bouncing support email or raw private inbox exposure
 assert.equal(/text-white\b|#fff\b|#ffffff\b|color:\s*white\b/i.test(html), false, "index.html must not contain pure-white color tokens");
 assert.equal(/world\.org/i.test(html), false, "index.html must not link into world.org");
 assert.equal(/wa\.me|whatsapp|cash app|\$cashtag/i.test(html), false, "index.html must contain zero Sprint U2 banned brand strings");
 assert.equal(/\b(?:PCHIP|Mondrian)\b|0\.24\b|0\.32\b/.test(html), false, "index.html must not leak Part-1 Private Enclave weights");
 assert.equal(/[\u2014\u2013]|&mdash;|&ndash;|&#8212;|&#8211;/i.test(html), false, "index.html must obey Supreme Law S0 (zero em/en-dashes)");
+assert.equal(/support@fluxnimbusai\.com|valorcorp@agentmail\.to/i.test(html), false, "index.html must not expose bouncing support@fluxnimbusai.com or private valorcorp@agentmail.to");
 
 // 3. Two-Domain 308 Permanent Redirects & Preserved Endpoints in vercel.json
 const redirects = vercel.redirects || [];

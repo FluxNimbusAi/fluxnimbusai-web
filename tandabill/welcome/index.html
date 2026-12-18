@@ -501,7 +501,7 @@
       <h2 id="feedback-h">We're Right Here · Invite Link &amp; 24h Feedback Loop</h2>
       <span class="pill-badge" id="feedback-badge">Guard-4 Verified · &lt; 24h SLA</span>
     </div>
-    <p class="muted" id="feedback-copy">Share your customized dual-door link or send a note directly through Gate-0 Airlock. Real builders and the FluxNimbusAi Swarm reply within 24 hours via support@fluxnimbusai.com or public PR receipts.</p>
+    <p class="muted" id="feedback-copy">Share your customized dual-door link or send a note directly through Gate-0 Airlock. Real builders and the FluxNimbusAi Swarm reply within 24 hours via tandabill-support@agentmail.to or public PR receipts.</p>
 
     <div class="studio-box">
       <label class="fld" for="invite-url" id="lbl-invite-url">Shareable Personalized Welcome URL</label>
@@ -558,7 +558,7 @@
   </section>
 
   <footer>
-    <span><span id="footer-help-lbl">Direct help anytime:</span> <a href="mailto:support@fluxnimbusai.com">support@fluxnimbusai.com</a></span>
+    <span><span id="footer-help-lbl">Direct help anytime:</span> <a href="mailto:tandabill-support@agentmail.to">tandabill-support@agentmail.to</a></span>
     <span><a href="/tandabill/support/" id="footer-support-link" data-lang-link>Zero-Panic Support</a> · <a href="/tandabill/trust/" id="footer-trust-link" data-lang-link>Trust Bureau</a></span>
   </footer>
 </main>
@@ -656,7 +656,7 @@
       ],
       feedbackH: "We're Right Here · Invite Link & 24h Feedback Loop",
       feedbackBadge: "Guard-4 Verified · < 24h SLA",
-      feedbackCopy: "Share your customized dual-door link or send a note directly through Gate-0 Airlock. Real builders and the FluxNimbusAi Swarm reply within 24 hours via support@fluxnimbusai.com or public PR receipts.",
+      feedbackCopy: "Share your customized dual-door link or send a note directly through Gate-0 Airlock. Real builders and the FluxNimbusAi Swarm reply within 24 hours via tandabill-support@agentmail.to or public PR receipts.",
       lblInviteUrl: "Shareable Personalized Welcome URL",
       copyBtn: "Copy Invite Link",
       lblFbCat: "Topic",
@@ -746,7 +746,7 @@
       ],
       feedbackH: "Estamos Aqui · Enlace de Invitacion y Respuesta en 24h",
       feedbackBadge: "Verificado Guard-4 · SLA < 24h",
-      feedbackCopy: "Comparte tu enlace dual personalizado o envia una nota por Gate-0 Airlock. Constructores reales y el Swarm FluxNimbusAi responden en menos de 24h via support@fluxnimbusai.com o recibos de PR.",
+      feedbackCopy: "Comparte tu enlace dual personalizado o envia una nota por Gate-0 Airlock. Constructores reales y el Swarm FluxNimbusAi responden en menos de 24h via tandabill-support@agentmail.to o recibos de PR.",
       lblInviteUrl: "Enlace de Bienvenida Personalizado",
       copyBtn: "Copiar Enlace",
       lblFbCat: "Tema",
@@ -836,7 +836,7 @@
       ],
       feedbackH: "Estamos Aqui · Link de Convite e Resposta em 24h",
       feedbackBadge: "Verificado Guard-4 · SLA < 24h",
-      feedbackCopy: "Compartilhe seu link duplo personalizado ou envie uma nota pelo Gate-0 Airlock. Construtores reais e o Swarm FluxNimbusAi respondem em ate 24h via support@fluxnimbusai.com ou recibos de PR.",
+      feedbackCopy: "Compartilhe seu link duplo personalizado ou envie uma nota pelo Gate-0 Airlock. Construtores reais e o Swarm FluxNimbusAi respondem em ate 24h via tandabill-support@agentmail.to ou recibos de PR.",
       lblInviteUrl: "Link de Boas-vindas Personalizado",
       copyBtn: "Copiar Link",
       lblFbCat: "Assunto",
@@ -926,7 +926,7 @@
       ],
       feedbackH: "Kami Siap Membantu · Tautan Undangan & Balasan 24 Jam",
       feedbackBadge: "Terverifikasi Guard-4 · SLA < 24j",
-      feedbackCopy: "Bagikan tautan dua-pintu Anda atau kirim catatan langsung lewat Gate-0 Airlock. Tim pembangun dan Swarm FluxNimbusAi membalas dalam 24 jam via support@fluxnimbusai.com atau bukti PR publik.",
+      feedbackCopy: "Bagikan tautan dua-pintu Anda atau kirim catatan langsung lewat Gate-0 Airlock. Tim pembangun dan Swarm FluxNimbusAi membalas dalam 24 jam via tandabill-support@agentmail.to atau bukti PR publik.",
       lblInviteUrl: "Tautan Sambutan Pribadi untuk Dibagikan",
       copyBtn: "Salin Tautan",
       lblFbCat: "Topik",
@@ -1380,12 +1380,12 @@
           document.getElementById("fb-summary").value = "";
           return;
         }
-        fbStatus.textContent = (res.data && res.data.error) || "Unable to submit right now. Email support@fluxnimbusai.com.";
+        fbStatus.textContent = (res.data && res.data.error) || "Unable to submit right now. Email tandabill-support@agentmail.to.";
       })
       .catch(function () {
         var offlineId = "FB-LOCAL-" + Date.now().toString(36).toUpperCase();
         saveLocalReceipt(offlineId, title);
-        fbStatus.textContent = "Saved locally (" + offlineId + "); email support@fluxnimbusai.com for direct 24h reply.";
+        fbStatus.textContent = "Saved locally (" + offlineId + "); email tandabill-support@agentmail.to for direct 24h reply.";
       });
   });
 

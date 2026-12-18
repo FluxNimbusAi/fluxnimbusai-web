@@ -42,9 +42,9 @@ function htmlPure(html) {
     html.includes("[hidden] { display: none !important; }") &&
     !html.includes("innerHTML") &&
     !html.includes("self=1") &&
-    !/\$WLD|TBTS|\bstreaks\b|\bloyalty perks\b|Kelley|KBB|\bguaranteed\b|\brisk-free\b|sepolia|4801|testnet|agentmail\.to/i.test(html) &&
+    !/\$WLD|TBTS|\bstreaks\b|\bloyalty perks\b|Kelley|KBB|\bguaranteed\b|\brisk-free\b|sepolia|4801|testnet|valorcorp@agentmail\.to|support@fluxnimbusai\.com/i.test(html) &&
     (html.match(/—/g) ?? []).length <= 1 &&
-    html.includes("support@fluxnimbusai.com") &&
+    html.includes("tandabill-support@agentmail.to") &&
     html.includes("claimSettlement()") &&
     html.includes("refundExpired()")
   );

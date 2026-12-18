@@ -2754,7 +2754,7 @@ if (typeof d.as_of === "number") { var iso = new Date(d.as_of * 1000).toISOStrin
       var p = buildContribPacket();
       contribStatus.style.color = "var(--mint)";
       contribStatus.textContent = "Prepared verified intake email packet (" + p.subject + ").";
-      window.location.href = "mailto:support@fluxnimbusai.com?subject=" + encodeURIComponent(p.subject) + "&body=" + encodeURIComponent(p.body);
+      window.location.href = "mailto:tandabill@agentmail.to?subject=" + encodeURIComponent(p.subject) + "&body=" + encodeURIComponent(p.body);
     });
 
     document.getElementById("btn-copy").addEventListener("click", function () {

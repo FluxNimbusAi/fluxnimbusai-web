@@ -20,7 +20,7 @@ Proof bills on the public explorer: [settled USDC](https://worldscan.org/address
 
 - Copy carries only what is true **today at main tip**; banned-term + band-cap parity is enforced byte-identically with `tandabill-website` via the shared `scripts/ssot.json` gate.
 - Band caps match `docs/TANDAHBS_TRUST_BANDS_V03.md` in [FluxNimbusAi/tanda](https://github.com/FluxNimbusAi/tanda): verified humans 50/250/1,500/5,000/15,000 USDC; BiStander column saturates at 500; standalone bots 250 max.
-- Public contact canon: support@fluxnimbusai.com (internal intake pipes are never named on user surfaces).
+- Public contact canon: `https://fluxnimbusai.com/#executive-advisory` for Executive Advisory intake (private routing behind Gate-0 airlock), `tandabill-support@agentmail.to` for TandaBill consumer support, and `tandabill@agentmail.to` for Tanda and PoC Kaizen feedback.
 - Two-Domain Bifurcation: consumer product routes live on `tandabill.world/*` (`/tandabill/*` issues `308` permanent redirects from `fluxnimbusai.com`) while `/mcp`, `/api/*`, `/.well-known/*`, `/server.json`, and IndexNow keys remain HTTP `200` on `fluxnimbusai.com`.
 - Nothing in this repo contains credentials or private Part 1 scoring weights, and CI enforces that.
 

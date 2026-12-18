@@ -235,7 +235,6 @@ export function auditBundle({ fluxFiles, tandabillWebsiteFiles = null, tandaMini
 
     for (const ctaFile of [
       "src/components/Home/Hero.tsx",
-      "src/components/Home/HowItWorks.tsx",
       "src/components/BillsDashboard/index.tsx",
     ]) {
       const code = tandaMiniappFiles[ctaFile] || "";
@@ -245,15 +244,17 @@ export function auditBundle({ fluxFiles, tandabillWebsiteFiles = null, tandaMini
     }
     const heroCode = tandaMiniappFiles["src/components/Home/Hero.tsx"] || "";
     const heroCtaSeg = heroCode.slice(Math.max(0, heroCode.indexOf('data-testid="empty-cta-create"') - 40), heroCode.indexOf('data-testid="empty-cta-create"') + 260);
-    // accepts 44px on tanda-miniapp main and 48px once tanda-miniapp#445 lands
     check(/min-h-\[(?:44|48)px\]/.test(heroCtaSeg), "Hero.tsx: empty-cta-create must enforce min-h-[44|48px] Fitts target");
 
+    const pageLayout = tandaMiniappFiles["src/components/PageLayout/index.tsx"] || "";
+    check(pageLayout.includes('data-testid="page-signature-footer"') && pageLayout.includes("~brought to you by") && pageLayout.includes("https://fluxnimbusai.com"), "PageLayout/index.tsx: missing permanent ~brought to you by FluxNimbusAi.com signature footer");
+
     const hiw = tandaMiniappFiles["src/components/Home/HowItWorks.tsx"] || "";
-    const hiwCtaSeg = hiw.slice(Math.max(0, hiw.indexOf('data-testid="hiw-cta-create"') - 40), hiw.indexOf('data-testid="hiw-cta-create"') + 260);
-    // accepts 44px on tanda-miniapp main and 48px once tanda-miniapp#445 lands
-    check(/min-h-\[(?:44|48)px\]/.test(hiwCtaSeg), "HowItWorks.tsx: hiw-cta-create must enforce min-h-[44|48px] Fitts target");
-    check(hiw.includes("https://fluxnimbusai.com/tandabill/"), "HowItWorks.tsx: missing TandaBill Hub link");
-    check(hiw.includes('data-testid="hiw-containment-links"') && hiw.includes('href="/privacy"') && hiw.includes('href="/terms"'), "HowItWorks.tsx: missing hiw-containment-links (/privacy, /terms)");
+    check(hiw.includes('data-testid="home-chapter-03"') && hiw.includes('data-testid="home-chapter-04"'), "HowItWorks.tsx: missing Obsidian Chapters 03 and 04 sections");
+    check(!/text-white/.test(hiw), "HowItWorks.tsx: residual text-white found");
+
+    const learnHub = tandaMiniappFiles["src/components/LearnHub/index.tsx"] || "";
+    check(learnHub.includes('data-testid="learn-legal-links"') && learnHub.includes('href="/privacy"') && learnHub.includes('href="/terms"'), "LearnHub/index.tsx: missing learn-legal-links (/privacy, /terms)");
     check((tandaMiniappFiles["src/components/OpenInWorldApp/index.tsx"] || "").includes("data-cta"), "OpenInWorldApp/index.tsx: missing data-cta");
     check((tandaMiniappFiles["src/components/AdventureJourney/index.tsx"] || "").includes('data-btn-tone="sky"'), "AdventureJourney/index.tsx: missing data-btn-tone=\"sky\"");
 
@@ -263,16 +264,15 @@ export function auditBundle({ fluxFiles, tandabillWebsiteFiles = null, tandaMini
 
     const homeTsx = tandaMiniappFiles["src/app/page.tsx"] || "";
     check(!homeTsx.includes('data-testid="home-guided-doors"'), "tanda-miniapp/src/app/page.tsx: retired home-guided-doors STEP pills must stay absent");
+    check(!homeTsx.includes('data-testid="home-door-row"') && !homeTsx.includes('data-testid="home-door-circles"'), "tanda-miniapp/src/app/page.tsx: retired home-door-row and Circles links must stay absent");
     check(homeTsx.includes("<HomeLive />"), "tanda-miniapp/src/app/page.tsx: missing <HomeLive />");
     check(homeTsx.includes('data-testid="home-scroll-cue"'), "tanda-miniapp/src/app/page.tsx: missing single home-scroll-cue");
-    check(homeTsx.includes('data-testid="home-door-row"') && homeTsx.includes('data-testid="home-door-circles"') && homeTsx.includes('data-testid="home-door-proofs"'), "tanda-miniapp/src/app/page.tsx: missing U6-C 2-card home-door-row");
     const pHero = homeTsx.search(/<HomeHero\b/);
     const pTrust = homeTsx.search(/<(?:WalletTrustShowcase|LazyWalletTrustShowcase)\b/);
     const pCue = homeTsx.indexOf('data-testid="home-scroll-cue"');
     const pHiw = homeTsx.indexOf("<HowItWorks />");
-    const pDoors = homeTsx.indexOf('data-testid="home-door-row"');
     check(!/<PillarStrip\b/.test(homeTsx), "tanda-miniapp/src/app/page.tsx: duplicate PillarStrip must stay unmounted (Crowns live in HomeHero)");
-    check(pHero > -1 && pTrust > pHero && pCue > pTrust && pHiw > pCue && pDoors > pHiw, "tanda-miniapp/src/app/page.tsx: mounted sections must follow U6-A/U6-C order (HomeHero -> WalletTrustShowcase -> scroll cue -> HowItWorks -> home-door-row)");
+    check(pHero > -1 && pTrust > pHero && pCue > pTrust && pHiw > pCue, "tanda-miniapp/src/app/page.tsx: mounted sections must follow Wave V-SIGNATURE order (HomeHero -> WalletTrustShowcase -> scroll cue -> HowItWorks)");
     check(/<(?:WalletTrustShowcase|LazyWalletTrustShowcase)[\s\S]*compactOnHome/.test(homeTsx), "tanda-miniapp/src/app/page.tsx: WalletTrustShowcase must pass compactOnHome");
 
     const navTsx = tandaMiniappFiles["src/components/Navigation/index.tsx"] || "";
@@ -355,10 +355,11 @@ function loadWorkspaceFixtures() {
         "src/app/(protected)/learn/page.tsx": readIfExists(path.join(tmRoot, "src/app/(protected)/learn/page.tsx")),
         "src/app/privacy/page.tsx": readIfExists(path.join(tmRoot, "src/app/privacy/page.tsx")),
         "src/app/terms/page.tsx": readIfExists(path.join(tmRoot, "src/app/terms/page.tsx")),
+        "src/components/PageLayout/index.tsx": readIfExists(path.join(tmRoot, "src/components/PageLayout/index.tsx")),
+        "src/components/LearnHub/index.tsx": readIfExists(path.join(tmRoot, "src/components/LearnHub/index.tsx")),
         "src/components/Navigation/index.tsx": readIfExists(path.join(tmRoot, "src/components/Navigation/index.tsx")),
         "src/components/Home/Hero.tsx": readIfExists(path.join(tmRoot, "src/components/Home/Hero.tsx")),
         "src/components/Home/HowItWorks.tsx": readIfExists(path.join(tmRoot, "src/components/Home/HowItWorks.tsx")),
-        "src/components/Home/PillarStrip.tsx": readIfExists(path.join(tmRoot, "src/components/Home/PillarStrip.tsx")),
         "src/components/BillsDashboard/index.tsx": readIfExists(path.join(tmRoot, "src/components/BillsDashboard/index.tsx")),
         "src/components/OpenInWorldApp/index.tsx": readIfExists(path.join(tmRoot, "src/components/OpenInWorldApp/index.tsx")),
         "src/components/AdventureJourney/index.tsx": readIfExists(path.join(tmRoot, "src/components/AdventureJourney/index.tsx")),
@@ -426,11 +427,17 @@ function runSelfTest(baseFixtures) {
       f.tandaMiniappFiles["src/app/globals.css"] = f.tandaMiniappFiles["src/app/globals.css"].replace(/a\[data-cta\][^{]*\{[^}]*\}/g, "");
       assert.ok(auditBundle(f).some((m) => m.includes("missing unlayered a[data-cta]")));
     }
-    // Mutation B: reorder Home sections out of U6-A/U6-C sync.
+    // Mutation B: reorder Home sections out of Wave V-SIGNATURE sync.
     {
       const f = clone();
       f.tandaMiniappFiles["src/app/page.tsx"] = f.tandaMiniappFiles["src/app/page.tsx"].replace(/<(?:Lazy)?WalletTrustShowcase/, "<HowItWorks />\n        <WalletTrustShowcase");
-      assert.ok(auditBundle(f).some((m) => m.includes("mounted sections must follow U6-A/U6-C order")));
+      assert.ok(auditBundle(f).some((m) => m.includes("mounted sections must follow Wave V-SIGNATURE order")));
+    }
+    // Mutation B2: remove PageLayout signature footer.
+    {
+      const f = clone();
+      f.tandaMiniappFiles["src/components/PageLayout/index.tsx"] = f.tandaMiniappFiles["src/components/PageLayout/index.tsx"].replace('data-testid="page-signature-footer"', "");
+      assert.ok(auditBundle(f).some((m) => m.includes("missing permanent ~brought to you by FluxNimbusAi.com signature footer")));
     }
     // Mutation C: strip /learn tab marker.
     {

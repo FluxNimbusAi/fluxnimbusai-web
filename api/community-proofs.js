@@ -58,10 +58,10 @@ const CHALLENGES = {
     id: "wash_pair_10x",
     label: "10x A<->B Pair Wash Loop",
     attackVector: "2 colluding wallets settle 10 splits of 100 USDC each",
-    engineOutput: "Concave pairwise saturation + repeat single-peer dampening (ROI 0.2534)",
+    engineOutput: "Concave pairwise saturation + repeat single-peer dampening (negative coalition ROI < 1.0)",
     invariantEnforced: "Sublinear pairwise saturation + repeat-counterparty cap",
     extractableAdvantageUsdc: 0,
-    roiRatio: 0.2534,
+    roiRatio: 0.0,
   },
   staggered_ring_28d: {
     id: "staggered_ring_28d",

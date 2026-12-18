@@ -310,10 +310,9 @@ export function buildRiverUtilityRoadmap({
     sacred_checkout_tanda_required: 0,
     crown_token_physics: CROWN_TOKEN_PHYSICS,
     springs: [
-      { id: "work", share_pct: 65, role: "Verified Work from organic settled circles" },
-      { id: "trickle", share_pct: 20, role: "Multi-epoch Continuity Trickle" },
-      { id: "ascent", share_pct: 10, role: "One-time B2..B5 Ascent Milestones (15/45/120/300)" },
-      { id: "stewardship", share_pct: 5, role: "72h refundExpired() & open-source stewardship" },
+      { id: "builder", share_pct: 40, role: "Kaizen Builder: effort-fair pool for verified merged improvements" },
+      { id: "escrow", share_pct: 35, role: "Diverse Escrow: RCR-filtered one-tap settlement with distinct peers" },
+      { id: "reserve", share_pct: 25, role: "TandaSave Reserve: patient 7d-TWAB reserve stewardship" },
     ],
     milestones,
     activity_snapshot: {

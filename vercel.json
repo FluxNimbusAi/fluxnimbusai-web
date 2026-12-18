@@ -3,43 +3,113 @@
   "redirects": [
     {
       "source": "/TandaBill/FAQs",
-      "destination": "/tandabill/faq",
-      "permanent": true
+      "destination": "https://tandabill.world/proofs/",
+      "statusCode": 308
     },
     {
       "source": "/TandaBill/faqs",
-      "destination": "/tandabill/faq",
-      "permanent": true
-    },
-    {
-      "source": "/tandabill/FAQs",
-      "destination": "/tandabill/faq",
-      "permanent": true
+      "destination": "https://tandabill.world/proofs/",
+      "statusCode": 308
     },
     {
       "source": "/TandaBill/FAQs/",
-      "destination": "/tandabill/faq",
-      "permanent": true
+      "destination": "https://tandabill.world/proofs/",
+      "statusCode": 308
     },
     {
-      "source": "/tandabill/check",
-      "destination": "/tandabill/trust/",
-      "permanent": false
+      "source": "/tandabill/FAQs",
+      "destination": "https://tandabill.world/proofs/",
+      "statusCode": 308
     },
     {
-      "source": "/tandabill/check/",
-      "destination": "/tandabill/trust/",
-      "permanent": false
-    },
-    {
-      "source": "/tandabill/faq/(.*)",
-      "destination": "/tandabill/support/$1",
-      "statusCode": 301
+      "source": "/tandabill/faqs",
+      "destination": "https://tandabill.world/proofs/",
+      "statusCode": 308
     },
     {
       "source": "/tandabill/faq",
-      "destination": "/tandabill/support/",
-      "statusCode": 301
+      "destination": "https://tandabill.world/proofs/",
+      "statusCode": 308
+    },
+    {
+      "source": "/tandabill/faq/:path*",
+      "destination": "https://tandabill.world/proofs/",
+      "statusCode": 308
+    },
+    {
+      "source": "/tandabill/support",
+      "destination": "https://tandabill.world/proofs/",
+      "statusCode": 308
+    },
+    {
+      "source": "/tandabill/support/:path*",
+      "destination": "https://tandabill.world/proofs/",
+      "statusCode": 308
+    },
+    {
+      "source": "/tandabill/rewards",
+      "destination": "https://tandabill.world/whitepaper/",
+      "statusCode": 308
+    },
+    {
+      "source": "/tandabill/rewards/:path*",
+      "destination": "https://tandabill.world/whitepaper/",
+      "statusCode": 308
+    },
+    {
+      "source": "/tandabill/welcome",
+      "destination": "https://tandabill.world/invite/",
+      "statusCode": 308
+    },
+    {
+      "source": "/tandabill/welcome/:path*",
+      "destination": "https://tandabill.world/invite/",
+      "statusCode": 308
+    },
+    {
+      "source": "/tandabill/circles",
+      "destination": "https://tandabill.world/invite/",
+      "statusCode": 308
+    },
+    {
+      "source": "/tandabill/circles/:path*",
+      "destination": "https://tandabill.world/invite/",
+      "statusCode": 308
+    },
+    {
+      "source": "/tandabill/check",
+      "destination": "https://tandabill.world/trust/",
+      "statusCode": 308
+    },
+    {
+      "source": "/tandabill/check/",
+      "destination": "https://tandabill.world/trust/",
+      "statusCode": 308
+    },
+    {
+      "source": "/tandabill/trust/compare",
+      "destination": "https://tandabill.world/trust/",
+      "statusCode": 308
+    },
+    {
+      "source": "/tandabill/trust/compare/:path*",
+      "destination": "https://tandabill.world/trust/",
+      "statusCode": 308
+    },
+    {
+      "source": "/tandabill",
+      "destination": "https://tandabill.world/",
+      "statusCode": 308
+    },
+    {
+      "source": "/tandabill/",
+      "destination": "https://tandabill.world/",
+      "statusCode": 308
+    },
+    {
+      "source": "/tandabill/:path*",
+      "destination": "https://tandabill.world/:path*",
+      "statusCode": 308
     }
   ],
   "rewrites": [

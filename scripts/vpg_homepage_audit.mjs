@@ -75,11 +75,12 @@ export function auditBundle({ fluxFiles, tandabillWebsiteFiles = null, tandaMini
   for (const needle of [
     "tandabill.world",
     "fluxnimbusai.com",
-    "fluxnimbusai.com/tandabill",
+    "fluxnimbusai.com/mcp",
+    "fluxnimbusai.com/auth.md",
     "app.tandabill.world",
-    "/tandabill/trust",
-    "/tandabill/rewards",
-    "/tandabill/support",
+    "tandabill.world/trust",
+    "tandabill.world/whitepaper",
+    "tandabill.world/proofs",
     "/tandabuild",
   ]) {
     check(llms.includes(needle), `llms.txt: missing curated endpoint ${needle}`);
@@ -205,7 +206,7 @@ export function auditBundle({ fluxFiles, tandabillWebsiteFiles = null, tandaMini
     check(/:is\(:popover-open,\s*\\\.\:popover-open\)|:is\(:popover-open,\s*\.\:popover-open\)|:is\(:popover-open/.test(twIndex), "tandabill-website/index.html: missing :is(:popover-open,...) resilience CSS");
     check(twIndex.includes('data-testid="ecosystem-doors"'), "tandabill-website/index.html: missing ecosystem-doors directory");
     check(twIndex.includes('data-testid="doors-filter"'), "tandabill-website/index.html: missing doors-filter toggle bar");
-    check(twIndex.includes("/v3-flagship/") && twIndex.includes("fluxnimbusai.com/tandabill") && twIndex.includes("app.tandabill.world"), "tandabill-website/index.html: missing cross-door links");
+    check(twIndex.includes("/v3-flagship/") && (twIndex.includes("fluxnimbusai.com/mcp") || twIndex.includes("fluxnimbusai.com/tandabill")) && twIndex.includes("app.tandabill.world"), "tandabill-website/index.html: missing cross-door links");
 
     const phTabsMatches = [...twIndex.matchAll(/<div class="ph-tabs">([\s\S]*?)<\/div>/g)];
     check(phTabsMatches.length === 3, `tandabill-website/index.html: expected 3 .ph-tabs mockups, got ${phTabsMatches.length}`);
@@ -247,7 +248,10 @@ export function auditBundle({ fluxFiles, tandabillWebsiteFiles = null, tandaMini
     check(/min-h-\[(?:44|48)px\]/.test(heroCtaSeg), "Hero.tsx: empty-cta-create must enforce min-h-[44|48px] Fitts target");
 
     const pageLayout = tandaMiniappFiles["src/components/PageLayout/index.tsx"] || "";
-    check(pageLayout.includes('data-testid="page-signature-footer"') && pageLayout.includes("~brought to you by") && pageLayout.includes("https://fluxnimbusai.com"), "PageLayout/index.tsx: missing permanent ~brought to you by FluxNimbusAi.com signature footer");
+    const pageFooter = tandaMiniappFiles["src/components/PageLayout/PageSignatureFooter.tsx"] || "";
+    const hasInlineFooter = pageLayout.includes('data-testid="page-signature-footer"') && pageLayout.includes("~brought to you by") && pageLayout.includes("https://fluxnimbusai.com");
+    const hasExtractedFooter = pageLayout.includes("PageSignatureFooter") && pageLayout.includes("~brought to you by") && pageFooter.includes("data-testid={testId}") && pageFooter.includes("https://fluxnimbusai.com");
+    check(hasInlineFooter || hasExtractedFooter, "PageLayout/index.tsx: missing permanent ~brought to you by FluxNimbusAi.com signature footer");
 
     const hiw = tandaMiniappFiles["src/components/Home/HowItWorks.tsx"] || "";
     check(hiw.includes('data-testid="home-chapter-03"') && hiw.includes('data-testid="home-chapter-04"'), "HowItWorks.tsx: missing Obsidian Chapters 03 and 04 sections");
@@ -356,6 +360,7 @@ function loadWorkspaceFixtures() {
         "src/app/privacy/page.tsx": readIfExists(path.join(tmRoot, "src/app/privacy/page.tsx")),
         "src/app/terms/page.tsx": readIfExists(path.join(tmRoot, "src/app/terms/page.tsx")),
         "src/components/PageLayout/index.tsx": readIfExists(path.join(tmRoot, "src/components/PageLayout/index.tsx")),
+        "src/components/PageLayout/PageSignatureFooter.tsx": readIfExists(path.join(tmRoot, "src/components/PageLayout/PageSignatureFooter.tsx")),
         "src/components/LearnHub/index.tsx": readIfExists(path.join(tmRoot, "src/components/LearnHub/index.tsx")),
         "src/components/Navigation/index.tsx": readIfExists(path.join(tmRoot, "src/components/Navigation/index.tsx")),
         "src/components/Home/Hero.tsx": readIfExists(path.join(tmRoot, "src/components/Home/Hero.tsx")),

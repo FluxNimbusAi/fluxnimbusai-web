@@ -1,0 +1,48 @@
+{
+  "ard_version": "0.91",
+  "domain": "fluxnimbusai.com",
+  "publisher": {
+    "name": "FluxNimbusAi (ValorCorp LLC)",
+    "url": "https://fluxnimbusai.com"
+  },
+  "trust": {
+    "verification_protocol": "tandahbs-eip712-attestation/v4",
+    "verification_endpoint": "https://app.tandabill.world/api/verify-receipt",
+    "chain_id": 480,
+    "custody_model": "non-custodial",
+    "privacy_policy": "https://app.tandabill.world/privacy",
+    "terms_of_service": "https://app.tandabill.world/terms"
+  },
+  "resources": [
+    {
+      "id": "urn:air:fluxnimbusai.com:mcp:tandahbs-v1",
+      "name": "TandaHBS Multi-Chain Trust and Split MCP Server (1.1.0)",
+      "media_type": "application/mcp+json",
+      "url": "https://fluxnimbusai.com/mcp"
+    },
+    {
+      "id": "urn:air:fluxnimbusai.com:openapi:studio-v1",
+      "name": "FluxNimbusAi and TandaHBS OpenAPI Specification",
+      "media_type": "application/vnd.oai.openapi+json",
+      "url": "https://fluxnimbusai.com/openapi.json"
+    },
+    {
+      "id": "urn:air:fluxnimbusai.com:auth:guide",
+      "name": "Agent Authentication and x402 EIP-712 Receipt Guide",
+      "media_type": "text/markdown",
+      "url": "https://fluxnimbusai.com/auth.md"
+    },
+    {
+      "id": "urn:air:fluxnimbusai.com:docs:llms",
+      "name": "Studio and TandaBill LLM Reference Index",
+      "media_type": "text/markdown",
+      "url": "https://fluxnimbusai.com/llms.txt"
+    },
+    {
+      "id": "urn:air:fluxnimbusai.com:api:verify-receipt",
+      "name": "x402 and EIP-712 TrustAttestationV2 Pre-Payment Verifier",
+      "media_type": "application/json",
+      "url": "https://app.tandabill.world/api/verify-receipt"
+    }
+  ]
+}

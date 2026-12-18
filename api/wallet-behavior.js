@@ -2753,7 +2753,8 @@ export function applyAllowlistedCors(req, res, methods = "GET, HEAD, OPTIONS") {
     res.setHeader("Access-Control-Allow-Origin", origin);
   }
   res.setHeader("Access-Control-Allow-Methods", methods);
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Accept, Authorization");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Accept, Authorization, X-Payment, X-TandaHBS-Receipt");
+  res.setHeader("Access-Control-Max-Age", "86400");
 }
 
 export function hasValidInternalApiKey(req) {

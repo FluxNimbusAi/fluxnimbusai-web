@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>TandaBill — Split bills with anyone | FluxNimbusAi</title>
+<title>TandaBill: Split bills with anyone | FluxNimbusAi</title>
 <meta name="description" content="TandaBill splits any bill into shares that sit in their own contract on World (480) until the group confirms. Zero custody, exact-amount approvals, World ID humans, 72-hour self-service exit.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://fluxnimbusai.com/tandabill/">
-<meta property="og:title" content="TandaBill — Split bills with anyone | FluxNimbusAi">
+<meta property="og:title" content="TandaBill: Split bills with anyone | FluxNimbusAi">
 <meta property="og:description" content="TandaBill splits any bill into shares that sit in their own contract on World (480) until the group confirms. Zero custody, exact-amount approvals, World ID humans, 72-hour self-service exit.">
 <meta property="og:image" content="https://fluxnimbusai.com/api/og?bill=DF1">
 <meta property="og:image:width" content="1200">
@@ -166,7 +166,7 @@
 
   <div class="actions">
     <a class="pill" href="https://world.org/mini-app?app_id=app_d3f03e8bce15b7c4580069bf4ea882c2" rel="noopener"><span data-i18n="cta_wa">Open in World App</span> <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 8 h7 M8 5 l3 3 -3 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-    <a class="pill2" href="https://app.tandabill.world/learn?invited=1" data-lang-link="https://app.tandabill.world/learn?invited=1" rel="noopener"><span data-i18n="cta_quest">Play 60s Quest ($0)</span></a>
+    <a class="pill2" href="https://app.tandabill.world/learn?invited=1" data-lang-link="https://app.tandabill.world/learn?invited=1" rel="noopener"><span data-i18n="cta_quest">Interactive Split Simulator ($0)</span></a>
     <a class="pill2" href="/tandabill/trust/compare/" rel="noopener">Trust Compare · How standing is verified</a>
     <a class="link2" href="https://app.tandabill.world" rel="noopener" data-i18n="cta_web">On a computer? Open the web app</a>
   </div>
@@ -206,8 +206,8 @@
           <span class="card-icon" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none"><path d="M3 11.5h10M4.5 8.5v3M8 5.5v6M11.5 3.5v8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
           <span class="card-host">tandabill.world/v3-flagship</span>
         </div>
-        <h2 data-i18n="card_sim_h">V3 Trust &amp; Cap Simulator</h2>
-        <p data-i18n="card_sim_p">Test 5-band escrow limits, bounded AI agent limits, and red-team Sybil defenses on tandabill.world.</p>
+        <h2 data-i18n="card_sim_h">WhitePaper v1.1 &amp; Cap Simulator</h2>
+        <p data-i18n="card_sim_p">Read $TANDA WhitePaper v1.1, submit Phase-1 PoC feedback, and test 5-band escrow limits on tandabill.world.</p>
         <span class="go"><span data-i18n="card_sim_go">Open Cap Simulator</span> <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 4 H12 V10 M12 4 L6.5 9.5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       </a>
     </div>
@@ -309,7 +309,7 @@
         hub_lede: "Split bills with anyone. Every share sits in its own contract on World until the group confirms.",
         hub_live: "Live on World",
         cta_wa: "Open in World App",
-        cta_quest: "Play 60s Quest ($0)",
+        cta_quest: "Interactive Split Simulator ($0)",
         cta_web: "On a computer? Open the web app",
         grp_start: "1 · Start & Practice",
         grp_trust: "2 · Trust & Verification",
@@ -318,7 +318,7 @@
         card_web_p: "Visit tandabill.world for the interactive dinner/ticket/trip demo, live chain census, and phone tour.",
         card_web_go: "Visit tandabill.world",
         card_sim_h: "V3 Trust & Cap Simulator",
-        card_sim_p: "Test 5-band escrow limits, bounded AI agent limits, and red-team Sybil defenses on tandabill.world.",
+        card_sim_p: "Read $TANDA WhitePaper v1.1, submit Phase-1 PoC feedback, and test 5-band escrow limits on tandabill.world.",
         card_sim_go: "Open Cap Simulator",
         card_faq_h: "Security & Technical FAQ",
         card_faq_p: "How the money is held, what your wallet signs, and what happens if someone ghosts.",
@@ -554,7 +554,7 @@
         var stamp = "";
 if (typeof d.blockNumber === "number") { stamp += " · block " + d.blockNumber.toLocaleString("en-US"); }
 if (typeof d.as_of === "number") { var iso = new Date(d.as_of * 1000).toISOString(); stamp += " · updated " + iso.slice(0, 10) + " " + iso.slice(11, 16) + " UTC"; }
-        el.textContent = "bills: " + b + " · resolved: " + s + " · chain " + c + stamp;
+        el.textContent = "live splits: " + b + " · settled: " + s + " · chain " + c + stamp;
       })
       .catch(function () { /* keep the static fallback text */ });
   })();

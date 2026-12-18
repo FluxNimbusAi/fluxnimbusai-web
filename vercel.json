@@ -152,6 +152,14 @@
     {
       "source": "/.well-known/agent-skills/index.json",
       "destination": "/well-known/agent-skills/index.json"
+    },
+    {
+      "source": "/.well-known/ard.json",
+      "destination": "/well-known/ard.json"
+    },
+    {
+      "source": "/AUTH.md",
+      "destination": "/auth.md"
     }
   ],
   "headers": [
@@ -190,6 +198,15 @@
         {
           "key": "Access-Control-Allow-Origin",
           "value": "*"
+        }
+      ]
+    },
+    {
+      "source": "/.well-known/ard.json",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/json; charset=utf-8"
         }
       ]
     },
@@ -240,6 +257,32 @@
     },
     {
       "source": "/agents.md",
+      "headers": [
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        },
+        {
+          "key": "Content-Type",
+          "value": "text/markdown; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "source": "/auth.md",
+      "headers": [
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        },
+        {
+          "key": "Content-Type",
+          "value": "text/markdown; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "source": "/AUTH.md",
       "headers": [
         {
           "key": "Access-Control-Allow-Origin",

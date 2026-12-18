@@ -18,6 +18,8 @@
 <meta name="is-agentic-site-type" content="business">
 <link rel="alternate" type="text/markdown" href="/llms.txt" title="Agent and LLM Reference">
 <link rel="alternate" type="text/markdown" href="/agents.md" title="Agents Playbook and Protocol Comparison">
+<link rel="alternate" type="text/markdown" href="/auth.md" title="Agent Authentication and x402 Receipt Guide">
+<link rel="ard" href="/.well-known/ard.json" type="application/json">
 <link rel="service-desc" href="/openapi.json">
 <script type="application/ld+json">
 {
@@ -43,7 +45,7 @@
           "@type": "ContactPoint",
           "contactType": "TandaBill support",
           "email": "tandabill-support@agentmail.to",
-          "url": "https://tandabill.world/support/"
+          "url": "https://tandabill.world/proofs/"
         }
       ]
     },
@@ -59,6 +61,17 @@
         "priceCurrency": "USDC"
       },
       "publisher": {
+        "@type": "Organization",
+        "name": "FluxNimbusAi"
+      }
+    },
+    {
+      "@type": "WebAPI",
+      "name": "TandaHBS Streamable HTTP MCP 1.1.0 and x402 Verifier",
+      "url": "https://fluxnimbusai.com/mcp",
+      "documentation": "https://fluxnimbusai.com/auth.md",
+      "termsOfService": "https://app.tandabill.world/terms",
+      "provider": {
         "@type": "Organization",
         "name": "FluxNimbusAi"
       }

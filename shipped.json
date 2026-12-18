@@ -1,6 +1,34 @@
 {
  "items": [
   {
+   "repo": "fluxnimbusai-web",
+   "number": 128,
+   "title": "feat(studio): Wave 3 Obsidian Chapters Studio, Case Study #01, Live MCP 1.1.0, and 308 domain redirects",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/128",
+   "mergedAt": "2026-12-18T06:42:24Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 517,
+   "title": "feat(ui): Wave V-CLEAN Obsidian Chapters layout, 1080px desktop nav, and dossier lens tabs",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/517",
+   "mergedAt": "2026-12-18T05:46:24Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 77,
+   "title": "feat(wave2): tandabill.world Obsidian Suite, Live HBS Scanner & v1.0 Readers",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/77",
+   "mergedAt": "2026-12-18T04:54:29Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 516,
+   "title": "feat(wave1): Obsidian Instrument Glass, Snapshot Passport, SVG badge, and Gauntlet 35",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/516",
+   "mergedAt": "2026-12-17T23:11:12Z"
+  },
+  {
    "repo": "tanda-miniapp",
    "number": 515,
    "title": "feat(ui,auth): Wave V-GRAPHIC dossier SVGs, UnifiedAuthDock Web/Phone/PoH, and World hooks fix",
@@ -55,35 +83,7 @@
    "title": "fix(trust): render public Assurance chip wording on /trust/:handle",
    "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/512",
    "mergedAt": "2026-12-17T19:08:29Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 511,
-   "title": "feat(trust-ux): Wave U proof hoist, anti-scam share hygiene & gauntlet polish",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/511",
-   "mergedAt": "2026-12-17T14:15:12Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 510,
-   "title": "security(cso): add gate_cso_sp0_redteam harness and scrub raw handle + MVP doc residue",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/510",
-   "mergedAt": "2026-12-17T14:04:04Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 126,
-   "title": "fix(tandabill): Wave U anti-scam invite hygiene & neutral Merkl save rate copy",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/126",
-   "mergedAt": "2026-12-17T14:03:46Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 509,
-   "title": "security(standing): CSO-P0 anti-scammer trust moat  server-side verified_human, verify-proof fail-closed, wash-ring stan",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/509",
-   "mergedAt": "2026-12-17T11:19:52Z"
   }
  ],
- "generatedAt": "2026-12-17T22:22:26.151635+00:00"
+ "generatedAt": "2026-12-18T06:42:37.026029+00:00"
 }

@@ -1683,6 +1683,38 @@ await assert.rejects(
   resetQuotaForTests();
 }
 
+// 6b. Secondary keyless public RPC failover + zero U+2014/U+2013 prose dashes
+{
+  const primaryHits = [];
+  const fallbackHits = [];
+  const res = await inspectWalletBehavior("0x0000000000000000000000000000000000000002", {
+    fetch: async (url) => {
+      const s = String(url);
+      if (s.includes("bills-for")) return jsonResp({ bills: [] });
+      if (s.includes("usernames.worldcoin.org")) return jsonResp([]);
+      if (s.includes("publicnode.com") || s.includes("alchemy.com")) {
+        primaryHits.push(s);
+        return new Response("upstream down", { status: 503 });
+      }
+      fallbackHits.push(s);
+      return jsonResp([
+        { jsonrpc: "2.0", id: 1, result: "0x2" },
+        { jsonrpc: "2.0", id: 2, result: "0x" },
+        { jsonrpc: "2.0", id: 3, result: "0x100" },
+      ]);
+    },
+  });
+  assert.equal(primaryHits.length, 6, `expected 6 primary attempts, got ${primaryHits.length}`);
+  assert.equal(fallbackHits.length, 6, `expected 6 secondary fallback hits, got ${fallbackHits.length}`);
+  assert.equal(res.multichain_scan.chains_reachable, 6);
+  const prose = [
+    res.guidance || "",
+    ...(Array.isArray(res.reason_bullets) ? res.reason_bullets : []),
+    ...(Array.isArray(res.pillars) ? res.pillars.map((x) => x?.detail || "") : []),
+  ].join("\n");
+  assert.equal(/[—–]/.test(prose), false, "zero em/en dashes allowed in API prose");
+}
+
 // 7. Live Chain 480 + World Username integration probe (skip only if OFFLINE=1)
 if (process.env.OFFLINE !== "1") {
   const live = await inspectWalletBehavior("0x2cF606F6cA5a5159816AC3C55eed64c672e54a1b");

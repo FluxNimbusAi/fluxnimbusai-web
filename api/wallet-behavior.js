@@ -71,7 +71,7 @@ export const BENCHMARK_HANDLE_MAP = Object.freeze({
   "vitalik.eth": "0xd8da6bf26964af9d7eed9e03e53415d37aa96045",
 });
 
-// V1-C Door-A (t_9d121052 slice 3): canonical high-traffic public wallets —
+// V1-C Door-A (t_9d121052 slice 3): canonical high-traffic public wallets:
 // public_sink_low_poh_usage resolves to calm-blue INFO state (64/100,
 // display_tier public_info, Split enabled, zero false alarm) instead of an
 // advisory alarm. Hex-only allowlist; handles resolve via BENCHMARK_HANDLE_MAP.
@@ -82,7 +82,7 @@ export const CANONICAL_HIGH_TRAFFIC_PUBLIC_WALLETS = Object.freeze(
 );
 
 /** Pure calm-info contract for canonical high-traffic public wallets (or null
- *  when the address is not canonical — advisory path stays intact). Exported
+ *  when the address is not canonical; advisory path stays intact). Exported
  *  so the Door-A/Door-B parity regression test can pin the state contract. */
 export function publicSinkCalmState(addr) {
   const lower = String(addr || "").trim().toLowerCase();
@@ -92,7 +92,7 @@ export function publicSinkCalmState(addr) {
     severity: "advisory",
     label: "Info: Public High-Traffic Wallet",
     detail:
-      "Canonical high-traffic public wallet (e.g. vitalik.eth): passive inbound balance without personal World Chain PoH usage is expected public-sink behavior — calm info only, zero false alarm, Split enabled.",
+      "Canonical high-traffic public wallet (e.g. vitalik.eth): passive inbound balance without personal World Chain PoH usage is expected public-sink behavior: calm info only, zero false alarm, Split enabled.",
     display_tier: "public_info",
     split_enabled: true,
     calm_score_100: 64,
@@ -111,7 +111,7 @@ export function resolveBenchmarkHandle(raw) {
 
 export const SYNCED_VETO_SEEDS = Object.freeze(
   new Set([
-    "0x098b716b8aaf21512996dc57eb0615e2383e2f96", // OFAC SDN — Lazarus Group (Ronin Bridge Exploiter)
+    "0x098b716b8aaf21512996dc57eb0615e2383e2f96", // OFAC SDN: Lazarus Group (Ronin Bridge Exploiter)
     "0xc8a65fadf0e0ddaf421f28feab69bf6e2e589963", // Poly Network Attacker (public post-mortem)
   ]),
 );
@@ -337,6 +337,7 @@ export const SCAN_CHAINS = [
     name: "World Chain",
     role: "PoH & TandaBill Escrow Root",
     rpc_url: "https://worldchain-mainnet.g.alchemy.com/public",
+    fallback_rpc_urls: ["https://480.rpc.thirdweb.com", "https://worldchain.drpc.org"],
     poh_root: true,
     scan_erc20_stables: true,
     usdc_address: USDC_CHAIN_480,
@@ -349,6 +350,7 @@ export const SCAN_CHAINS = [
     name: "Ethereum",
     role: "L1 Settlement Anchor",
     rpc_url: "https://ethereum-rpc.publicnode.com",
+    fallback_rpc_urls: ["https://eth.drpc.org", "https://cloudflare-eth.com"],
     poh_root: false,
     scan_erc20_stables: true,
     usdc_address: "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
@@ -359,6 +361,7 @@ export const SCAN_CHAINS = [
     name: "Base",
     role: "Consumer L2 Commerce",
     rpc_url: "https://base-rpc.publicnode.com",
+    fallback_rpc_urls: ["https://mainnet.base.org", "https://base.drpc.org"],
     poh_root: false,
     scan_erc20_stables: true,
     usdc_address: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
@@ -369,6 +372,7 @@ export const SCAN_CHAINS = [
     name: "Arbitrum One",
     role: "DeFi Activity L2",
     rpc_url: "https://arbitrum-one-rpc.publicnode.com",
+    fallback_rpc_urls: ["https://arb1.arbitrum.io/rpc", "https://arbitrum.drpc.org"],
     poh_root: false,
     scan_erc20_stables: true,
     usdc_address: "0xaf88d065e77c8cC2239327C5EDb3A432268e5831",
@@ -379,6 +383,7 @@ export const SCAN_CHAINS = [
     name: "OP Mainnet",
     role: "Superchain L2",
     rpc_url: "https://optimism-rpc.publicnode.com",
+    fallback_rpc_urls: ["https://mainnet.optimism.io", "https://1rpc.io/op"],
     poh_root: false,
     scan_erc20_stables: true,
     usdc_address: "0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85",
@@ -389,6 +394,7 @@ export const SCAN_CHAINS = [
     name: "Polygon PoS",
     role: "Payments Sidechain",
     rpc_url: "https://polygon-bor-rpc.publicnode.com",
+    fallback_rpc_urls: ["https://1rpc.io/matic", "https://polygon.drpc.org"],
     poh_root: false,
     scan_erc20_stables: true,
     usdc_address: "0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359",
@@ -660,7 +666,7 @@ export function evaluateQuota({
       deduped: false,
     };
     const err = new Error(
-      "Daily fair-use lookup allowance reached — connect your wallet or build TandaHBS standing for 40–2,500 daily checks (zero paywalls).",
+      "Daily fair-use lookup allowance reached: connect your wallet or build TandaHBS standing for 40 to 2,500 daily checks (zero paywalls).",
     );
     err.statusCode = 429;
     err.code = "hbs_daily_quota_reached";
@@ -954,7 +960,7 @@ function isVerifiedSafeProxy(codeHex, slot0Hex) {
   const singleton = `0x${slotMatch[1].toLowerCase()}`;
   if (!CANONICAL_SAFE_SINGLETONS.has(singleton)) return false;
   // Canonical SafeProxy runtime bytecode (~171 bytes) only checks masterCopy selector a619486e
-  // and delegatecalls (5af4) slot 0 — never embeds a custom 0xaffed0e0 nonce() override.
+  // and delegatecalls (5af4) slot 0; never embeds a custom 0xaffed0e0 nonce() override.
   return (
     codeHex.length <= 520 &&
     codeHex.includes("a619486e") &&
@@ -1134,16 +1140,40 @@ async function scanSingleChain(chain, lower, fetchImpl, timeoutMs) {
     permit2_status: "unavailable",
   };
 
+  const rpcCandidates = [
+    chain.rpc_url,
+    ...(Array.isArray(chain.fallback_rpc_urls) ? chain.fallback_rpc_urls : []),
+  ];
+  let rows = null;
+  for (let idx = 0; idx < rpcCandidates.length; idx += 1) {
+    const rpcUrl = rpcCandidates[idx];
+    try {
+      const r = await fetchImpl(rpcUrl, {
+        method: "POST",
+        headers: { "content-type": "application/json", "user-agent": "FluxNimbusAi-WalletLens/1.0" },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(Math.min(timeoutMs, idx === 0 ? 1800 : 1500)),
+      });
+      if (!r.ok) continue;
+      const parsed = await r.json();
+      if (!Array.isArray(parsed)) continue;
+      const hasCoreResult = parsed.some(
+        (x) =>
+          x &&
+          typeof x === "object" &&
+          (x.id === 1 || x.id === 2) &&
+          typeof x.result === "string",
+      );
+      if (!hasCoreResult) continue;
+      rows = parsed;
+      break;
+    } catch {
+      continue;
+    }
+  }
+  if (!rows) return unavailableRow;
+
   try {
-    const r = await fetchImpl(chain.rpc_url, {
-      method: "POST",
-      headers: { "content-type": "application/json", "user-agent": "FluxNimbusAi-WalletLens/1.0" },
-      body: JSON.stringify(payload),
-      signal: AbortSignal.timeout(Math.min(timeoutMs, 2400)),
-    });
-    if (!r.ok) return unavailableRow;
-    const rows = await r.json();
-    if (!Array.isArray(rows)) return unavailableRow;
 
     const byId = new Map(rows.filter((x) => x && typeof x === "object").map((item) => [item?.id, item]));
     const txHex = byId.get(1)?.result;
@@ -1339,7 +1369,7 @@ function evaluateCautionSignals({ lower, multichain, settled, open, billsTotal, 
       id: "quarantined_dust_contract",
       severity: "high",
       label: "Quarantined Spam/Dust Contract",
-      detail: "Known spam/dust contract flagged at the contract boundary — avoid open token approvals.",
+      detail: "Known spam/dust contract flagged at the contract boundary: avoid open token approvals.",
     });
   }
 
@@ -1363,7 +1393,7 @@ function evaluateCautionSignals({ lower, multichain, settled, open, billsTotal, 
       id: "eip7702_delegation_caution",
       severity: "elevated",
       label: "External EOA Delegation Code Detected",
-      detail: `EIP-7702 delegation designator active on ${delegatedChains.join(", ")} — verify delegate target before signing permits.`,
+      detail: `EIP-7702 delegation designator active on ${delegatedChains.join(", ")}: verify delegate target before signing permits.`,
     });
   }
 
@@ -1382,7 +1412,7 @@ function evaluateCautionSignals({ lower, multichain, settled, open, billsTotal, 
       id: "swept_burner_posture",
       severity: "elevated",
       label: "High-Nonce Zero-Reserve Pattern",
-      detail: "Many outbound transactions recorded with zero remaining native or stable reserves — pattern typical of swept or disposable relays.",
+      detail: "Many outbound transactions recorded with zero remaining native or stable reserves: pattern typical of swept or disposable relays.",
     });
   }
 
@@ -1416,7 +1446,7 @@ function evaluateCautionSignals({ lower, multichain, settled, open, billsTotal, 
             severity: "advisory",
             label: "Public Token Sink · Zero Personal PoH Usage",
             detail:
-              "High external chain history paired with 0 personal outbound World Chain transactions while holding passive inbound tokens — typical of public/archive wallets receiving unsolicited token drops rather than active personal bill-splitting usage.",
+              "High external chain history paired with 0 personal outbound World Chain transactions while holding passive inbound tokens: typical of public/archive wallets receiving unsolicited token drops rather than active personal bill-splitting usage.",
           },
     );
   }
@@ -1426,7 +1456,7 @@ function evaluateCautionSignals({ lower, multichain, settled, open, billsTotal, 
       id: "unfunded_draft_abandonment",
       severity: "advisory",
       label: "Unsettled Draft Concentration",
-      detail: "Multiple open drafts initiated without completing settlement — start with small escrowed splits.",
+      detail: "Multiple open drafts initiated without completing settlement: start with small escrowed splits.",
     });
   }
 
@@ -1532,7 +1562,7 @@ function buildTwoPartAndRewards({
           score_100: 50,
           classification: "new",
           subcategories: [
-            { id: "chain_breadth", label: "Multi-Chain Ecosystem Breadth", score_100: 50, tier: "Baseline", detail: "0 of 6 scanned EVM networks active — calm New baseline." },
+            { id: "chain_breadth", label: "Multi-Chain Ecosystem Breadth", score_100: 50, tier: "Baseline", detail: "0 of 6 scanned EVM networks active: calm New baseline." },
             { id: "alltime_depth", label: "All-Time Tx Depth & Vintage", score_100: 50, tier: "Baseline", detail: "0 prior outbound transactions; zero stigma and zero bans." },
             { id: "economic_posture", label: "Economic & Stablecoin Posture", score_100: 50, tier: "Baseline", detail: "Fresh address starts calmly at 50/100 baseline." },
             { id: "hygiene_shield", label: "Contract Hygiene & Risk Shield", score_100: 50, tier: "Baseline", detail: "0 adverse flags; clean slate verified." },
@@ -1543,7 +1573,7 @@ function buildTwoPartAndRewards({
           status: "uninitiated",
           score_100: 50,
           subcategories: [
-            { id: "settlement_reliability", label: "Escrow Settlement Reliability", score_100: 50, tier: "Baseline", detail: "Ready — settle 1st Chain-480 bill to activate Part II." },
+            { id: "settlement_reliability", label: "Escrow Settlement Reliability", score_100: 50, tier: "Baseline", detail: "Ready: settle 1st Chain-480 bill to activate Part II." },
             { id: "circle_diversity", label: "Counterparty Graph Diversity", score_100: 50, tier: "Baseline", detail: "Starts at calm Band 1 baseline (50/100)." },
             { id: "escrow_stewardship", label: "72h Self-Rescue Stewardship", score_100: 50, tier: "Baseline", detail: "72h refundExpired() self-rescue carries 0 penalty." },
             { id: "poh_kaizen_mastery", label: "World PoH & Curated Mastery", score_100: 50, tier: "Baseline", detail: "Connect World ID & Chain-480 split to initiate $TANDA flow." },
@@ -1560,7 +1590,7 @@ function buildTwoPartAndRewards({
         earn_to_burn_bound: PUBLIC_EARN_TO_BURN_BOUND,
         synthesis_note: isCanaryHba(lower)
           ? "Canary HBA wallet: permanently 0 $TANDA accrual (excluded from River and rewards)."
-          : "Ready — Complete your first Chain-480 split to initiate $TANDA HBS standing (supported by verified usage).",
+          : "Ready: complete your first Chain-480 split to initiate $TANDA HBS standing (supported by verified usage).",
       },
       independentScore: 50,
     };
@@ -1765,8 +1795,8 @@ function buildTwoPartAndRewards({
         cautionIndicators.length > 0
           ? `${cautionIndicators.length} observable risk caution signal${cautionIndicators.length === 1 ? "" : "s"} active.`
           : multichain.chain480?.has_contract_code
-            ? "Smart Contract / AA bytecode verified — zero EIP-7702 delegation overrides, zero burner sweep signals."
-            : "Clean EOA security — zero EIP-7702 delegation overrides, zero burner sweep signals.",
+            ? "Smart Contract / AA bytecode verified: zero EIP-7702 delegation overrides, zero burner sweep signals."
+            : "Clean EOA security: zero EIP-7702 delegation overrides, zero burner sweep signals.",
     },
   ];
 
@@ -1813,7 +1843,7 @@ function buildTwoPartAndRewards({
       tier: isQuarantined ? "Caution" : part2Status === "uninitiated" ? "Baseline" : tierForSubscore(pohKInt),
       detail: worldUsername
         ? `@${worldUsername} anchored on World Chain 480.`
-        : "Link World App Proof-of-Human + Chain-480 bills to unlock B2–B5 & $TANDA River tiers.",
+        : "Link World App Proof-of-Human + Chain-480 bills to unlock B2 to B5 & $TANDA River tiers.",
     },
   ];
 
@@ -1926,7 +1956,7 @@ function deriveBehaviorSummary({
       posture: "quarantined_contract",
       bandTitle: "Quarantined ($0 Cap)",
       guidance:
-        "Registry veto active — spend cap is $0 USDC and new split prefill is disabled. Existing settlement and 72h self-rescue rights remain untouched.",
+        "Registry veto active: spend cap is $0 USDC and new split prefill is disabled. Existing settlement and 72h self-rescue rights remain untouched.",
       twoPartScore: qTwoPart.twoPartScore,
       internalHbsRewards: qTwoPart.internalHbsRewards,
     };
@@ -2182,27 +2212,27 @@ function buildEscrowComfortVerdict({
   chainsActive,
 }) {
   if (posture === "quarantined_contract") {
-    return "Registry veto active ($0 USDC Spend Cap) — new split creation with this address is disabled. Existing settlement claims and 72h self-rescue remain protected.";
+    return "Registry veto active ($0 USDC Spend Cap): new split creation with this address is disabled. Existing settlement claims and 72h self-rescue remain protected.";
   }
   if (posture === "founder_excluded") {
-    return "Founder Neutrality baseline (50 USDC Human / 25 USDC Guest) — held cleanly inside identical non-custodial escrow with zero insider advantage.";
+    return "Founder Neutrality baseline (50 USDC Human / 25 USDC Guest): held cleanly inside identical non-custodial escrow with zero insider advantage.";
   }
   if (classification === "risky_caution") {
-    return `Risk caution indicators detected across on-chain scan — keep any transaction small (<= 25 USDC) inside non-custodial escrow with exact-amount approvals.`;
+    return `Risk caution indicators detected across on-chain scan: keep any transaction small (<= 25 USDC) inside non-custodial escrow with exact-amount approvals.`;
   }
   if (isContract) {
     return `Deployed smart contract / AA wallet on World Chain 480. Keep splits inside Band ${previewBand} (${caps.human} USDC) non-custodial escrow.`;
   }
   if (previewBand !== "B1") {
-    return `Verified history (${settled} settled across ${distinctCounterparties} peers) — comfortable up to ${caps.human.toLocaleString("en-US")} USDC (${caps.bistander.toLocaleString("en-US")} USDC Guest) inside non-custodial escrow.`;
+    return `Verified history (${settled} settled across ${distinctCounterparties} peers): comfortable up to ${caps.human.toLocaleString("en-US")} USDC (${caps.bistander.toLocaleString("en-US")} USDC Guest) inside non-custodial escrow.`;
   }
   if (settled >= 1) {
-    return "Building real Chain-480 receipts — safe for everyday splits up to 50 USDC (25 USDC Guest) inside per-bill escrow with 72h self-rescue.";
+    return "Building real Chain-480 receipts: safe for everyday splits up to 50 USDC (25 USDC Guest) inside per-bill escrow with 72h self-rescue.";
   }
   if (chainsActive >= 1) {
     return `Normal multi-chain wallet activity observed across ${chainsActive} EVM network${chainsActive === 1 ? "" : "s"} with zero adverse flags. TandaBill escrow begins safely at Band 1 (50 USDC Human / 25 USDC Guest).`;
   }
-  return "Zero prior activity across scanned chains — start safely at Band 1 (50 USDC Human / 25 USDC Guest or a 0.02 USDC starter split) with zero lock-in.";
+  return "Zero prior activity across scanned chains: start safely at Band 1 (50 USDC Human / 25 USDC Guest or a 0.02 USDC starter split) with zero lock-in.";
 }
 
 function buildBackgroundCheck({
@@ -2453,7 +2483,7 @@ function buildHistoricInsights({
       "Founder wallet permanently pinned to Band 1 (50/100) with 0 $TANDA reward claim so founder activity never outranks community participants.";
   } else if (archetypeId === "fresh_clean_slate") {
     narrative =
-      "No historical outbound activity or caution flags across 6 EVM chains — begins cleanly at the 50/100 Cold-Start Dignity baseline.";
+      "No historical outbound activity or caution flags across 6 EVM chains: begins cleanly at the 50/100 Cold-Start Dignity baseline.";
   } else if (cautionIds.size > 0) {
     narrative = `${archetypeLabel}: verifiable caution telemetry flagged (${cautionIndicators.map((c) => c.label).join("; ")}) across ${multichain.totalVerifiedTxs.toLocaleString("en-US")} verified txs (${multichain.chainsActive}/6 chains, ${nEff} effective).`;
   } else {
@@ -2520,7 +2550,7 @@ function buildFairnessAudit({
       label: "Cold-Start 50/100 Dignity",
       applied: classification === "new" || settled === 0,
       constitutionally_guaranteed: true,
-      detail: "Fresh or thin history starts calmly at 50/100 Baseline (B1) — never flagged red or punished.",
+      detail: "Fresh or thin history starts calmly at 50/100 Baseline (B1): never flagged red or punished.",
     },
     {
       id: "aa_paymaster_neutrality",
@@ -2565,7 +2595,7 @@ function buildFairnessAudit({
       label: "Zero Human Score Overrides",
       applied: true,
       constitutionally_guaranteed: true,
-      detail: "100% deterministic code & autonomous AI calibration — zero manual boosts, zero paid fast-tracks.",
+      detail: "100% deterministic code & autonomous AI calibration: zero manual boosts, zero paid fast-tracks.",
     },
   ];
 
@@ -3135,7 +3165,7 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
       label: "Multi-Chain & PoH Access",
       tier: previewBand === "B4" || previewBand === "B5" ? "Exemplary" : multichain.chainsActive >= 2 ? "Established" : "Baseline",
       fill_pct: isFounder ? 50 : Math.min(100, Math.max(accessFill, 50 + multichain.chainsActive * 6)),
-      detail: "6-chain scan contributes behavioral clarity while World Proof-of-Human anchors B2–B5 trust caps.",
+      detail: "6-chain scan contributes behavioral clarity while World Proof-of-Human anchors B2 to B5 trust caps.",
     },
     {
       id: "contributions",
@@ -3150,7 +3180,7 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
     ? ["Founder wallets stay permanently pinned at neutral Band 1 with zero score advantage."]
     : isQuarantined
       ? [
-          "Registry safety veto is active ($0 USDC Spend Cap) — do not initiate new splits or open token approvals with this address.",
+          "Registry safety veto is active ($0 USDC Spend Cap): do not initiate new splits or open token approvals with this address.",
           "Existing escrow participants always retain permissionless settlement claim and 72h refundExpired() self-rescue rights.",
           "Submit verifiable subgraph context on the Contributions Portal if an address requires registry review.",
         ]
@@ -3166,10 +3196,10 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
               : "Maintain clean circle settlements across distinct peers to climb toward Band 5 (15,000 USDC Human / 500 USDC Guest ceiling).",
             ...(chain480.has_contract_code === true
               ? [
-                  "Smart Contract / Account-Abstraction wallet detected — World App Safe accounts and bounded AI agent wallets share identical Chain-480 escrow & 72h refundExpired() protections; HBA agents must stay inside bounded per-transaction and rolling authorization limits.",
+                  "Smart Contract / Account-Abstraction wallet detected: World App Safe accounts and bounded AI agent wallets share identical Chain-480 escrow & 72h refundExpired() protections; HBA agents must stay inside bounded per-transaction and rolling authorization limits.",
                 ]
               : []),
-            "Keep settlement exits clean — never lose standing when rescuing stalled bills after 72h via refundExpired().",
+            "Keep settlement exits clean: never lose standing when rescuing stalled bills after 72h via refundExpired().",
             "Submit helpful UX observations, scan feedback, or PRs through Gate-0 for verified Community River appreciation.",
           ];
 

@@ -468,7 +468,7 @@
             <tr>
               <th scope="row">On-Chain Behavioral Analytics Console</th>
               <td data-label="Production State"><span class="status-chip">Live v3.1 (6 Chains)</span></td>
-              <td data-label="Architecture">Keyless $0 scan across World, Ethereum, Base, Arbitrum, Optimism, and Polygon. Starts calmly at 50/100 Band B1 (Human 50 to 15,000 USDC, Guest 25 to 500 USDC, Bot 250 USDC, FounderExcluded Band 1 pin, 0/100 quarantine).</td>
+              <td data-label="Architecture">Keyless $0 scan across World, Ethereum, Base, Arbitrum, Optimism, and Polygon. Starts calmly at 50/100 Starter Standing (Human 50 to 15,000 USDC, Guest 25 to 500 USDC, Bot 250 USDC, FounderExcluded pin, 0/100 quarantine).</td>
             </tr>
             <tr>
               <th scope="row">TandaSave x Morpho Reserves</th>
@@ -496,8 +496,8 @@
           <button type="button" class="scan-chip home-preset" data-q="0x2cF606F6cA5a5159816AC3C55eed64c672e54a1b">Active Steward</button>
           <button type="button" class="scan-chip home-preset" data-q="@samaltman">@samaltman</button>
           <button type="button" class="scan-chip home-preset" data-q="0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045">Public Whale · vitalik.eth</button>
-          <button type="button" class="scan-chip home-preset" data-q="0x0000000000000000000000000000000000000001">Newcomer B1 · 50/100</button>
-          <button type="button" class="scan-chip home-preset" data-q="0xb3d6c7745d84bcd845dbbc996994fe698dd171f8">Founder Pin (Band B1)</button>
+          <button type="button" class="scan-chip home-preset" data-q="0x0000000000000000000000000000000000000001">Starter Standing · 50/100</button>
+          <button type="button" class="scan-chip home-preset" data-q="0xb3d6c7745d84bcd845dbbc996994fe698dd171f8">Founder Pin (50/100)</button>
         </div>
 
         <search>
@@ -770,7 +770,9 @@
     scoreEl.textContent = "Part I Wallet " + p1Val + "/100 · Part II Coop " + p2Val + "/100 · Composite " + irVal + "/100 (" + band + " · " + (g.verified_human_usdc || caps.human) + " USDC cap)";
     clsEl.className = "cls-pill" + (cls === "risky_caution" ? " caution" : cls === "contribution_use" ? " contrib" : "");
     clsEl.textContent = clsLabel;
-    verdictEl.textContent = (g.comfort_verdict || d.guidance || "") + (ir.synthesis_note ? ": " + ir.synthesis_note : "");
+    var baseVerdict = String(g.comfort_verdict || d.guidance || "").trim();
+    var noteSep = !baseVerdict ? "" : /[.!?]$/.test(baseVerdict) ? " " : ": ";
+    verdictEl.textContent = baseVerdict + (ir.synthesis_note ? noteSep + ir.synthesis_note : "");
 
     chainsEl.replaceChildren();
     var nets = Array.isArray(d.multichain_scan && d.multichain_scan.networks) ? d.multichain_scan.networks : [];

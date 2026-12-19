@@ -274,7 +274,7 @@ export function auditBundle({ fluxFiles, tandabillWebsiteFiles = null, tandaMini
     const v3Home = tandaMiniappFiles["src/components/Home/V3HomeView.tsx"] || "";
     const isTbv3Home = homeTsx.includes("<V3HomeView") && homeTsx.includes("<AppTabShell");
     if (isTbv3Home) {
-      check(homeTsx.includes("<HomeLive />") || homeTsx.includes("<HomeProofBar />"), "tanda-miniapp/src/app/page.tsx: missing active-table/proof slot");
+      check(homeTsx.includes("<HomeLive />") || homeTsx.includes("<HomeProofBar />") || v3Home.includes('testId="home-instruments-card"'), "tanda-miniapp/src/app/page.tsx: missing active-table/proof or TBv3.2 instruments launchpad slot");
       check(v3Home.includes('testId="home-tandahbs-crown"'), "tanda-miniapp/src/components/Home/V3HomeView.tsx: missing home-tandahbs-crown");
     } else {
       check(homeTsx.includes("<HomeLive />"), "tanda-miniapp/src/app/page.tsx: missing <HomeLive />");
@@ -289,7 +289,8 @@ export function auditBundle({ fluxFiles, tandabillWebsiteFiles = null, tandaMini
 
     const navTsx = tandaMiniappFiles["src/components/Navigation/index.tsx"] || "";
     for (const pfx of ['"/save"', '"/create"', '"/learn"', '"/profile"']) {
-      check(navTsx.includes(`pathname.startsWith(${pfx})`), `Navigation/index.tsx: tabFor missing route ${pfx}`);
+      const bare = pfx.slice(1, -1);
+      check(navTsx.includes(`pathname.startsWith(${pfx})`) || navTsx.includes(`pathname === ${pfx}`) || navTsx.includes(`pathname.startsWith("${bare}/")`), `Navigation/index.tsx: tabFor missing route ${pfx}`);
     }
     for (const label of ['"Home"', '"Save"', '"New"', '"Learn"', '"Profile"']) {
       check(navTsx.includes(`label=${label}`), `Navigation/index.tsx: missing tab label ${label}`);

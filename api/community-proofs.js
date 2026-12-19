@@ -76,7 +76,7 @@ const CHALLENGES = {
     id: "founder_insider_probe",
     label: "Founder Wallet Audit",
     attackVector: "Claim or override probe on 0xb3d6c7745d84bcd845dbbc996994fe698dd171f8",
-    engineOutput: "Score 50/100 · Band B1 (50/25 USDC) · 0 $TANDA River leaves",
+    engineOutput: "Score 50/100 · Starter Standing (50/25 USDC) · 0 $TANDA River leaves",
     invariantEnforced: "FounderExcluded on-chain revert + 98/2 zero-team genesis",
     extractableAdvantageUsdc: 0,
     roiRatio: 0.0,

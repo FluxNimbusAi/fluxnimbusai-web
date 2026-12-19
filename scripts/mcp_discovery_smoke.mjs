@@ -843,6 +843,16 @@ resetQuotaForTests();
   assert.equal(agentCard.url, "https://fluxnimbusai.com/");
   assert.ok(Array.isArray(agentCard.skills) && agentCard.skills.length >= 7);
   assert.equal(rewriteSources.has("/server-card.json"), true, "Missing vercel.json rewrite: /server-card.json");
+
+  const context7Raw = fs.readFileSync(path.join(ROOT, "context7.json"), "utf8");
+  const context7Json = JSON.parse(context7Raw);
+  assert.equal(context7Json.$schema, "https://context7.com/schema/context7.json");
+  assert.ok(context7Json.projectTitle && context7Json.description);
+  assert.ok(Array.isArray(context7Json.folders) && context7Json.folders.includes("docs"));
+  assert.ok(Array.isArray(context7Json.rules) && context7Json.rules.length >= 3);
+  assert.equal(/[\u2014\u2013]/.test(context7Raw), false, "context7.json must obey Law S0");
+  assert.equal(rewriteSources.has("/.well-known/context7.json"), true, "Missing vercel.json rewrite: /.well-known/context7.json");
+  assert.ok(vercelCfg.headers.some((h) => h.source === "/context7.json"), "Missing vercel.json headers for /context7.json");
 }
 
 console.log("MCP & DISCOVERY SMOKE GREEN");

@@ -2,88 +2,88 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
-   "number": 132,
-   "title": "feat(ora-a-grade): ARD v0.91 entries, WorkOS auth.md, WebMCP, and RateLimit comms",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/132",
-   "mergedAt": "2026-12-18T23:37:24Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 406,
-   "title": "feat(trust-guard): @tandabill/trust-guard  EIP-712 v4 pre-payment verification middleware",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/406",
-   "mergedAt": "2026-12-18T23:37:08Z"
+   "number": 135,
+   "title": "chore(audit): align vpg_homepage_audit.mjs sibling checks with TBv3.1",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/135",
+   "mergedAt": "2026-12-19T19:34:42Z"
   },
   {
    "repo": "tandabill-website",
-   "number": 83,
-   "title": "feat(whitepaper): ship v1.1 Pinnacle upgrades, PoC drawer, and tuple scrub",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/83",
-   "mergedAt": "2026-12-18T23:25:41Z"
+   "number": 87,
+   "title": "fix(trust): replace client-hydrated Band B1 ticker and Verified B1 specimen copy",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/87",
+   "mergedAt": "2026-12-19T19:34:39Z"
   },
   {
    "repo": "fluxnimbusai-web",
-   "number": 131,
-   "title": "feat(wave-sovereign-11): CORS allowlist, KZN receipts, and Ora agent readiness",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/131",
-   "mergedAt": "2026-12-18T23:24:24Z"
+   "number": 134,
+   "title": "fix(trust): add 6-chain keyless public RPC fallbacks and scrub wallet-behavior prose dashes",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/134",
+   "mergedAt": "2026-12-19T19:34:35Z"
   },
   {
    "repo": "tanda-miniapp",
-   "number": 533,
-   "title": "feat(tfh): WAVE_TFH_VERIFY MiniKit WebView chrome, @layer vendor cache bump, /save calculator, and Pass 43",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/533",
-   "mergedAt": "2026-12-18T21:43:55Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 530,
-   "title": "fix(copy): KZ-009 compliant rate copy and UX slice (Pay verb, de-jargoned hero, contrast floor)",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/530",
-   "mergedAt": "2026-12-18T21:30:50Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 532,
-   "title": "fix(ui): route-title integrity  /proofs Live Receipts relabel + /create?view=my-splits My Splits title",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/532",
-   "mergedAt": "2026-12-18T21:24:18Z"
+   "number": 542,
+   "title": "feat(v3): TBv3.1 Pass 51 surface purity, micro-fixes A to D, and Chain 480 snapshot fallback",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/542",
+   "mergedAt": "2026-12-19T18:38:19Z"
   },
   {
    "repo": "tandabill-website",
-   "number": 81,
-   "title": "fix(copy): P0-B compliant rate copy rewrite (APY vocabulary removed)",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/81",
-   "mergedAt": "2026-12-18T21:00:54Z"
+   "number": 86,
+   "title": "feat(v3): TBv3.1 companion hubs, 13/10 snapshot, and plain-English standing copy",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/86",
+   "mergedAt": "2026-12-19T18:37:06Z"
   },
   {
    "repo": "tanda-miniapp",
-   "number": 531,
-   "title": "feat(ui): WAVE_UNLEASHED Sprint 1 cascade wrap, 64px header, 380x88 shield, and tab craft",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/531",
-   "mergedAt": "2026-12-18T20:40:39Z"
+   "number": 541,
+   "title": "feat(ui): Pass 49 eager /trust badge, Variable Reserve Rate subtitle, and Open Table hint",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/541",
+   "mergedAt": "2026-12-19T15:30:26Z"
   },
   {
    "repo": "tanda-miniapp",
-   "number": 528,
-   "title": "fix(app): arm cold-load named exit via root-layout watchdog (P0-A)",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/528",
-   "mergedAt": "2026-12-18T20:29:39Z"
+   "number": 540,
+   "title": "feat(telemetry): Protocol Canary badge, recent-splits tail bridge, and World MiniKit v2 telemetry suite",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/540",
+   "mergedAt": "2026-12-19T06:57:58Z"
   },
   {
    "repo": "tanda-miniapp",
-   "number": 526,
-   "title": "feat(api): Wave G3 /api/verify-receipt TrustAttestationV2 verifier",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/526",
-   "mergedAt": "2026-12-18T18:52:27Z"
+   "number": 539,
+   "title": "feat(ui): Pass 46 Home asOf/eager badge polish and Sprint 2B table split",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/539",
+   "mergedAt": "2026-12-19T06:48:29Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 85,
+   "title": "fix(copy): align trust card and live-status display copy to Variable Reserve Rate",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/85",
+   "mergedAt": "2026-12-19T05:06:35Z"
   },
   {
    "repo": "tanda-miniapp",
-   "number": 524,
-   "title": "feat(wave-g2-lite): resilient standing SWR cache, Open Table split links, and /profile copy alignment",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/524",
-   "mergedAt": "2026-12-18T18:01:03Z"
+   "number": 536,
+   "title": "fix(ui): resolve Pass 45 trust clipping, 380x88 badge embeds, and evidence parity",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/536",
+   "mergedAt": "2026-12-19T03:01:33Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 84,
+   "title": "fix(whitepaper): fire cross-origin proof fetch on PoC drawer open (cert t_9d121349 Leg B)",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/84",
+   "mergedAt": "2026-12-19T00:35:45Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 535,
+   "title": "fix(ui): KZ title-parity slice (trust and create parity, resolver coverage, parity golden)",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/535",
+   "mergedAt": "2026-12-18T23:46:01Z"
   }
  ],
- "generatedAt": "2026-12-18T23:37:38.537051+00:00"
+ "generatedAt": "2026-12-19T19:34:57.032380+00:00"
 }

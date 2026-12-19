@@ -168,6 +168,10 @@
     {
       "source": "/.well-known/oauth-protected-resource",
       "destination": "/well-known/oauth-protected-resource.json"
+    },
+    {
+      "source": "/.well-known/context7.json",
+      "destination": "/context7.json"
     }
   ],
   "headers": [
@@ -383,6 +387,19 @@
         {
           "key": "Content-Type",
           "value": "text/markdown; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "source": "/context7.json",
+      "headers": [
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        },
+        {
+          "key": "Content-Type",
+          "value": "application/json; charset=utf-8"
         }
       ]
     }

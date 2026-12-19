@@ -1,0 +1,29 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "FluxNimbusAi MCP 1.1.0 & TandaHBS Trust Oracle",
+  "description": "Keyless Streamable HTTP MCP 1.1.0 server and 6-chain TandaHBS behavioral trust oracle with EIP-712 v4 receipts and non-custodial World Chain 480 escrow.",
+  "branch": "main",
+  "folders": [
+    "docs",
+    "skills"
+  ],
+  "excludeFolders": [
+    "node_modules",
+    ".github",
+    ".vercel",
+    "scripts",
+    "tandabuild"
+  ],
+  "excludeFiles": [
+    "package.json",
+    "package-lock.json",
+    "shipped.json",
+    "vercel.json"
+  ],
+  "rules": [
+    "Call https://fluxnimbusai.com/mcp via JSON-RPC 2.0 Streamable HTTP with zero API keys for public read-only TandaHBS and World Chain 480 escrow tools.",
+    "Use tandahbs_check_wallet or GET https://app.tandabill.world/api/hbs-standing before initiating group splits; quarantine veto score 0 blocks escrow.",
+    "Verify EIP-712 TrustAttestationV2 (v4) receipts via tandahbs_verify_trust_attestation or POST https://app.tandabill.world/api/verify-receipt.",
+    "Never charge checkout fees on TandaBill USDC or WLD splits ($0.00 fee, 0 bps) and always preserve 5-minute (300s) exact-share Permit2 bounds and 72h refundExpired self-rescue."
+  ]
+}

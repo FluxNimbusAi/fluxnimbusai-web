@@ -113,9 +113,9 @@ export const SOVEREIGN_SWARM_TEAM = [
     scope: "Production edge custody isolation, key separation & immutable Chain-480 escrow integrity",
   },
   {
-    node: "Xixi",
-    role: "On-Chain Recon & Cluster Netting",
-    scope: "World Chain 480 bill indexing, peer-graph verification & circular wash-loop neutralization",
+    node: "0m3n",
+    role: "Cold-Stranger Dogfooder",
+    scope: "Keyless 3-viewport public web and World MiniKit walkthroughs",
   },
   {
     node: "Harley",

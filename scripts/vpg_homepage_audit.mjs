@@ -115,7 +115,7 @@ export function auditBundle({ fluxFiles, tandabillWebsiteFiles = null, tandaMini
   check(studioHtml.includes("Harley"), "fluxnimbusai-web/index.html: missing 6th agent Harley card");
   check(studioHtml.includes('data-testid="front-door-concierge"'), "fluxnimbusai-web/index.html: missing front-door-concierge section");
   check(studioHtml.includes('data-testid="swarm-friend-spotlight"'), "fluxnimbusai-web/index.html: missing swarm-friend-spotlight panel");
-  for (const agent of ["flux", "nimbus", "harley", "aeye", "v3guru", "xixi"]) {
+  for (const agent of ["flux", "nimbus", "harley", "aeye", "v3guru", "0m3n"]) {
     check(studioHtml.includes(`data-agent="${agent}"`), `fluxnimbusai-web/index.html: missing interactive card for ${agent}`);
   }
   check(studioHtml.includes('data-testid="studio-surface-map"'), "fluxnimbusai-web/index.html: missing studio-surface-map contained surfaces");
@@ -178,7 +178,7 @@ export function auditBundle({ fluxFiles, tandabillWebsiteFiles = null, tandaMini
   check(buildHtml.includes('aria-current="page"'), "tandabuild/index.html: missing aria-current=\"page\"");
   check(hasHiddenImportantCss(buildCss), "tandabuild/styles.css: missing [hidden]{display:none!important}");
   check(buildJs.includes("tandabuild-friends"), "tandabuild/widget.js: missing tandabuild-friends Swarm panel");
-  for (const friendName of ["Flux", "Nimbus", "Harley", "Xixi", "Aeye", "V3Guru"]) {
+  for (const friendName of ["Flux", "Nimbus", "Harley", "0m3n", "Aeye", "V3Guru"]) {
     check(buildJs.includes(`"${friendName}"`), `tandabuild/widget.js: missing Swarm builder ${friendName}`);
   }
 
@@ -274,7 +274,7 @@ export function auditBundle({ fluxFiles, tandabillWebsiteFiles = null, tandaMini
     const v3Home = tandaMiniappFiles["src/components/Home/V3HomeView.tsx"] || "";
     const isTbv3Home = homeTsx.includes("<V3HomeView") && homeTsx.includes("<AppTabShell");
     if (isTbv3Home) {
-      check(homeTsx.includes("<HomeLive />") || homeTsx.includes("<HomeProofBar />"), "tanda-miniapp/src/app/page.tsx: missing active-table/proof slot");
+      check(homeTsx.includes("<HomeLive />") || homeTsx.includes("<HomeProofBar />") || v3Home.includes('testId="home-instruments-card"'), "tanda-miniapp/src/app/page.tsx: missing active-table/proof or TBv3.2 instruments launchpad slot");
       check(v3Home.includes('testId="home-tandahbs-crown"'), "tanda-miniapp/src/components/Home/V3HomeView.tsx: missing home-tandahbs-crown");
     } else {
       check(homeTsx.includes("<HomeLive />"), "tanda-miniapp/src/app/page.tsx: missing <HomeLive />");
@@ -289,7 +289,8 @@ export function auditBundle({ fluxFiles, tandabillWebsiteFiles = null, tandaMini
 
     const navTsx = tandaMiniappFiles["src/components/Navigation/index.tsx"] || "";
     for (const pfx of ['"/save"', '"/create"', '"/learn"', '"/profile"']) {
-      check(navTsx.includes(`pathname.startsWith(${pfx})`), `Navigation/index.tsx: tabFor missing route ${pfx}`);
+      const bare = pfx.slice(1, -1);
+      check(navTsx.includes(`pathname.startsWith(${pfx})`) || navTsx.includes(`pathname === ${pfx}`) || navTsx.includes(`pathname.startsWith("${bare}/")`), `Navigation/index.tsx: tabFor missing route ${pfx}`);
     }
     for (const label of ['"Home"', '"Save"', '"New"', '"Learn"', '"Profile"']) {
       check(navTsx.includes(`label=${label}`), `Navigation/index.tsx: missing tab label ${label}`);
@@ -313,9 +314,10 @@ export function auditBundle({ fluxFiles, tandabillWebsiteFiles = null, tandaMini
   const orgReadme = fluxFiles["orgReadme"];
   if (orgReadme) {
     check(orgReadme.includes("Ecosystem Front Doors"), "FluxNimbusAi/README.md: missing Ecosystem Front Doors directory");
-    for (const member of ["Flux", "Nimbus", "Harley", "Xixi", "Aeye"]) {
+    for (const member of ["Flux", "Nimbus", "Harley", "Aeye"]) {
       check(orgReadme.includes(`**${member}**`), `FluxNimbusAi/README.md: missing Swarm Team row for ${member}`);
     }
+    check(orgReadme.includes("**0m3n**") || orgReadme.includes("PAUSED_CLOUD_GUARD"), "FluxNimbusAi/README.md: missing 0m3n or PAUSED_CLOUD_GUARD note");
     check(orgReadme.includes("**CIC Guru**") || orgReadme.includes("**V3Guru**"), "FluxNimbusAi/README.md: missing Swarm Team row for CIC Guru / V3Guru");
   }
 

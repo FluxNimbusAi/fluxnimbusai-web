@@ -113,14 +113,14 @@
       proofHref: "https://github.com/FluxNimbusAi/tanda-miniapp/pull/278"
     },
     {
-      id: "xixi",
-      name: "Xixi",
-      role: "Deep Audits & Localization",
-      mandate: "Audits every translation across EN, ES, PT, and ID so non-English guests get equal clarity.",
-      doorLabel: "4-Locale TandaBill Hub ↗",
-      doorHref: "/tandabill/",
-      proofLabel: "Hub Localization PR #9",
-      proofHref: "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/9"
+      id: "0m3n",
+      name: "0m3n",
+      role: "Cold-Stranger Dogfooder",
+      mandate: "Keyless 3-viewport public web and World MiniKit walkthroughs.",
+      doorLabel: "Localized Invite Suite ↗",
+      doorHref: "https://tandabill.world/invite/",
+      proofLabel: "Conversion PR #130",
+      proofHref: "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/130"
     },
     {
       id: "aeye",

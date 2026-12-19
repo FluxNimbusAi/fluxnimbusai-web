@@ -1,8 +1,9 @@
 {
   "schema_version": "a2a-card/v1",
+  "protocolVersion": "0.2.1",
   "name": "TandaHBS v3.1 Multi-Chain Trust Score & TandaBill Escrow Advisor",
   "description": "Unbiased 6-Node AI Swarm on-chain behavior Trust Score across 6 EVM chains (zero indexing APIs): Fair Escrow Comfort guidelines, 5-pillar standing breakdown, behavioral classification, non-custodial TandaBill Chain-480 escrow splits ($0.00 fee, World ID v4), TandaSave x Morpho Re7 vault disclosures, and $TANDA Proof-of-Contribution pull-claims under the TandaHBS Code of Ethics.",
-  "url": "https://fluxnimbusai.com/tandabill/trust/",
+  "url": "https://fluxnimbusai.com/",
   "provider": {
     "organization": "FluxNimbusAi",
     "url": "https://fluxnimbusai.com",

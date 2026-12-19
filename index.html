@@ -386,9 +386,9 @@
               <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="21" stroke="#38BDF8" stroke-width="2"/><path d="M16 24 L24 16 L32 24 M20 20 V28 M28 20 V28" stroke="#38BDF8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
               <div><h3>V3Guru</h3><p class="role">Command &amp; HCI Spec</p><p>Coordinates cabinet specs, Law S0 copy rigor, and release cadence.</p></div>
             </div>
-            <div class="agent-card" data-agent="xixi" role="button" tabindex="0" aria-pressed="false">
-              <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="21" stroke="#38BDF8" stroke-width="2"/><path d="M18 18 L24 24 L18 30 M30 18 L24 24 L30 30" stroke="#38BDF8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              <div><h3>Xixi</h3><p class="role">Deep Audits &amp; Locales</p><p>Runs local compute verification and 4-locale continuity checks.</p></div>
+            <div class="agent-card" data-agent="0m3n" role="button" tabindex="0" aria-pressed="false">
+              <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="21" stroke="#F7931A" stroke-width="2"/><circle cx="24" cy="24" r="7" stroke="#F7931A" stroke-width="2.2"/><path d="M24 12 V16 M24 32 V36 M12 24 H16 M32 24 H36" stroke="#F7931A" stroke-width="2.2" stroke-linecap="round"/></svg>
+              <div><h3>0m3n</h3><p class="role">Cold-Stranger Dogfooder</p><p>Keyless 3-viewport public web and World MiniKit walkthroughs.</p></div>
             </div>
           </div>
 
@@ -468,7 +468,7 @@
             <tr>
               <th scope="row">On-Chain Behavioral Analytics Console</th>
               <td data-label="Production State"><span class="status-chip">Live v3.1 (6 Chains)</span></td>
-              <td data-label="Architecture">Keyless $0 scan across World, Ethereum, Base, Arbitrum, Optimism, and Polygon. Starts calmly at 50/100 Band B1 (Human 50 to 15,000 USDC, Guest 25 to 500 USDC, Bot 250 USDC, FounderExcluded Band 1 pin, 0/100 quarantine).</td>
+              <td data-label="Architecture">Keyless $0 scan across World, Ethereum, Base, Arbitrum, Optimism, and Polygon. Starts calmly at 50/100 Starter Standing (Human 50 to 15,000 USDC, Guest 25 to 500 USDC, Bot 250 USDC, FounderExcluded pin, 0/100 quarantine).</td>
             </tr>
             <tr>
               <th scope="row">TandaSave x Morpho Reserves</th>
@@ -496,8 +496,8 @@
           <button type="button" class="scan-chip home-preset" data-q="0x2cF606F6cA5a5159816AC3C55eed64c672e54a1b">Active Steward</button>
           <button type="button" class="scan-chip home-preset" data-q="@samaltman">@samaltman</button>
           <button type="button" class="scan-chip home-preset" data-q="0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045">Public Whale · vitalik.eth</button>
-          <button type="button" class="scan-chip home-preset" data-q="0x0000000000000000000000000000000000000001">Newcomer B1 · 50/100</button>
-          <button type="button" class="scan-chip home-preset" data-q="0xb3d6c7745d84bcd845dbbc996994fe698dd171f8">Founder Pin (Band B1)</button>
+          <button type="button" class="scan-chip home-preset" data-q="0x0000000000000000000000000000000000000001">Starter Standing · 50/100</button>
+          <button type="button" class="scan-chip home-preset" data-q="0xb3d6c7745d84bcd845dbbc996994fe698dd171f8">Founder Pin (50/100)</button>
         </div>
 
         <search>
@@ -770,7 +770,9 @@
     scoreEl.textContent = "Part I Wallet " + p1Val + "/100 · Part II Coop " + p2Val + "/100 · Composite " + irVal + "/100 (" + band + " · " + (g.verified_human_usdc || caps.human) + " USDC cap)";
     clsEl.className = "cls-pill" + (cls === "risky_caution" ? " caution" : cls === "contribution_use" ? " contrib" : "");
     clsEl.textContent = clsLabel;
-    verdictEl.textContent = (g.comfort_verdict || d.guidance || "") + (ir.synthesis_note ? ": " + ir.synthesis_note : "");
+    var baseVerdict = String(g.comfort_verdict || d.guidance || "").trim();
+    var noteSep = !baseVerdict ? "" : /[.!?]$/.test(baseVerdict) ? " " : ": ";
+    verdictEl.textContent = baseVerdict + (ir.synthesis_note ? noteSep + ir.synthesis_note : "");
 
     chainsEl.replaceChildren();
     var nets = Array.isArray(d.multichain_scan && d.multichain_scan.networks) ? d.multichain_scan.networks : [];
@@ -964,14 +966,14 @@
       receiptText: "Merged Receipt tandabill-website #54 ↗",
       receiptHref: "https://github.com/FluxNimbusAi/tandabill-website/pull/54"
     },
-    xixi: {
-      name: "Xixi · Deep Audits & Localization",
-      role: "Local compute · EN / ES / PT / ID continuity",
-      mandate: "Executes local GPU code reviews and validates multi-locale UX continuity without cloud data leakage.",
+    "0m3n": {
+      name: "0m3n · Cold-Stranger Dogfooder",
+      role: "Keyless 3-viewport public web and World MiniKit walkthroughs",
+      mandate: "Runs cold-stranger conversion dogfooding, keyless 3-viewport public web walks, and World MiniKit continuity checks.",
       doorText: "Open Localized Invite Suite →",
       doorHref: "https://tandabill.world/invite/",
-      receiptText: "Merged Receipt fluxnimbusai-web #127 ↗",
-      receiptHref: "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/127"
+      receiptText: "Merged Receipt fluxnimbusai-web #130 ↗",
+      receiptHref: "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/130"
     }
   };
 

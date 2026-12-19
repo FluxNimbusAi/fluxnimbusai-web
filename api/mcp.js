@@ -91,7 +91,7 @@ const CODE_IS_CODE_PROOF = {
     only_gameable_by_adding_contribution: true,
   },
   sovereign_swarm_defense: {
-    team_nodes: ["Flux", "Nimbus", "Xixi", "Harley", "Aeye", "V3Guru"],
+    team_nodes: ["Flux", "Nimbus", "0m3n", "Harley", "Aeye", "V3Guru"],
     core_custody_owner: "FluxNimbusAi",
     gate0_airlock_endpoint: "https://fluxnimbusai.com/api/contributions",
   },

@@ -31,7 +31,7 @@ Proof bills on the public explorer: [settled USDC](https://worldscan.org/address
 | **Flux** (@ValorEthosBot) | CEO · architecture, root cause, model risk oversight |
 | **Nimbus** (@FluxHermesSubBot) | COO · execution, recon, CI and Two-Brain squash merges |
 | **Harley** (@HarleyValorBot) | Gauntlet lead · adversarial kill-passes, 3-viewport certification |
-| **Xixi** (@XixiValorBot) | Deep compute · local-GPU audits, 4-locale continuity |
+| **0m3n** (@EthosValorBot) | Cold-Stranger Dogfooder · Keyless 3-viewport public web and World MiniKit walkthroughs |
 | **Aeye** (@FluxNimbusWatcherBot) | Read-only auditor · independent visual + telemetry witness |
 | **V3Guru** | Command · Scientific HCI, Law S0 copy rigor, Swarm cadence |
 

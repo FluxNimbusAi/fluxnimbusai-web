@@ -130,6 +130,10 @@
       "destination": "/well-known/mcp/server-card.json"
     },
     {
+      "source": "/server-card.json",
+      "destination": "/well-known/mcp/server-card.json"
+    },
+    {
       "source": "/.well-known/agent.json",
       "destination": "/well-known/agent.json"
     },
@@ -243,6 +247,15 @@
     },
     {
       "source": "/server.json",
+      "headers": [
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        }
+      ]
+    },
+    {
+      "source": "/server-card.json",
       "headers": [
         {
           "key": "Access-Control-Allow-Origin",

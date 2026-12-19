@@ -836,6 +836,13 @@ resetQuotaForTests();
   assert.match(indexMdRes.headers.get("content-type") || "", /text\/markdown/);
   const idxHtml = fs.readFileSync(path.join(ROOT, "index.html"), "utf8");
   assert.ok(idxHtml.includes("navigator.modelContext") && idxHtml.includes("registerTool"));
+
+  const agentCard = JSON.parse(fs.readFileSync(path.join(ROOT, "well-known/agent.json"), "utf8"));
+  assert.equal(agentCard.schema_version, "a2a-card/v1");
+  assert.ok(typeof agentCard.protocolVersion === "string" && agentCard.protocolVersion.length > 0);
+  assert.equal(agentCard.url, "https://fluxnimbusai.com/");
+  assert.ok(Array.isArray(agentCard.skills) && agentCard.skills.length >= 7);
+  assert.equal(rewriteSources.has("/server-card.json"), true, "Missing vercel.json rewrite: /server-card.json");
 }
 
 console.log("MCP & DISCOVERY SMOKE GREEN");

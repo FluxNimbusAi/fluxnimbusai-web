@@ -2,6 +2,41 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 136,
+   "title": "fix(copy): scrub Band B1 labels, fix verdict typo, align TBv3.2 audit",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/136",
+   "mergedAt": "2026-12-19T23:13:20Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 544,
+   "title": "feat(v3.2): three-pillar color taxonomy, topology elevation, and Rubric v3.2 gate",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/544",
+   "mergedAt": "2026-12-19T23:12:53Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 88,
+   "title": "feat(v3.2): harmonize TandaHBS orange, @samaltman preset, and pillar taxonomy",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/88",
+   "mergedAt": "2026-12-19T23:12:26Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 409,
+   "title": "feat(aci-shadow): read-only prequential ACI shadow harness for Chain-480 bill outcomes",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/409",
+   "mergedAt": "2026-12-19T22:46:26Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 543,
+   "title": "fix(hbs,home): 6-chain keyless public RPC fallbacks and unwrap HomeProofBar caption",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/543",
+   "mergedAt": "2026-12-19T19:38:43Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 135,
    "title": "chore(audit): align vpg_homepage_audit.mjs sibling checks with TBv3.1",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/135",
@@ -48,42 +83,7 @@
    "title": "feat(telemetry): Protocol Canary badge, recent-splits tail bridge, and World MiniKit v2 telemetry suite",
    "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/540",
    "mergedAt": "2026-12-19T06:57:58Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 539,
-   "title": "feat(ui): Pass 46 Home asOf/eager badge polish and Sprint 2B table split",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/539",
-   "mergedAt": "2026-12-19T06:48:29Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 85,
-   "title": "fix(copy): align trust card and live-status display copy to Variable Reserve Rate",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/85",
-   "mergedAt": "2026-12-19T05:06:35Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 536,
-   "title": "fix(ui): resolve Pass 45 trust clipping, 380x88 badge embeds, and evidence parity",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/536",
-   "mergedAt": "2026-12-19T03:01:33Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 84,
-   "title": "fix(whitepaper): fire cross-origin proof fetch on PoC drawer open (cert t_9d121349 Leg B)",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/84",
-   "mergedAt": "2026-12-19T00:35:45Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 535,
-   "title": "fix(ui): KZ title-parity slice (trust and create parity, resolver coverage, parity golden)",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/535",
-   "mergedAt": "2026-12-18T23:46:01Z"
   }
  ],
- "generatedAt": "2026-12-19T19:34:57.032380+00:00"
+ "generatedAt": "2026-12-19T23:13:32.681900+00:00"
 }

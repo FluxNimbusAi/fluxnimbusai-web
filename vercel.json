@@ -105,6 +105,16 @@
       "source": "/tandabill/",
       "destination": "https://tandabill.world/",
       "statusCode": 308
+    },
+    {
+      "source": "/tandabill",
+      "destination": "/tandabill/index.html",
+      "statusCode": 308
+    },
+    {
+      "source": "/tandabill/",
+      "destination": "/tandabill/index.html",
+      "statusCode": 308
     }
   ],
   "rewrites": [

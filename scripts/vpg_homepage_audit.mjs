@@ -19,8 +19,8 @@ function hasDarkCtaInk(html, selector) {
   const esc = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const rule = html.match(new RegExp(`${esc}\\s*\\{([^}]*)\\}`, "i"));
   if (!rule) return false;
-  if (/color:\s*#090B10/i.test(rule[1])) return true;
-  return /color:\s*var\(--nl-cta-ink/i.test(rule[1]) && /--nl-cta-ink:\s*#090B10/i.test(html);
+  if (/color:\s*#(?:090B10|070A10)/i.test(rule[1])) return true;
+  return /color:\s*var\(--nl-cta-ink/i.test(rule[1]) && /--nl-cta-ink:\s*#(?:090B10|070A10)/i.test(html);
 }
 
 function hasMinHeightAtLeast(html, selector, minPx) {
@@ -228,7 +228,8 @@ export function auditBundle({ fluxFiles, tandabillWebsiteFiles = null, tandaMini
   // --- 3. Product Mini App (tanda-miniapp) ---
   if (tandaMiniappFiles) {
     const gcss = tandaMiniappFiles["src/app/globals.css"] || "";
-    check(/--background:\s*#090B10;/i.test(gcss), "tanda-miniapp/globals.css: missing --background: #090B10");
+    const v3css = tandaMiniappFiles["src/styles/v3-tokens.css"] || "";
+    check(/--background:\s*#090B10;/i.test(gcss) || /--(?:v3-canvas|background):\s*#070A10;/i.test(v3css + "\n" + gcss), "tanda-miniapp/globals.css: missing --background (#090B10 or #070A10)");
     const unlayeredCss = stripBaseLayer(gcss);
     check(/button\[data-cta\]\s*\{[\s\S]*?var\(--color-rose-500\)/m.test(unlayeredCss), "tanda-miniapp/globals.css: missing unlayered button[data-cta]");
     check(/a\[data-cta\](?:,\s*a\.bg-rose-500)?\s*\{[\s\S]*?color:\s*var\(--background\)/m.test(unlayeredCss), "tanda-miniapp/globals.css: missing unlayered a[data-cta] with var(--background)");
@@ -269,15 +270,22 @@ export function auditBundle({ fluxFiles, tandabillWebsiteFiles = null, tandaMini
     const homeTsx = tandaMiniappFiles["src/app/page.tsx"] || "";
     check(!homeTsx.includes('data-testid="home-guided-doors"'), "tanda-miniapp/src/app/page.tsx: retired home-guided-doors STEP pills must stay absent");
     check(!homeTsx.includes('data-testid="home-door-row"') && !homeTsx.includes('data-testid="home-door-circles"'), "tanda-miniapp/src/app/page.tsx: retired home-door-row and Circles links must stay absent");
-    check(homeTsx.includes("<HomeLive />"), "tanda-miniapp/src/app/page.tsx: missing <HomeLive />");
-    check(homeTsx.includes('data-testid="home-scroll-cue"'), "tanda-miniapp/src/app/page.tsx: missing single home-scroll-cue");
-    const pHero = homeTsx.search(/<HomeHero\b/);
-    const pTrust = homeTsx.search(/<(?:WalletTrustShowcase|LazyWalletTrustShowcase)\b/);
-    const pCue = homeTsx.indexOf('data-testid="home-scroll-cue"');
-    const pHiw = homeTsx.indexOf("<HowItWorks />");
     check(!/<PillarStrip\b/.test(homeTsx), "tanda-miniapp/src/app/page.tsx: duplicate PillarStrip must stay unmounted (Crowns live in HomeHero)");
-    check(pHero > -1 && pTrust > pHero && pCue > pTrust && pHiw > pCue, "tanda-miniapp/src/app/page.tsx: mounted sections must follow Wave V-SIGNATURE order (HomeHero -> WalletTrustShowcase -> scroll cue -> HowItWorks)");
-    check(/<(?:WalletTrustShowcase|LazyWalletTrustShowcase)[\s\S]*compactOnHome/.test(homeTsx), "tanda-miniapp/src/app/page.tsx: WalletTrustShowcase must pass compactOnHome");
+    const v3Home = tandaMiniappFiles["src/components/Home/V3HomeView.tsx"] || "";
+    const isTbv3Home = homeTsx.includes("<V3HomeView") && homeTsx.includes("<AppTabShell");
+    if (isTbv3Home) {
+      check(homeTsx.includes("<HomeLive />") || homeTsx.includes("<HomeProofBar />"), "tanda-miniapp/src/app/page.tsx: missing active-table/proof slot");
+      check(v3Home.includes('testId="home-tandahbs-crown"'), "tanda-miniapp/src/components/Home/V3HomeView.tsx: missing home-tandahbs-crown");
+    } else {
+      check(homeTsx.includes("<HomeLive />"), "tanda-miniapp/src/app/page.tsx: missing <HomeLive />");
+      check(homeTsx.includes('data-testid="home-scroll-cue"'), "tanda-miniapp/src/app/page.tsx: missing single home-scroll-cue");
+      const pHero = homeTsx.search(/<HomeHero\b/);
+      const pTrust = homeTsx.search(/<(?:WalletTrustShowcase|LazyWalletTrustShowcase)\b/);
+      const pCue = homeTsx.indexOf('data-testid="home-scroll-cue"');
+      const pHiw = homeTsx.indexOf("<HowItWorks />");
+      check(pHero > -1 && pTrust > pHero && pCue > pTrust && pHiw > pCue, "tanda-miniapp/src/app/page.tsx: mounted sections must follow Wave V-SIGNATURE order (HomeHero -> WalletTrustShowcase -> scroll cue -> HowItWorks)");
+      check(/<(?:WalletTrustShowcase|LazyWalletTrustShowcase)[\s\S]*compactOnHome/.test(homeTsx), "tanda-miniapp/src/app/page.tsx: WalletTrustShowcase must pass compactOnHome");
+    }
 
     const navTsx = tandaMiniappFiles["src/components/Navigation/index.tsx"] || "";
     for (const pfx of ['"/save"', '"/create"', '"/learn"', '"/profile"']) {
@@ -291,7 +299,9 @@ export function auditBundle({ fluxFiles, tandabillWebsiteFiles = null, tandaMini
     check(tryRoute.includes('url.pathname = "/learn"') && tryRoute.includes("308"), "try/route.ts: must 308-redirect to /learn preserving query params");
 
     const learnPage = tandaMiniappFiles["src/app/(protected)/learn/page.tsx"] || "";
-    check(learnPage.includes("<Page>") && learnPage.includes("<TopBar") && learnPage.includes('data-testid="navbar-brand-mark"') && learnPage.includes('data-testid="tab-learn"'), "learn/page.tsx: must live inside contained Page/TopBar shell");
+    const isTbv3Learn = learnPage.includes("<AppTabShell") && learnPage.includes("<TryDinnerTableHero");
+    const isLegacyLearn = learnPage.includes("<Page>") && learnPage.includes("<TopBar") && learnPage.includes('data-testid="navbar-brand-mark"') && learnPage.includes('data-testid="tab-learn"');
+    check(isTbv3Learn || isLegacyLearn, "learn/page.tsx: must live inside contained AppTabShell or Page/TopBar shell");
 
     for (const legal of ["src/app/privacy/page.tsx", "src/app/terms/page.tsx"]) {
       const l = tandaMiniappFiles[legal] || "";
@@ -354,6 +364,8 @@ function loadWorkspaceFixtures() {
   const tandaMiniappFiles = existsSync(path.join(tmRoot, "src/app/page.tsx"))
     ? {
         "src/app/globals.css": readIfExists(path.join(tmRoot, "src/app/globals.css")),
+        "src/styles/v3-tokens.css": readIfExists(path.join(tmRoot, "src/styles/v3-tokens.css")),
+        "src/components/Home/V3HomeView.tsx": readIfExists(path.join(tmRoot, "src/components/Home/V3HomeView.tsx")),
         "src/app/page.tsx": readIfExists(path.join(tmRoot, "src/app/page.tsx")),
         "src/app/(protected)/try/route.ts": readIfExists(path.join(tmRoot, "src/app/(protected)/try/route.ts")),
         "src/app/(protected)/learn/page.tsx": readIfExists(path.join(tmRoot, "src/app/(protected)/learn/page.tsx")),
@@ -432,23 +444,32 @@ function runSelfTest(baseFixtures) {
       f.tandaMiniappFiles["src/app/globals.css"] = f.tandaMiniappFiles["src/app/globals.css"].replace(/a\[data-cta\][^{]*\{[^}]*\}/g, "");
       assert.ok(auditBundle(f).some((m) => m.includes("missing unlayered a[data-cta]")));
     }
-    // Mutation B: reorder Home sections out of Wave V-SIGNATURE sync.
+    // Mutation B: break TBv3.1 crown or legacy Wave V-SIGNATURE order.
     {
       const f = clone();
-      f.tandaMiniappFiles["src/app/page.tsx"] = f.tandaMiniappFiles["src/app/page.tsx"].replace(/<(?:Lazy)?WalletTrustShowcase/, "<HowItWorks />\n        <WalletTrustShowcase");
-      assert.ok(auditBundle(f).some((m) => m.includes("mounted sections must follow Wave V-SIGNATURE order")));
+      if (f.tandaMiniappFiles["src/app/page.tsx"].includes("<V3HomeView")) {
+        f.tandaMiniappFiles["src/components/Home/V3HomeView.tsx"] = f.tandaMiniappFiles["src/components/Home/V3HomeView.tsx"].replace('testId="home-tandahbs-crown"', "");
+        assert.ok(auditBundle(f).some((m) => m.includes("missing home-tandahbs-crown")));
+      } else {
+        f.tandaMiniappFiles["src/app/page.tsx"] = f.tandaMiniappFiles["src/app/page.tsx"].replace(/<(?:Lazy)?WalletTrustShowcase/, "<HowItWorks />\n        <WalletTrustShowcase");
+        assert.ok(auditBundle(f).some((m) => m.includes("mounted sections must follow Wave V-SIGNATURE order")));
+      }
     }
     // Mutation B2: remove PageLayout signature footer.
     {
       const f = clone();
-      f.tandaMiniappFiles["src/components/PageLayout/index.tsx"] = f.tandaMiniappFiles["src/components/PageLayout/index.tsx"].replace('data-testid="page-signature-footer"', "");
+      f.tandaMiniappFiles["src/components/PageLayout/index.tsx"] = f.tandaMiniappFiles["src/components/PageLayout/index.tsx"].replace('data-testid="page-signature-footer"', "").replace(/PageSignatureFooter/g, "");
       assert.ok(auditBundle(f).some((m) => m.includes("missing permanent ~brought to you by FluxNimbusAi.com signature footer")));
     }
-    // Mutation C: strip /learn tab marker.
+    // Mutation C: strip /learn shell marker.
     {
       const f = clone();
-      f.tandaMiniappFiles["src/app/(protected)/learn/page.tsx"] = f.tandaMiniappFiles["src/app/(protected)/learn/page.tsx"].replace('data-testid="tab-learn"', "");
-      assert.ok(auditBundle(f).some((m) => m.includes("learn/page.tsx: must live inside contained Page/TopBar shell")));
+      if (f.tandaMiniappFiles["src/app/(protected)/learn/page.tsx"].includes("<AppTabShell")) {
+        f.tandaMiniappFiles["src/app/(protected)/learn/page.tsx"] = f.tandaMiniappFiles["src/app/(protected)/learn/page.tsx"].replace("<AppTabShell", "<div");
+      } else {
+        f.tandaMiniappFiles["src/app/(protected)/learn/page.tsx"] = f.tandaMiniappFiles["src/app/(protected)/learn/page.tsx"].replace('data-testid="tab-learn"', "");
+      }
+      assert.ok(auditBundle(f).some((m) => m.includes("learn/page.tsx: must live inside contained")));
     }
   }
   // 5. Mutation: legacy HBR Ethics copy must be caught.

@@ -98,6 +98,7 @@ const requiredFiles = [
   "well-known/ard.json",
   "auth.md",
   "well-known/agent.json",
+  "well-known/agent-card.json",
   "well-known/ai-catalog.json",
   "well-known/mcp/server-card.json",
   "server.json",
@@ -133,6 +134,7 @@ for (const expectedRoute of [
   "/mcp/.well-known/glama.json",
   "/.well-known/ard.json",
   "/.well-known/agent.json",
+  "/.well-known/agent-card.json",
   "/.well-known/ai-catalog.json",
   "/.well-known/mcp/server-card.json",
   "/.well-known/api-catalog",
@@ -742,6 +744,7 @@ resetQuotaForTests();
     "well-known/ard.json",
   "auth.md",
   "well-known/agent.json",
+    "well-known/agent-card.json",
     "well-known/ai-catalog.json",
     "well-known/agent-skills/index.json",
     "skills/tandahbs-trust-bureau/SKILL.md",
@@ -849,6 +852,31 @@ resetQuotaForTests();
   assert.equal(agentCardStr.includes("40% Kaizen") && agentCardStr.includes("35% Diverse Escrow") && agentCardStr.includes("25% TandaSave"), true, "agent.json must carry TandaNomics v3.1 40/35/25 split");
   assert.ok(Array.isArray(agentCard.skills) && agentCard.skills.length >= 7);
   assert.equal(rewriteSources.has("/server-card.json"), true, "Missing vercel.json rewrite: /server-card.json");
+
+  // HBS_Pass3.12: A2A v1.0.1 canonical alias /.well-known/agent-card.json with tandahbs-poc/v1 extension
+  const POC_EXT_URI = "https://fluxnimbusai.com/extensions/tandahbs-poc/v1";
+  const a2aRaw = fs.readFileSync(path.join(ROOT, "well-known/agent-card.json"), "utf8");
+  assert.equal(/[\u2014\u2013]/.test(a2aRaw), false, "agent-card.json must obey Law S0");
+  const a2aCard = JSON.parse(a2aRaw);
+  assert.equal(a2aCard.protocolVersion, "1.0.1");
+  for (const key of ["name", "description", "url", "endpoints", "governance", "skills"]) {
+    assert.deepEqual(a2aCard[key], agentCard[key], `agent-card.json ${key} must match agent.json`);
+  }
+  assert.equal(a2aCard.governance.world_miniapp_id, "app_e691f66620f3537878f639160a0e31f7");
+  for (const [label, card] of [["agent.json", agentCard], ["agent-card.json", a2aCard]]) {
+    const ext = (card.capabilities?.extensions || []).find((e) => e.uri === POC_EXT_URI);
+    assert.ok(ext, `${label} must declare capabilities.extensions ${POC_EXT_URI}`);
+    assert.equal(ext.required, false);
+    assert.equal(ext.params.bureau_url, "https://tandabill.world/trust/");
+    assert.equal(ext.params.verification_header, "X-TandaHBS-Verified-Floor");
+    assert.equal(ext.params.attestation_scheme, "EIP-712 TrustAttestationV2");
+    assert.ok(ext.params.lease_max_seconds > 0 && ext.params.lease_max_seconds <= 300);
+    assert.equal(ext.params.on_missing_attestation?.task_state, "auth-required");
+    assert.equal(ext.params.on_missing_attestation?.recoverable, true);
+  }
+  const a2aRewrite = (vercelCfg.rewrites || []).find((r) => r.source === "/.well-known/agent-card.json");
+  assert.equal(a2aRewrite?.destination, "/well-known/agent-card.json", "agent-card.json must rewrite to its own v1.0.1 file");
+  assert.ok(idxHtml.includes('id="b2a-handshake-snippet"'), "index.html must carry the B2A Agent Handshake snippet");
 
   const context7Raw = fs.readFileSync(path.join(ROOT, "context7.json"), "utf8");
   const context7Json = JSON.parse(context7Raw);

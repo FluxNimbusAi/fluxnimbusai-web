@@ -139,7 +139,7 @@
     },
     {
       "source": "/.well-known/agent-card.json",
-      "destination": "/well-known/agent.json"
+      "destination": "/well-known/agent-card.json"
     },
     {
       "source": "/.well-known/ai-catalog.json",
@@ -219,6 +219,28 @@
         {
           "key": "Content-Type",
           "value": "application/json; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "source": "/.well-known/(agent|agent-card).json",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/json; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "source": "/well-known/(agent|agent-card).json",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/json; charset=utf-8"
+        },
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
         }
       ]
     },

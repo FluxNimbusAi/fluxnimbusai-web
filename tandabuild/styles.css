@@ -1,13 +1,13 @@
 :root {
   color-scheme: dark;
-  --nl-canvas: #090b10;
-  --nl-surface: #111520;
+  --nl-canvas: #070A10;
+  --nl-surface: #0F141F;
   --nl-surface-2: #171c2b;
   --nl-ink: #f1f5f9;
   --nl-muted: #a7adc0;
-  --nl-blue: #3ec8ff;
-  --nl-pink: #ff3e7f;
-  --nl-cta-ink: #090b10;
+  --nl-blue: #38BDF8;
+  --nl-pink: #EC4899;
+  --nl-cta-ink: #070A10;
   --nl-btc: #f7931a;
   --nl-mint: #4de2a8;
   --ground: var(--nl-canvas);
@@ -642,7 +642,7 @@ a.brand-lockup {
 .friend-pill[aria-pressed="true"] {
   background: var(--blue);
   border-color: var(--blue);
-  color: #090b10;
+  color: #070A10;
   font-weight: 700;
 }
 .friend-detail {
@@ -680,7 +680,7 @@ a.brand-lockup {
   padding: 0 14px;
   border-radius: var(--radius-pill);
   background: var(--pink);
-  color: #090b10;
+  color: #070A10;
   font-size: 0.84rem;
   font-weight: 700;
   text-decoration: none;

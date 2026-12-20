@@ -142,6 +142,14 @@
       "destination": "/well-known/agent-card.json"
     },
     {
+      "source": "/.well-known/tandahbs-poc-v1.json",
+      "destination": "/well-known/tandahbs-poc-v1.json"
+    },
+    {
+      "source": "/extensions/tandahbs-poc/v1",
+      "destination": "/well-known/tandahbs-poc-v1.json"
+    },
+    {
       "source": "/.well-known/ai-catalog.json",
       "destination": "/well-known/ai-catalog.json"
     },
@@ -172,6 +180,10 @@
     {
       "source": "/.well-known/context7.json",
       "destination": "/context7.json"
+    },
+    {
+      "source": "/api/badge/:wallet",
+      "destination": "/api/badge?wallet=:wallet"
     }
   ],
   "headers": [
@@ -223,7 +235,7 @@
       ]
     },
     {
-      "source": "/.well-known/(agent|agent-card).json",
+      "source": "/.well-known/(agent|agent-card|tandahbs-poc-v1).json",
       "headers": [
         {
           "key": "Content-Type",
@@ -232,7 +244,7 @@
       ]
     },
     {
-      "source": "/well-known/(agent|agent-card).json",
+      "source": "/well-known/(agent|agent-card|tandahbs-poc-v1).json",
       "headers": [
         {
           "key": "Content-Type",
@@ -422,6 +434,19 @@
         {
           "key": "Content-Type",
           "value": "application/json; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "source": "/api/badge(.*)",
+      "headers": [
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        },
+        {
+          "key": "Access-Control-Expose-Headers",
+          "value": "X-TandaHBS-Verified-Floor, X-TandaHBS-Floor-Basis, X-TandaHBS-Floor-Digest, X-TandaHBS-Band, X-TandaHBS-Role, X-TandaHBS-Degraded, X-TandaHBS-Quarantined"
         }
       ]
     }

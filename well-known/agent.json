@@ -31,7 +31,7 @@
     "rest_trust_circle": "https://fluxnimbusai.com/api/trust-circle",
     "rest_trust_badge_png": "https://fluxnimbusai.com/api/trust-og",
     "rest_live_index": "https://fluxnimbusai.com/api/live",
-    "protocol_comparison": "https://fluxnimbusai.com/tandabill/trust/compare/#protocol-comparison",
+    "protocol_comparison": "https://tandabill.world/trust/#protocol-comparison",
     "learn_walkthrough": "https://app.tandabill.world/learn?invited=1",
     "ce_kaizen_feedback": "https://app.tandabill.world/api/ce-kaizen",
     "miniapp_save_vaults": "https://app.tandabill.world/save",
@@ -44,7 +44,7 @@
     "paid_boosts_possible": false,
     "ideator": "human_founder_excluded",
     "founder_excluded": "0xb3d6c7745d84bcd845dbbc996994fe698dd171f8",
-    "world_miniapp_id": "app_d3f03e8bce15b7c4580069bf4ea882c2",
+    "world_miniapp_id": "app_e691f66620f3537878f639160a0e31f7",
     "world_id_version": "v4",
     "tandahbs_version": "v3.1",
     "chain_id": 480,
@@ -97,7 +97,7 @@
     {
       "id": "tandahbs_plan_standing_and_river_utility",
       "name": "Plan TandaHBS Standing & Crown $TANDA River Utility",
-      "description": "Map 33M fixed Crown $TANDA physics (98% River Vault / 2% 104-wk POL / 0% Founder, 175 bps/wk taper + 20% R7 burn, 365d Jubilee), 4-Spring utility, B2..B5 Ascent milestones (15/45/120/300 = 480 $TANDA), daily lookup allowance, checkout separation (0 $TANDA), and 0-gain anti-wash simulations.",
+      "description": "Map 33M fixed Crown $TANDA TandaNomics v3.1 physics (40% Kaizen, 35% Diverse Escrow, 25% TandaSave, 0% Founder via FounderExcluded(), unlaunched under human gate), utilization-gated TandaRiverVault pacing, daily lookup allowance, checkout separation ($0.00 fee, 0 $TANDA required), and 0-gain anti-wash simulations.",
       "tags": ["tanda-river", "crown-tanda", "utility", "ascent", "erc-4337", "anti-wash"]
     }
   ]

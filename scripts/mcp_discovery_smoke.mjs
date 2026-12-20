@@ -841,6 +841,12 @@ resetQuotaForTests();
   assert.equal(agentCard.schema_version, "a2a-card/v1");
   assert.ok(typeof agentCard.protocolVersion === "string" && agentCard.protocolVersion.length > 0);
   assert.equal(agentCard.url, "https://fluxnimbusai.com/");
+  assert.equal(agentCard.governance?.world_miniapp_id, "app_e691f66620f3537878f639160a0e31f7");
+  assert.equal(agentCard.endpoints?.protocol_comparison, "https://tandabill.world/trust/#protocol-comparison");
+  const agentCardStr = JSON.stringify(agentCard);
+  assert.equal(agentCardStr.includes("app_d3f03e"), false, "agent.json must not contain retired app_d3f03e ID");
+  assert.equal(agentCardStr.includes("98%") || agentCardStr.includes("2%"), false, "agent.json must not contain legacy 98%/2% strings");
+  assert.equal(agentCardStr.includes("40% Kaizen") && agentCardStr.includes("35% Diverse Escrow") && agentCardStr.includes("25% TandaSave"), true, "agent.json must carry TandaNomics v3.1 40/35/25 split");
   assert.ok(Array.isArray(agentCard.skills) && agentCard.skills.length >= 7);
   assert.equal(rewriteSources.has("/server-card.json"), true, "Missing vercel.json rewrite: /server-card.json");
 

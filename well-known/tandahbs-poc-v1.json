@@ -1,0 +1,64 @@
+{
+  "schema": "tandahbs-poc/v1",
+  "version": "1.1.0",
+  "title": "TandaHBS Proof of Contribution A2A Extension Specification",
+  "description": "Behavioral standing floor, 7 step fail closed EIP 712 TrustAttestationV2 lease verification, and recoverable auth required A2A challenge across World Chain Mainnet 480.",
+  "canonical_uri": "https://fluxnimbusai.com/.well-known/tandahbs-poc-v1.json",
+  "mirrors": [
+    "https://fluxnimbusai.com/.well-known/tandahbs-poc-v1.json",
+    "https://tandabill.world/.well-known/tandahbs-poc-v1.json",
+    "https://app.tandabill.world/.well-known/tandahbs-poc-v1.json"
+  ],
+  "chain_id": 480,
+  "world_miniapp_id": "app_e691f66620f3537878f639160a0e31f7",
+  "founder_excluded": "0xb3d6c7745d84bcd845dbbc996994fe698dd171f8",
+  "founder_floor": "50.0",
+  "founder_role": "GENESIS_IDEATOR_OG",
+  "protocol_fee_bps": 0,
+  "headers": {
+    "X-TandaHBS-Verified-Floor": "Numeric verified ACI floor string formatted to 1 decimal place (50.0 for founder excluded, 0.0 when quarantined or unavailable).",
+    "X-TandaHBS-Floor-Basis": "Basis label: verified, founder_neutral, quarantined, degraded, or unavailable.",
+    "X-TandaHBS-Floor-Digest": "SHA 256 or HMAC SHA 256 digest over address|floor|band|role when a 42 character EVM address is known.",
+    "X-TandaHBS-Band": "Standing band label (B1 through B5, or unavailable on error).",
+    "X-TandaHBS-Role": "Governance role label (GENESIS_IDEATOR_OG for founder excluded, else none).",
+    "X-TandaHBS-Degraded": "Boolean string indicating degraded upstream observation.",
+    "X-TandaHBS-Quarantined": "Boolean string indicating fail closed quarantine status."
+  },
+  "attestation": {
+    "scheme": "EIP-712 TrustAttestationV2",
+    "verifying_chain_id": 480,
+    "lease_max_seconds": 300,
+    "seven_step_verify": [
+      "1. Parse envelope and confirm required TrustAttestationV2 fields.",
+      "2. Recover signer over EIP 712 domain (chainId 480) before reading status.",
+      "3. Verify recovered signer belongs to the trusted issuer allowlist.",
+      "4. Check lease bounds (leaseExpiry greater than leaseStart and TTL at most 300 seconds).",
+      "5. Check wall clock freshness against leaseStart and leaseExpiry.",
+      "6. Enforce status and caller binding (reject QUARANTINED fail closed).",
+      "7. Consume nonce atomically to reject replays with HTTP 409."
+    ],
+    "missing_attestation_challenge": {
+      "http_status": 401,
+      "task_state": "auth-required",
+      "recoverable": true,
+      "www_authenticate": "TandaHBS realm=\"tandahbs-poc/v1\", error=\"auth-required\""
+    },
+    "fail_closed_rejections": {
+      "forged_or_untrusted_or_expired_or_quarantined": 403,
+      "replay_or_degraded": 409
+    }
+  },
+  "endpoints": {
+    "bureau_url": "https://tandabill.world/trust/",
+    "studio_standing": "https://fluxnimbusai.com/api/wallet-behavior",
+    "miniapp_standing": "https://app.tandabill.world/api/hbs-standing",
+    "miniapp_wallet_behavior": "https://app.tandabill.world/api/wallet-behavior",
+    "studio_verify_receipt": "https://fluxnimbusai.com/api/verify-receipt",
+    "miniapp_verify_receipt": "https://app.tandabill.world/api/verify-receipt",
+    "badge_endpoints": [
+      "https://fluxnimbusai.com/api/badge",
+      "https://tandabill.world/api/badge",
+      "https://app.tandabill.world/api/badge"
+    ]
+  }
+}

@@ -142,6 +142,14 @@
       "destination": "/well-known/agent-card.json"
     },
     {
+      "source": "/.well-known/tandahbs-poc-v1.json",
+      "destination": "/well-known/tandahbs-poc-v1.json"
+    },
+    {
+      "source": "/extensions/tandahbs-poc/v1",
+      "destination": "/well-known/tandahbs-poc-v1.json"
+    },
+    {
       "source": "/.well-known/ai-catalog.json",
       "destination": "/well-known/ai-catalog.json"
     },
@@ -227,7 +235,7 @@
       ]
     },
     {
-      "source": "/.well-known/(agent|agent-card).json",
+      "source": "/.well-known/(agent|agent-card|tandahbs-poc-v1).json",
       "headers": [
         {
           "key": "Content-Type",
@@ -236,7 +244,7 @@
       ]
     },
     {
-      "source": "/well-known/(agent|agent-card).json",
+      "source": "/well-known/(agent|agent-card|tandahbs-poc-v1).json",
       "headers": [
         {
           "key": "Content-Type",

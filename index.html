@@ -651,8 +651,8 @@
           </div>
           <p id="b2a-handshake-desc" style="font-size:13px;color:var(--ob-muted);margin-bottom:8px;">Read the A2A v1.0.1 card, find the tandahbs-poc/v1 extension, ask for standing, then read the bureau verified floor. A 401 means auth-required: attach a signed TrustAttestationV2 lease and retry.</p>
           <pre tabindex="0" class="mcp-pre" aria-labelledby="h-b2a-handshake" aria-describedby="b2a-handshake-desc"><code id="b2a-handshake-snippet">const card = await (await fetch("https://fluxnimbusai.com/.well-known/agent-card.json")).json();
-const poc = card.capabilities.extensions.find((x) =&gt; x.uri.endsWith("/tandahbs-poc/v1"));
-const res = await fetch(poc.params.standing_endpoint + "?address=0xYourWallet", { headers: { accept: "application/json" } });
+const poc = card.capabilities.extensions.find(function (x) { return x.uri.endsWith("/.well-known/tandahbs-poc-v1.json"); });
+const res = await fetch(poc.params.standing_endpoint + "?address=vitalik.eth", { headers: { accept: "application/json" } });
 console.log(res.status === 401 ? "auth-required: attach a TrustAttestationV2 lease (max 300s) and retry" : res.headers.get(poc.params.verification_header));</code></pre>
           <div class="obsidian-tonal-well" style="margin-top:14px;">
             <h3>$0 Free Open-Source MCP Directory Proof</h3>

@@ -853,8 +853,14 @@ resetQuotaForTests();
   assert.ok(Array.isArray(agentCard.skills) && agentCard.skills.length >= 7);
   assert.equal(rewriteSources.has("/server-card.json"), true, "Missing vercel.json rewrite: /server-card.json");
 
-  // HBS_Pass3.12: A2A v1.0.1 canonical alias /.well-known/agent-card.json with tandahbs-poc/v1 extension
-  const POC_EXT_URI = "https://fluxnimbusai.com/extensions/tandahbs-poc/v1";
+  // HBS_Pass3.12c: A2A v1.0.1 canonical alias /.well-known/agent-card.json with /.well-known/tandahbs-poc-v1.json spec
+  const POC_EXT_URI = "https://fluxnimbusai.com/.well-known/tandahbs-poc-v1.json";
+  const pocSpecRaw = fs.readFileSync(path.join(ROOT, "well-known/tandahbs-poc-v1.json"), "utf8");
+  assert.equal(/[\u2014\u2013]/.test(pocSpecRaw), false, "tandahbs-poc-v1.json must obey Law S0");
+  const pocSpec = JSON.parse(pocSpecRaw);
+  assert.equal(pocSpec.schema, "tandahbs-poc/v1");
+  assert.equal(pocSpec.world_miniapp_id, "app_e691f66620f3537878f639160a0e31f7");
+  assert.equal(rewriteSources.has("/.well-known/tandahbs-poc-v1.json"), true, "Missing vercel.json rewrite: /.well-known/tandahbs-poc-v1.json");
   const a2aRaw = fs.readFileSync(path.join(ROOT, "well-known/agent-card.json"), "utf8");
   assert.equal(/[\u2014\u2013]/.test(a2aRaw), false, "agent-card.json must obey Law S0");
   const a2aCard = JSON.parse(a2aRaw);
@@ -867,6 +873,7 @@ resetQuotaForTests();
     const ext = (card.capabilities?.extensions || []).find((e) => e.uri === POC_EXT_URI);
     assert.ok(ext, `${label} must declare capabilities.extensions ${POC_EXT_URI}`);
     assert.equal(ext.required, false);
+    assert.equal(ext.params.spec_url, POC_EXT_URI);
     assert.equal(ext.params.bureau_url, "https://tandabill.world/trust/");
     assert.equal(ext.params.verification_header, "X-TandaHBS-Verified-Floor");
     assert.equal(ext.params.attestation_scheme, "EIP-712 TrustAttestationV2");
@@ -877,6 +884,7 @@ resetQuotaForTests();
   const a2aRewrite = (vercelCfg.rewrites || []).find((r) => r.source === "/.well-known/agent-card.json");
   assert.equal(a2aRewrite?.destination, "/well-known/agent-card.json", "agent-card.json must rewrite to its own v1.0.1 file");
   assert.ok(idxHtml.includes('id="b2a-handshake-snippet"'), "index.html must carry the B2A Agent Handshake snippet");
+  assert.ok(idxHtml.includes("/.well-known/tandahbs-poc-v1.json"), "index.html B2A snippet must match /.well-known/tandahbs-poc-v1.json");
 
   const context7Raw = fs.readFileSync(path.join(ROOT, "context7.json"), "utf8");
   const context7Json = JSON.parse(context7Raw);

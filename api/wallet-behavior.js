@@ -13,6 +13,7 @@ import {
   recordTargetActivityOutcome,
   resetCsoHbsShield,
 } from "../lib/cso_hbs_shield.js";
+import { applyNodeFloorContract, FOUNDER_EXCLUDED_ADDRESS } from "../lib/floorHeaders.js";
 
 const BILLS_FOR_BASE = "https://app.tandabill.world/api/bills-for";
 const SNAPSHOT_URL = "https://raw.githubusercontent.com/FluxNimbusAi/tanda-miniapp/snapshots/bill_snapshot.json";
@@ -3564,11 +3565,13 @@ export default async function handler(req, res, deps = {}) {
   const method = String(req?.method || "GET").toUpperCase();
   if (method === "OPTIONS") {
     res.setHeader("Cache-Control", "no-store");
+    applyNodeFloorContract(res, { status: 204 });
     res.status(204).end?.();
     return;
   }
   if (method !== "GET" && method !== "HEAD") {
     res.setHeader("Content-Type", "application/json; charset=utf-8");
+    applyNodeFloorContract(res, { status: 405 });
     res.status(405).json({ error: "method not allowed" });
     return;
   }
@@ -3629,12 +3632,14 @@ export default async function handler(req, res, deps = {}) {
     res.setHeader("Content-Type", "application/json; charset=utf-8");
     res.setHeader("Cache-Control", "no-store");
     if (!isAuthenticated) {
+      applyNodeFloorContract(res, { status: 403 });
       res.status(403).json({
         error: "cso_telemetry_unauthorized",
         code: "cso_telemetry_unauthorized",
       });
       return;
     }
+    applyNodeFloorContract(res, { status: 200 });
     res.status(200).json(getCsoShieldTelemetry());
     return;
   }
@@ -3656,7 +3661,7 @@ export default async function handler(req, res, deps = {}) {
       ...(deps.useCache !== undefined ? { useCache: deps.useCache } : {}),
     });
     const addrLower = String(data && data.address ? data.address : "").toLowerCase();
-    const isFounder = addrLower === "0xb3d6c7745d84bcd845dbbc996994fe698dd171f8";
+    const isFounder = addrLower === FOUNDER_EXCLUDED_ADDRESS;
     const isQuar = !isFounder && Boolean(data && (data.quarantined === true || data.posture === "quarantined_contract" || (data.trust_score && data.trust_score.reason === "REASON_QUARANTINED")));
     const rawScore = Number(data && data.trust_score && data.trust_score.score_100 !== undefined ? data.trust_score.score_100 : (data && data.score_100 !== undefined ? data.score_100 : 50));
     const rawCi = Number(data && data.trust_score && data.trust_score.ci90_halfwidth !== undefined ? data.trust_score.ci90_halfwidth : 4.3);
@@ -3665,21 +3670,31 @@ export default async function handler(req, res, deps = {}) {
     const roleStr = isFounder ? "GENESIS_IDEATOR_OG" : "none";
     const degradedFlag = Boolean(data && data.degraded === true);
     const basisStr = isFounder ? "founder_neutral" : (isQuar ? "quarantined" : (degradedFlag ? "degraded" : "verified"));
-    res.setHeader("Access-Control-Expose-Headers", "X-TandaHBS-Verified-Floor, X-TandaHBS-Floor-Basis, X-TandaHBS-Band, X-TandaHBS-Role, X-TandaHBS-Degraded, X-TandaHBS-Quarantined");
-    res.setHeader("X-TandaHBS-Verified-Floor", floorStr);
-    res.setHeader("X-TandaHBS-Floor-Basis", basisStr);
-    res.setHeader("X-TandaHBS-Band", bandStr);
-    res.setHeader("X-TandaHBS-Role", roleStr);
-    res.setHeader("X-TandaHBS-Degraded", String(degradedFlag));
-    res.setHeader("X-TandaHBS-Quarantined", String(isQuar));
     res.setHeader("Content-Type", "application/json; charset=utf-8");
     res.setHeader("Cache-Control", "no-store");
+    applyNodeFloorContract(res, {
+      address: addrLower,
+      floor: floorStr,
+      basis: basisStr,
+      band: bandStr,
+      role: roleStr,
+      degraded: degradedFlag,
+      quarantined: isQuar,
+      status: 200,
+    });
     res.status(200).json(data);
   } catch (err) {
     res.setHeader("Content-Type", "application/json; charset=utf-8");
     res.setHeader("Cache-Control", "no-store");
     const allowed = new Set([400, 404, 429, 502]);
     const status = allowed.has(err?.statusCode) ? err.statusCode : 500;
+    const trimmedInput = String(rawAddress || "").trim();
+    const candidateAddr = ADDRESS_RE.test(trimmedInput) ? trimmedInput.toLowerCase() : "";
+    applyNodeFloorContract(res, {
+      address: candidateAddr,
+      status,
+      degraded: status >= 500,
+    });
     const payload = {
       error: status === 500 ? "lookup failed" : err.message,
     };

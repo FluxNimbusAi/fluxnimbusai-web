@@ -30,10 +30,11 @@
     "stateTransitionHistory": false,
     "extensions": [
       {
-        "uri": "https://fluxnimbusai.com/extensions/tandahbs-poc/v1",
+        "uri": "https://fluxnimbusai.com/.well-known/tandahbs-poc-v1.json",
         "description": "TandaHBS Proof of Contribution standing: bureau verified floor, EIP-712 TrustAttestationV2 leases, and recoverable auth-required handling.",
         "required": false,
         "params": {
+          "spec_url": "https://fluxnimbusai.com/.well-known/tandahbs-poc-v1.json",
           "bureau_url": "https://tandabill.world/trust/",
           "standing_endpoint": "https://fluxnimbusai.com/api/wallet-behavior",
           "verification_header": "X-TandaHBS-Verified-Floor",

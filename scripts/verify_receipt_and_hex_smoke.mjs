@@ -18,6 +18,7 @@ import { fileURLToPath } from "node:url";
 import { Wallet } from "ethers";
 import verifyReceiptHandler from "../api/verify-receipt.js";
 import badgeHandler from "../api/badge.js";
+import walletBehaviorHandler from "../api/wallet-behavior.js";
 import {
   ATTESTATION_TYPES,
   CHAIN_ID_WORLD,
@@ -270,7 +271,43 @@ async function runTests() {
   assert.ok(!/#070B14|#090B10|#F43F5E|#10B981|#FDA4AF|#A7F3D0/i.test(html), "index.html contains off-pillar hex");
   assert.ok(html.includes("#mcp-console, #mcp-console *"), "index.html missing #mcp-console borderless rule");
 
-  console.log("VERIFY_RECEIPT_AND_HEX_SMOKE PASS (all 8 checks green)");
+  // 9. /api/wallet-behavior emits numeric X-TandaHBS-Verified-Floor on 200, 400, and 405 branches
+  {
+    const rFounder = makeRes();
+    await walletBehaviorHandler(
+      { method: "GET", url: "/api/wallet-behavior?address=" + FOUNDER_EXCLUDED_ADDRESS, headers: {} },
+      rFounder,
+      {
+        useCache: false,
+        fetch: async function mockFetch() {
+          return { ok: true, status: 200, json: async function j() { return { result: "0x0" }; } };
+        },
+      },
+    );
+    assert.equal(rFounder.statusCode, 200);
+    assert.equal(rFounder.getHeader("x-tandahbs-verified-floor"), "50.0");
+    assert.equal(rFounder.getHeader("x-tandahbs-role"), "GENESIS_IDEATOR_OG");
+    assert.equal(rFounder.getHeader("x-tandahbs-band"), "B1");
+    assert.ok(String(rFounder.getHeader("x-tandahbs-floor-digest") || "").includes("="));
+
+    const rInvalid = makeRes();
+    await walletBehaviorHandler(
+      { method: "GET", url: "/api/wallet-behavior?address=0xYourWallet", headers: {} },
+      rInvalid,
+      { useCache: false },
+    );
+    assert.ok(rInvalid.statusCode === 400 || rInvalid.statusCode === 404, "placeholder wallet must reject 400 or 404, got " + rInvalid.statusCode);
+    assert.equal(rInvalid.getHeader("x-tandahbs-verified-floor"), "0.0");
+    assert.equal(rInvalid.getHeader("x-tandahbs-floor-basis"), "unavailable");
+    assert.ok(String(rInvalid.getHeader("access-control-expose-headers") || "").includes("X-TandaHBS-Verified-Floor"));
+
+    const rMethod = makeRes();
+    await walletBehaviorHandler({ method: "POST", url: "/api/wallet-behavior", headers: {} }, rMethod, {});
+    assert.equal(rMethod.statusCode, 405);
+    assert.equal(rMethod.getHeader("x-tandahbs-verified-floor"), "0.0");
+  }
+
+  console.log("VERIFY_RECEIPT_AND_HEX_SMOKE PASS (all 9 checks green)");
 }
 
 runTests().catch(function onErr(err) {

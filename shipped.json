@@ -1,6 +1,27 @@
 {
  "items": [
   {
+   "repo": "tanda-miniapp",
+   "number": 546,
+   "title": "TBv3.2_Pass2.12b: borderless #171E2C badge with Floor parity and error boundary hook",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/546",
+   "mergedAt": "2026-12-20T00:32:32Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 90,
+   "title": "TBv3.2_Pass2.12b: #protocol-comparison anchor and borderless badge wells",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/90",
+   "mergedAt": "2026-12-20T00:28:26Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 411,
+   "title": "feat(aci-shadow): deterministic synthetic adversarial graph generator and red-team suite (TBv3.2_Pass2.13b)",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/411",
+   "mergedAt": "2026-12-20T00:11:57Z"
+  },
+  {
    "repo": "fluxnimbusai-web",
    "number": 137,
    "title": "feat(discovery): add public context7.json manifest and CORS headers",
@@ -62,28 +83,7 @@
    "title": "chore(audit): align vpg_homepage_audit.mjs sibling checks with TBv3.1",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/135",
    "mergedAt": "2026-12-19T19:34:42Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 87,
-   "title": "fix(trust): replace client-hydrated Band B1 ticker and Verified B1 specimen copy",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/87",
-   "mergedAt": "2026-12-19T19:34:39Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 134,
-   "title": "fix(trust): add 6-chain keyless public RPC fallbacks and scrub wallet-behavior prose dashes",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/134",
-   "mergedAt": "2026-12-19T19:34:35Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 542,
-   "title": "feat(v3): TBv3.1 Pass 51 surface purity, micro-fixes A to D, and Chain 480 snapshot fallback",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/542",
-   "mergedAt": "2026-12-19T18:38:19Z"
   }
  ],
- "generatedAt": "2026-12-19T23:58:32.996171+00:00"
+ "generatedAt": "2026-12-20T00:32:57.238377+00:00"
 }

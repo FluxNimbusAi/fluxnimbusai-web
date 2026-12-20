@@ -47,7 +47,7 @@ const CANONICAL_CONTRACTS = {
     USDC: "0x79A02482A880bCE3F13e09Da970dC34db4CD24d1",
     WLD: "0x2cFc85d8E48F8EAB294be644d9E25C3030863003",
   },
-  world_miniapp_id: "app_d3f03e8bce15b7c4580069bf4ea882c2",
+  world_miniapp_id: "app_e691f66620f3537878f639160a0e31f7",
 };
 
 const CANONICAL_BAND_CAPS_USDC = {

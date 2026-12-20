@@ -1,5 +1,7 @@
 {
   "$schema": "https://context7.com/schema/context7.json",
+  "url": "https://context7.com/fluxnimbusai/fluxnimbusai-web",
+  "public_key": "pk_BWufz3Qi0tKqWFbuEVwp5",
   "projectTitle": "FluxNimbusAi MCP 1.1.0 & TandaHBS Trust Oracle",
   "description": "Keyless Streamable HTTP MCP 1.1.0 server and 6-chain TandaHBS behavioral trust oracle with EIP-712 v4 receipts and non-custodial World Chain 480 escrow.",
   "branch": "main",

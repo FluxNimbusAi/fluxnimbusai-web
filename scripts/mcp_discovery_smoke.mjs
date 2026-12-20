@@ -853,6 +853,8 @@ resetQuotaForTests();
   const context7Raw = fs.readFileSync(path.join(ROOT, "context7.json"), "utf8");
   const context7Json = JSON.parse(context7Raw);
   assert.equal(context7Json.$schema, "https://context7.com/schema/context7.json");
+  assert.equal(context7Json.url, "https://context7.com/fluxnimbusai/fluxnimbusai-web");
+  assert.equal(context7Json.public_key, "pk_BWufz3Qi0tKqWFbuEVwp5");
   assert.ok(context7Json.projectTitle && context7Json.description);
   assert.ok(Array.isArray(context7Json.folders) && context7Json.folders.includes("docs"));
   assert.ok(Array.isArray(context7Json.rules) && context7Json.rules.length >= 3);

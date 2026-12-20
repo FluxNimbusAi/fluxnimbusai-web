@@ -547,7 +547,7 @@
         <div class="scan-presets">
           <button type="button" class="scan-chip home-preset" data-q="0x2cF606F6cA5a5159816AC3C55eed64c672e54a1b">Active Steward</button>
           <button type="button" class="scan-chip home-preset" data-q="@samaltman">@samaltman</button>
-          <button type="button" class="scan-chip home-preset" data-q="0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045">Public Whale · vitalik.eth</button>
+          <button type="button" class="scan-chip home-preset" data-q="0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045">vitalik.eth · 64/100 · Floor 59.7</button>
           <button type="button" class="scan-chip home-preset" data-q="0x0000000000000000000000000000000000000001">Starter Standing · 50/100</button>
           <button type="button" class="scan-chip home-preset" data-q="0xb3d6c7745d84bcd845dbbc996994fe698dd171f8">Founder Pin (50/100)</button>
         </div>
@@ -816,7 +816,7 @@ console.log(res.status === 401 ? "auth-required: attach a TrustAttestationV2 lea
   var Q_RE = /^(0x[a-fA-F0-9]{40}|@?[a-zA-Z0-9][a-zA-Z0-9_.-]{0,31})$/;
   var DEFAULT_SHOWCASE = "0x2cF606F6cA5a5159816AC3C55eed64c672e54a1b";
 
-  function renderScan(d) {
+  function renderScan(d, floorHdr) {
     var ts = d.trust_score || {};
     var tp = d.two_part_score || {};
     var ir = d.internal_hbs_rewards || {};
@@ -825,14 +825,19 @@ console.log(res.status === 401 ? "auth-required: attach a TrustAttestationV2 lea
     var scoreVal = typeof ts.score_100 === "number" ? ts.score_100 : 50;
     var p1Val = typeof p1.score_100 === "number" ? p1.score_100 : scoreVal;
     var p2Val = typeof p2.score_100 === "number" ? p2.score_100 : 50;
-    var irVal = typeof ir.composite_score_100 === "number" ? ir.composite_score_100 : scoreVal;
     var band = ir.internal_band || ts.band || d.preview_band || "B1";
     var cls = ts.classification || "new";
     var clsLabel = ts.classification_label || "New · Zero Activity";
     var g = d.fair_escrow_guideline_usdc || {};
     var caps = d.caps_usdc || { human: 50, bistander: 25 };
 
-    scoreEl.textContent = "Part I Wallet " + p1Val + "/100 · Part II Coop " + p2Val + "/100 · Composite " + irVal + "/100 (" + band + " · " + (g.verified_human_usdc || caps.human) + " USDC cap)";
+    // Pass #59: lead with the same 1:1 headline score and verified floor that
+    // /api/badge and tandabill.world print (vitalik.eth reads 64/100, Floor 59.7).
+    var floorNum = Number(floorHdr);
+    var floorTxt = floorHdr != null && floorHdr !== "" && isFinite(floorNum) ? " · Floor " + floorNum.toFixed(1) : "";
+    scoreEl.textContent = "Headline " + scoreVal + "/100" + floorTxt + " · " + band + " · " + (g.verified_human_usdc || caps.human) + " USDC cap · Part I " + p1Val + "/100 · Part II " + p2Val + "/100";
+    scoreEl.setAttribute("data-headline", String(scoreVal));
+    if (floorTxt) { scoreEl.setAttribute("data-verified-floor", floorNum.toFixed(1)); } else { scoreEl.removeAttribute("data-verified-floor"); }
     clsEl.className = "cls-pill" + (cls === "risky_caution" ? " caution" : cls === "contribution_use" ? " contrib" : "");
     clsEl.textContent = clsLabel;
     var baseVerdict = String(g.comfort_verdict || d.guidance || "").trim();
@@ -866,12 +871,13 @@ console.log(res.status === 401 ? "auth-required: attach a TrustAttestationV2 lea
     fullLink.setAttribute("href", "https://tandabill.world/trust/?wallet=" + encodeURIComponent(q));
     fetch("/api/wallet-behavior?source=home&address=" + encodeURIComponent(q), { cache: "no-store" })
       .then(function (r) {
+        var floorHdr = r.headers.get("X-TandaHBS-Verified-Floor");
         return r.json().catch(function () { return {}; }).then(function (body) {
           if (!r.ok) { throw new Error(body.error || "Unable to scan right now."); }
-          return body;
+          return { body: body, floor: floorHdr };
         });
       })
-      .then(renderScan)
+      .then(function (res) { renderScan(res.body, res.floor); })
       .catch(function (err) {
         clsEl.className = "cls-pill caution";
         clsEl.textContent = "Notice";

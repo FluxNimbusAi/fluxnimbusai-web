@@ -114,6 +114,14 @@
   ],
   "rewrites": [
     {
+      "source": "/.well-known/trust-guard-skill.md",
+      "destination": "/well-known/trust-guard-skill.md"
+    },
+    {
+      "source": "/packages/trust-guard/SKILL.md",
+      "destination": "/well-known/trust-guard-skill.md"
+    },
+    {
       "source": "/.well-known/glama.json",
       "destination": "/well-known/glama.json"
     },
@@ -447,6 +455,19 @@
         {
           "key": "Access-Control-Expose-Headers",
           "value": "X-TandaHBS-Verified-Floor, X-TandaHBS-Floor-Basis, X-TandaHBS-Floor-Digest, X-TandaHBS-Band, X-TandaHBS-Role, X-TandaHBS-Degraded, X-TandaHBS-Quarantined"
+        }
+      ]
+    },
+    {
+      "source": "/(.well-known/trust-guard-skill.md|well-known/trust-guard-skill.md|packages/trust-guard/SKILL.md)",
+      "headers": [
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        },
+        {
+          "key": "Content-Type",
+          "value": "text/markdown; charset=utf-8"
         }
       ]
     }

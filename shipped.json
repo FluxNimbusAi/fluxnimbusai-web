@@ -1,6 +1,34 @@
 {
  "items": [
   {
+   "repo": "fluxnimbusai-web",
+   "number": 139,
+   "title": "feat(why-b2a): Case Study #01 4-Era Thesis and Context7 claim key (WHY_Pass1.12)",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/139",
+   "mergedAt": "2026-12-20T01:23:00Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 91,
+   "title": "feat(why-b2a): 4-Era Consensus Thesis and Ora discovery lift (WHY_Pass1.12)",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/91",
+   "mergedAt": "2026-12-20T01:22:37Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 413,
+   "title": "docs(sustenance): add Ideator Sustenance and WLD Patronage spec with invariant check",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/413",
+   "mergedAt": "2026-12-20T01:13:32Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 412,
+   "title": "chore(context7): add official Context7 domain claim fields",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/412",
+   "mergedAt": "2026-12-20T01:02:44Z"
+  },
+  {
    "repo": "tanda-miniapp",
    "number": 546,
    "title": "TBv3.2_Pass2.12b: borderless #171E2C badge with Floor parity and error boundary hook",
@@ -55,35 +83,7 @@
    "title": "feat(v3.2): three-pillar color taxonomy, topology elevation, and Rubric v3.2 gate",
    "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/544",
    "mergedAt": "2026-12-19T23:12:53Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 88,
-   "title": "feat(v3.2): harmonize TandaHBS orange, @samaltman preset, and pillar taxonomy",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/88",
-   "mergedAt": "2026-12-19T23:12:26Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 409,
-   "title": "feat(aci-shadow): read-only prequential ACI shadow harness for Chain-480 bill outcomes",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/409",
-   "mergedAt": "2026-12-19T22:46:26Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 543,
-   "title": "fix(hbs,home): 6-chain keyless public RPC fallbacks and unwrap HomeProofBar caption",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/543",
-   "mergedAt": "2026-12-19T19:38:43Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 135,
-   "title": "chore(audit): align vpg_homepage_audit.mjs sibling checks with TBv3.1",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/135",
-   "mergedAt": "2026-12-19T19:34:42Z"
   }
  ],
- "generatedAt": "2026-12-20T00:32:57.238377+00:00"
+ "generatedAt": "2026-12-20T01:23:25.202170+00:00"
 }

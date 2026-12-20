@@ -2,6 +2,34 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 140,
+   "title": "feat(hbs-pass3.12): close mcp-console overflow, flatten nested borders, B2A handshake, A2A v1.0.1 agent-card",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/140",
+   "mergedAt": "2026-12-20T04:44:13Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 92,
+   "title": "feat(hbs-pass3.12): localize /invite/ for es, pt, id and serve A2A v1.0.1 agent-card",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/92",
+   "mergedAt": "2026-12-20T04:43:53Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 414,
+   "title": "test(poc): pin v3.2 adversarial gauntlet invariants and scope Context7 manifest (B2A_Pass2.13, HBS_Pass1.13)",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/414",
+   "mergedAt": "2026-12-20T02:51:28Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 547,
+   "title": "TBv3.2_Pass3.12: Instant shell, sovereign exits, and verified floor parity",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/547",
+   "mergedAt": "2026-12-20T02:35:47Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 139,
    "title": "feat(why-b2a): Case Study #01 4-Era Thesis and Context7 claim key (WHY_Pass1.12)",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/139",
@@ -55,35 +83,7 @@
    "title": "feat(discovery): add public context7.json manifest and CORS headers",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/137",
    "mergedAt": "2026-12-19T23:58:21Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 89,
-   "title": "fix(routes): add 308 /support redirect to /proofs/",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/89",
-   "mergedAt": "2026-12-19T23:57:22Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 410,
-   "title": "docs(b2a): add context7.json manifest and trust-guard integration snippets (TBv3.2_Pass2.13)",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/410",
-   "mergedAt": "2026-12-19T23:40:37Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 136,
-   "title": "fix(copy): scrub Band B1 labels, fix verdict typo, align TBv3.2 audit",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/136",
-   "mergedAt": "2026-12-19T23:13:20Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 544,
-   "title": "feat(v3.2): three-pillar color taxonomy, topology elevation, and Rubric v3.2 gate",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/544",
-   "mergedAt": "2026-12-19T23:12:53Z"
   }
  ],
- "generatedAt": "2026-12-20T01:23:25.202170+00:00"
+ "generatedAt": "2026-12-20T04:44:25.393813+00:00"
 }

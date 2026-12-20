@@ -160,10 +160,11 @@
 
   .obsidian-card { background: var(--ob-surface); border: 1px solid var(--ob-line); border-top-color: var(--ob-specular); border-radius: 18px; padding: 20px; }
   .obsidian-tonal-well { background: var(--ob-well); border-radius: 14px; padding: 14px 16px; }
-  .split-2 { display: grid; grid-template-columns: 1fr; gap: 20px; margin-top: 28px; }
-  @media (min-width: 960px) { .split-2 { grid-template-columns: 1.15fr 0.85fr; gap: 24px; align-items: start; } }
-  .split-even { display: grid; grid-template-columns: 1fr; gap: 20px; margin-top: 24px; }
-  @media (min-width: 960px) { .split-even { grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; } }
+  .split-2 { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; margin-top: 28px; }
+  @media (min-width: 960px) { .split-2 { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 24px; align-items: start; } }
+  .split-even { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; margin-top: 24px; }
+  @media (min-width: 960px) { .split-even { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; align-items: start; } }
+  :is(.split-2, .split-even) > * { min-inline-size: 0; }
 
   .swarm-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 14px; }
   @media (min-width: 560px) { .swarm-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -197,7 +198,7 @@
   .concierge-cta { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 16px; border-radius: 999px; border: 1px solid rgba(56, 189, 248, 0.45); background: rgba(56, 189, 248, 0.1); color: var(--ob-cyan); font-weight: 700; font-size: 13.5px; text-decoration: none; }
   .concierge-alt { display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; color: var(--ob-muted); font-weight: 600; font-size: 13.5px; text-decoration: none; }
   .concierge-alt:hover { color: var(--ob-ink); text-decoration: underline; }
-  details.rc-verify { margin-top: 14px; border-top: 1px solid rgba(148, 163, 184, 0.14); padding-top: 12px; font-size: 13px; color: var(--ob-muted); }
+  details.rc-verify { margin-top: 14px; background: var(--ob-well); border-radius: 12px; padding: 4px 14px 10px; font-size: 13px; color: var(--ob-muted); }
   details.rc-verify summary { cursor: pointer; font-weight: 700; color: var(--ob-ink); min-height: 44px; display: inline-flex; align-items: center; }
   details.rc-verify p { margin-top: 6px; line-height: 1.55; }
 
@@ -221,6 +222,8 @@
   .table-wrapper thead th { font: 700 11.5px/1.3 var(--mono); text-transform: uppercase; letter-spacing: 0.05em; color: var(--ob-cyan); border-top: 0; }
   .table-wrapper tbody th { font-weight: 700; color: var(--ob-ink); min-width: 175px; }
   .table-wrapper td { color: var(--ob-muted); font-variant-numeric: tabular-nums; }
+  .table-wrapper { overscroll-behavior-inline: contain; }
+  .table-wrapper code { overflow-wrap: anywhere; }
   .status-chip { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font: 700 11px/1.3 var(--mono); background: rgba(16, 185, 129, 0.12); color: var(--ob-emerald); white-space: nowrap; }
   .status-chip.paused { background: rgba(244, 63, 94, 0.12); color: #FDA4AF; }
   @container (width < 640px) {
@@ -268,14 +271,14 @@
   .surface-list a:hover { text-decoration: underline; }
 
   .code-block-wrap { position: relative; margin-top: 14px; }
-  .code-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+  .code-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
   .copy-wrap { display: inline-flex; align-items: center; gap: 8px; }
   .copy-button { min-inline-size: 44px; min-block-size: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid rgba(56, 189, 248, 0.38); background: rgba(56, 189, 248, 0.12); color: var(--ob-cyan); font: 700 13px/1 inherit; cursor: pointer; }
   .copy-button:hover { border-color: var(--ob-cyan); }
   .copy-tip { font: 600 12px/1 var(--mono); color: var(--ob-emerald); opacity: 0; transition: opacity 0.16s ease; }
   .copy-button[data-copied] + .copy-tip { opacity: 1; }
   .copy-button[data-failed] + .copy-tip { opacity: 1; color: #FDA4AF; }
-  pre.mcp-pre { background: var(--ob-canvas); border: 1px solid var(--ob-line); border-radius: 12px; padding: 14px; overflow-x: auto; font: 12.5px/1.55 var(--mono); color: #CBD5E1; }
+  pre.mcp-pre { background: var(--ob-canvas); border-radius: 12px; padding: 14px; max-inline-size: 100%; overflow-x: auto; overscroll-behavior-inline: contain; font: 12.5px/1.55 var(--mono); color: #CBD5E1; }
 
   .dispatch-list { list-style: none; display: grid; gap: 12px; margin-top: 14px; }
   .dispatch-list li { border-top: 1px solid rgba(148, 163, 184, 0.12); padding-top: 12px; }
@@ -626,12 +629,25 @@
     }
   }
 }</code></pre>
+          <div class="code-toolbar" style="margin-top:16px;">
+            <h3 id="h-b2a-handshake">B2A Agent Handshake (4 lines)</h3>
+            <span class="copy-wrap">
+              <button type="button" class="copy-button" data-copy-target="b2a-handshake-snippet" aria-label="Copy the 4 line B2A Agent Handshake snippet">Copy Handshake</button>
+              <span class="copy-tip" role="status"></span>
+            </span>
+          </div>
+          <p id="b2a-handshake-desc" style="font-size:13px;color:var(--ob-muted);margin-bottom:8px;">Read the A2A v1.0.1 card, find the tandahbs-poc/v1 extension, ask for standing, then read the bureau verified floor. A 401 means auth-required: attach a signed TrustAttestationV2 lease and retry.</p>
+          <pre tabindex="0" class="mcp-pre" aria-labelledby="h-b2a-handshake" aria-describedby="b2a-handshake-desc"><code id="b2a-handshake-snippet">const card = await (await fetch("https://fluxnimbusai.com/.well-known/agent-card.json")).json();
+const poc = card.capabilities.extensions.find((x) =&gt; x.uri.endsWith("/tandahbs-poc/v1"));
+const res = await fetch(poc.params.standing_endpoint + "?address=0xYourWallet", { headers: { accept: "application/json" } });
+console.log(res.status === 401 ? "auth-required: attach a TrustAttestationV2 lease (max 300s) and retry" : res.headers.get(poc.params.verification_header));</code></pre>
           <div class="obsidian-tonal-well" style="margin-top:14px;">
             <h3>$0 Free Open-Source MCP Directory Proof</h3>
             <p style="font-size:13.5px;color:var(--ob-muted);margin-top:4px;">Verified via static <a href="/.well-known/glama.json" style="color:var(--ob-cyan);font-weight:700;">/.well-known/glama.json</a> and <a href="/server.json" style="color:var(--ob-cyan);font-weight:700;">/server.json</a> manifests at $0 cost with zero paid Glama gateway keys or hosted billing.</p>
             <div class="proof-strip" style="margin-top:10px;">
               <a class="obsidian-btn-quiet" style="min-height:44px;font-size:12.5px;" href="/.well-known/mcp/server-card.json">server-card.json</a>
               <a class="obsidian-btn-quiet" style="min-height:44px;font-size:12.5px;" href="/.well-known/agent.json">agent.json</a>
+              <a class="obsidian-btn-quiet" style="min-height:44px;font-size:12.5px;" href="/.well-known/agent-card.json">agent-card.json</a>
               <a class="obsidian-btn-quiet" style="min-height:44px;font-size:12.5px;" href="/skills/tandahbs-trust-bureau/SKILL.md">SKILL.md</a>
             </div>
           </div>
@@ -1085,21 +1101,22 @@
     }
   }
 
-  if ("CommandEvent" in window) {
+  var hasCommandEvent = "CommandEvent" in window;
+  if (hasCommandEvent) {
     document.addEventListener("command", function (event) {
       if (event.command && /copy$/i.test(String(event.command))) {
         runCopy(event.source, event.target);
       }
     }, true);
-  } else {
-    document.addEventListener("click", function (event) {
-      if (event.defaultPrevented) { return; }
-      var button = event.target && event.target.closest ? event.target.closest("button[data-copy-target]") : null;
-      if (!button) { return; }
-      var target = document.getElementById(button.getAttribute("data-copy-target") || button.getAttribute("commandfor") || "");
-      if (target) { runCopy(button, target); }
-    });
   }
+  document.addEventListener("click", function (event) {
+    if (event.defaultPrevented) { return; }
+    var button = event.target && event.target.closest ? event.target.closest("button[data-copy-target]") : null;
+    if (!button) { return; }
+    if (hasCommandEvent && button.hasAttribute("command") && button.hasAttribute("commandfor")) { return; }
+    var target = document.getElementById(button.getAttribute("data-copy-target") || button.getAttribute("commandfor") || "");
+    if (target) { runCopy(button, target); }
+  });
 })();
 
 (function () {

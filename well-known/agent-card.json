@@ -1,0 +1,185 @@
+{
+  "schema_version": "a2a-card/v1",
+  "protocolVersion": "1.0.1",
+  "legacy_card": {
+    "url": "https://fluxnimbusai.com/.well-known/agent.json",
+    "protocolVersion": "0.2.1"
+  },
+  "name": "TandaHBS v3.1 Multi-Chain Trust Score & TandaBill Escrow Advisor",
+  "description": "Unbiased 6-Node AI Swarm on-chain behavior Trust Score across 6 EVM chains (zero indexing APIs): Fair Escrow Comfort guidelines, 5-pillar standing breakdown, behavioral classification, non-custodial TandaBill Chain-480 escrow splits ($0.00 fee, World ID v4), TandaSave x Morpho Re7 vault disclosures, and $TANDA Proof-of-Contribution pull-claims under the TandaHBS Code of Ethics.",
+  "url": "https://fluxnimbusai.com/",
+  "provider": {
+    "organization": "FluxNimbusAi",
+    "url": "https://fluxnimbusai.com",
+    "support_email": "tandabill-support@agentmail.to"
+  },
+  "version": "1.1.0",
+  "authentication": {
+    "schemes": [
+      "none"
+    ]
+  },
+  "defaultInputModes": [
+    "text/plain",
+    "application/json"
+  ],
+  "defaultOutputModes": [
+    "application/json",
+    "text/markdown",
+    "image/png"
+  ],
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false,
+    "stateTransitionHistory": false,
+    "extensions": [
+      {
+        "uri": "https://fluxnimbusai.com/extensions/tandahbs-poc/v1",
+        "description": "TandaHBS Proof of Contribution standing: bureau verified floor, EIP-712 TrustAttestationV2 leases, and recoverable auth-required handling.",
+        "required": false,
+        "params": {
+          "bureau_url": "https://tandabill.world/trust/",
+          "standing_endpoint": "https://fluxnimbusai.com/api/wallet-behavior",
+          "verification_header": "X-TandaHBS-Verified-Floor",
+          "attestation_scheme": "EIP-712 TrustAttestationV2",
+          "attestation_chain_id": 480,
+          "lease_max_seconds": 300,
+          "on_missing_attestation": {
+            "task_state": "auth-required",
+            "recoverable": true
+          }
+        }
+      }
+    ]
+  },
+  "endpoints": {
+    "mcp_streamable_http": "https://fluxnimbusai.com/mcp",
+    "mcp_server_card": "https://fluxnimbusai.com/.well-known/mcp/server-card.json",
+    "agents_md": "https://fluxnimbusai.com/agents.md",
+    "llms_txt": "https://fluxnimbusai.com/llms.txt",
+    "llms_full_txt": "https://fluxnimbusai.com/llms-full.txt",
+    "openapi": "https://fluxnimbusai.com/openapi.json",
+    "rest_wallet_behavior": "https://fluxnimbusai.com/api/wallet-behavior",
+    "rest_trust_circle": "https://fluxnimbusai.com/api/trust-circle",
+    "rest_trust_badge_png": "https://fluxnimbusai.com/api/trust-og",
+    "rest_live_index": "https://fluxnimbusai.com/api/live",
+    "protocol_comparison": "https://tandabill.world/trust/#protocol-comparison",
+    "learn_walkthrough": "https://app.tandabill.world/learn?invited=1",
+    "ce_kaizen_feedback": "https://app.tandabill.world/api/ce-kaizen",
+    "miniapp_save_vaults": "https://app.tandabill.world/save",
+    "miniapp_trust_studio": "https://app.tandabill.world/trust",
+    "miniapp_escrow": "https://app.tandabill.world/create"
+  },
+  "governance": {
+    "code_is_code": true,
+    "human_score_override_possible": false,
+    "paid_boosts_possible": false,
+    "ideator": "human_founder_excluded",
+    "founder_excluded": "0xb3d6c7745d84bcd845dbbc996994fe698dd171f8",
+    "world_miniapp_id": "app_e691f66620f3537878f639160a0e31f7",
+    "world_id_version": "v4",
+    "tandahbs_version": "v3.1",
+    "chain_id": 480,
+    "protocol_fee_bps": 0,
+    "app_tabs": [
+      "Home",
+      "Save",
+      "New",
+      "Learn",
+      "Profile"
+    ],
+    "contracts": {
+      "router": "0x720febe8D0856AC74f2c191e4a3Ee6130fAea0b6",
+      "factory": "0x0eb13774aFc2583bb75126a8F7EdbD53B9EB3691",
+      "implementation": "0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a",
+      "permit2": "0x000000000022D473030F116dDEE9F6B43aC78BA3"
+    }
+  },
+  "skills": [
+    {
+      "id": "tandahbs_check_wallet",
+      "name": "Check 6-Chain Wallet Trust Score & Fair Escrow Guideline",
+      "description": "Evaluate any World @username or 0x wallet across 6 EVM chains using zero indexing APIs, returning Trust Score, 4-class behavioral posture, and SHA-256 evidence proof.",
+      "tags": [
+        "worldchain",
+        "chain-480",
+        "trust-score",
+        "escrow",
+        "kyc-free",
+        "ai-swarm"
+      ]
+    },
+    {
+      "id": "tandahbs_compare_wallets",
+      "name": "Compare Two Wallets Side by Side",
+      "description": "Compare two counterparties before splitting bills or delegating an escrow.",
+      "tags": [
+        "comparison",
+        "counterparty",
+        "usdc",
+        "wld"
+      ]
+    },
+    {
+      "id": "tandahbs_evaluate_circle_readiness",
+      "name": "Evaluate 2-8 Seat Circle Readiness & Weakest-Link Comfort",
+      "description": "Pre-check any 2-8 wallet TandaBill circle for weakest-link PSTI single-bill comfort, effective independent seats, non-punitive milestone splits, and signed EIP-712 CircleReadinessAttestation.",
+      "tags": [
+        "circle-oracle",
+        "multi-seat",
+        "psti",
+        "eip-712",
+        "escrow"
+      ]
+    },
+    {
+      "id": "tandahbs_verify_trust_attestation",
+      "name": "Verify Cryptographic EIP-712 TrustAttestation Receipt",
+      "description": "Zero-RPC canonical SHA-256 digest, World Chain (480) EIP-712 domain, TTL, HMAC oracle_seal, and chain/caution bitmask verification for tandahbs-eip712-attestation/v3 envelopes.",
+      "tags": [
+        "eip-712",
+        "attestation",
+        "verification",
+        "sha-256",
+        "cryptography"
+      ]
+    },
+    {
+      "id": "tandabill_prepare_escrow_split",
+      "name": "Prepare Fair TandaBill Escrow Split",
+      "description": "Recommend single non-custodial escrow or comfort-capped tranches backed by immutable Chain-480 contracts.",
+      "tags": [
+        "escrow",
+        "usdc",
+        "wld",
+        "defi",
+        "splits"
+      ]
+    },
+    {
+      "id": "tandabill_cyoa_quest_invite",
+      "name": "Share Learn Hub Walkthrough & Feedback Schema",
+      "description": "Return the no-wallet 60s walkthrough URL and zero-auth /api/ce-kaizen UX feedback contract for friendly human or agent testers.",
+      "tags": [
+        "onboarding",
+        "testing",
+        "kaizen",
+        "sandbox",
+        "no-wallet"
+      ]
+    },
+    {
+      "id": "tandahbs_plan_standing_and_river_utility",
+      "name": "Plan TandaHBS Standing & Crown $TANDA River Utility",
+      "description": "Map 33M fixed Crown $TANDA TandaNomics v3.1 physics (40% Kaizen, 35% Diverse Escrow, 25% TandaSave, 0% Founder via FounderExcluded(), unlaunched under human gate), utilization-gated TandaRiverVault pacing, daily lookup allowance, checkout separation ($0.00 fee, 0 $TANDA required), and 0-gain anti-wash simulations.",
+      "tags": [
+        "tanda-river",
+        "crown-tanda",
+        "utility",
+        "ascent",
+        "erc-4337",
+        "anti-wash"
+      ]
+    }
+  ]
+}

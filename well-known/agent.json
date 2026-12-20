@@ -18,7 +18,26 @@
   "capabilities": {
     "streaming": false,
     "pushNotifications": false,
-    "stateTransitionHistory": false
+    "stateTransitionHistory": false,
+    "extensions": [
+      {
+        "uri": "https://fluxnimbusai.com/extensions/tandahbs-poc/v1",
+        "description": "TandaHBS Proof of Contribution standing: bureau verified floor, EIP-712 TrustAttestationV2 leases, and recoverable auth-required handling.",
+        "required": false,
+        "params": {
+          "bureau_url": "https://tandabill.world/trust/",
+          "standing_endpoint": "https://fluxnimbusai.com/api/wallet-behavior",
+          "verification_header": "X-TandaHBS-Verified-Floor",
+          "attestation_scheme": "EIP-712 TrustAttestationV2",
+          "attestation_chain_id": 480,
+          "lease_max_seconds": 300,
+          "on_missing_attestation": {
+            "task_state": "auth-required",
+            "recoverable": true
+          }
+        }
+      }
+    ]
   },
   "endpoints": {
     "mcp_streamable_http": "https://fluxnimbusai.com/mcp",

@@ -26,6 +26,7 @@
 - RFC 9728 Protected Resource Metadata: https://fluxnimbusai.com/.well-known/oauth-protected-resource): Keyless MCP 1.1.0, `x402`, and EIP-712 `TrustAttestationV2` (`v4`) verification guide
 - [MCP Server Card](https://fluxnimbusai.com/.well-known/mcp/server-card.json): Machine-readable MCP discovery metadata
 - [A2A Agent Card](https://fluxnimbusai.com/.well-known/agent.json): Agent-to-Agent capability manifest
+- [A2A v1.0.1 Agent Card](https://fluxnimbusai.com/.well-known/agent-card.json): canonical A2A v1.0.1 alias with the tandahbs-poc/v1 extension
 - [Agent Skill](https://fluxnimbusai.com/skills/tandahbs-trust-bureau/SKILL.md): Portable TandaHBS v3.1 Behavioral Analytics Console skill specification
 - [OpenAPI 3.1 Spec](https://fluxnimbusai.com/openapi.json): REST API schema for TandaHBS endpoints
 - [Wallet Behavior REST Endpoint](https://fluxnimbusai.com/api/wallet-behavior?address=0x2cF606F6cA5a5159816AC3C55eed64c672e54a1b): 6-chain behavioral scan (`?address=<@handle_or_0x>`)

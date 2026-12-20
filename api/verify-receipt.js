@@ -1,0 +1,251 @@
+/**
+ * POST /api/verify-receipt
+ * Stateless + nonce-guarded 7-step EIP-712 TrustAttestationV2 verifier.
+ *
+ * Missing attestation returns HTTP 401 (auth-required, recoverable=true).
+ * Forged QUARANTINED payloads, untrusted issuers, replayed nonces, and 301s
+ * expired Sponsor Lease Delegation envelopes reject fail-closed.
+ */
+
+import { Wallet } from "ethers";
+import { applyAllowlistedCors } from "./wallet-behavior.js";
+import {
+  CHAIN_ID_WORLD,
+  DEFAULT_VERIFYING_CONTRACT,
+  MAX_LEASE_TTL_SECONDS,
+  createTrustGuard,
+} from "../lib/trust_guard.js";
+
+const AUTH_CHALLENGE = 'TandaHBS realm="tandahbs-poc/v1", error="auth-required"';
+
+let _defaultIssuerAddress = null;
+function resolveDefaultIssuers() {
+  const envRaw = typeof process !== "undefined" && process.env && process.env.TANDAHBS_ALLOWED_ATTESTERS
+    ? String(process.env.TANDAHBS_ALLOWED_ATTESTERS)
+    : "";
+  const list = envRaw
+    .split(/[\s,;]+/)
+    .map(function trimItem(item) {
+      return item.trim();
+    })
+    .filter(function validAddr(item) {
+      return /^0x[0-9a-fA-F]{40}$/.test(item);
+    });
+  if (list.length > 0) return list;
+  const pk = typeof process !== "undefined" && process.env && process.env.TANDAHBS_ATTESTER_PRIVATE_KEY
+    ? String(process.env.TANDAHBS_ATTESTER_PRIVATE_KEY).trim()
+    : "";
+  if (/^0x[0-9a-fA-F]{64}$/.test(pk)) {
+    return [new Wallet(pk).address];
+  }
+  if (!_defaultIssuerAddress) {
+    _defaultIssuerAddress = Wallet.createRandom().address;
+  }
+  return [_defaultIssuerAddress];
+}
+
+const _sharedGuardMap = new Map();
+function getGuard(deps) {
+  const d = deps || {};
+  if (d.guard) return d.guard;
+  const chainId = d.chainId !== undefined ? d.chainId : CHAIN_ID_WORLD;
+  const verifyingContract = d.verifyingContract || (typeof process !== "undefined" && process.env && process.env.TANDAHBS_VERIFYING_CONTRACT) || DEFAULT_VERIFYING_CONTRACT;
+  const issuers = Array.isArray(d.issuers) && d.issuers.length > 0 ? d.issuers : resolveDefaultIssuers();
+  if (d.now || d.seenNonces || d.issuers || d.verifyingContract || d.chainId !== undefined) {
+    return createTrustGuard({
+      chainId: chainId,
+      verifyingContract: verifyingContract,
+      issuers: issuers,
+      now: d.now,
+      seenNonces: d.seenNonces,
+      maxLeaseSeconds: d.maxLeaseSeconds,
+    });
+  }
+  const key = String(chainId) + ":" + String(verifyingContract).toLowerCase() + ":" + issuers.map(function lo(a) {
+    return String(a).toLowerCase();
+  }).sort().join(",");
+  if (!_sharedGuardMap.has(key)) {
+    _sharedGuardMap.set(key, createTrustGuard({
+      chainId: chainId,
+      verifyingContract: verifyingContract,
+      issuers: issuers,
+    }));
+  }
+  return _sharedGuardMap.get(key);
+}
+
+function getHeaderValue(req, name) {
+  const headers = req && req.headers;
+  if (!headers) return "";
+  if (typeof headers.get === "function") {
+    return String(headers.get(name) || headers.get(name.toLowerCase()) || "");
+  }
+  const lower = name.toLowerCase();
+  for (const k of Object.keys(headers)) {
+    if (k.toLowerCase() === lower) {
+      const v = headers[k];
+      return Array.isArray(v) ? String(v[0] || "") : String(v || "");
+    }
+  }
+  return "";
+}
+
+function decodeAttestationHeader(rawHeader) {
+  const trimmed = String(rawHeader || "").trim();
+  if (!trimmed) return null;
+  if (trimmed.startsWith("{")) {
+    try {
+      return JSON.parse(trimmed);
+    } catch {
+      return null;
+    }
+  }
+  try {
+    const padded = trimmed + "=".repeat((4-(trimmed.length % 4)) % 4);
+    const decoded = Buffer.from(padded.replace(/-/g, "+").replace(/_/g, "/"), "base64").toString("utf8");
+    return JSON.parse(decoded);
+  } catch {
+    return null;
+  }
+}
+
+async function readJsonBody(req) {
+  if (req && req.body !== undefined && req.body !== null) {
+    if (typeof req.body === "object") return { ok: true, value: req.body };
+    if (typeof req.body === "string") {
+      if (!req.body.trim()) return { ok: true, value: {} };
+      try {
+        return { ok: true, value: JSON.parse(req.body) };
+      } catch {
+        return { ok: false };
+      }
+    }
+  }
+  if (req && typeof req.text === "function") {
+    const txt = await req.text().catch(function empty() {
+      return "";
+    });
+    if (!txt.trim()) return { ok: true, value: {} };
+    try {
+      return { ok: true, value: JSON.parse(txt) };
+    } catch {
+      return { ok: false };
+    }
+  }
+  if (req && typeof req[Symbol.asyncIterator] === "function") {
+    const chunks = [];
+    for await (const chunk of req) {
+      chunks.push(typeof chunk === "string" ? Buffer.from(chunk, "utf8") : chunk);
+    }
+    const txt = Buffer.concat(chunks).toString("utf8");
+    if (!txt.trim()) return { ok: true, value: {} };
+    try {
+      return { ok: true, value: JSON.parse(txt) };
+    } catch {
+      return { ok: false };
+    }
+  }
+  return { ok: true, value: {} };
+}
+
+export default async function handler(req, res, deps) {
+  applyAllowlistedCors(req, res, "GET, POST, OPTIONS");
+  res.setHeader("Access-Control-Expose-Headers", "WWW-Authenticate, X-TandaHBS-Verified-Floor, X-TandaHBS-Degraded, X-TandaHBS-Quarantined");
+  res.setHeader("Cache-Control", "no-store");
+  res.setHeader("X-Content-Type-Options", "nosniff");
+
+  const method = String((req && req.method) || "GET").toUpperCase();
+  if (method === "OPTIONS") {
+    res.status(204).end();
+    return;
+  }
+
+  const issuers = (deps && Array.isArray(deps.issuers) && deps.issuers.length > 0) ? deps.issuers : resolveDefaultIssuers();
+  if (method === "GET") {
+    res.setHeader("Content-Type", "application/json; charset=utf-8");
+    res.status(200).json({
+      schema: "tandahbs-verify-receipt/v1",
+      contract: "packages/trust-guard 7-step verify()",
+      supportedEnvelopes: ["TrustAttestationV2/v4"],
+      x402Headers: ["X-TandaHBS-Attestation", "X-TandaHBS-Receipt"],
+      chainId: CHAIN_ID_WORLD,
+      maxLeaseSeconds: MAX_LEASE_TTL_SECONDS,
+      activeAttester: String(issuers[0]).toLowerCase(),
+      onMissingAttestation: {
+        httpStatus: 401,
+        task_state: "auth-required",
+        recoverable: true,
+      },
+    });
+    return;
+  }
+
+  if (method !== "POST") {
+    res.setHeader("Content-Type", "application/json; charset=utf-8");
+    res.status(405).json({ error: "method not allowed" });
+    return;
+  }
+
+  res.setHeader("Content-Type", "application/json; charset=utf-8");
+  const parsed = await readJsonBody(req);
+  if (!parsed.ok) {
+    res.status(400).json({
+      schema: "tandahbs-verify-receipt/v1",
+      valid: false,
+      approved: false,
+      decision: "QUARANTINED",
+      code: "ATTESTATION_MALFORMED",
+      reasonCode: "ERR_INVALID_JSON",
+      recoverable: false,
+    });
+    return;
+  }
+
+  const body = parsed.value && typeof parsed.value === "object" ? parsed.value : {};
+  const headerRaw = getHeaderValue(req, "x-tandahbs-attestation") || getHeaderValue(req, "x-tandahbs-receipt");
+  const headerDecoded = headerRaw ? decodeAttestationHeader(headerRaw) : null;
+
+  const rawAtt = body.attestation !== undefined ? body.attestation : headerDecoded;
+  let attestation = rawAtt;
+  let signature = body.signature;
+  if (rawAtt && typeof rawAtt === "object" && rawAtt.message && typeof rawAtt.message === "object" && signature === undefined) {
+    attestation = rawAtt.message;
+    signature = rawAtt.signature;
+  }
+
+  if (!attestation) {
+    res.setHeader("WWW-Authenticate", AUTH_CHALLENGE);
+    res.status(401).json({
+      schema: "tandahbs-verify-receipt/v1",
+      valid: false,
+      approved: false,
+      decision: "AUTH_REQUIRED",
+      task_state: "auth-required",
+      code: "ATTESTATION_REQUIRED",
+      reasonCode: "ERR_MISSING_ATTESTATION",
+      reason: "signed EIP-712 TrustAttestationV2 required",
+      recoverable: true,
+      quarantined: false,
+      degraded: false,
+    });
+    return;
+  }
+
+  const guard = getGuard(deps);
+  const result = guard.verify(attestation, signature, {
+    caller: body.caller,
+    consumeNonce: body.consumeNonce,
+    nowSec: deps && deps.nowSec,
+  });
+
+  if (result.httpStatus === 401) {
+    res.setHeader("WWW-Authenticate", AUTH_CHALLENGE);
+  }
+  res.setHeader("X-TandaHBS-Degraded", String(Boolean(result.degraded)));
+  res.setHeader("X-TandaHBS-Quarantined", String(Boolean(result.quarantined)));
+
+  const status = result.httpStatus;
+  const out = Object.assign({}, result);
+  delete out.httpStatus;
+  res.status(status).json(out);
+}

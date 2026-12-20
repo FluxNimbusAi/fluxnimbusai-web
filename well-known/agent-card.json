@@ -68,7 +68,9 @@
     "ce_kaizen_feedback": "https://app.tandabill.world/api/ce-kaizen",
     "miniapp_save_vaults": "https://app.tandabill.world/save",
     "miniapp_trust_studio": "https://app.tandabill.world/trust",
-    "miniapp_escrow": "https://app.tandabill.world/create"
+    "miniapp_escrow": "https://app.tandabill.world/create",
+    "badge_api": "https://fluxnimbusai.com/api/badge",
+    "verify_receipt_api": "https://fluxnimbusai.com/api/verify-receipt"
   },
   "governance": {
     "code_is_code": true,
@@ -130,6 +132,18 @@
         "psti",
         "eip-712",
         "escrow"
+      ]
+    },
+    {
+      "id": "tandabill_code_is_code_facts",
+      "name": "Inspect Chain-480 Contracts and Founder Neutrality Facts",
+      "description": "Return immutable World Chain 480 contract addresses (Factory, Impl, Router, Permit2), FounderExcluded pin facts, and free quota limits.",
+      "tags": [
+        "contracts",
+        "worldchain",
+        "chain-480",
+        "founder-excluded",
+        "verification"
       ]
     },
     {

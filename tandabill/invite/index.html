@@ -31,18 +31,18 @@
 </script>
 <style>
   :root {
-    --nl-canvas: #090B10;
-    --nl-surface: #111520;
-    --nl-surface-2: #171C2B;
+    --nl-canvas: #070A10;
+    --nl-surface: #0F141F;
+    --nl-surface-2: #171E2C;
     --nl-line: rgba(255, 255, 255, 0.12);
     --nl-blue-line: rgba(62, 200, 255, 0.36);
     --nl-pink-line: rgba(255, 62, 127, 0.42);
-    --nl-blue: #3EC8FF;
-    --nl-pink: #FF3E7F;
-    --nl-mint: #4DE2A8;
+    --nl-blue: #38BDF8;
+    --nl-pink: #EC4899;
+    --nl-mint: #38BDF8;
     --nl-ink: #F1F5F9;
     --nl-muted: #A7ADC0;
-    --nl-dark-ink: #090B10;
+    --nl-dark-ink: #070A10;
   }
   [hidden] { display: none !important; }
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -187,11 +187,11 @@
   }
   @media (min-width: 640px) { .tent-grid { grid-template-columns: 240px 1fr; } }
   .qr-frame {
-    background: #FFFFFF; color: #090B10; border-radius: 16px; padding: 14px;
+    background: #FFFFFF; color: #070A10; border-radius: 16px; padding: 14px;
     border: 2px solid var(--nl-blue); text-align: center;
   }
   .qr-svg-wrap svg { width: 100%; max-width: 204px; height: auto; display: block; margin: 0 auto; }
-  .qr-caption { font-size: 12px; font-weight: 800; color: #090B10; margin-top: 8px; }
+  .qr-caption { font-size: 12px; font-weight: 800; color: #070A10; margin-top: 8px; }
   .tent-meta {
     border: 1px solid var(--nl-line); border-radius: 14px;
     background: var(--nl-surface-2); padding: 14px; min-width: 0;
@@ -245,20 +245,20 @@
   footer a { color: var(--nl-blue); text-decoration: none; font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; }
   footer a:hover { text-decoration: underline; }
   @media print {
-    body { background: #FFFFFF !important; color: #090B10 !important; }
+    body { background: #FFFFFF !important; color: #070A10 !important; }
     .no-print, .subnav, .breadcrumb, .lang-bar, .hero, #controls-card, #channels-card, footer {
       display: none !important;
     }
     main { max-width: 100%; padding: 0; }
     #tent-card {
-      border: 2px solid #090B10 !important; background: #FFFFFF !important;
-      color: #090B10 !important; box-shadow: none !important;
+      border: 2px solid #070A10 !important; background: #FFFFFF !important;
+      color: #070A10 !important; box-shadow: none !important;
     }
     .tent-meta, .url-code {
-      background: #F8FAFC !important; color: #090B10 !important; border-color: #CBD5E1 !important;
+      background: #F8FAFC !important; color: #070A10 !important; border-color: #CBD5E1 !important;
     }
     .tent-meta h3, .pill-badge, .safety-pills span {
-      color: #090B10 !important; border-color: #090B10 !important; background: #FFFFFF !important;
+      color: #070A10 !important; border-color: #070A10 !important; background: #FFFFFF !important;
     }
   }
 </style>
@@ -270,8 +270,8 @@
   <div class="topbar no-print">
     <a class="brand" href="/" data-lang-link>
       <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
-        <path d="M20 3 L34 9 V21 C34 30 28 35 20 38 C12 35 6 30 6 21 V9 Z" stroke="#3EC8FF" stroke-width="2.4"/>
-        <path d="M20 8 L30 12.5 V21 C30 27.5 25.5 31.5 20 33.8 C14.5 31.5 10 27.5 10 21 V12.5 Z" stroke="#FF3E7F" stroke-width="2"/>
+        <path d="M20 3 L34 9 V21 C34 30 28 35 20 38 C12 35 6 30 6 21 V9 Z" stroke="#38BDF8" stroke-width="2.4"/>
+        <path d="M20 8 L30 12.5 V21 C30 27.5 25.5 31.5 20 33.8 C14.5 31.5 10 27.5 10 21 V12.5 Z" stroke="#EC4899" stroke-width="2"/>
       </svg>
       <span>FluxNimbusAi · TandaBill</span>
     </a>
@@ -616,7 +616,7 @@
     bg.setAttribute("fill", "#FFFFFF");
     var path = document.createElementNS(ns, "path");
     path.setAttribute("d", d);
-    path.setAttribute("fill", "#090B10");
+    path.setAttribute("fill", "#070A10");
     path.setAttribute("shape-rendering", "crispEdges");
     svg.appendChild(bg);
     svg.appendChild(path);

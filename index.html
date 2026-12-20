@@ -89,18 +89,18 @@
 <style>
   :root {
     color-scheme: dark;
-    --ob-canvas: #070B14;
-    --ob-midnight: #0C1424;
-    --ob-surface: #0D1526;
+    --ob-canvas: #070A10;
+    --ob-midnight: #0F141F;
+    --ob-surface: #0F141F;
     --ob-well: rgba(255, 255, 255, 0.03);
     --ob-line: rgba(148, 163, 184, 0.16);
     --ob-specular: rgba(226, 232, 240, 0.12);
     --ob-ink: #F1F5F9;
     --ob-muted: #94A3B8;
     --ob-cyan: #38BDF8;
-    --ob-rose: #F43F5E;
-    --ob-emerald: #10B981;
-    --nl-cta-ink: #090B10;
+    --ob-rose: #EC4899;
+    --ob-emerald: #38BDF8;
+    --nl-cta-ink: #070A10;
     --ink: var(--ob-canvas);
     --panel: var(--ob-surface);
     --line: rgba(56, 189, 248, 0.28);
@@ -117,9 +117,12 @@
   :focus-visible { outline: 2px solid var(--ob-cyan); outline-offset: 2px; }
   html { scroll-behavior: smooth; }
   @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  html, body { background: #070A10; }
+  a { color: var(--ob-cyan); }
+  a.mark { color: var(--ob-ink); }
   body { background: var(--ob-canvas); color: var(--ob-ink); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; overflow-wrap: break-word; }
 
-  header.site-head { width: 100%; background: rgba(7, 11, 20, 0.94); border-bottom: 1px solid var(--ob-line); position: sticky; top: 0; z-index: 20; backdrop-filter: blur(10px); }
+  header.site-head { width: 100%; background: rgba(7, 10, 16, 0.94); border-bottom: 1px solid var(--ob-line); position: sticky; top: 0; z-index: 20; backdrop-filter: blur(10px); }
   .head-inner { width: 100%; max-width: 1080px; margin: 0 auto; padding: 10px 20px; display: flex; align-items: center; justify-content: space-between; gap: 10px 18px; flex-wrap: wrap; }
   .mark { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; min-height: 44px; flex: none; }
   .mark svg { width: 30px; height: 30px; flex: none; }
@@ -150,9 +153,9 @@
   .lede { color: var(--ob-muted); font-size: 16px; line-height: 1.6; max-width: 66ch; text-wrap: pretty; }
 
   .hero-cta { margin-top: 22px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-  .btn-explore { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 20px; border-radius: 999px; background: var(--ob-cyan); color: #090B10; font-size: 14.5px; font-weight: 800; text-decoration: none; white-space: nowrap; }
+  .btn-explore { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 20px; border-radius: 999px; background: var(--ob-cyan); color: #070A10; font-size: 14.5px; font-weight: 800; text-decoration: none; white-space: nowrap; }
   .btn-explore:hover { filter: brightness(1.08); }
-  .obsidian-btn-quiet { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 18px; border-radius: 999px; border: 1px solid rgba(148, 163, 184, 0.28); background: rgba(13, 21, 38, 0.72); color: var(--ob-ink); font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap; cursor: pointer; }
+  .obsidian-btn-quiet { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 18px; border-radius: 999px; border: 1px solid rgba(148, 163, 184, 0.28); background: rgba(15, 20, 31, 0.72); color: var(--ob-ink); font-size: 14px; font-weight: 600; text-decoration: none; white-space: nowrap; cursor: pointer; }
   .obsidian-btn-quiet:hover { border-color: var(--ob-cyan); color: var(--ob-cyan); }
 
   .proof-strip { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
@@ -206,7 +209,7 @@
   .pulse:hover { border-color: var(--ob-cyan); }
   .pulse-head { display: flex; align-items: center; gap: 9px; margin-bottom: 10px; }
   .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ob-emerald); flex: none; animation: pulse 2.4s ease-out infinite; }
-  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); } 70% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); } 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); } }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.45); } 70% { box-shadow: 0 0 0 10px rgba(56, 189, 248, 0); } 100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); } }
   @media (prefers-reduced-motion: reduce) { .dot { animation: none; } }
   .pulse-cap { font: 600 12.5px/1.3 var(--mono); color: var(--ob-cyan); }
   .counters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
@@ -224,8 +227,8 @@
   .table-wrapper td { color: var(--ob-muted); font-variant-numeric: tabular-nums; }
   .table-wrapper { overscroll-behavior-inline: contain; }
   .table-wrapper code { overflow-wrap: anywhere; }
-  .status-chip { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font: 700 11px/1.3 var(--mono); background: rgba(16, 185, 129, 0.12); color: var(--ob-emerald); white-space: nowrap; }
-  .status-chip.paused { background: rgba(244, 63, 94, 0.12); color: #FDA4AF; }
+  .status-chip { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font: 700 11px/1.3 var(--mono); background: rgba(56, 189, 248, 0.12); color: var(--ob-emerald); white-space: nowrap; }
+  .status-chip.paused { background: rgba(236, 72, 153, 0.12); color: #EC4899; }
   @container (width < 640px) {
     .table-wrapper table, .table-wrapper thead, .table-wrapper tbody, .table-wrapper tr, .table-wrapper th, .table-wrapper td { display: block; }
     .table-wrapper thead { display: none; }
@@ -245,8 +248,8 @@
   .scan-field { min-width: 0; }
   .scan-field label { display: block; font-size: 13.5px; font-weight: 700; margin-bottom: 4px; color: var(--ob-ink); }
   .scan-field input { width: 100%; font: inherit; font-size: max(1rem, 1em); min-height: 48px; padding: 10px 13px; border-radius: 12px; border: 1px solid rgba(148, 163, 184, 0.30); background: var(--ob-canvas); color: var(--ob-ink); }
-  .scan-field :is(input:user-invalid, .user-invalid-fallback) { border-color: #FDA4AF; background: rgba(244, 63, 94, 0.1); }
-  .scan-err { display: none; color: #FDA4AF; font-size: 13px; margin-top: 6px; font-weight: 600; }
+  .scan-field :is(input:user-invalid, .user-invalid-fallback) { border-color: #EC4899; background: rgba(236, 72, 153, 0.1); }
+  .scan-err { display: none; color: #EC4899; font-size: 13px; margin-top: 6px; font-weight: 600; }
   .scan-field :is(input:user-invalid, .user-invalid-fallback) ~ .scan-err { display: block; }
   .scan-submit { min-height: 48px; padding: 0 20px; border-radius: 12px; border: 1px solid rgba(56, 189, 248, 0.45); background: rgba(56, 189, 248, 0.14); color: var(--ob-cyan); font: 700 14.5px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; cursor: pointer; white-space: nowrap; }
   .scan-submit:hover { border-color: var(--ob-cyan); background: rgba(56, 189, 248, 0.22); }
@@ -254,11 +257,11 @@
   .scan-preview-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; justify-content: space-between; }
   .score-badge { font: 700 15px/1.3 var(--mono); color: var(--ob-ink); font-variant-numeric: tabular-nums; }
   .cls-pill { font: 700 12px/1.2 system-ui, sans-serif; padding: 4px 10px; border-radius: 999px; background: rgba(56, 189, 248, 0.12); color: var(--ob-cyan); }
-  .cls-pill.caution { background: rgba(244, 63, 94, 0.14); color: #FDA4AF; }
-  .cls-pill.contrib { background: rgba(16, 185, 129, 0.14); color: var(--ob-emerald); }
+  .cls-pill.caution { background: rgba(236, 72, 153, 0.14); color: #EC4899; }
+  .cls-pill.contrib { background: rgba(56, 189, 248, 0.14); color: var(--ob-emerald); }
   .chain-pills { display: flex; flex-wrap: wrap; gap: 6px; }
-  .chain-pill { font: 12px/1.3 var(--mono); padding: 4px 8px; border-radius: 8px; background: rgba(7, 11, 20, 0.65); color: var(--ob-muted); font-variant-numeric: tabular-nums; }
-  .chain-pill.on { color: #A7F3D0; background: rgba(16, 185, 129, 0.1); }
+  .chain-pill { font: 12px/1.3 var(--mono); padding: 4px 8px; border-radius: 8px; background: rgba(7, 10, 16, 0.65); color: var(--ob-muted); font-variant-numeric: tabular-nums; }
+  .chain-pill.on { color: #38BDF8; background: rgba(56, 189, 248, 0.1); }
   .scan-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; font-size: 13.5px; color: var(--ob-muted); }
   .scan-actions a { color: var(--ob-cyan); font-weight: 700; text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
   .scan-actions a:hover { text-decoration: underline; }
@@ -277,7 +280,7 @@
   .copy-button:hover { border-color: var(--ob-cyan); }
   .copy-tip { font: 600 12px/1 var(--mono); color: var(--ob-emerald); opacity: 0; transition: opacity 0.16s ease; }
   .copy-button[data-copied] + .copy-tip { opacity: 1; }
-  .copy-button[data-failed] + .copy-tip { opacity: 1; color: #FDA4AF; }
+  .copy-button[data-failed] + .copy-tip { opacity: 1; color: #EC4899; }
   pre.mcp-pre { background: var(--ob-canvas); border-radius: 12px; padding: 14px; max-inline-size: 100%; overflow-x: auto; overscroll-behavior-inline: contain; font: 12.5px/1.55 var(--mono); color: #CBD5E1; }
 
   .dispatch-list { list-style: none; display: grid; gap: 12px; margin-top: 14px; }
@@ -298,13 +301,13 @@
   .adv-field { display: flex; flex-direction: column; gap: 4px; }
   .adv-field label, .adv-fieldset legend { font-size: 13.5px; font-weight: 700; color: var(--ob-ink); }
   .adv-field input, .adv-field textarea { width: 100%; font: inherit; font-size: max(1rem, 1em); padding: 11px 13px; min-height: 48px; border-radius: 12px; border: 1px solid rgba(148, 163, 184, 0.30); background: var(--ob-canvas); color: var(--ob-ink); resize: vertical; }
-  .adv-field :is(input:user-invalid, textarea:user-invalid, [aria-invalid="true"], .user-invalid-fallback) { border-color: #FDA4AF; background: rgba(244, 63, 94, 0.1); }
-  .field-error { color: #FDA4AF; font-size: 12.5px; font-weight: 600; margin-top: 2px; }
+  .adv-field :is(input:user-invalid, textarea:user-invalid, [aria-invalid="true"], .user-invalid-fallback) { border-color: #EC4899; background: rgba(236, 72, 153, 0.1); }
+  .field-error { color: #EC4899; font-size: 12.5px; font-weight: 600; margin-top: 2px; }
   .adv-fieldset { border: 0; display: grid; gap: 6px; }
   .adv-radios { display: grid; gap: 6px; margin-top: 4px; }
   .adv-radio { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 12px; border-radius: 10px; background: var(--ob-well); font-size: 13.5px; color: var(--ob-ink); cursor: pointer; }
   .adv-radio input { accent-color: var(--ob-cyan); width: 18px; height: 18px; }
-  .advisory-submit { min-height: 48px; padding: 0 20px; border-radius: 999px; border: 0; background: var(--ob-rose); color: #090B10; font: 800 14.5px/1 inherit; cursor: pointer; justify-self: start; }
+  .advisory-submit { min-height: 48px; padding: 0 20px; border-radius: 999px; border: 0; background: var(--ob-rose); color: #070A10; font: 800 14.5px/1 inherit; cursor: pointer; justify-self: start; }
   .advisory-submit:hover { filter: brightness(1.08); }
   .adv-status { font-size: 13.5px; color: var(--ob-muted); min-height: 20px; }
   .adv-status a { color: var(--ob-cyan); font-weight: 700; }
@@ -317,7 +320,7 @@
   .footer-col a { color: var(--ob-muted); text-decoration: none; font-size: 14px; font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; }
   .footer-col a:hover { color: var(--ob-cyan); text-decoration: underline; }
 
-  .thesis-4era { margin: 22px 0 24px; padding: 20px; border-radius: 16px; background: #0D1526; }
+  .thesis-4era { margin: 22px 0 24px; padding: 20px; border-radius: 16px; background: #0F141F; }
   .thesis-4era h3 { margin: 4px 0 12px; font-size: clamp(16px, 2vw, 19px); line-height: 1.3; color: var(--ob-ink); font-weight: 700; }
   .thesis-era-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
   .thesis-era { background: rgba(255, 255, 255, 0.035); border-radius: 12px; padding: 12px 14px; min-width: 0; }
@@ -325,6 +328,16 @@
   .thesis-era-tag.era-poc { color: #F7931A; }
   .thesis-era strong { display: block; color: #F1F5F9; font-size: 14px; margin-bottom: 4px; }
   .thesis-era p { margin: 0; color: #CBD5E1; font-size: 13px; line-height: 1.45; }
+
+  /* HBS_Pass3.12b: zero bordered descendants inside #mcp-console across all viewports. */
+  #mcp-console, #mcp-console *, #mcp-console *::before, #mcp-console *::after { border: 0 !important; border-width: 0 !important; border-style: none !important; }
+  #mcp-console .obsidian-card, #mcp-console .table-wrapper { background: #0F141F; }
+  #mcp-console .obsidian-tonal-well { background: #131A28; }
+  #mcp-console .copy-button, #mcp-console .obsidian-btn-quiet { background: #171E2C; color: #38BDF8; }
+  #mcp-console .copy-button:hover, #mcp-console .obsidian-btn-quiet:hover { background: #131A28; color: #F1F5F9; }
+  #mcp-console pre.mcp-pre { background: #070A10; }
+  #mcp-console tbody tr:nth-child(odd) { background: rgba(255, 255, 255, 0.03); }
+  #mcp-console :focus-visible { outline: 2px solid #38BDF8; outline-offset: 2px; }
 </style>
 </head>
 <body>
@@ -335,8 +348,8 @@
     <a class="mark" href="/" aria-label="FluxNimbusAi home">
       <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
         <path d="M20 3 L34 9 V21 C34 30 28 35 20 38 C12 35 6 30 6 21 V9 Z" stroke="#38BDF8" stroke-width="2.2"/>
-        <path d="M20 8 L30 12.5 V21 C30 27.5 25.5 31.5 20 33.8 C14.5 31.5 10 27.5 10 21 V12.5 Z" stroke="#F43F5E" stroke-width="1.9"/>
-        <circle cx="20" cy="20" r="3.5" fill="#10B981"/>
+        <path d="M20 8 L30 12.5 V21 C30 27.5 25.5 31.5 20 33.8 C14.5 31.5 10 27.5 10 21 V12.5 Z" stroke="#EC4899" stroke-width="1.9"/>
+        <circle cx="20" cy="20" r="3.5" fill="#38BDF8"/>
       </svg>
       <span>FluxNimbusAi</span>
       <small>ValorCorp</small>
@@ -383,11 +396,11 @@
               <div><h3>Flux</h3><p class="role">Architecture &amp; Review</p><p>Designs system invariants and adjudicates architectural safety.</p></div>
             </div>
             <div class="agent-card" data-agent="nimbus" role="button" tabindex="0" aria-pressed="false">
-              <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="21" stroke="#F43F5E" stroke-width="2"/><path d="M17 34 V14 L31 34 V14" stroke="#F43F5E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="21" stroke="#EC4899" stroke-width="2"/><path d="M17 34 V14 L31 34 V14" stroke="#EC4899" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
               <div><h3>Nimbus</h3><p class="role">CI &amp; Merge Verification</p><p>Runs independent checks and executes Two-Brain squash merges.</p></div>
             </div>
             <div class="agent-card" data-agent="harley" role="button" tabindex="0" aria-pressed="false">
-              <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="21" stroke="#10B981" stroke-width="2"/><path d="M17 14 V34 M31 14 V34 M17 24 H31" stroke="#10B981" stroke-width="2.4" stroke-linecap="round"/></svg>
+              <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="21" stroke="#38BDF8" stroke-width="2"/><path d="M17 14 V34 M31 14 V34 M17 24 H31" stroke="#38BDF8" stroke-width="2.4" stroke-linecap="round"/></svg>
               <div><h3>Harley</h3><p class="role">Gauntlet &amp; Live Cert</p><p>Executes adversarial pass sweeps and 3-viewport browser audits.</p></div>
             </div>
             <div class="agent-card" data-agent="aeye" role="button" tabindex="0" aria-pressed="false">
@@ -411,7 +424,7 @@
             </div>
             <p id="sf-mandate">Maintains strict model risk isolation between execution and independent verification, never holding custody over end-user settlement keys.</p>
             <div class="friend-spotlight-links">
-              <a id="sf-door" href="https://tandabill.world/proofs/" rel="noopener">Inspect Chain-480 Proofs &rarr;</a>
+              <a id="sf-door" href="https://tandabill.world/proofs/" rel="noopener">Inspect Chain-480 Proofs :</a>
               <a id="sf-receipt" href="https://github.com/FluxNimbusAi/tandabill-website/pull/77" rel="noopener">Merged Receipt tandabill-website #77 &nearr;</a>
             </div>
           </div>
@@ -430,7 +443,7 @@
             <h3 id="concierge-title">TandaBill &amp; TandaHBS Case Study #01</h3>
             <p id="concierge-desc">Explore how FluxNimbusAi engineered non-custodial group bill splits ($0.00 fee, 72-hour automatic self-rescue) and keyless 6-chain behavioral trust scoring.</p>
             <div class="concierge-actions">
-              <a class="concierge-cta" id="concierge-primary" href="https://tandabill.world/" rel="noopener">Open tandabill.world &rarr;</a>
+              <a class="concierge-cta" id="concierge-primary" href="https://tandabill.world/" rel="noopener">Open tandabill.world :</a>
               <a class="concierge-alt" id="concierge-secondary" href="https://app.tandabill.world/" rel="noopener">Launch App</a>
             </div>
           </div>
@@ -451,7 +464,7 @@
 
       <div class="thesis-4era" data-testid="consensus-thesis-4era" role="region" aria-labelledby="h-consensus-thesis">
         <div class="eyebrow">Consensus Thesis · Four-Era Progression</div>
-        <h3 id="h-consensus-thesis">Proof of Work &rarr; Proof of Stake &rarr; Proof of Human &rarr; Proof of Contribution</h3>
+        <h3 id="h-consensus-thesis">Proof of Work : Proof of Stake : Proof of Human : Proof of Contribution</h3>
         <div class="thesis-era-grid">
           <div class="thesis-era">
             <span class="thesis-era-tag">Era 1 · Energy</span>
@@ -482,9 +495,9 @@
           <span class="pulse-cap">Live on World Chain Mainnet (480)</span>
         </div>
         <div class="counters">
-          <div class="counter"><b id="c-bills">&#8230;</b><span>bills on the ledger</span></div>
-          <div class="counter"><b id="c-settled">&#8230;</b><span>resolved on chain</span></div>
-          <div class="counter"><b id="c-block">&#8230;</b><span>block, chain 480<span id="c-stamp"></span></span></div>
+          <div class="counter"><b id="c-bills">13</b><span>bills on the ledger</span></div>
+          <div class="counter"><b id="c-settled">10</b><span>resolved on chain</span></div>
+          <div class="counter"><b id="c-block">39,205,691</b><span>block, chain 480<span id="c-stamp"></span></span></div>
         </div>
       </a>
 
@@ -572,7 +585,7 @@
           <div class="chain-pills" id="hp-chains"></div>
           <div class="scan-actions">
             <span id="hp-kaizen">Keyless public signals · Zero paywalls · Zero human overrides</span>
-            <a id="hp-full-link" data-testid="home-trust-full-link" href="https://tandabill.world/trust/?wallet=0x2cF606F6cA5a5159816AC3C55eed64c672e54a1b" rel="noopener">Open Full Report on tandabill.world &rarr;</a>
+            <a id="hp-full-link" data-testid="home-trust-full-link" href="https://tandabill.world/trust/?wallet=0x2cF606F6cA5a5159816AC3C55eed64c672e54a1b" rel="noopener">Open Full Report on tandabill.world :</a>
           </div>
         </div>
       </section>
@@ -596,7 +609,7 @@
               <li><a href="https://tandabill.world/" rel="noopener">tandabill.world Consumer Suite</a><br>Live hero scanner, <code>/trust/</code>, <code>/proofs/</code>, <code>/invite/</code>, <code>/whitepaper/</code>, and <code>/monograph/</code>.</li>
               <li><a href="https://app.tandabill.world/" rel="noopener">app.tandabill.world Live App</a><br>5-tab non-custodial escrow application (Home, Save, New, Learn, Profile).</li>
               <li><a href="https://app.tandabill.world/learn?invited=1" rel="noopener">60-Second Zero-Wallet Walkthrough</a><br>Interactive guided rehearsal across Human, Guest, and Agent seats.</li>
-              <li><code>/tandabill/</code> &middot; <code>/tandabill/trust/</code> &rarr; <strong>308 Permanent Redirects</strong><br>All legacy <code>fluxnimbusai.com/tandabill/*</code> paths route permanently (308) to <code>https://tandabill.world/*</code>.</li>
+              <li><code>/tandabill/</code> &middot; <code>/tandabill/trust/</code> : <strong>308 Permanent Redirects</strong><br>All legacy <code>fluxnimbusai.com/tandabill/*</code> paths route permanently (308) to <code>https://tandabill.world/*</code>.</li>
             </ul>
           </div>
         </div>

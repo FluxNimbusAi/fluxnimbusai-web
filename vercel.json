@@ -172,6 +172,10 @@
     {
       "source": "/.well-known/context7.json",
       "destination": "/context7.json"
+    },
+    {
+      "source": "/api/badge/:wallet",
+      "destination": "/api/badge?wallet=:wallet"
     }
   ],
   "headers": [
@@ -422,6 +426,19 @@
         {
           "key": "Content-Type",
           "value": "application/json; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "source": "/api/badge(.*)",
+      "headers": [
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        },
+        {
+          "key": "Access-Control-Expose-Headers",
+          "value": "X-TandaHBS-Verified-Floor, X-TandaHBS-Floor-Basis, X-TandaHBS-Floor-Digest, X-TandaHBS-Band, X-TandaHBS-Role, X-TandaHBS-Degraded, X-TandaHBS-Quarantined"
         }
       ]
     }

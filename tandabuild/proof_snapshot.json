@@ -7,11 +7,11 @@
   "chain_name": "World Chain",
   "chain_status": {
     "live": true,
-    "block_height": 38590398,
-    "bills_indexed": 5,
-    "bills_resolved": 2
+    "block_height": 39205691,
+    "bills_indexed": 13,
+    "bills_resolved": 10
   },
-  "settled_proofs": 1,
+  "settled_proofs": 10,
   "proofs_url": "https://app.tandabill.world/proofs",
   "totals": {
     "verified_runs": 15,

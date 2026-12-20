@@ -7,7 +7,7 @@
     chain_id: 480,
     chain_name: "World Chain Mainnet",
     chain_status: "LIVE",
-    settled_proofs: "6/6",
+    settled_proofs: "10/13",
     proofs_url: "https://app.tandabill.world/proofs",
     totals: {
       verified_runs: 15,

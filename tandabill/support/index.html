@@ -18,14 +18,14 @@
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" type="image/png" href="/favicon.ico" sizes="32x32">
 <style>
-  :root { color-scheme:dark; --nl-canvas:#090b10; --nl-surface:#111520; --nl-surface-2:#171c2b; --nl-ink:#f1f5f9; --nl-muted:#a7adc0; --nl-blue:#3ec8ff; --nl-pink:#ff3e7f; --nl-cta-ink:#090b10; --ink:var(--nl-canvas); --panel:var(--nl-surface); --line:rgba(62,200,255,.24); --line2:rgba(255,62,127,.35); --zumba:var(--nl-blue); --pink:var(--nl-pink); --text:var(--nl-ink); --dim:var(--nl-muted); }
+  :root { color-scheme:dark; --nl-canvas:#070A10; --nl-surface:#0F141F; --nl-surface-2:#171c2b; --nl-ink:#f1f5f9; --nl-muted:#a7adc0; --nl-blue:#38BDF8; --nl-pink:#EC4899; --nl-cta-ink:#070A10; --ink:var(--nl-canvas); --panel:var(--nl-surface); --line:rgba(56,189,248,.24); --line2:rgba(255,62,127,.35); --zumba:var(--nl-blue); --pink:var(--nl-pink); --text:var(--nl-ink); --dim:var(--nl-muted); }
   * { margin:0; padding:0; box-sizing:border-box; }
   [hidden] { display:none !important; }
   html { scroll-behavior:smooth; }
   .skip-link { position:absolute; left:-9999px; top:0; background:var(--ink); color:var(--text); padding:8px 14px; min-height:44px; display:inline-flex; align-items:center; z-index:20; border-radius:0 0 10px 0; }
   .skip-link:focus { left:8px; }
   :focus-visible { outline:2px solid var(--zumba); outline-offset:2px; }
-  body { background:radial-gradient(1200px 600px at 80% -10%, rgba(62,200,255,.08), transparent 60%), radial-gradient(900px 500px at -10% 30%, rgba(255,62,127,.05), transparent 55%), var(--ink); color:var(--text); font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; -webkit-font-smoothing:antialiased; }
+  body { background:radial-gradient(1200px 600px at 80% -10%, rgba(56,189,248,.08), transparent 60%), radial-gradient(900px 500px at -10% 30%, rgba(255,62,127,.05), transparent 55%), var(--ink); color:var(--text); font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; -webkit-font-smoothing:antialiased; }
   main { width:100%; max-width:740px; margin:0 auto; padding:40px 20px 64px; }
   .top { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin-bottom:14px; }
   .mark { display:flex; align-items:center; gap:10px; text-decoration:none; min-height:44px; }
@@ -121,9 +121,9 @@
   <div class="top">
     <a class="mark" href="/">
       <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
-        <path d="M20 3 L34 9 V21 C34 30 28 35 20 38 C12 35 6 30 6 21 V9 Z" stroke="#00AEEF" stroke-width="2.4"/>
-        <path d="M20 8 L30 12.5 V21 C30 27.5 25.5 31.5 20 33.8 C14.5 31.5 10 27.5 10 21 V12.5 Z" stroke="#FF3E8A" stroke-width="2"/>
-        <path d="M27 6 l1.6 3.4 3.4 1.2 -2.6 2.4 -1.4 3.6 -2.2-3 -3.4-1 2-3z" fill="#00AEEF"/>
+        <path d="M20 3 L34 9 V21 C34 30 28 35 20 38 C12 35 6 30 6 21 V9 Z" stroke="#38BDF8" stroke-width="2.4"/>
+        <path d="M20 8 L30 12.5 V21 C30 27.5 25.5 31.5 20 33.8 C14.5 31.5 10 27.5 10 21 V12.5 Z" stroke="#EC4899" stroke-width="2"/>
+        <path d="M27 6 l1.6 3.4 3.4 1.2 -2.6 2.4 -1.4 3.6 -2.2-3 -3.4-1 2-3z" fill="#38BDF8"/>
       </svg>
       <span>FluxNimbusAi</span>
     </a>
@@ -231,7 +231,7 @@
 
 <div class="card" id="verified-contracts">
 <h2 data-i18n="contracts_h">Every contract is verified on World Mainnet</h2>
-<p data-i18n="contracts_p">Folded from the retired FAQ — the same verifiable ground truth on one Help surface. TandaBill escrow contracts on World Chain 480:</p>
+<p data-i18n="contracts_p">Folded from the retired FAQ , the same verifiable ground truth on one Help surface. TandaBill escrow contracts on World Chain 480:</p>
 <section id="contracts">
     <h2><i>2.</i> <span data-i18n="s2_h">Every contract is verified on World Mainnet</span></h2>
     <p class="plain" data-i18n="s2_p1">TandaBill runs entirely on World Mainnet (chain ID 480). Every address below is live, and the Solidity source is verified on the official World explorer (Alchemy Blockscout), with a second view on Worldscan, so anyone can inspect it, like opening a public repo.</p>
@@ -356,7 +356,7 @@ Bill contract address or tx hash (optional):
       </li>
       <li>
         <p class="said">"The 'Tutorials &amp; Quests' strip dead-ended on a proof page instead of the quest."</p>
-        <p class="did">Quest route fixed to /try &mdash; the live zero-risk quest surface. <a href="https://github.com/FluxNimbusAi/tanda-miniapp/pull/376" rel="noopener">tanda-miniapp #376</a></p>
+        <p class="did">Quest route fixed to /try , the live zero-risk quest surface. <a href="https://github.com/FluxNimbusAi/tanda-miniapp/pull/376" rel="noopener">tanda-miniapp #376</a></p>
       </li>
       <li>
         <p class="said">"The proof bar said 'Paid out' before payouts were actually claimed."</p>
@@ -371,7 +371,7 @@ Bill contract address or tx hash (optional):
         <p class="did">One Help surface shipped: FAQ now 301-redirects to support and the dead email CTA is demoted to GitHub/Telegram. <a href="https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/101" rel="noopener">fluxnimbusai-web #101</a></p>
       </li>
       <li>
-        <p class="said">"Info cards and tappable accordions looked identical &mdash; confusing what you could tap."</p>
+        <p class="said">"Info cards and tappable accordions looked identical , confusing what you could tap."</p>
         <p class="did">Structural tap-vs-read differentiation shipped: info cards recessed and muted, interactive accordions get cursor + hover-lift. <a href="https://github.com/FluxNimbusAi/tanda-miniapp/pull/377" rel="noopener">tanda-miniapp #377</a></p>
       </li>
     </ul>

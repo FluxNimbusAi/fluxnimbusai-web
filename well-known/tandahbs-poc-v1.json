@@ -4,6 +4,8 @@
   "title": "TandaHBS Proof of Contribution A2A Extension Specification",
   "description": "Behavioral standing floor, 7 step fail closed EIP 712 TrustAttestationV2 lease verification, and recoverable auth required A2A challenge across World Chain Mainnet 480.",
   "canonical_uri": "https://fluxnimbusai.com/.well-known/tandahbs-poc-v1.json",
+  "issuer_keys_uri": "https://fluxnimbusai.com/.well-known/tandahbs-issuer-keys.json",
+  "standingEndpoint": "https://app.tandabill.world/api/hbs-standing",
   "mirrors": [
     "https://fluxnimbusai.com/.well-known/tandahbs-poc-v1.json",
     "https://tandabill.world/.well-known/tandahbs-poc-v1.json",
@@ -11,7 +13,7 @@
   ],
   "chain_id": 480,
   "world_miniapp_id": "app_e691f66620f3537878f639160a0e31f7",
-  "founder_excluded": "0xb3d6c7745d84bcd845dbbc996994fe698dd171f8",
+  "founder_excluded": "0xb3d6c7745D84bCD845dbbc996994fE698Dd171F8",
   "founder_floor": "50.0",
   "founder_role": "GENESIS_IDEATOR_OG",
   "protocol_fee_bps": 0,
@@ -22,7 +24,8 @@
     "X-TandaHBS-Band": "Standing band label (B1 through B5, or unavailable on error).",
     "X-TandaHBS-Role": "Governance role label (GENESIS_IDEATOR_OG for founder excluded, else none).",
     "X-TandaHBS-Degraded": "Boolean string indicating degraded upstream observation.",
-    "X-TandaHBS-Quarantined": "Boolean string indicating fail closed quarantine status."
+    "X-TandaHBS-Quarantined": "Boolean string indicating fail closed quarantine status.",
+    "X-TandaHBS-Veto-Code": "Zero PII uppercase enum reason code emitted on HTTP 401 and HTTP 403 responses from POST /api/verify-receipt."
   },
   "attestation": {
     "scheme": "EIP-712 TrustAttestationV2",
@@ -50,7 +53,9 @@
   },
   "endpoints": {
     "bureau_url": "https://tandabill.world/trust/",
+    "issuer_keys": "https://fluxnimbusai.com/.well-known/tandahbs-issuer-keys.json",
     "studio_standing": "https://fluxnimbusai.com/api/wallet-behavior",
+    "studio_hbs_standing": "https://fluxnimbusai.com/api/hbs-standing",
     "miniapp_standing": "https://app.tandabill.world/api/hbs-standing",
     "miniapp_wallet_behavior": "https://app.tandabill.world/api/wallet-behavior",
     "studio_verify_receipt": "https://fluxnimbusai.com/api/verify-receipt",

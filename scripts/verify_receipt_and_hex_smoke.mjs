@@ -19,16 +19,21 @@ import { Wallet } from "ethers";
 import verifyReceiptHandler from "../api/verify-receipt.js";
 import badgeHandler from "../api/badge.js";
 import walletBehaviorHandler from "../api/wallet-behavior.js";
+import hbsStandingHandler from "../api/hbs-standing.js";
 import {
   ATTESTATION_TYPES,
   CHAIN_ID_WORLD,
   CODE,
   DECISION,
   DEFAULT_VERIFYING_CONTRACT,
+  FLUX_STANDBY_ISSUER_ADDRESS,
   FOUNDER_EXCLUDED_ADDRESS,
+  NIMBUS_PRIMARY_ISSUER_ADDRESS,
   QUARANTINED_TEST_ADDRESS,
   STATUS,
+  computeAudienceTaskNonce,
   domainFor,
+  evaluateErc8183Triad,
 } from "../lib/trust_guard.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -241,7 +246,7 @@ async function runTests() {
     assert.equal(rQ.getHeader("x-tandahbs-degraded"), "false");
   }
 
-  // 7. agent-card.json and agent.json v1.1.0 list all 8 MCP tools
+  // 7. agent-card.json and agent.json v1.1.0 list all 9 MCP tools
   const expectedTools = [
     "tandahbs_check_wallet",
     "tandahbs_compare_wallets",
@@ -251,10 +256,12 @@ async function runTests() {
     "tandahbs_plan_standing_and_river_utility",
     "tandahbs_evaluate_circle_readiness",
     "tandahbs_verify_trust_attestation",
+    "evaluate_erc8183_triad",
   ];
   for (const rel of ["well-known/agent-card.json", "well-known/agent.json"]) {
     const doc = JSON.parse(fs.readFileSync(path.join(ROOT, rel), "utf8"));
     assert.equal(doc.version, "1.1.0", rel + " version must be 1.1.0");
+    assert.equal(doc.standingEndpoint, "https://app.tandabill.world/api/hbs-standing", rel + " missing standingEndpoint");
     const ids = (doc.skills || []).map(function pickId(s) {
       return s.id;
     });
@@ -263,6 +270,8 @@ async function runTests() {
     }
     assert.ok(doc.endpoints.badge_api, rel + " missing badge_api");
     assert.ok(doc.endpoints.verify_receipt_api, rel + " missing verify_receipt_api");
+    assert.ok(doc.endpoints.hbs_standing, rel + " missing hbs_standing");
+    assert.ok(doc.endpoints.issuer_keys, rel + " missing issuer_keys");
   }
 
   // 8. Palette sanity on index.html
@@ -307,7 +316,119 @@ async function runTests() {
     assert.equal(rMethod.getHeader("x-tandahbs-verified-floor"), "0.0");
   }
 
-  console.log("VERIFY_RECEIPT_AND_HEX_SMOKE PASS (all 9 checks green)");
+  // 10. A2A_Pass1.12: X-TandaHBS-Veto-Code, /api/hbs-standing proxy, issuer-keys, ERC-8183 triad, Town Square
+  {
+    const r401 = makeRes();
+    await verifyReceiptHandler({ method: "POST", headers: {}, body: {} }, r401, deps);
+    assert.equal(r401.statusCode, 401);
+    assert.equal(r401.getHeader("x-tandahbs-veto-code"), "ERR_MISSING_ATTESTATION");
+
+    const qAtt = baseAtt({ status: STATUS.QUARANTINED, nonce: "0x" + "09".repeat(32) });
+    const qSig = await issuer.signTypedData(domain, ATTESTATION_TYPES, qAtt);
+    const r403 = makeRes();
+    await verifyReceiptHandler({ method: "POST", headers: {}, body: { attestation: qAtt, signature: qSig } }, r403, deps);
+    assert.equal(r403.statusCode, 403);
+    assert.match(String(r403.getHeader("x-tandahbs-veto-code") || ""), /^[A-Z0-9_]+$/);
+
+    const rProxy = makeRes();
+    await hbsStandingHandler(
+      { method: "GET", url: "/api/hbs-standing?wallet=" + FOUNDER_EXCLUDED_ADDRESS, headers: {} },
+      rProxy,
+      { offline: true },
+    );
+    assert.equal(rProxy.statusCode, 200);
+    assert.equal(rProxy.getHeader("x-tandahbs-verified-floor"), "50.0");
+
+    const rProxyFwd = makeRes();
+    let capturedUrl = "";
+    await hbsStandingHandler(
+      { method: "GET", url: "/api/hbs-standing?wallet=vitalik.eth", headers: {} },
+      rProxyFwd,
+      {
+        fetch: async function mockFetch(u) {
+          capturedUrl = String(u);
+          return new Response(JSON.stringify({ address: "0xd8da6bf26964af9d7eed9e03e53415d37aa96045", trustScore100: 64 }), {
+            status: 200,
+            headers: {
+              "content-type": "application/json",
+              "x-tandahbs-verified-floor": "59.7",
+              "x-tandahbs-degraded": "false",
+              "x-tandahbs-quarantined": "false",
+            },
+          });
+        },
+      },
+    );
+    assert.equal(capturedUrl, "https://app.tandabill.world/api/hbs-standing?wallet=vitalik.eth");
+    assert.equal(rProxyFwd.getHeader("x-tandahbs-verified-floor"), "59.7");
+
+    const keysDoc = JSON.parse(fs.readFileSync(path.join(ROOT, "well-known/tandahbs-issuer-keys.json"), "utf8"));
+    assert.equal(keysDoc.activeIssuer, NIMBUS_PRIMARY_ISSUER_ADDRESS);
+    assert.equal(keysDoc.standbyIssuer, FLUX_STANDBY_ISSUER_ADDRESS);
+    assert.equal(keysDoc.issuers[NIMBUS_PRIMARY_ISSUER_ADDRESS], "ACTIVE");
+    assert.equal(keysDoc.issuers[FLUX_STANDBY_ISSUER_ADDRESS], "STANDBY");
+
+    const vcfg = JSON.parse(fs.readFileSync(path.join(ROOT, "vercel.json"), "utf8"));
+    const rw = new Set((vcfg.rewrites || []).map(function rs(r) { return r.source; }));
+    assert.ok(rw.has("/.well-known/tandahbs-issuer-keys.json"));
+    assert.ok(rw.has("/tandahbs-poc-v1.json"));
+
+    const expectedNonce = computeAudienceTaskNonce("https://fluxnimbusai.com", "0xraw");
+    const triadOk = evaluateErc8183Triad({
+      client: { wallet: "0x1111111111111111111111111111111111111111", sponsorCommitment: "0x" + "1".repeat(64), clusterId: "c1", verifiedFloorBp: 5000, sliceMicros: 2000000 },
+      provider: { wallet: FLUX_STANDBY_ISSUER_ADDRESS, sponsorCommitment: "0x" + "2".repeat(64), clusterId: "c2", verifiedFloorBp: 5000, sliceMicros: 2500000 },
+      evaluator: { wallet: NIMBUS_PRIMARY_ISSUER_ADDRESS, sponsorCommitment: "0x" + "3".repeat(64), clusterId: "c3", verifiedFloorBp: 6000 },
+      job_micros: 1000000,
+      audience_origin: "https://fluxnimbusai.com",
+      raw_nonce: "0xraw",
+      presented_task_nonce: expectedNonce,
+    });
+    assert.equal(triadOk.approved, true);
+    assert.equal(triadOk.distinct_counts.clusters, 3);
+    assert.ok(triadOk.actuarial_margin.bilateral_margin_micros > 0);
+
+    const triadSharedCluster = evaluateErc8183Triad({
+      client: { wallet: "0x1111111111111111111111111111111111111111", sponsorCommitment: "0x" + "1".repeat(64), clusterId: "c1" },
+      provider: { wallet: FLUX_STANDBY_ISSUER_ADDRESS, sponsorCommitment: "0x" + "2".repeat(64), clusterId: "c1" },
+      evaluator: { wallet: NIMBUS_PRIMARY_ISSUER_ADDRESS, sponsorCommitment: "0x" + "3".repeat(64), clusterId: "c3", verifiedFloorBp: 6500 },
+      job_micros: 1000000,
+      audience_origin: "https://fluxnimbusai.com",
+      raw_nonce: "0xraw",
+      presented_task_nonce: expectedNonce,
+    });
+    assert.equal(triadSharedCluster.approved, false);
+
+    const triadLowEval = evaluateErc8183Triad({
+      client: { wallet: "0x1111111111111111111111111111111111111111", sponsorCommitment: "0x" + "1".repeat(64), clusterId: "c1" },
+      provider: { wallet: FLUX_STANDBY_ISSUER_ADDRESS, sponsorCommitment: "0x" + "2".repeat(64), clusterId: "c2" },
+      evaluator: { wallet: NIMBUS_PRIMARY_ISSUER_ADDRESS, sponsorCommitment: "0x" + "3".repeat(64), clusterId: "c3", verifiedFloorBp: 5999 },
+      job_micros: 1000000,
+      audience_origin: "https://fluxnimbusai.com",
+      raw_nonce: "0xraw",
+      presented_task_nonce: expectedNonce,
+    });
+    assert.equal(triadLowEval.approved, false);
+
+    const triadBadAudience = evaluateErc8183Triad({
+      client: { wallet: "0x1111111111111111111111111111111111111111", sponsorCommitment: "0x" + "1".repeat(64), clusterId: "c1" },
+      provider: { wallet: FLUX_STANDBY_ISSUER_ADDRESS, sponsorCommitment: "0x" + "2".repeat(64), clusterId: "c2" },
+      evaluator: { wallet: NIMBUS_PRIMARY_ISSUER_ADDRESS, sponsorCommitment: "0x" + "3".repeat(64), clusterId: "c3", verifiedFloorBp: 6000 },
+      job_micros: 1000000,
+      audience_origin: "https://other.example",
+      raw_nonce: "0xraw",
+      presented_task_nonce: expectedNonce,
+    });
+    assert.equal(triadBadAudience.approved, false);
+    assert.equal(triadBadAudience.veto_code, "ERR_AUDIENCE_MISMATCH");
+
+    assert.ok(html.includes('id="a2a-town-square"'), "index.html missing #a2a-town-square");
+    assert.ok(html.includes('id="erc8183-triad-snippet"'), "index.html missing #erc8183-triad-snippet");
+    assert.ok(html.includes("Working-CIC Guru v6"), "index.html missing Working-CIC Guru v6");
+    assert.ok(html.includes("Live v5.2 (6 Chains)"), "index.html missing Live v5.2 (6 Chains)");
+    assert.ok(html.includes("0xb3d6c7745D84bCD845dbbc996994fE698Dd171F8"), "index.html missing @d3b0m3n patronage address");
+  }
+
+  console.log("VERIFY_RECEIPT_AND_HEX_SMOKE PASS (all 10 checks green)");
 }
 
 runTests().catch(function onErr(err) {

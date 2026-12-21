@@ -582,12 +582,12 @@ resetQuotaForTests();
 
 // 6. River Utility & Crown $TANDA Standing Planner MCP tool + resource + prompt
 {
-  assert.equal(TOOLS.length, 8);
-  assert.equal(SERVER_CARD.tools.length, 8);
+  assert.equal(TOOLS.length, 9);
+  assert.equal(SERVER_CARD.tools.length, 9);
   const serverCardDisk = JSON.parse(
     fs.readFileSync(path.join(ROOT, "well-known/mcp/server-card.json"), "utf8"),
   );
-  assert.equal(serverCardDisk.tools.length, 8);
+  assert.equal(serverCardDisk.tools.length, 9);
   const planRes = await handleMcpRpc({
     jsonrpc: "2.0",
     id: 401,

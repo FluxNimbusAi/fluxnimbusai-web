@@ -192,6 +192,26 @@
     {
       "source": "/api/badge/:wallet",
       "destination": "/api/badge?wallet=:wallet"
+    },
+    {
+      "source": "/.well-known/tandahbs-issuer-keys.json",
+      "destination": "/well-known/tandahbs-issuer-keys.json"
+    },
+    {
+      "source": "/tandahbs-issuer-keys.json",
+      "destination": "/well-known/tandahbs-issuer-keys.json"
+    },
+    {
+      "source": "/tandahbs-poc-v1.json",
+      "destination": "/well-known/tandahbs-poc-v1.json"
+    },
+    {
+      "source": "/town-square",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/a2a",
+      "destination": "/index.html"
     }
   ],
   "headers": [
@@ -468,6 +488,57 @@
         {
           "key": "Content-Type",
           "value": "text/markdown; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "source": "/.well-known/tandahbs-issuer-keys.json",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/json; charset=utf-8"
+        },
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=300"
+        }
+      ]
+    },
+    {
+      "source": "/tandahbs-issuer-keys.json",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/json; charset=utf-8"
+        },
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=300"
+        }
+      ]
+    },
+    {
+      "source": "/tandahbs-poc-v1.json",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/json; charset=utf-8"
+        },
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=300"
         }
       ]
     }

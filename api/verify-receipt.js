@@ -12,13 +12,47 @@ import { applyAllowlistedCors } from "./wallet-behavior.js";
 import {
   CHAIN_ID_WORLD,
   DEFAULT_VERIFYING_CONTRACT,
+  FLUX_STANDBY_ISSUER_ADDRESS,
   MAX_LEASE_TTL_SECONDS,
+  NIMBUS_PRIMARY_ISSUER_ADDRESS,
   createTrustGuard,
 } from "../lib/trust_guard.js";
 
 const AUTH_CHALLENGE = 'TandaHBS realm="tandahbs-poc/v1", error="auth-required"';
 
-let _defaultIssuerAddress = null;
+const VETO_CODE_ENUM = new Set([
+  "ERR_MISSING_ATTESTATION",
+  "ERR_INVALID_ADDRESS",
+  "ERR_INVALID_NONCE",
+  "ERR_MALFORMED_ATTESTATION",
+  "ERR_INVALID_AGENT_CARD_HASH",
+  "ERR_INVALID_FLOOR",
+  "ERR_CHAIN_SCOPE_MISMATCH",
+  "ERR_INVALID_SIGNATURE",
+  "ERR_ATTESTER_NOT_ALLOWED",
+  "ERR_ATTESTER_MISMATCH",
+  "ERR_CALLER_MISMATCH",
+  "ERR_LEASE_TTL_EXCEEDED",
+  "ERR_LEASE_NOT_YET_ACTIVE",
+  "ERR_LEASE_EXPIRED",
+  "ERR_QUARANTINED_VETO",
+  "ERR_ORACLE_KEY_REVOKED",
+  "ERR_HBA_MANDATE_REVOKED",
+  "ERR_AUDIENCE_MISMATCH",
+  "ERR_ZERO_SIGNER",
+  "ERR_MASTER_WALLET",
+  "ERR_SLICE_EXCEEDED",
+  "ERR_ATTESTATION_VETO",
+]);
+
+function toZeroPiiVetoCode(rawCode, httpStatus) {
+  const candidate = typeof rawCode === "string" ? rawCode.trim().toUpperCase() : "";
+  if (candidate && VETO_CODE_ENUM.has(candidate)) {
+    return candidate;
+  }
+  return httpStatus === 401 ? "ERR_MISSING_ATTESTATION" : "ERR_ATTESTATION_VETO";
+}
+
 function resolveDefaultIssuers() {
   const envRaw = typeof process !== "undefined" && process.env && process.env.TANDAHBS_ALLOWED_ATTESTERS
     ? String(process.env.TANDAHBS_ALLOWED_ATTESTERS)
@@ -38,10 +72,7 @@ function resolveDefaultIssuers() {
   if (/^0x[0-9a-fA-F]{64}$/.test(pk)) {
     return [new Wallet(pk).address];
   }
-  if (!_defaultIssuerAddress) {
-    _defaultIssuerAddress = Wallet.createRandom().address;
-  }
-  return [_defaultIssuerAddress];
+  return [NIMBUS_PRIMARY_ISSUER_ADDRESS, FLUX_STANDBY_ISSUER_ADDRESS];
 }
 
 const _sharedGuardMap = new Map();
@@ -150,7 +181,7 @@ async function readJsonBody(req) {
 
 export default async function handler(req, res, deps) {
   applyAllowlistedCors(req, res, "GET, POST, OPTIONS");
-  res.setHeader("Access-Control-Expose-Headers", "WWW-Authenticate, X-TandaHBS-Verified-Floor, X-TandaHBS-Degraded, X-TandaHBS-Quarantined");
+  res.setHeader("Access-Control-Expose-Headers", "WWW-Authenticate, X-TandaHBS-Veto-Code, X-TandaHBS-Verified-Floor, X-TandaHBS-Degraded, X-TandaHBS-Quarantined");
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("X-Content-Type-Options", "nosniff");
 
@@ -215,6 +246,7 @@ export default async function handler(req, res, deps) {
 
   if (!attestation) {
     res.setHeader("WWW-Authenticate", AUTH_CHALLENGE);
+    res.setHeader("X-TandaHBS-Veto-Code", "ERR_MISSING_ATTESTATION");
     res.status(401).json({
       schema: "tandahbs-verify-receipt/v1",
       valid: false,
@@ -240,6 +272,9 @@ export default async function handler(req, res, deps) {
 
   if (result.httpStatus === 401) {
     res.setHeader("WWW-Authenticate", AUTH_CHALLENGE);
+  }
+  if (result.httpStatus === 401 || result.httpStatus === 403) {
+    res.setHeader("X-TandaHBS-Veto-Code", toZeroPiiVetoCode(result.reasonCode, result.httpStatus));
   }
   res.setHeader("X-TandaHBS-Degraded", String(Boolean(result.degraded)));
   res.setHeader("X-TandaHBS-Quarantined", String(Boolean(result.quarantined)));

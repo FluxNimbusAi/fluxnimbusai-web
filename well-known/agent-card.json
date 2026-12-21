@@ -48,7 +48,9 @@
           "on_missing_attestation": {
             "task_state": "auth-required",
             "recoverable": true
-          }
+          },
+          "standingEndpoint": "https://app.tandabill.world/api/hbs-standing",
+          "issuer_keys_uri": "https://fluxnimbusai.com/.well-known/tandahbs-issuer-keys.json"
         }
       }
     ]
@@ -71,17 +73,20 @@
     "miniapp_trust_studio": "https://app.tandabill.world/trust",
     "miniapp_escrow": "https://app.tandabill.world/create",
     "badge_api": "https://fluxnimbusai.com/api/badge",
-    "verify_receipt_api": "https://fluxnimbusai.com/api/verify-receipt"
+    "verify_receipt_api": "https://fluxnimbusai.com/api/verify-receipt",
+    "hbs_standing": "https://fluxnimbusai.com/api/hbs-standing",
+    "issuer_keys": "https://fluxnimbusai.com/.well-known/tandahbs-issuer-keys.json",
+    "poc_spec_alias": "https://fluxnimbusai.com/tandahbs-poc-v1.json"
   },
   "governance": {
     "code_is_code": true,
     "human_score_override_possible": false,
     "paid_boosts_possible": false,
     "ideator": "human_founder_excluded",
-    "founder_excluded": "0xb3d6c7745d84bcd845dbbc996994fe698dd171f8",
+    "founder_excluded": "0xb3d6c7745D84bCD845dbbc996994fE698Dd171F8",
     "world_miniapp_id": "app_e691f66620f3537878f639160a0e31f7",
     "world_id_version": "v4",
-    "tandahbs_version": "v3.1",
+    "tandahbs_version": "v5.2",
     "chain_id": 480,
     "protocol_fee_bps": 0,
     "app_tabs": [
@@ -96,6 +101,12 @@
       "factory": "0x0eb13774aFc2583bb75126a8F7EdbD53B9EB3691",
       "implementation": "0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a",
       "permit2": "0x000000000022D473030F116dDEE9F6B43aC78BA3"
+    },
+    "genesis_working_group_1": {
+      "provider": "0x3339c511143da4c1654d6a5210A1BBACFa10e1f3",
+      "evaluator": "0x4edC9dd38117702303fB78Ab0Db8118b28cCfcD1",
+      "patronage_beneficiary_wld": "0xb3d6c7745D84bCD845dbbc996994fE698Dd171F8",
+      "chain_id": 480
     }
   },
   "skills": [
@@ -195,6 +206,19 @@
         "erc-4337",
         "anti-wash"
       ]
+    },
+    {
+      "id": "evaluate_erc8183_triad",
+      "name": "Evaluate ERC-8183 Three-Seat Triad",
+      "description": "Evaluate a 3 seat ERC-8183 work triad (client, provider, evaluator) for clusters.size === 3 sponsor independence, 6000 bp Paradiso evaluator floor, audience-committed taskNonce binding, and bilateral actuarial margin.",
+      "tags": [
+        "erc-8183",
+        "a2a",
+        "x402",
+        "triad",
+        "independence"
+      ]
     }
-  ]
+  ],
+  "standingEndpoint": "https://app.tandabill.world/api/hbs-standing"
 }

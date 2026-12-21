@@ -22,16 +22,29 @@ import walletBehaviorHandler from "../api/wallet-behavior.js";
 import hbsStandingHandler from "../api/hbs-standing.js";
 import {
   ATTESTATION_TYPES,
+  CANONICAL_ATTESTATION_TYPES,
   CHAIN_ID_WORLD,
   CODE,
   DECISION,
+  DEFAULT_ACTIVE_ISSUERS,
   DEFAULT_VERIFYING_CONTRACT,
   FLUX_STANDBY_ISSUER_ADDRESS,
   FOUNDER_EXCLUDED_ADDRESS,
+  FOUNDER_WALLET,
+  IDEATOR_OG_WLD_BPS,
+  MASTER_WALLET,
   NIMBUS_PRIMARY_ISSUER_ADDRESS,
+  NODE_QUORUM_WLD_BPS,
   QUARANTINED_TEST_ADDRESS,
+  RAIL_B_WLD_TIERS_WEI,
   STATUS,
+  VALORCORP_01_WALLET,
+  WORLD_CHAIN_WLD,
+  computeActuarialMargin,
   computeAudienceTaskNonce,
+  computeRailBWldSplit,
+  createCanonicalTrustGuard,
+  createRailBWldReceiptVerifier,
   domainFor,
   evaluateErc8183Triad,
 } from "../lib/trust_guard.js";
@@ -428,7 +441,91 @@ async function runTests() {
     assert.ok(html.includes("0xb3d6c7745D84bCD845dbbc996994fE698Dd171F8"), "index.html missing @d3b0m3n patronage address");
   }
 
-  console.log("VERIFY_RECEIPT_AND_HEX_SMOKE PASS (all 10 checks green)");
+  // 11. KTP_P0_WIRE_AND_G9_PARITY.12: RFC-6454 0x taskNonce, gross jobMicros margin, canonical 10-field V2, Rail B WLD 9500/500
+  {
+    const n1 = computeAudienceTaskNonce("HTTPS://FluxNimbusAi.com/mcp/", "nonce-1");
+    const n2 = computeAudienceTaskNonce("https://fluxnimbusai.com", "nonce-1");
+    assert.ok(/^0x[0-9a-f]{64}$/.test(n1), "taskNonce must be 0x-prefixed lowercase bytes32");
+    assert.equal(n1, n2, "RFC-6454 normalization must strip scheme casing, paths, and trailing slashes");
+
+    const coldMargin = computeActuarialMargin(1200, 1_000_000, 1_000_000);
+    assert.equal(coldMargin, 1_000_000, "cold 1200 bp must lock 100% of gross jobMicros");
+
+    const activeTestIssuer = Wallet.createRandom();
+    const standbyTestWallet = Wallet.createRandom();
+    const subjectWallet = Wallet.createRandom();
+    const canonDomain = domainFor({ chainId: CHAIN_ID_WORLD, verifyingContract: DEFAULT_VERIFYING_CONTRACT });
+    const makeCanonAtt = (walletAddr) => ({
+      wallet: walletAddr,
+      sponsorCommitment: "0x" + "11".repeat(32),
+      agentCardHash: "0x" + "22".repeat(32),
+      delegationDepth: 1,
+      taskNonce: n1,
+      verifiedFloorBp: 6000,
+      leaseSliceUsdcMicros: 500_000,
+      iat: 1_700_000_000,
+      exp: 1_700_000_300,
+      policyHash: "0x1a36eef1bbff87463f9853de058ff32b586ba5e9c02a386cf9f45507d2f07992",
+    });
+
+    assert.deepEqual(Array.from(DEFAULT_ACTIVE_ISSUERS), [NIMBUS_PRIMARY_ISSUER_ADDRESS]);
+    const canonGuard = createCanonicalTrustGuard({
+      chainId: CHAIN_ID_WORLD,
+      verifyingContract: DEFAULT_VERIFYING_CONTRACT,
+      activeIssuers: [activeTestIssuer.address],
+    });
+    const okAtt = makeCanonAtt(subjectWallet.address);
+    const okSig = await activeTestIssuer.signTypedData(canonDomain, CANONICAL_ATTESTATION_TYPES, okAtt);
+    assert.equal(canonGuard.verify(okAtt, okSig, 250_000).decision, DECISION.ALLOW);
+
+    const standbySig = await standbyTestWallet.signTypedData(canonDomain, CANONICAL_ATTESTATION_TYPES, okAtt);
+    assert.equal(canonGuard.verify(okAtt, standbySig, 250_000).code, CODE.ISSUER_NOT_TRUSTED);
+
+    const selfSig = await subjectWallet.signTypedData(canonDomain, CANONICAL_ATTESTATION_TYPES, okAtt);
+    assert.equal(canonGuard.verify(okAtt, selfSig, 250_000).code, CODE.ERR_SELF_SIGNED);
+
+    assert.equal(canonGuard.verify(makeCanonAtt(FOUNDER_WALLET), okSig, 250_000).code, CODE.ERR_FOUNDER_WALLET);
+    assert.equal(canonGuard.verify(makeCanonAtt(MASTER_WALLET), okSig, 250_000).code, CODE.ERR_MASTER_WALLET);
+    assert.equal(canonGuard.verify(makeCanonAtt(VALORCORP_01_WALLET), okSig, 250_000).code, CODE.ERR_FORBIDDEN_SIGNER);
+
+    canonGuard.tombstoneIssuer(activeTestIssuer.address);
+    assert.equal(canonGuard.verify(okAtt, okSig, 250_000).code, CODE.ERR_GENESIS_KEY_TOMBSTONED);
+
+    assert.equal(IDEATOR_OG_WLD_BPS, 500);
+    assert.equal(NODE_QUORUM_WLD_BPS, 9500);
+    const split = computeRailBWldSplit(RAIL_B_WLD_TIERS_WEI.SUB_LEASE);
+    assert.equal(split.ogIdeatorWldWei + split.nodeQuorumWldWei, RAIL_B_WLD_TIERS_WEI.SUB_LEASE);
+    assert.equal(split.ogIdeatorWldWei, 100_000_000_000_000n);
+    const wldVerifier = createRailBWldReceiptVerifier();
+    const paidReceipt = {
+      chainId: CHAIN_ID_WORLD,
+      token: WORLD_CHAIN_WLD,
+      splitNonce: 101n,
+      taskNonce: n1,
+      grossWldWei: RAIL_B_WLD_TIERS_WEI.SUB_LEASE,
+      ogIdeatorWldWei: split.ogIdeatorWldWei,
+      nodeQuorumWldWei: split.nodeQuorumWldWei,
+      ogBeneficiarySnapshot: FOUNDER_WALLET,
+    };
+    const rOk = wldVerifier.verifyBurst({
+      callIndexInHour: 61,
+      audienceOrigin: "https://fluxnimbusai.com",
+      rawNonce: "nonce-1",
+      tierKind: "SUB_LEASE",
+      receipt: paidReceipt,
+    });
+    assert.equal(rOk.decision, DECISION.ALLOW);
+    const rReplay = wldVerifier.verifyBurst({
+      callIndexInHour: 62,
+      audienceOrigin: "https://fluxnimbusai.com",
+      rawNonce: "nonce-1",
+      tierKind: "SUB_LEASE",
+      receipt: paidReceipt,
+    });
+    assert.equal(rReplay.code, CODE.ERR_X402_COVENANT_BYPASS);
+  }
+
+  console.log("VERIFY_RECEIPT_AND_HEX_SMOKE PASS (all 11 checks green)");
 }
 
 runTests().catch(function onErr(err) {

@@ -1,6 +1,27 @@
 {
  "items": [
   {
+   "repo": "fluxnimbusai-web",
+   "number": 143,
+   "title": "A2A_Pass1.12: Town Square, MCP Skill 9 evaluate_erc8183_triad, and wire parity",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/143",
+   "mergedAt": "2026-12-21T16:40:26Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 98,
+   "title": "A2A_Pass1.12: companion discovery parity, issuer keys, standingEndpoint",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/98",
+   "mergedAt": "2026-12-21T16:40:21Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 422,
+   "title": "feat(trust-guard): Mutual PoT + ERC-8183 Triad skill 9 module (t_9d12142c)",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/422",
+   "mergedAt": "2026-12-21T16:14:03Z"
+  },
+  {
    "repo": "tanda",
    "number": 421,
    "title": "feat(pot): V5.2 six-era gauntlet + audience-nonce helpers (t_9d121425)",
@@ -62,28 +83,7 @@
    "title": "HBS_Pass3.12b and HBS_Pass3.12c: trust-guard, floorHeaders on wallet-behavior, and tandahbs-poc-v1.json",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/141",
    "mergedAt": "2026-12-20T07:50:05Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 93,
-   "title": "HBS_Pass3.12b and HBS_Pass3.12c: badge parity, App ID SSOT, and tandahbs-poc-v1.json",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/93",
-   "mergedAt": "2026-12-20T07:50:00Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 548,
-   "title": "feat(hbs-pass3.12): PNCC standing, floor header contract, contract parity and UX catches",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/548",
-   "mergedAt": "2026-12-20T04:44:33Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 140,
-   "title": "feat(hbs-pass3.12): close mcp-console overflow, flatten nested borders, B2A handshake, A2A v1.0.1 agent-card",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/140",
-   "mergedAt": "2026-12-20T04:44:13Z"
   }
  ],
- "generatedAt": "2026-12-21T15:16:02.772655+00:00"
+ "generatedAt": "2026-12-21T16:40:42.607773+00:00"
 }

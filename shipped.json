@@ -1,6 +1,34 @@
 {
  "items": [
   {
+   "repo": "tanda",
+   "number": 421,
+   "title": "feat(pot): V5.2 six-era gauntlet + audience-nonce helpers (t_9d121425)",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/421",
+   "mergedAt": "2026-12-21T03:20:12Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 418,
+   "title": "POT v5 game theory deterministic proofs (card t_9d121414)",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/418",
+   "mergedAt": "2026-12-21T03:20:00Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 97,
+   "title": "docs(whitepaper+monograph): reconcile inline canon split-brain to v5.2 (t_9d12142b)",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/97",
+   "mergedAt": "2026-12-21T03:19:55Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 550,
+   "title": "TBv3.2 Pass3.12d: Pass 59 visual catches",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/550",
+   "mergedAt": "2026-12-20T19:08:42Z"
+  },
+  {
    "repo": "fluxnimbusai-web",
    "number": 142,
    "title": "TBv3.2 Pass3.12d: trust guard skill and vitalik.eth Headline 64/100 Floor 59.7",
@@ -55,35 +83,7 @@
    "title": "feat(hbs-pass3.12): close mcp-console overflow, flatten nested borders, B2A handshake, A2A v1.0.1 agent-card",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/140",
    "mergedAt": "2026-12-20T04:44:13Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 92,
-   "title": "feat(hbs-pass3.12): localize /invite/ for es, pt, id and serve A2A v1.0.1 agent-card",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/92",
-   "mergedAt": "2026-12-20T04:43:53Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 414,
-   "title": "test(poc): pin v3.2 adversarial gauntlet invariants and scope Context7 manifest (B2A_Pass2.13, HBS_Pass1.13)",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/414",
-   "mergedAt": "2026-12-20T02:51:28Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 547,
-   "title": "TBv3.2_Pass3.12: Instant shell, sovereign exits, and verified floor parity",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/547",
-   "mergedAt": "2026-12-20T02:35:47Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 139,
-   "title": "feat(why-b2a): Case Study #01 4-Era Thesis and Context7 claim key (WHY_Pass1.12)",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/139",
-   "mergedAt": "2026-12-20T01:23:00Z"
   }
  ],
- "generatedAt": "2026-12-20T18:29:31.556159+00:00"
+ "generatedAt": "2026-12-21T15:16:02.772655+00:00"
 }

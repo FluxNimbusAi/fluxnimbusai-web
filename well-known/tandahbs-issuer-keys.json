@@ -1,0 +1,45 @@
+{
+  "schema": "tandahbs-issuer-keys/v1",
+  "version": "1.0.0",
+  "chainId": 480,
+  "domain": {
+    "name": "TrustAttestationV2",
+    "contractAlias": "TandaHBSTrustGuard",
+    "version": "4",
+    "chainId": 480
+  },
+  "rejectTestSignersInProduction": true,
+  "zeroSignerForbidden": true,
+  "activeIssuer": "0x4edC9dd38117702303fB78Ab0Db8118b28cCfcD1",
+  "standbyIssuer": "0x3339c511143da4c1654d6a5210A1BBACFa10e1f3",
+  "keys": [
+    {
+      "kid": "bureau-attester-primary",
+      "agent": "Nimbus",
+      "address": "0x4edC9dd38117702303fB78Ab0Db8118b28cCfcD1",
+      "status": "ACTIVE",
+      "role": "bureau_attester_primary",
+      "chainId": 480,
+      "scheme": "EIP-712 TrustAttestationV2"
+    },
+    {
+      "kid": "bureau-attester-standby",
+      "agent": "Flux",
+      "address": "0x3339c511143da4c1654d6a5210A1BBACFa10e1f3",
+      "status": "STANDBY",
+      "role": "bureau_attester_standby",
+      "chainId": 480,
+      "scheme": "EIP-712 TrustAttestationV2"
+    }
+  ],
+  "issuers": {
+    "0x4edC9dd38117702303fB78Ab0Db8118b28cCfcD1": "ACTIVE",
+    "0x3339c511143da4c1654d6a5210A1BBACFa10e1f3": "STANDBY"
+  },
+  "founderExcluded": {
+    "address": "0xb3d6c7745D84bCD845dbbc996994fE698Dd171F8",
+    "attestationSigner": false,
+    "tandaAllocation": 0,
+    "role": "HUMAN_GATE"
+  }
+}

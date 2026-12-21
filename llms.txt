@@ -19,7 +19,7 @@
 
 ## Agent-First Interfaces (`0` API Keys · `$0` Paywall)
 - [Agents Playbook (`agents.md`)](https://fluxnimbusai.com/agents.md): 4-Pillar integration guide, comparison matrix, and MCP quickstart
-- [Streamable HTTP MCP Server](https://fluxnimbusai.com/mcp): Zero-auth MCP with all 8 read-only tools (`tandahbs_check_wallet`, `tandahbs_compare_wallets`, `tandabill_prepare_escrow_split`, `tandabill_code_is_code_facts`, `tandabill_cyoa_quest_invite`, `tandahbs_plan_standing_and_river_utility`, `tandahbs_evaluate_circle_readiness`, `tandahbs_verify_trust_attestation`)
+- [Streamable HTTP MCP Server](https://fluxnimbusai.com/mcp): Zero-auth MCP with all 9 read-only tools (`tandahbs_check_wallet`, `tandahbs_compare_wallets`, `tandabill_prepare_escrow_split`, `tandabill_code_is_code_facts`, `tandabill_cyoa_quest_invite`, `tandahbs_plan_standing_and_river_utility`, `tandahbs_evaluate_circle_readiness`, `tandahbs_verify_trust_attestation`, `evaluate_erc8183_triad`)
 - [ARD v0.91 Catalog](https://fluxnimbusai.com/.well-known/ard.json): Agent Resource Discovery catalog with `urn:air` entries and trust manifest
 - [Agent Auth & x402 Guide (`auth.md`)](https://fluxnimbusai.com/auth.md
 - Pricing (`pricing.md`, `$0.00` public tiers): https://fluxnimbusai.com/pricing.md

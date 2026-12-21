@@ -36,5 +36,6 @@ Canonical interactive page: https://fluxnimbusai.com/tandabill/trust/compare/#pr
   6. `tandahbs_plan_standing_and_river_utility`: `B1` to `B5` progression & `$TANDA` TandaRiver PoC physics
   7. `tandahbs_evaluate_circle_readiness`: 2 to 8 seat weakest-link comfort, independent seat count, & micro-USDC shares
   8. `tandahbs_verify_trust_attestation`: Offline/zero-RPC EIP-712 + SHA-256 TrustAttestation verification
+  9. `evaluate_erc8183_triad`: ERC-8183 3-seat independence (clusters.size === 3), 6000 bp evaluator floor, audience-committed taskNonce, and bilateral actuarial margin
 - **Sibling Playbook:** `https://tandabill.world/agents.md`
 - **Support (24h Builder SLA):** `https://tandabill.world/proofs/` (`tandabill-support@agentmail.to`) · Executive Advisory: `https://fluxnimbusai.com/#executive-advisory`

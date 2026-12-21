@@ -41,50 +41,47 @@
     {
       "name": "tandahbs_check_wallet",
       "title": "Check Wallet Behavior & Fair Escrow Guideline",
-      "description": "6-chain zero-API EVM wallet trust scan across World Chain, Ethereum, Base, Arbitrum, Optimism, and Polygon returning 0-100 standing, B1-B5 comfort caps, behavioral classification, and SHA-256 + EIP-712 proof.",
-      "readOnlyHint": true
+      "description": "Evaluate any World @username or 0x wallet across 6 EVM chains using zero indexing APIs under the TandaHBS Code of Ethics. Returns TandaHBS Trust Score (0-100), behavioral classification (new, normal_use, contribution_use, risky_caution), Fair Escrow Comfort caps, 5-pillar standing breakdown, SHA-256 evidence receipt, and zero-paywall HBS Give-and-Take daily quota."
     },
     {
       "name": "tandahbs_compare_wallets",
       "title": "Compare Two Wallets Side by Side",
-      "description": "Pairwise counterparty trust and PSTI escrow comfort comparison across 6 EVM chains before initiating a group bill or split.",
-      "readOnlyHint": true
+      "description": "Compare two World @usernames or Chain-480 0x wallets side by side before a multi-seat split or counterparty commitment."
     },
     {
       "name": "tandabill_prepare_escrow_split",
       "title": "Prepare Fair TandaBill Escrow Split Plan",
-      "description": "Calculate single-escrow vs. milestone tranche plan on World Chain 480 in USDC or WLD ($0.00 protocol fee, 5-min exact Permit2, 72h permissionless refundExpired()).",
-      "readOnlyHint": true
+      "description": "Compute an unbiased pre-split escrow plan for a counterparty and USDC amount using TandaHBS comfort caps and non-custodial Chain-480 contract safety rules."
     },
     {
       "name": "tandabill_code_is_code_facts",
       "title": "Verify Code-is-Code Autonomous Governance Proof",
-      "description": "Retrieve immutable Chain-480 contract addresses, FounderExcluded() neutrality pinning, zero paid-boost invariants, and 4-Pillar / 5-Tab governance guarantees.",
-      "readOnlyHint": true
+      "description": "Return verifiable Code-is-Code proof: immutable World Chain 480 contracts, zero human score override guarantee, neutral founder wallet boundary, canonical band caps, and zero-paywall HBS Give-and-Take quota rules."
     },
     {
       "name": "tandabill_cyoa_quest_invite",
       "title": "Get Interactive Split Walkthrough & Friendly Tester Invite",
-      "description": "Return the zero-wallet 60-second Learn Hub walkthrough link and Gate-0 feedback contract across EN, ES, PT, and ID.",
-      "readOnlyHint": true
+      "description": "Return the 3-level Choose Your Own Adventure interactive walkthrough link, participant character modes (everyday human, venture milestone, AI agent HBA), and zero-auth CE Kaizen feedback schema so humans or AI agents can test TandaBill with zero wallet required."
     },
     {
       "name": "tandahbs_plan_standing_and_river_utility",
       "title": "Plan TandaHBS Standing & Crown $TANDA River Utility",
-      "description": "Simulate B1 to B5 TandaHBS progression, TandaSave x Morpho stewardship separation, and 33M fixed-cap $TANDA TandaNomics v3.1 physics (40% Kaizen, 35% Diverse Escrow, 25% TandaSave, unlaunched under human gate).",
-      "readOnlyHint": true
+      "description": "Plan customer TandaHBS band progression, Crown $TANDA fixed physics (33M cap, 98% River Vault / 2% 104-wk POL / 0% Founder, 175 bps/wk taper + 20% R7 burn, 365d Jubilee), 4-Spring utility (65% Work / 20% Trickle / 10% Ascent 15/45/120/300 / 5% Stewardship), daily lookup quota, sacred checkout separation (0 $TANDA required), and 0-gain anti-wash simulations."
     },
     {
       "name": "tandahbs_evaluate_circle_readiness",
       "title": "Evaluate 2-8 Seat Circle Readiness & Weakest-Link Comfort",
-      "description": "Pre-check 2-8 participant wallets for weakest-link PSTI single-bill comfort, wash-cycle independence, exact micro-USDC share math, and signed EIP-712 CircleReadinessAttestation.",
-      "readOnlyHint": true
+      "description": "Evaluate a 2-8 participant TandaBill circle roster (World @usernames or 0x wallets) for weakest-link PSTI single-bill comfort, effective independent seats, non-punitive cold-start milestone splits, and signed EIP-712 CircleReadinessAttestation receipt."
     },
     {
       "name": "tandahbs_verify_trust_attestation",
       "title": "Verify Cryptographic EIP-712 TrustAttestation Receipt",
-      "description": "Zero-RPC canonical SHA-256 digest, World Chain 480 EIP-712 domain, TTL expiry, and caution/chain bitmask verification for TrustAttestation envelopes.",
-      "readOnlyHint": true
+      "description": "Zero-RPC cryptographic verifier for signed TandaHBS EIP-712 TrustAttestation receipts (tandahbs-eip712-attestation/v3). Recomputes sorted-key canonical SHA-256 digest, verifies World Chain (480) domain binding, checks TTL expiry and keyed HMAC oracle_seal, and decodes 6-chain and caution bitmasks."
+    },
+    {
+      "name": "evaluate_erc8183_triad",
+      "title": "Evaluate ERC-8183 Three-Seat Triad",
+      "description": "Evaluate an ERC-8183 three-seat work triad (client, provider, evaluator) for clusters.size === 3 sponsor independence, 6000 bp Paradiso evaluator floor, audience-committed taskNonce binding (TANDAHBS_AUD_V1), and bilateral actuarial margin in USDC micros."
     }
   ],
   "discovery": {
@@ -103,7 +100,10 @@
     "miniapp_trust_studio": "https://app.tandabill.world/trust",
     "cyoa_quest_url": "https://app.tandabill.world/learn?invited=1",
     "consumer_front_door": "https://tandabill.world/",
-    "consumer_agents_md": "https://tandabill.world/agents.md"
+    "consumer_agents_md": "https://tandabill.world/agents.md",
+    "issuer_keys": "https://fluxnimbusai.com/.well-known/tandahbs-issuer-keys.json",
+    "hbs_standing": "https://fluxnimbusai.com/api/hbs-standing",
+    "poc_spec": "https://fluxnimbusai.com/.well-known/tandahbs-poc-v1.json"
   },
   "serverUrl": "https://fluxnimbusai.com/mcp",
   "icon": "https://fluxnimbusai.com/favicon.svg",

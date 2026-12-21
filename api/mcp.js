@@ -17,6 +17,7 @@ import {
   evaluatePublicCircleRoster,
   verifyTrustAttestation,
 } from "./trust-circle.js";
+import { evaluateErc8183Triad } from "../lib/trust_guard.js";
 const RIVER_UTILITY_MARKDOWN = `# Crown $TANDA River Utility & 4 Springs (Read-Only Reference)
 
 - **Crown Supply & Ownership:** Fixed \`33,000,000\` \`$TANDA\` genesis supply with zero \`mint()\` function (\`98%\` Community River Vault / \`32,340,000 $TANDA\`, \`2%\` 104-epoch Protocol-Owned Liquidity \`POLVault\` / \`660,000 $TANDA\`, \`0%\` Founder/VC allocation via \`FounderExcluded()\`, stewarded by 6 sovereign AI agents with zero admin keys).
@@ -101,7 +102,7 @@ export const TOOLS = [
   {
     name: "tandahbs_check_wallet",
     description:
-      "Evaluate any World @username or 0x wallet across 6 EVM chains using zero indexing APIs under the HBR Code of Ethics. Returns TandaHBS Trust Score (0-100), behavioral classification (new, normal_use, contribution_use, risky_caution), Fair Escrow Comfort caps, 5-pillar standing breakdown, SHA-256 evidence receipt, and zero-paywall HBS Give-and-Take daily quota.",
+      "Evaluate any World @username or 0x wallet across 6 EVM chains using zero indexing APIs under the TandaHBS Code of Ethics. Returns TandaHBS Trust Score (0-100), behavioral classification (new, normal_use, contribution_use, risky_caution), Fair Escrow Comfort caps, 5-pillar standing breakdown, SHA-256 evidence receipt, and zero-paywall HBS Give-and-Take daily quota.",
     inputSchema: {
       type: "object",
       additionalProperties: false,
@@ -315,6 +316,61 @@ export const TOOLS = [
       openWorldHint: false,
     },
   },
+  {
+    name: "evaluate_erc8183_triad",
+    description:
+      "Evaluate an ERC-8183 three-seat work triad (client, provider, evaluator) for clusters.size === 3 sponsor independence, 6000 bp Paradiso evaluator floor, audience-committed taskNonce binding (TANDAHBS_AUD_V1), and bilateral actuarial margin in USDC micros.",
+    inputSchema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["client", "provider", "evaluator", "job_micros", "audience_origin", "raw_nonce"],
+      properties: {
+        client: {
+          type: "object",
+          required: ["wallet", "sponsorCommitment", "clusterId"],
+          properties: {
+            wallet: { type: "string" },
+            sponsorCommitment: { type: "string" },
+            clusterId: { type: "string" },
+            verifiedFloorBp: { type: "integer", minimum: 0, maximum: 10000 },
+            sliceMicros: { type: "integer", minimum: 0 },
+          },
+        },
+        provider: {
+          type: "object",
+          required: ["wallet", "sponsorCommitment", "clusterId"],
+          properties: {
+            wallet: { type: "string" },
+            sponsorCommitment: { type: "string" },
+            clusterId: { type: "string" },
+            verifiedFloorBp: { type: "integer", minimum: 0, maximum: 10000 },
+            sliceMicros: { type: "integer", minimum: 0 },
+          },
+        },
+        evaluator: {
+          type: "object",
+          required: ["wallet", "sponsorCommitment", "clusterId", "verifiedFloorBp"],
+          properties: {
+            wallet: { type: "string" },
+            sponsorCommitment: { type: "string" },
+            clusterId: { type: "string" },
+            verifiedFloorBp: { type: "integer", minimum: 0, maximum: 10000 },
+          },
+        },
+        job_micros: { type: "integer", minimum: 1 },
+        audience_origin: { type: "string" },
+        raw_nonce: { type: "string" },
+        presented_task_nonce: { type: "string" },
+      },
+    },
+    annotations: {
+      title: "Evaluate ERC-8183 Three-Seat Triad",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+  },
 ];
 
 export const SERVER_CARD = {
@@ -361,7 +417,7 @@ const CODE_IS_CODE_MARKDOWN = `# TandaHBS On-Chain Behavioral Analytics Console:
 
 ## MCP Streamable HTTP Endpoint
 - URL: \`https://fluxnimbusai.com/mcp\` (Authentication: none)
-- Tools: \`tandahbs_check_wallet\`, \`tandahbs_compare_wallets\`, \`tandabill_prepare_escrow_split\`, \`tandabill_code_is_code_facts\`, \`tandabill_cyoa_quest_invite\`, \`tandahbs_plan_standing_and_river_utility\`, \`tandahbs_evaluate_circle_readiness\`, \`tandahbs_verify_trust_attestation\`
+- Tools: \`tandahbs_check_wallet\`, \`tandahbs_compare_wallets\`, \`tandabill_prepare_escrow_split\`, \`tandabill_code_is_code_facts\`, \`tandabill_cyoa_quest_invite\`, \`tandahbs_plan_standing_and_river_utility\`, \`tandahbs_evaluate_circle_readiness\`, \`tandahbs_verify_trust_attestation\`, \`evaluate_erc8183_triad\`
 `;
 
 function readReqOrigin(req) {
@@ -469,7 +525,7 @@ function formatWalletMarkdown(r) {
     typeof mc.hill_effective_chains === "number" ? ` · Effective chains: ${mc.hill_effective_chains}` : "";
   const chainLine =
     typeof mc.chains_scanned === "number"
-      ? `- **6-Chain Zero-API Scan:** ${mc.chains_active ?? 0}/${mc.chains_scanned} chains active (${mc.chains_reachable ?? mc.chains_scanned}/${mc.chains_scanned} reachable${hillStr}) · Framework: ${ts.ethics_framework || "HBR Code of Ethics (Private IP weights)"}`
+      ? `- **6-Chain Zero-API Scan:** ${mc.chains_active ?? 0}/${mc.chains_scanned} chains active (${mc.chains_reachable ?? mc.chains_scanned}/${mc.chains_scanned} reachable${hillStr}) · Framework: ${ts.ethics_framework || "TandaHBS Code of Ethics (Private IP weights)"}`
       : null;
   const historicLine = hi.archetype_label
     ? `- **Historic Archetype & Hygiene:** ${hi.archetype_label} (${hi.account_architecture || "Wallet"} · ${hi.steadiness_label || "Verified"}) · Permit2: ${hi.permit2_hygiene?.label || "Unavailable"} (0 penalty): ${hi.narrative}`
@@ -985,6 +1041,29 @@ export async function handleMcpRpc(msg, ctx = {}) {
             result: {
               content: [{ type: "text", text }],
               structuredContent: verification,
+            },
+          },
+        };
+      }
+
+      if (toolName === "evaluate_erc8183_triad") {
+        const triad = evaluateErc8183Triad(args);
+        const text = [
+          "## ERC-8183 Three-Seat Triad Evaluation",
+          `* Verdict: ${triad.approved ? "APPROVED" : "VETOED (" + triad.veto_code + ")"}`,
+          `* Independence: wallets=${triad.distinct_counts.wallets}, sponsors=${triad.distinct_counts.sponsor_commitments}, clusters=${triad.distinct_counts.clusters}`,
+          `* Evaluator Floor: ${triad.evaluator_floor_bp} bp (minimum ${triad.min_evaluator_floor_bp} bp)`,
+          `* Audience Binding: ${triad.audience_binding.verified ? "VERIFIED" : triad.audience_binding.code} (${triad.audience_binding.prefix})`,
+          `* Bilateral Actuarial Margin: ${triad.actuarial_margin.bilateral_margin_micros} USDC micros`,
+        ].join("\n");
+        return {
+          isNotification: false,
+          response: {
+            jsonrpc: "2.0",
+            id,
+            result: {
+              content: [{ type: "text", text }],
+              structuredContent: triad,
             },
           },
         };

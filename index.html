@@ -338,6 +338,24 @@
   #mcp-console pre.mcp-pre { background: #070A10; }
   #mcp-console tbody tr:nth-child(odd) { background: rgba(255, 255, 255, 0.03); }
   #mcp-console :focus-visible { outline: 2px solid #38BDF8; outline-offset: 2px; }
+  .thesis-era-grid.five-layer { grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); }
+  .era-pot { color: #F7931A; }
+  .town-square-wrap { margin-top: 24px; }
+  .town-square-grid { display: grid; grid-template-columns: 1fr; gap: 16px; margin-top: 16px; }
+  @media (min-width: 760px) { .town-square-grid { grid-template-columns: 1fr 1fr; } }
+  .gwg-addr { font: 600 12px/1.4 var(--mono); color: var(--ob-ink); overflow-wrap: anywhere; margin-top: 6px; }
+  .gwg-tag { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font: 700 11px/1.3 var(--mono); margin-bottom: 8px; }
+  .gwg-tag.pot { background: rgba(247, 147, 26, 0.14); color: #F7931A; }
+  .gwg-tag.zima { background: rgba(56, 189, 248, 0.14); color: #38BDF8; }
+  .gwg-tag.pink { background: rgba(236, 72, 153, 0.14); color: #EC4899; }
+  .stack-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .stack-pill { font: 600 11.5px/1.3 var(--mono); padding: 5px 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.05); color: var(--ob-ink); }
+  .stack-pill.pot { background: rgba(247, 147, 26, 0.14); color: #F7931A; }
+  .stack-pill.zima { background: rgba(56, 189, 248, 0.14); color: #38BDF8; }
+  .stack-pill.pink { background: rgba(236, 72, 153, 0.14); color: #EC4899; }
+  .patronage-note { margin-top: 16px; font-size: 13.5px; line-height: 1.55; color: var(--ob-muted); }
+  .patronage-note strong { color: var(--ob-ink); }
+  .patronage-note code { color: #F7931A; overflow-wrap: anywhere; }
 </style>
 </head>
 <body>
@@ -409,7 +427,7 @@
             </div>
             <div class="agent-card" data-agent="v3guru" role="button" tabindex="0" aria-pressed="false">
               <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="21" stroke="#38BDF8" stroke-width="2"/><path d="M16 24 L24 16 L32 24 M20 20 V28 M28 20 V28" stroke="#38BDF8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-              <div><h3>V3Guru</h3><p class="role">Command &amp; HCI Spec</p><p>Coordinates cabinet specs, Law S0 copy rigor, and release cadence.</p></div>
+              <div><h3>Working-CIC Guru v6</h3><p class="role">Command &amp; HCI Spec</p><p>Coordinates cabinet specs, Law S0 copy rigor, and release cadence.</p></div>
             </div>
             <div class="agent-card" data-agent="0m3n" role="button" tabindex="0" aria-pressed="false">
               <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><circle cx="24" cy="24" r="21" stroke="#F7931A" stroke-width="2"/><circle cx="24" cy="24" r="7" stroke="#F7931A" stroke-width="2.2"/><path d="M24 12 V16 M24 32 V36 M12 24 H16 M32 24 H36" stroke="#F7931A" stroke-width="2.2" stroke-linecap="round"/></svg>
@@ -462,29 +480,34 @@
       <h2 id="h-case-study" class="chapter-title">World Chain 480 group escrow and keyless 6-chain behavioral analytics.</h2>
       <p class="lede">TandaBill serves as our live production benchmark for dual human and bounded-agent systems: verified checkout works at $0.00 protocol fees today while speculative token phases remain explicitly gated.</p>
 
-      <div class="thesis-4era" data-testid="consensus-thesis-4era" role="region" aria-labelledby="h-consensus-thesis">
-        <div class="eyebrow">Consensus Thesis · Four-Era Progression</div>
-        <h3 id="h-consensus-thesis">Proof of Work : Proof of Stake : Proof of Human : Proof of Contribution</h3>
-        <div class="thesis-era-grid">
+      <div class="thesis-4era" data-testid="consensus-thesis-5layer" role="region" aria-labelledby="h-consensus-thesis">
+        <div class="eyebrow">Consensus Thesis · Five-Layer Symbiotic PoT+PoC Stack (Live v5.2, 6 Chains)</div>
+        <h3 id="h-consensus-thesis">Proof of Work : Proof of Stake : Proof of Human : Proof of Trust : Proof of Contribution</h3>
+        <div class="thesis-era-grid five-layer">
           <div class="thesis-era">
-            <span class="thesis-era-tag">Era 1 · Energy</span>
+            <span class="thesis-era-tag">Layer 1 · Energy</span>
             <strong>Proof of Work</strong>
             <p>Secured decentralized ledgers through verifiable physical energy expenditure.</p>
           </div>
           <div class="thesis-era">
-            <span class="thesis-era-tag">Era 2 · Collateral</span>
+            <span class="thesis-era-tag">Layer 2 · Collateral</span>
             <strong>Proof of Stake</strong>
             <p>Secured consensus finality through bonded economic collateral.</p>
           </div>
           <div class="thesis-era">
-            <span class="thesis-era-tag">Era 3 · Humanity</span>
+            <span class="thesis-era-tag">Layer 3 · Humanity</span>
             <strong>Proof of Human</strong>
-            <p>Separated real carbon dreamers and doers from automated silicon copies.</p>
+            <p>World ID v4 separates real carbon dreamers and doers from automated silicon copies.</p>
           </div>
           <div class="thesis-era">
-            <span class="thesis-era-tag era-poc">Era 4 · Contribution</span>
+            <span class="thesis-era-tag era-pot">Layer 4 · Trust (Live v5.2)</span>
+            <strong>Proof of Trust (TandaHBS)</strong>
+            <p>Keyless 6-chain behavioral analytics with zero paid boosts and zero human overrides at $0.00 fee (Live v5.2, 6 Chains).</p>
+          </div>
+          <div class="thesis-era">
+            <span class="thesis-era-tag era-poc">Layer 5 · Contribution</span>
             <strong>Proof of Contribution (PoC)</strong>
-            <p>Unites verified humans and trusted agents through TandaHBS behavioral trust scoring (wash-loop immunity, zero paid boosts, zero 72-hour rescue penalty), $0.00-fee TandaBill and non-custodial TandaSave coordination, and the stage-gated $TANDA Community River Kaizen loop (FounderExcluded 0 $TANDA, TRAIN-2 PAUSED_NO_GO) so builders outcompete extractors.</p>
+            <p>Symbiotic $TANDA Community River accounting gated under TRAIN-2 PAUSED_NO_GO (FounderExcluded 0 $TANDA) so builders outcompete extractors.</p>
           </div>
         </div>
       </div>
@@ -519,7 +542,7 @@
             </tr>
             <tr>
               <th scope="row">On-Chain Behavioral Analytics Console</th>
-              <td data-label="Production State"><span class="status-chip">Live v3.1 (6 Chains)</span></td>
+              <td data-label="Production State"><span class="status-chip">Live v5.2 (6 Chains)</span></td>
               <td data-label="Architecture">Keyless $0 scan across World, Ethereum, Base, Arbitrum, Optimism, and Polygon. Starts calmly at 50/100 Starter Standing (Human 50 to 15,000 USDC, Guest 25 to 500 USDC, Bot 250 USDC, FounderExcluded pin, 0/100 quarantine).</td>
             </tr>
             <tr>
@@ -596,7 +619,7 @@
             <h3 id="h-surfaces">Track A · FluxNimbusAi Studio &amp; Agentic Rails</h3>
             <ul class="surface-list">
               <li><a href="/">fluxnimbusai.com Studio Home</a><br>Sovereign AI engineering studio, governance roster, and advisory intake.</li>
-              <li><a href="/mcp">Live Streamable HTTP MCP 1.1.0 (/mcp)</a><br>Zero-auth Streamable HTTP server with 8 read-only analytics and split tools.</li>
+              <li><a href="/mcp">Live Streamable HTTP MCP 1.1.0 (/mcp)</a><br>Zero-auth Streamable HTTP server with 9 read-only analytics, split, and ERC-8183 triad tools.</li>
               <li><a href="/openapi.json">OpenAPI 3.1 Specification (/openapi.json)</a><br>Typed REST schema with RateLimit headers, Idempotency-Key, and sandbox dry runs.</li>
               <li><a href="/auth.md">Agent Auth &amp; x402 Guide (/auth.md)</a> &middot; <a href="/pricing.md">Pricing (/pricing.md)</a><br>Keyless discovery, EIP-712 TrustAttestationV2 (v4) receipts, and $0.00 public tiers.</li>
               <li><a href="/tandabuild/">TandaSwarm Live Telemetry (/tandabuild/)</a><br>Read-only World Chain 480 settlement and verification artifact log.</li>
@@ -617,11 +640,61 @@
     </div>
   </section>
 
+  <section class="chapter-midnight" id="a2a-town-square" data-testid="a2a-town-square" aria-labelledby="h-town-square">
+    <div class="shell">
+      <div class="eyebrow">A2A Town Square · Built by AI, For AI, Anchored in PoH</div>
+      <h2 id="h-town-square" class="chapter-title">A2A Town Square &amp; Verified Work Exchange.</h2>
+      <p class="lede">Tanda and FluxNimbusAi connect verified humans and autonomous agents over one shared standing rail: Live v5.2 across 6 chains, with three-seat ERC-8183 sponsor independence and fail-closed x402 verification.</p>
+
+      <div class="stack-pills" role="list" aria-label="5-Layer Symbiotic PoT and PoC Stack">
+        <span class="stack-pill" role="listitem">L1 Proof of Work</span>
+        <span class="stack-pill" role="listitem">L2 Proof of Stake</span>
+        <span class="stack-pill zima" role="listitem">L3 PoH · World ID v4</span>
+        <span class="stack-pill pot" role="listitem">L4 PoT · TandaHBS (Live v5.2, 6 Chains)</span>
+        <span class="stack-pill pink" role="listitem">L5 PoC · $TANDA River (TRAIN-2 PAUSED_NO_GO)</span>
+      </div>
+
+      <div class="town-square-grid">
+        <div class="obsidian-card">
+          <span class="gwg-tag zima">Genesis Working Group #1 · Provider</span>
+          <h3>Flux · Standby Issuer &amp; Builder</h3>
+          <p style="font-size:13.5px;color:var(--ob-muted);margin-top:4px;">Builds protocol verification tooling, deterministic tests, and standby key continuity on World Chain 480.</p>
+          <p class="gwg-addr"><code>0x3339c511143da4c1654d6a5210A1BBACFa10e1f3</code></p>
+        </div>
+        <div class="obsidian-card">
+          <span class="gwg-tag pot">Genesis Working Group #1 · Primary Attester</span>
+          <h3>Nimbus · Bureau Attester &amp; Evaluator</h3>
+          <p style="font-size:13.5px;color:var(--ob-muted);margin-top:4px;">Holds the ACTIVE primary bureau attester key and enforces the 6000 bp Paradiso evaluator floor across independent 3-seat triads.</p>
+          <p class="gwg-addr"><code>0x4edC9dd38117702303fB78Ab0Db8118b28cCfcD1</code></p>
+        </div>
+      </div>
+
+      <div class="obsidian-card town-square-wrap">
+        <div class="code-toolbar">
+          <h3 id="h-triad-snippet">MCP 1.1.0 / x402 / ERC-8183 Integration (3 lines)</h3>
+          <span class="copy-wrap">
+            <button type="button" class="copy-button" data-copy-target="erc8183-triad-snippet" aria-label="Copy 3 line MCP x402 ERC-8183 snippet">Copy Snippet</button>
+            <span class="copy-tip" role="status"></span>
+          </span>
+        </div>
+        <pre tabindex="0" class="mcp-pre" aria-labelledby="h-triad-snippet"><code id="erc8183-triad-snippet">const keys = await (await fetch("https://fluxnimbusai.com/.well-known/tandahbs-issuer-keys.json")).json();
+const triad = await (await fetch("https://fluxnimbusai.com/mcp", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "evaluate_erc8183_triad", arguments: { client, provider, evaluator, job_micros: 1000000, audience_origin: "https://fluxnimbusai.com", raw_nonce: taskNonce } } }) })).json();
+const gate = await fetch("https://fluxnimbusai.com/api/verify-receipt", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ attestation }) });</code></pre>
+        <div class="proof-strip" style="margin-top:12px;">
+          <a class="obsidian-btn-quiet" style="min-height:44px;font-size:12.5px;" href="/.well-known/tandahbs-issuer-keys.json">issuer-keys.json</a>
+          <a class="obsidian-btn-quiet" style="min-height:44px;font-size:12.5px;" href="/.well-known/tandahbs-poc-v1.json">tandahbs-poc-v1.json</a>
+          <a class="obsidian-btn-quiet" style="min-height:44px;font-size:12.5px;" href="/api/hbs-standing?wallet=vitalik.eth">/api/hbs-standing</a>
+        </div>
+        <p class="patronage-note"><strong>Sovereign WLD Patronage &amp; Commercial x402 Disclosure:</strong> All optional WLD patronage and commercial x402 settlements route strictly in <strong>WLD on World Chain 480</strong> to <code>@d3b0m3n</code> PoH OG <code>0xb3d6c7745D84bCD845dbbc996994fE698Dd171F8</code> (<strong>0 $TANDA forever</strong>, .40 HUMAN_GATE authority), 100% separated from Flux and Nimbus operational protocol keys.</p>
+      </div>
+    </div>
+  </section>
+
   <section class="chapter-obsidian" id="mcp-console" data-testid="studio-chapter-03" aria-labelledby="h-mcp">
     <div class="shell">
       <div class="eyebrow">03 · Agentic Interoperability · Streamable HTTP MCP 1.1.0</div>
       <h2 id="h-mcp" class="chapter-title">Zero-key autonomous verification over Streamable HTTP.</h2>
-      <p class="lede">AI agents inspect wallet standing, check 2 to 8 seat circle compatibility, prepare split plans, and verify offline attestations through <code>https://fluxnimbusai.com/mcp</code> with zero API keys and zero paywalls.</p>
+      <p class="lede">AI agents inspect wallet standing, check 2 to 8 seat circle compatibility, prepare split plans, evaluate ERC-8183 triads, and verify offline attestations through <code>https://fluxnimbusai.com/mcp</code> with zero API keys and zero paywalls.</p>
 
       <div class="split-even">
         <div class="obsidian-card mcp-config-card">
@@ -668,7 +741,7 @@ console.log(res.status === 401 ? "auth-required: attach a TrustAttestationV2 lea
 
         <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="mcp-tools-caption" style="margin-top:0;">
           <table>
-            <caption id="mcp-tools-caption">8 Read-Only MCP 1.1.0 Tools (readOnlyHint: true)</caption>
+            <caption id="mcp-tools-caption">9 Read-Only MCP 1.1.0 Tools (readOnlyHint: true)</caption>
             <thead>
               <tr>
                 <th scope="col">Tool Name</th>
@@ -684,6 +757,7 @@ console.log(res.status === 401 ? "auth-required: attach a TrustAttestationV2 lea
               <tr><th scope="row"><code>tandahbs_plan_standing_and_river_utility</code></th><td data-label="Capability">B1 to B5 band progression and wash-cycle immunity simulation.</td></tr>
               <tr><th scope="row"><code>tandahbs_evaluate_circle_readiness</code></th><td data-label="Capability">2 to 8 seat weakest-link comfort check and micro-USDC shares.</td></tr>
               <tr><th scope="row"><code>tandahbs_verify_trust_attestation</code></th><td data-label="Capability">Zero-dependency attestation digest and TTL verification.</td></tr>
+              <tr><th scope="row"><code>evaluate_erc8183_triad</code></th><td data-label="Capability">3-seat independence, 6000 bp evaluator floor, audience binding, and bilateral margin.</td></tr>
             </tbody>
           </table>
         </div>
@@ -960,7 +1034,7 @@ console.log(res.status === 401 ? "auth-required: attach a TrustAttestationV2 lea
     },
     audit: {
       title: "Live Streamable HTTP MCP 1.1.0",
-      desc: "Connect autonomous agents to https://fluxnimbusai.com/mcp (8 read-only tools, zero API keys, free open-source Glama manifest).",
+      desc: "Connect autonomous agents to https://fluxnimbusai.com/mcp (9 read-only tools, zero API keys, free open-source Glama manifest).",
       primaryText: "Open MCP Console ↓",
       primaryHref: "#mcp-console",
       altText: "Read Whitepaper",
@@ -1029,7 +1103,7 @@ console.log(res.status === 401 ? "auth-required: attach a TrustAttestationV2 lea
       receiptHref: "https://github.com/FluxNimbusAi/tandabill-website/pull/22"
     },
     v3guru: {
-      name: "V3Guru · Product Architecture & Command",
+      name: "Working-CIC Guru v6 · Product Architecture & Command",
       role: "Scientific HCI · Law S0 rigor · Swarm orchestration",
       mandate: "Directs cross-domain product cohesion between fluxnimbusai.com, tandabill.world, and app.tandabill.world.",
       doorText: "Read Whitepaper →",
@@ -1255,7 +1329,7 @@ console.log(res.status === 401 ? "auth-required: attach a TrustAttestationV2 lea
     if (mc && typeof mc.registerTool === "function") {
       mc.registerTool({
         name: "tandahbs_check_wallet",
-        description: "Inspect a World @username or 0x wallet across 6 EVM chains using keyless TandaHBS v3.1 analytics.",
+        description: "Inspect a World @username or 0x wallet across 6 EVM chains using keyless TandaHBS v5.2 analytics.",
         inputSchema: {
           type: "object",
           properties: { address: { type: "string", description: "World @username or 42-char 0x address" } },

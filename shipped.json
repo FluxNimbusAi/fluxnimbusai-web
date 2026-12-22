@@ -2,6 +2,48 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 144,
+   "title": "fix(wire-parity): sync trust_guard RFC-6454 0x nonce, gross margin, JSON-RPC -32029 429, and v3.3 40/35/25",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/144",
+   "mergedAt": "2026-12-22T00:01:51Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 100,
+   "title": "feat(whitepaper): v3.3 2027 Go-To-Market Cornerstone living lab and 17-proof verifier",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/100",
+   "mergedAt": "2026-12-21T22:56:58Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 425,
+   "title": "feat(whitepaper): v3.3 GTM trust-guard issuer tombstone, depth-256 SMT, unified Pool 1, and 17-proof canon",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/425",
+   "mergedAt": "2026-12-21T22:56:31Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 99,
+   "title": "feat(whitepaper): v2.0 2027 Cornerstone living lab and stdlib verifier (WP2027 Sprint2.12)",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/99",
+   "mergedAt": "2026-12-21T18:48:29Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 424,
+   "title": "docs(whitepaper): v2.0 2027 Cornerstone Edition golden export with stdlib verifier",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/424",
+   "mergedAt": "2026-12-21T18:34:24Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 423,
+   "title": "test(pillar): SSOT math parity invariants for PR422 triad (card A2A_Pass1.13)",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/423",
+   "mergedAt": "2026-12-21T17:18:15Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 143,
    "title": "A2A_Pass1.12: Town Square, MCP Skill 9 evaluate_erc8183_triad, and wire parity",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/143",
@@ -41,49 +83,7 @@
    "title": "docs(whitepaper+monograph): reconcile inline canon split-brain to v5.2 (t_9d12142b)",
    "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/97",
    "mergedAt": "2026-12-21T03:19:55Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 550,
-   "title": "TBv3.2 Pass3.12d: Pass 59 visual catches",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/550",
-   "mergedAt": "2026-12-20T19:08:42Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 142,
-   "title": "TBv3.2 Pass3.12d: trust guard skill and vitalik.eth Headline 64/100 Floor 59.7",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/142",
-   "mergedAt": "2026-12-20T18:29:20Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 94,
-   "title": "TBv3.2 Pass3.12d LocaleFix: crawlable invite locales, trust guard skill, Headline color",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/94",
-   "mergedAt": "2026-12-20T18:29:17Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 415,
-   "title": "feat(tanda): HBS_Pass3.13b v3.5 reconciliation (card t_9d121396)",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/415",
-   "mergedAt": "2026-12-20T08:37:23Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 549,
-   "title": "HBS_Pass3.12b and HBS_Pass3.12c: AuthDock local QR, App ID SSOT, wallet-behavior alias, and tandahbs-poc-v1.json",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/549",
-   "mergedAt": "2026-12-20T07:50:09Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 141,
-   "title": "HBS_Pass3.12b and HBS_Pass3.12c: trust-guard, floorHeaders on wallet-behavior, and tandahbs-poc-v1.json",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/141",
-   "mergedAt": "2026-12-20T07:50:05Z"
   }
  ],
- "generatedAt": "2026-12-21T16:40:42.607773+00:00"
+ "generatedAt": "2026-12-22T00:02:04.507011+00:00"
 }

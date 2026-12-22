@@ -37,16 +37,21 @@ import {
   NODE_QUORUM_WLD_BPS,
   QUARANTINED_TEST_ADDRESS,
   RAIL_B_WLD_TIERS_WEI,
+  SOVEREIGN_TRINITY_ADDRESSES,
   STATUS,
   VALORCORP_01_WALLET,
   WORLD_CHAIN_WLD,
   computeActuarialMargin,
   computeAudienceTaskNonce,
+  computeConcaveAvSbcc,
+  computeDecayedCanaryYoudenJ,
   computeRailBWldSplit,
+  computeSlidingStraddleLambda,
   createCanonicalTrustGuard,
   createRailBWldReceiptVerifier,
   domainFor,
   evaluateErc8183Triad,
+  ingestEpochSmtNInfo,
 } from "../lib/trust_guard.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -525,7 +530,31 @@ async function runTests() {
     assert.equal(rReplay.code, CODE.ERR_X402_COVENANT_BYPASS);
   }
 
-  console.log("VERIFY_RECEIPT_AND_HEX_SMOKE PASS (all 11 checks green)");
+  // 12. Wave CEO-1: Wave-2 actuarial helper parity (exact match with tanda@a67efc2)
+  {
+    assert.equal(SOVEREIGN_TRINITY_ADDRESSES.length, 3);
+    const skilled = computeDecayedCanaryYoudenJ([{ tp: 36, fn: 4, tn: 38, fp: 2 }]);
+    assert.equal(skilled.verdict, "ALLOW");
+    assert.ok(skilled.jHat >= 0.35);
+    const rogue = computeDecayedCanaryYoudenJ([{ tp: 40, fn: 0, tn: 0, fp: 40 }]);
+    assert.equal(rogue.verdict, "REVOKED");
+    assert.equal(rogue.jHat, -0.01161);
+    assert.equal(computeDecayedCanaryYoudenJ([{ tp: 40, fn: 0, tn: 0, fp: 40 }], { psiFp: 1.0 }).jHat, 0);
+    const straddle = computeSlidingStraddleLambda(100, 110, 130);
+    assert.equal(straddle.vEffUsd, 160);
+    assert.ok(straddle.pExtrap > 0);
+    const honest = computeConcaveAvSbcc(47.4275, 1440);
+    assert.equal(honest.linearCapUsd, 1288.47);
+    const dust = computeConcaveAvSbcc(13.0811, 5);
+    assert.equal(dust.linearCapUsd, 26.21);
+    for (const addr of SOVEREIGN_TRINITY_ADDRESSES) {
+      const excl = ingestEpochSmtNInfo({ smt: { depth: 256 }, stewards: [] }, addr);
+      assert.deepEqual(excl, { ok: true, n_info: 0, excluded: true });
+    }
+    assert.equal(ingestEpochSmtNInfo({ smt: { depth: 256 }, stewards: [] }, "bad").ok, false);
+  }
+
+  console.log("VERIFY_RECEIPT_AND_HEX_SMOKE PASS (all 12 checks green)");
 }
 
 runTests().catch(function onErr(err) {

@@ -151,6 +151,8 @@ export function isQuarantinedAddress(addr, profile = null) {
 }
 
 export const CANARY_HBAS = Object.freeze([
+  "0x3339c511143da4c1654d6a5210A1BBACFa10e1f3",
+  "0x4edC9dd38117702303fB78Ab0Db8118b28cCfcD1",
   "0xb8723534bdFe0D2b0b35103d50AE6387839d0e5A",
   "0xf19E3F24040824D96fb95eb904d7c868f2E5db51",
 ]);
@@ -161,7 +163,7 @@ export function isCanaryHba(addr) {
 }
 
 export const CROWN_TOKEN_PHYSICS = {
-  schema: "crown-tanda-physics/v1",
+  schema: "crown-tanda-physics/v3.3",
   fixed_genesis_supply_tanda: 33_000_000,
   mint_function_present: false,
   community_river_pct: 98,
@@ -174,31 +176,30 @@ export const CROWN_TOKEN_PHYSICS = {
   founder_allocation_pct: 0,
   founder_excluded_invariant: "FounderExcluded()",
   sacred_checkout_tanda_required: 0,
-  max_weekly_river_decay_bps: 175,
-  r7_burn_sink_pct: 20,
+  emission_half_life_weeks: 208,
+  utilization_k_half_humans: 5000,
+  e_base_weekly_tanda: 107_591.685924,
+  expiry_burn_pct: 50,
+  expiry_fp_reserve_pct: 50,
   burn_function: "TandaToken.burn(uint256)",
-  jubilee_expiry_days: 365,
-  jubilee_recycle_function: "TandaRiverVault.recycleExpiredEpoch(uint256)",
   simulator_receipt_sha256: "9c2fea5e9132230fb9a992c20e569621238884974420b6c8f68054694c62b9a5",
   year_50_projection: {
-    effective_supply_tanda: 29_735_517.3,
-    cumulative_burned_tanda: 3_264_482.7,
-    burned_pct: 9.8924,
-    machine_rail_burned_tanda: 1_142_568.95,
-    total_jubilee_recycled_tanda: 1_891_502.17,
-    min_unallocated_reserve_tanda: 968.18,
-    year_50_weekly_human_flow_tanda: 16.28,
-    conservation_error_bound_tanda: 1e-7,
+    effective_supply_tanda: 29_383_561.92,
+    cumulative_burned_tanda: 3_616_438.08,
+    burned_pct: 10.9589,
+    min_unallocated_reserve_tanda: 20_044_738.24,
+    fp_insurance_buffer_tanda: 344_247.44,
+    conservation_error_bound_tanda: 1.3e-7,
   },
   horizon_milestones: [
-    { year: 0, effective_supply_tanda: 33_000_000.0, cumulative_burned_tanda: 0.0, phase: "Phase-1 shadow (0% burn, $0.00 (0 bps) platform fee)" },
-    { year: 1, effective_supply_tanda: 33_000_000.0, cumulative_burned_tanda: 0.0, phase: "Phase-2 launch (104-wk POL seed + 4-Spring River)" },
-    { year: 5, effective_supply_tanda: 30_283_227.43, cumulative_burned_tanda: 2_716_772.57, phase: "R7 machine rails + 20% TandaToken.burn() sink" },
-    { year: 10, effective_supply_tanda: 29_794_098.44, cumulative_burned_tanda: 3_205_901.56, phase: "Decade deflation + 365d Jubilee flow" },
+    { year: 0, effective_supply_tanda: 33_000_000.0, cumulative_burned_tanda: 0.0, phase: "Phase-1 off-chain attribution (0% burn, $0.00 / 0 bps consumer fee)" },
+    { year: 1, effective_supply_tanda: 33_000_000.0, cumulative_burned_tanda: 0.0, phase: "Phase-2 launch gated on .40 HUMAN_GATE (104-wk POL seed + utilization-gated River)" },
+    { year: 5, effective_supply_tanda: 30_283_227.43, cumulative_burned_tanda: 2_716_772.57, phase: "Oracle-free adaptive burn controller + TandaToken.burn() sink" },
+    { year: 10, effective_supply_tanda: 29_794_098.44, cumulative_burned_tanda: 3_205_901.56, phase: "Decade deflation + 50/50 expiry burn and FP reserve" },
     { year: 20, effective_supply_tanda: 29_752_686.01, cumulative_burned_tanda: 3_247_313.99, phase: "Multi-generation PoH River circulation" },
     { year: 30, effective_supply_tanda: 29_742_666.78, cumulative_burned_tanda: 3_257_333.22, phase: "Long-horizon scarcity compounding" },
-    { year: 40, effective_supply_tanda: 29_738_107.84, cumulative_burned_tanda: 3_261_892.16, phase: "Tail-epoch Jubilee conservation" },
-    { year: 50, effective_supply_tanda: 29_735_517.3, cumulative_burned_tanda: 3_264_482.7, phase: "Year-50 9.8924% supply permanently retired" },
+    { year: 40, effective_supply_tanda: 29_738_107.84, cumulative_burned_tanda: 3_261_892.16, phase: "Tail-epoch conservation" },
+    { year: 50, effective_supply_tanda: 29_383_561.92, cumulative_burned_tanda: 3_616_438.08, phase: "Year-50 10.9589% supply permanently retired" },
   ],
 };
 

@@ -1545,9 +1545,11 @@ await assert.rejects(
   assert.equal(resAa.tanda_river_utility.crown_token_physics.mint_function_present, false);
   assert.equal(resAa.tanda_river_utility.crown_token_physics.pol_reserve_pct, 2);
   assert.equal(resAa.tanda_river_utility.crown_token_physics.sovereign_agent_admin_keys, 0);
-  assert.equal(resAa.tanda_river_utility.crown_token_physics.max_weekly_river_decay_bps, 175);
-  assert.equal(resAa.tanda_river_utility.crown_token_physics.r7_burn_sink_pct, 20);
-  assert.equal(resAa.tanda_river_utility.crown_token_physics.year_50_projection.effective_supply_tanda, 29_735_517.3);
+  assert.equal(resAa.tanda_river_utility.crown_token_physics.schema, "crown-tanda-physics/v3.3");
+  assert.equal(resAa.tanda_river_utility.crown_token_physics.emission_half_life_weeks, 208);
+  assert.equal(resAa.tanda_river_utility.crown_token_physics.expiry_burn_pct, 50);
+  assert.equal(resAa.tanda_river_utility.crown_token_physics.expiry_fp_reserve_pct, 50);
+  assert.equal(resAa.tanda_river_utility.crown_token_physics.year_50_projection.effective_supply_tanda, 29_383_561.92);
   assert.equal(resAa.tanda_river_utility.what_if_scenarios.wash_loop_10x.wash_loop_net_gain, 0);
 
   const founderRes = await inspectWalletBehavior("0xb3d6c7745d84bcd845dbbc996994fe698dd171f8", {
@@ -1640,6 +1642,8 @@ await assert.rejects(
 
   // Canary HBAs -> permanently 0 $TANDA across River & internal rewards while escrow remains functional
   assert.deepEqual(CANARY_HBAS, [
+    "0x3339c511143da4c1654d6a5210A1BBACFa10e1f3",
+    "0x4edC9dd38117702303fB78Ab0Db8118b28cCfcD1",
     "0xb8723534bdFe0D2b0b35103d50AE6387839d0e5A",
     "0xf19E3F24040824D96fb95eb904d7c868f2E5db51",
   ]);

@@ -18,12 +18,12 @@ import {
   verifyTrustAttestation,
 } from "./trust-circle.js";
 import { evaluateErc8183Triad } from "../lib/trust_guard.js";
-const RIVER_UTILITY_MARKDOWN = `# Crown $TANDA River Utility & 4 Springs (Read-Only Reference)
+const RIVER_UTILITY_MARKDOWN = `# Crown $TANDA River Utility & 3-Pool v3.3 PoC Reference
 
 - **Crown Supply & Ownership:** Fixed \`33,000,000\` \`$TANDA\` genesis supply with zero \`mint()\` function (\`98%\` Community River Vault / \`32,340,000 $TANDA\`, \`2%\` 104-epoch Protocol-Owned Liquidity \`POLVault\` / \`660,000 $TANDA\`, \`0%\` Founder/VC allocation via \`FounderExcluded()\`, stewarded by 6 sovereign AI agents with zero admin keys).
 - **Deflation & 365d Jubilee:** \`175 bps/wk\` (\`1.75%\`) geometric River taper + \`20%\` R7 clearing sink routed through \`TandaToken.burn(uint256)\` retires \`3,264,482.70 $TANDA\` (\`9.8924%\`) over 50 years (leaving \`29,735,517.30 $TANDA\` effective supply), while \`TandaRiverVault.recycleExpiredEpoch(uint256)\` recycles unclaimed allocations after \`365d\`.
 - **Checkout Separation:** Every USDC/WLD escrow split settles via \`claimSettlement()\` and 72h \`refundExpired()\` with \`0 $TANDA\` required or staked at checkout.
-- **3-Pool Effort-Fair PoC Distribution (TandaNomics v3.1):** \`40%\` Kaizen Builder (verified merged improvements), \`35%\` Diverse Escrow (RCR-filtered settlements), and \`25%\` TandaSave Reserve (\`7d-TWAB\` stewardship; \`0x3C\` tracks escrow-ceiling/quota band milestones with zero static \`$TANDA\` rank promises).
+- **3-Pool Effort-Fair PoC Distribution (TandaNomics v3.3 40/35/25):** \`40%\` Pool 1 Unified Kaizen (Lane 1A Direct Build \`70%\` Builder / \`15%\` Evaluator / \`15%\` H=4 Antibody Reserve & Lane 1B Falsification/Healing \`25%\` Scout / \`60%\` Healer / \`15%\` Evaluator), \`35%\` Pool 2 Diverse Escrow (\`CHAR-RCR\` 26-epoch rolling high-water mark, \`3.00x\` relay cap), and \`25%\` Pool 3 TandaSave Reserve (\`168h Share-Unit CVaR_0.10\` stewardship; \`0x3C\` tracks B2..B5 \`15/45/120/300\` escrow-ceiling/quota band milestones with zero static \`$TANDA\` rank promises).
 - **AA & Gasless Parity:** 6-chain scans query Safe \`nonce()\`, ERC-4337 EntryPoint v0.6, and EntryPoint v0.7 with strict uint64 parsing and paymaster gas neutrality.
 - **Anti-Wash & Founder Neutrality:** Circular \`A <-> B\` splits net to \`0\` standing; founder wallet stays permanently pinned at \`B1\` (\`0 $TANDA\`).`;
 import {
@@ -223,7 +223,7 @@ export const TOOLS = [
   {
     name: "tandahbs_plan_standing_and_river_utility",
     description:
-      "Plan customer TandaHBS band progression, Crown $TANDA fixed physics (33M cap, 98% River Vault / 2% 104-wk POL / 0% Founder, 175 bps/wk taper + 20% R7 burn, 365d Jubilee), 4-Spring utility (65% Work / 20% Trickle / 10% Ascent 15/45/120/300 / 5% Stewardship), daily lookup quota, sacred checkout separation (0 $TANDA required), and 0-gain anti-wash simulations.",
+      "Plan customer TandaHBS band progression, Crown $TANDA fixed physics (33M cap, 98% River Vault / 2% 104-wk POL / 0% Founder, 175 bps/wk taper + 20% R7 burn, 365d Jubilee), 3-Pool v3.3 PoC utility (Pool 1 40% Lane 1A 70/15/15 & Lane 1B 25/60/15, Pool 2 35% CHAR-RCR, Pool 3 25% 168h Share-Unit CVaR_0.10; 0x3C B2..B5 Ascent 15/45/120/300), daily lookup quota, sacred checkout separation (0 $TANDA required), and 0-gain anti-wash simulations.",
     inputSchema: {
       type: "object",
       additionalProperties: false,
@@ -971,11 +971,26 @@ export async function handleMcpRpc(msg, ctx = {}) {
         } else {
           roadmap = buildRiverUtilityRoadmap({ whatIf: whatIfArg });
         }
-        const structuredContent = walletSummary ? { ...roadmap, wallet_standing: walletSummary } : roadmap;
+        const tandanomicsV33Pools = {
+          model: "TandaNomics v3.3 Effort-Fair PoC (40/35/25)",
+          pool_1_kaizen_pct: 40,
+          pool_1_lanes: {
+            lane_1a_direct_build: { builder_pct: 70, evaluator_pct: 15, antibody_reserve_h4_pct: 15 },
+            lane_1b_falsification_healing: { scout_pct: 25, healer_pct: 60, evaluator_pct: 15 },
+          },
+          pool_2_diverse_escrow_pct: 35,
+          pool_2_mechanism: "CHAR-RCR 26-epoch rolling high-water mark (3.00x relay cap)",
+          pool_3_tandasave_reserve_pct: 25,
+          pool_3_mechanism: "168h Share-Unit CVaR_0.10",
+        };
+        const structuredContent = walletSummary
+          ? { ...roadmap, tandanomics_v33_pools: tandanomicsV33Pools, wallet_standing: walletSummary }
+          : { ...roadmap, tandanomics_v33_pools: tandanomicsV33Pools };
         const text = [
           `## Crown $TANDA River & HBS Utility Planner (${walletSummary ? walletSummary.world_handle || walletSummary.address : "Baseline Guide"})`,
           `- **Standing Band:** ${roadmap.band}${roadmap.founder_excluded ? " (founder permanently pinned at B1)" : ""}`,
           `- **Fixed Crown Supply:** 33,000,000 $TANDA (0 mint(), 98% River Vault / 2% 104-wk POL / 0% Founder, 175 bps/wk taper + 20% R7 burn -> 29,735,517.30 $TANDA by Year 50)`,
+          `- **3-Pool Effort-Fair PoC (v3.3 40/35/25):** Pool 1 40% (Lane 1A 70/15/15 & Lane 1B 25/60/15) · Pool 2 35% (CHAR-RCR) · Pool 3 25% (168h Share-Unit CVaR_0.10)`,
           `- **Daily Bureau Allowance:** ${roadmap.daily_bureau_lookup_allowance} checks/day`,
           `- **Sacred Checkout Guarantee:** ${roadmap.sacred_checkout_tanda_required} $TANDA required at USDC checkout`,
           `- **Ascent Milestones (0x3C):** ${roadmap.ascent_unlocked_tanda}/${roadmap.total_possible_ascent_tanda} $TANDA unlocked (${roadmap.ascent_remaining_tanda} remaining across B2 15 / B3 45 / B4 120 / B5 300)`,
@@ -1207,7 +1222,7 @@ export async function handleMcpRpc(msg, ctx = {}) {
             },
             {
               uri: "tandahbs://river/utility-and-springs.md",
-              name: "Crown $TANDA River Utility & 4 Springs Reference",
+              name: "Crown $TANDA River Utility & 3-Pool v3.3 (40/35/25) Reference",
               mimeType: "text/markdown",
             },
           ],
@@ -1288,7 +1303,7 @@ export async function handleMcpRpc(msg, ctx = {}) {
             {
               name: "plan_my_hbs_and_river_progression",
               description:
-                "Build a personalized TandaHBS band and Crown $TANDA River 4-Spring progression plan with What-If simulations and anti-wash guarantee.",
+                "Build a personalized TandaHBS band and Crown $TANDA River 3-Pool v3.3 (40/35/25) progression plan with What-If simulations and anti-wash guarantee.",
               arguments: [
                 { name: "address", description: "Optional World @username or 0x wallet", required: false },
                 {
@@ -1437,6 +1452,28 @@ export async function handleMcpRpc(msg, ctx = {}) {
   };
 }
 
+function toJsonRpcRateLimitError(rpcResp) {
+  const sc = rpcResp?.result?.structuredContent || {};
+  const msg =
+    (Array.isArray(rpcResp?.result?.content) && rpcResp.result.content[0]?.text) ||
+    "Rate limit exceeded: cso_model_extraction_shield";
+  return {
+    jsonrpc: "2.0",
+    id: rpcResp?.id !== undefined ? rpcResp.id : null,
+    error: {
+      code: -32029,
+      message: msg,
+      data: {
+        code: sc.code || "cso_model_extraction_shield",
+        error: sc.error || "cso_model_extraction_shield",
+        tier: sc.tier || "blocked",
+        status: 429,
+        ...(sc.quota ? { quota: sc.quota } : {}),
+      },
+    },
+  };
+}
+
 export default async function handler(req, res, deps = {}) {
   setCorsHeaders(req, res);
   const method = String(req?.method || "GET").toUpperCase();
@@ -1532,12 +1569,12 @@ export default async function handler(req, res, deps = {}) {
     );
     res.setHeader("Content-Type", "application/json; charset=utf-8");
     if (shieldBlocked) {
-      res.status(429).json({
-        error: "cso_model_extraction_shield",
-        code: "cso_model_extraction_shield",
-        tier: "blocked",
-        batch: replies,
-      });
+      const mapped = replies.map((r) =>
+        r?.result?.structuredContent?.code === "cso_model_extraction_shield"
+          ? toJsonRpcRateLimitError(r)
+          : r,
+      );
+      res.status(429).json(mapped);
       return;
     }
     res.status(200).json(replies);
@@ -1552,12 +1589,7 @@ export default async function handler(req, res, deps = {}) {
   const blockedCode = outcome.response?.result?.structuredContent?.code;
   res.setHeader("Content-Type", "application/json; charset=utf-8");
   if (blockedCode === "cso_model_extraction_shield") {
-    res.status(429).json({
-      ...outcome.response,
-      error: "cso_model_extraction_shield",
-      code: "cso_model_extraction_shield",
-      tier: "blocked",
-    });
+    res.status(429).json(toJsonRpcRateLimitError(outcome.response));
     return;
   }
   res.status(200).json(outcome.response);

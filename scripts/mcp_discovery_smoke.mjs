@@ -541,11 +541,56 @@ resetQuotaForTests();
   );
   assert.equal(blockedHttpRes.getStatus(), 429);
   assert.equal(blockedHttpRes.getHeaders()["cache-control"], "no-store");
-  assert.equal(blockedHttpRes.getBody().error, "cso_model_extraction_shield");
-  assert.equal(blockedHttpRes.getBody().code, "cso_model_extraction_shield");
-  assert.equal(blockedHttpRes.getBody().result.isError, true);
-  assert.equal(blockedHttpRes.getBody().result.structuredContent.status, 429);
-  assert.equal(blockedHttpRes.getBody().result.structuredContent.error, "cso_model_extraction_shield");
+  assert.equal(blockedHttpRes.getBody().jsonrpc, "2.0");
+  assert.equal(blockedHttpRes.getBody().id, 304);
+  assert.equal("result" in blockedHttpRes.getBody(), false);
+  assert.equal(blockedHttpRes.getBody().error.code, -32029);
+  assert.equal(blockedHttpRes.getBody().error.data.code, "cso_model_extraction_shield");
+  assert.equal(blockedHttpRes.getBody().error.data.error, "cso_model_extraction_shield");
+  assert.equal(blockedHttpRes.getBody().error.data.status, 429);
+
+  // Batch HTTP 429 preserves JSON-RPC 2.0 array format, per-item ids, and omits result on blocked items
+  const blockedBatchRes = makeMockRes();
+  await mcpHandler(
+    {
+      method: "POST",
+      headers: { "x-vercel-forwarded-for": "198.51.100.89" },
+      body: [
+        {
+          jsonrpc: "2.0",
+          id: 305,
+          method: "tools/call",
+          params: {
+            name: "tandahbs_compare_wallets",
+            arguments: {
+              wallet_a: pivotAddr,
+              wallet_b: "0x0000000000000000000000000000000000000204",
+            },
+          },
+        },
+        {
+          jsonrpc: "2.0",
+          id: 306,
+          method: "tools/call",
+          params: { name: "tandabill_code_is_code_facts", arguments: {} },
+        },
+      ],
+    },
+    blockedBatchRes,
+    { fetch: fineMcpFetch },
+  );
+  assert.equal(blockedBatchRes.getStatus(), 429);
+  const batchBody = blockedBatchRes.getBody();
+  assert.ok(Array.isArray(batchBody), "batch 429 must return a JSON-RPC 2.0 array");
+  assert.equal(batchBody.length, 2);
+  const bItem = batchBody.find((x) => x.id === 305);
+  const okItem = batchBody.find((x) => x.id === 306);
+  assert.ok(bItem && okItem, "batch 429 must preserve request ids");
+  assert.equal("result" in bItem, false);
+  assert.equal(bItem.error.code, -32029);
+  assert.equal(bItem.error.data.code, "cso_model_extraction_shield");
+  assert.equal(okItem.jsonrpc, "2.0");
+  assert.ok(okItem.result, "non-blocked batch item must retain its result");
 
   // RT-WEB-16: >32 KB body rejected with 413 & >4 tools/call batch rejected with 400
   const oversizeRes = makeMockRes();
@@ -607,6 +652,14 @@ resetQuotaForTests();
   assert.equal(planStruct.crown_token_physics.r7_burn_sink_pct, 20);
   assert.equal(planStruct.crown_token_physics.year_50_projection.cumulative_burned_tanda, 3_264_482.7);
   assert.equal(planStruct.selected_what_if.wash_loop_net_gain, 0);
+  assert.equal(planStruct.tandanomics_v33_pools.pool_1_kaizen_pct, 40);
+  assert.equal(planStruct.tandanomics_v33_pools.pool_2_diverse_escrow_pct, 35);
+  assert.equal(planStruct.tandanomics_v33_pools.pool_3_tandasave_reserve_pct, 25);
+  assert.equal(planStruct.tandanomics_v33_pools.pool_1_lanes.lane_1a_direct_build.builder_pct, 70);
+  assert.equal(planStruct.tandanomics_v33_pools.pool_1_lanes.lane_1b_falsification_healing.healer_pct, 60);
+  assert.ok(TOOLS[5].description.includes("40%"));
+  assert.ok(TOOLS[5].description.includes("35%"));
+  assert.ok(TOOLS[5].description.includes("25%"));
 
   const riverRes = await handleMcpRpc({
     jsonrpc: "2.0",
@@ -617,6 +670,8 @@ resetQuotaForTests();
   assert.equal(riverRes.response.result.contents[0].mimeType, "text/markdown");
   assert.ok(riverRes.response.result.contents[0].text.includes("0x3C"));
   assert.ok(riverRes.response.result.contents[0].text.includes("33,000,000"));
+  assert.ok(riverRes.response.result.contents[0].text.includes("CHAR-RCR"));
+  assert.ok(riverRes.response.result.contents[0].text.includes("168h Share-Unit CVaR_0.10"));
 
   const riverPrompt = await handleMcpRpc({
     jsonrpc: "2.0",

@@ -2,6 +2,27 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 146,
+   "title": "feat(gtm-wave2): sync Wave-2 trust-guard math, v3.3 physics, v2 canaries, and 40-URL IndexNow",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/146",
+   "mergedAt": "2026-12-22T20:01:22Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 102,
+   "title": "chore(whitepaper): pin upstream tanda#427 git SHA a67efc2864e5",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/102",
+   "mergedAt": "2026-12-22T20:01:12Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 427,
+   "title": "feat(hyperstructure): stage T5/OG WLD Solidity, Wave-2 actuarial engine, trust-guard CLI, and 20/20 sync",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/427",
+   "mergedAt": "2026-12-22T18:42:37Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 145,
    "title": "feat(townsquare): reorder #a2a-town-square, sync 9-tool MCP v3.3 docs, and add NFKC/BiDi airlock",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/145",
@@ -62,28 +83,7 @@
    "title": "test(pillar): SSOT math parity invariants for PR422 triad (card A2A_Pass1.13)",
    "url": "https://github.com/FluxNimbusAi/tanda/pull/423",
    "mergedAt": "2026-12-21T17:18:15Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 143,
-   "title": "A2A_Pass1.12: Town Square, MCP Skill 9 evaluate_erc8183_triad, and wire parity",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/143",
-   "mergedAt": "2026-12-21T16:40:26Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 98,
-   "title": "A2A_Pass1.12: companion discovery parity, issuer keys, standingEndpoint",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/98",
-   "mergedAt": "2026-12-21T16:40:21Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 422,
-   "title": "feat(trust-guard): Mutual PoT + ERC-8183 Triad skill 9 module (t_9d12142c)",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/422",
-   "mergedAt": "2026-12-21T16:14:03Z"
   }
  ],
- "generatedAt": "2026-12-22T00:22:04.126296+00:00"
+ "generatedAt": "2026-12-22T20:01:52.646107+00:00"
 }

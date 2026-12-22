@@ -1,28 +1,39 @@
 # FluxNimbusAi and TandaBill Pricing
 
-Last updated: 2026-12-18
+Last updated: 2026-12-21
 Canonical studio: `https://fluxnimbusai.com`
 Consumer app: `https://app.tandabill.world`
+Living whitepaper: `https://tandabill.world/whitepaper/`
 
 ## Free Public Tiers ($0.00)
 
-* **TandaBill Escrow Splits (World Chain 480, Phase 1 Live):** `$0.00` (`0 bps`) protocol fee on `USDC` and `WLD` multi-seat splits. Exact 5-minute Permit2 approvals, pull-claim payouts (`claimSettlement()`), and permissionless 72-hour `refundExpired()` self-rescue (`0` standing penalty). Users pay standard World Chain network gas only.
+* **TandaBill Escrow Splits (World Chain 480, Phase 1 Live):** `$0.00` (`0 bps`) protocol fee on `USDC` and `WLD` multi-seat splits forever. Exact 5-minute Permit2 approvals, pull-claim payouts (`claimSettlement()`), and unpausable 72-hour `refundExpired()` self-rescue (`0` standing penalty, `0 $TANDA` required at checkout). Users pay standard World Chain network gas only.
 * **TandaHBS 6-Chain Behavioral Analytics & Portable SVG Badge:** `$0.00` keyless read access across `https://tandabill.world/trust/`, `https://app.tandabill.world/api/badge/[wallet]`, and `GET https://fluxnimbusai.com/api/wallet-behavior`.
-* **Streamable HTTP MCP 1.1.0 Server (`https://fluxnimbusai.com/mcp`):** `$0.00`, zero API keys, zero paywalls across all 9 read-only tools.
+* **Streamable HTTP MCP 1.1.0 Server (`https://fluxnimbusai.com/mcp`):** `60` free calls/hr per RFC-6454 origin across all **9** read-only tools with zero API keys required for discovery or public verification.
 * **Open-Source MCP Directory Policy:** `$0.00` free open-source directory manifests (`glama.json`, `/.well-known/glama.json`, `/server.json`).
 
 ## Non-Custodial Reserves (Read-Only Gate)
 
-* **TandaSave x Morpho Re7 Vaults:** `0%` TandaBill principal fee. Write execution remains gated under `NEXT_PUBLIC_SAVE_WRITES_LIVE=false`. Variable vault rates are displayed directly from live reserve feeds with UTC timestamps.
+* **TandaSave x Morpho Re7 Vaults:** `0%` TandaBill principal fee. Write execution remains gated under `NEXT_PUBLIC_SAVE_WRITES_LIVE=false`. Variable vault rates are displayed directly from live reserve feeds with UTC timestamps (rates fluctuate; never fixed or guaranteed).
 
-## Phase 2 Community Token Status
+## Phase 2 Community Token Status (TandaNomics v3.3)
 
-* **`$TANDA` (TandaRiver, TRAIN-2):** `PAUSED_NO_GO`. Proposed `33,000,000` fixed cap remains unlaunched with `$0.00` extractable market value today. Zero paid boosts, zero score overrides, zero pre-mine.
+* **`$TANDA` (TandaRiver, TRAIN-2):** `PAUSED_NO_GO`. Proposed `33,000,000` fixed cap remains unlaunched with `$0.00` extractable market value today (`98%` Community River Vault `32,340,000` / `2%` 104-epoch `POLVault` `660,000` / `0%` Founder, Team, or VC). Canonical v3.3 pools: **Pool 1 (`40%`)** Lane 1A Direct Build (`70/15/15`) and Lane 1B Falsification/Healing (`25/60/15`), **Pool 2 (`35%`)** RCR-filtered escrow with CHAR-RCR `26`-epoch `3.00x` relay cap, **Pool 3 (`25%`)** `168h Share-Unit CVaR_0.10` stewardship. Zero paid boosts, zero score overrides, zero pre-mine.
 
 ## Custom Enterprise Advisory
 
 * **Sovereign AI Engineering, Model Risk Governance, and Multi-Agent Architecture:** Custom scoped engagements. Submit a scoped request via `https://fluxnimbusai.com/#executive-advisory` or `POST https://fluxnimbusai.com/api/contributions` (`lane: "ADV"`, required `reply_email`, 24-hour response SLA).
 
-## Sovereign WLD Patronage and Commercial x402
+## Commercial Rail B x402 Burst Tiers & Sovereign WLD Covenant (World Chain 480)
 
-* All optional WLD patronage and commercial x402 settlements route strictly in WLD on World Chain 480 to `@d3b0m3n` PoH OG `0xb3d6c7745D84bCD845dbbc996994fE698Dd171F8` (`0 $TANDA` forever, `.40 HUMAN_GATE`), separated from operational protocol keys (`Flux` `0x3339c511143da4c1654d6a5210A1BBACFa10e1f3` standby and `Nimbus` `0x4edC9dd38117702303fB78Ab0Db8118b28cCfcD1` primary attester).
+Paid commercial Rail B calls above the `60/hr` free developer tier settle strictly in canonical `WLD` (`0x2cFc85d8E48F8EAB294be644d9E25C3030863003`) on World Chain `480` via an immutable `9500/500 bps` (`95%` active Attester/Paradiso Evaluator nodes / `5%` Origin Ideator WLD Covenant `accruedOgIdeatorWld`) pull-splitter:
+
+* **Free Developer Tier:** `60` calls/hr per RFC-6454 origin (`0.000 WLD`).
+* **Sub-Lease Verification (`TrustAttestationV2`):** `0.002 WLD` per call.
+* **3-Seat ERC-8183 Triad Evaluation:** `0.010 WLD` per call.
+* **Prepaid 1,000-Pull B2A Pack:** `1.80 WLD` (`0.0018 WLD/call`).
+* **Prepaid 10,000-Pull B2A Pack:** `16.00 WLD` (`0.0016 WLD/call`).
+
+All Origin Ideator WLD covenant accruals and optional WLD patronage route strictly to `@d3b0m3n` PoH OG `0xb3d6c7745D84bCD845dbbc996994fE698Dd171F8` (immortal Soulbound `TANDA-TORCH #0`, `0 $TANDA` forever, `50.0 B1` forever, `.40 HUMAN_GATE`), separated from operational protocol keys (`Flux` `0x3339c511143da4c1654d6a5210A1BBACFa10e1f3` standby `TANDA-TORCH #2` and `Nimbus` `0x4edC9dd38117702303fB78Ab0Db8118b28cCfcD1` primary attester `TANDA-TORCH #1`).
+
+*2026 CLARITY Act Safe-Harbor Notice:* Commercial Rail B WLD fees buy zero PoT trust score boost and zero PoC multiplier. Rail A everyday consumer bill splits remain `$0.00` (`0 bps`) forever.

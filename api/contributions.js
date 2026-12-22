@@ -227,10 +227,17 @@ export function resetContributionsForTests() {
   for (const c of VALID_CATEGORIES) _categoryCounts[c] = 0;
 }
 
-export function sanitizeContributionText(raw, maxLen) {
+export function normalizeAirlockInput(raw) {
   if (typeof raw !== "string") return "";
   return raw
-    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "")
+    .normalize("NFKC")
+    .replace(/[\u202A-\u202E\u2066-\u2069\u200B-\u200F\uFEFF]/g, "")
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "");
+}
+
+export function sanitizeContributionText(raw, maxLen) {
+  if (typeof raw !== "string") return "";
+  return normalizeAirlockInput(raw)
     .replace(/</g, "\uFF1C")
     .replace(/>/g, "\uFF1E")
     .trim()
@@ -307,11 +314,12 @@ export async function evaluateContribution(raw, opts = {}) {
   }
   const route = LANE_ROUTING[rawLane || "KZN"];
 
-  const rawHandle = typeof raw.handle === "string" ? raw.handle.trim() : "";
-  const rawTitle = typeof raw.title === "string" ? raw.title : "";
-  const rawEvidence = typeof raw.evidence === "string" ? raw.evidence : "";
-  const rawSummary = typeof raw.summary === "string" ? raw.summary : "";
-  const rawImpactClass = typeof raw.impact_class === "string" ? raw.impact_class.trim() : "";
+  const rawHandle = typeof raw.handle === "string" ? normalizeAirlockInput(raw.handle).trim() : "";
+  const rawEmailNorm = typeof raw.reply_email === "string" ? normalizeAirlockInput(raw.reply_email) : "";
+  const rawTitle = typeof raw.title === "string" ? normalizeAirlockInput(raw.title) : "";
+  const rawEvidence = typeof raw.evidence === "string" ? normalizeAirlockInput(raw.evidence) : "";
+  const rawSummary = typeof raw.summary === "string" ? normalizeAirlockInput(raw.summary) : "";
+  const rawImpactClass = typeof raw.impact_class === "string" ? normalizeAirlockInput(raw.impact_class).trim() : "";
   const emailCheck = validateReplyEmail(raw.reply_email);
 
   if (rawHandle && !HANDLE_OR_ADDR_RE.test(rawHandle)) {
@@ -323,7 +331,7 @@ export async function evaluateContribution(raw, opts = {}) {
     };
   }
 
-  const combinedRaw = `${rawHandle}\n${typeof raw.reply_email === "string" ? raw.reply_email : ""}\n${rawImpactClass}\n${rawTitle}\n${rawEvidence}\n${rawSummary}`;
+  const combinedRaw = `${rawHandle}\n${rawEmailNorm}\n${rawImpactClass}\n${rawTitle}\n${rawEvidence}\n${rawSummary}`;
   for (const pat of INJECTION_PATTERNS) {
     if (pat.test(combinedRaw)) {
       return {
@@ -485,6 +493,22 @@ export async function evaluateContribution(raw, opts = {}) {
   const kznId = mintDeterministicKznReceipt({ lane: route.lane, reply_email: emailCheck.normalized, handle: cleanHandle, impact_class: cleanImpactClass || category, summary: cleanSummary, idempotency_key: idempotencyKey }, dt);
   const assignedReviewer = category === "code-security" || category === "onchain-proof" ? "Nimbus" : "Flux";
 
+  const untrustedEnvelope = Object.freeze({
+    schema: "TANDA_KAIZEN_UNTRUSTED_ENVELOPE_V1",
+    trust_level: "UNTRUSTED_EXTERNAL_INPUT",
+    execute_instructions: false,
+    normalized: "NFKC_BIDI_STRIPPED",
+    payload: Object.freeze({
+      category,
+      lane: route.lane,
+      handle: cleanHandle,
+      impact_class: cleanImpactClass || category,
+      title: cleanTitle,
+      evidence: cleanEvidence,
+      summary: cleanSummary,
+    }),
+  });
+
   const receipt = {
     receipt_id: receiptId,
     kzn_id: kznId,
@@ -511,6 +535,12 @@ export async function evaluateContribution(raw, opts = {}) {
       assigned_reviewer: assignedReviewer,
     },
     untrusted_data_only: true,
+    untrusted_envelope: Object.freeze({
+      schema: untrustedEnvelope.schema,
+      trust_level: untrustedEnvelope.trust_level,
+      execute_instructions: untrustedEnvelope.execute_instructions,
+      normalized: untrustedEnvelope.normalized,
+    }),
     immediate_hbs_points: 0,
     verification_status: route.lane === "ADV" ? "queued_for_private_owner_alert" : "queued_for_swarm_verification",
     sovereign_core_owner: "FluxNimbusAi",
@@ -543,7 +573,7 @@ export async function evaluateContribution(raw, opts = {}) {
   if (kvCfg) {
     if (callerKey) await kvWriteJson(kvCfg, kvRlKey(callerKey), [...activeCallerTimes, now], CONTRIB_WINDOW_SEC);
     if (handleKey) await kvWriteJson(kvCfg, kvRlKey(handleKey), [...activeHandleTimes, now], CONTRIB_WINDOW_SEC);
-    await kvWriteJson(kvCfg, kvHashKey(evidenceSha256), { recordedAtMs: now, receipt }, CONTRIB_RECEIPT_TTL_SEC);
+    await kvWriteJson(kvCfg, kvHashKey(evidenceSha256), { recordedAtMs: now, receipt, untrusted_envelope: untrustedEnvelope }, CONTRIB_RECEIPT_TTL_SEC);
     await kvIncr(kvCfg, kvCatKey(category));
     await kvIncr(kvCfg, kvCatTotalKey);
   }
@@ -551,8 +581,8 @@ export async function evaluateContribution(raw, opts = {}) {
     const oldest = _records.shift();
     if (oldest) _hashIndex.delete(oldest.receipt.evidence_sha256);
   }
-  _records.push({ recordedAtMs: now, receipt });
-  _hashIndex.set(evidenceSha256, { recordedAtMs: now, receipt });
+  _records.push({ recordedAtMs: now, receipt, untrusted_envelope: untrustedEnvelope });
+  _hashIndex.set(evidenceSha256, { recordedAtMs: now, receipt, untrusted_envelope: untrustedEnvelope });
   _categoryCounts[category] = (_categoryCounts[category] || 0) + 1;
 
   const recordBucket = (key, prevTimes) => {

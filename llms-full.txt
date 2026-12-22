@@ -47,15 +47,15 @@ Interactive matrix: `https://fluxnimbusai.com/tandabill/trust/compare/#protocol-
 | **World ID PoH & Sybil Spend Bounds** | World ID v4 + `B1 to B5` Human (`50 to 15,000 USDC`) / BiStander (`25 to 500 USDC`) / Bot (`250 USDC`) + `FounderExcluded()` | No native World ID PoH bounds | No native World ID human/agent spend caps |
 | **Consumer Split Fee & Self-Rescue** | `$0.00` (`0 bps`) consumer split fee (`USDC`/`WLD`), `claimSettlement()` pull, 72h permissionless `refundExpired()` | API milestone escrow model (no `$0.00` P2P split guarantee + 72h consumer self-rescue) | Escrow fee/dispute model without `$0.00` consumer P2P split guarantee |
 | **Non-Custodial Savings & Community Appreciation** | TandaSave x Morpho Re7 `USDC` & `WLD` vaults (variable APY honesty, `0%` principal fee, zero boosts) + `$TANDA` PoC pull-claims | Escrow API only | Escrow only |
-| **Zero-Key Agent / MCP Access** | Open `https://fluxnimbusai.com/mcp` (`0` API keys, 8 read-only tools), `llms.txt`, `agents.md` | Developer Soroban escrow APIs | Standard web/contract integration |
+| **Zero-Key Agent / MCP Access** | Open `https://fluxnimbusai.com/mcp` (`0` API keys, 9 read-only tools, `60/hr` free per RFC-6454 origin), `llms.txt`, `agents.md` | Developer Soroban escrow APIs | Standard web/contract integration |
 
 ## 5. Machine Endpoints
 - **Agents Playbook (`agents.md`):** `https://fluxnimbusai.com/agents.md` and `https://tandabill.world/agents.md`
-- **MCP (Streamable HTTP JSON-RPC 2.0):** `POST https://fluxnimbusai.com/mcp` (`GET` returns server card JSON or Markdown with `Accept: text/markdown`; 9 read-only zero-auth tools including `tandahbs_evaluate_circle_readiness` `tandahbs_verify_trust_attestation`, and `evaluate_erc8183_triad`).
+- **MCP (Streamable HTTP JSON-RPC 2.0):** `POST https://fluxnimbusai.com/mcp` (`GET` returns server card JSON or Markdown with `Accept: text/markdown`; 9 read-only zero-auth tools including `tandahbs_evaluate_circle_readiness`, `tandahbs_verify_trust_attestation`, and `evaluate_erc8183_triad`).
 - **REST Trust Lookup:** `GET https://fluxnimbusai.com/api/wallet-behavior?address=0x7ea61cafc89b90b70d99380153037ce21b8fb20c`
 - **REST 2 to 8 Seat Circle Oracle & EIP-712 Receipt Verifier:** `GET` / `POST https://fluxnimbusai.com/api/trust-circle` (UI: `https://fluxnimbusai.com/tandabill/trust/compare/`)
 - **Visual Badge PNG (1200x630 + QR):** `GET https://fluxnimbusai.com/api/trust-og?q=0x7ea61cafc89b90b70d99380153037ce21b8fb20c`
-- **Sovereign Gate-0 Contribution & Kaizen Airlock:** `GET` / `POST https://fluxnimbusai.com/api/contributions` (screens prompt injections `422` & key/bribe attempts `403`; `immediate_hbs_points: 0`)
+- **Sovereign Gate-0 Contribution & Kaizen Airlock:** `GET` / `POST https://fluxnimbusai.com/api/contributions` (NFKC + BiDi/zero-width stripped; screens prompt injections `422` & key/bribe attempts `403`; untrusted-data envelope; `immediate_hbs_points: 0`)
 - **Learn Hub & 3-Level CYOA Walkthrough (No Wallet Required):** `https://app.tandabill.world/learn?invited=1` + `POST https://app.tandabill.world/api/ce-kaizen` (legacy `/welcome` and `/try` redirect cleanly; exposed via MCP tool `tandabill_cyoa_quest_invite`)
 - **Mini-App Standing API & 3-Tab `/trust` Studio:** `GET https://app.tandabill.world/api/hbs-standing?address=0x7ea61cafc89b90b70d99380153037ce21b8fb20c`, `POST https://app.tandabill.world/api/trust-circle`, and `https://app.tandabill.world/trust` (`?q=`, `?tab=dossier|circle|verifier`, `?lang=en|es|pt|id`)
 - **Discovery Metadata:**
@@ -66,10 +66,14 @@ Interactive matrix: `https://fluxnimbusai.com/tandabill/trust/compare/#protocol-
   - `https://fluxnimbusai.com/.well-known/agent-skills/index.json`
   - `https://fluxnimbusai.com/openapi.json`
 
-## 6. Crown `$TANDA` River Utility & Gasless AA Support
-- **Fixed Crown Supply:** `33,000,000 $TANDA` genesis cap with zero `mint()` selector (`98%` Community River Vault `32,340,000 $TANDA` / `2%` 104-epoch `POLVault` `660,000 $TANDA` / `0%` Founder & VC via `FounderExcluded()`, stewarded by 6 zero-key sovereign AI agents).
-- **Deflation & 365d Jubilee:** `175 bps/wk` (`1.75%`) max geometric taper + `20%` R7 clearing sink burned via `TandaToken.burn(uint256)` permanently retires `3,264,482.70 $TANDA` (`9.8924%`) over 50 years (`29,735,517.30 $TANDA` effective supply), while `TandaRiverVault.recycleExpiredEpoch(uint256)` recycles unclaimed allocations after `365d`.
+## 6. Crown `$TANDA` River v3.3 Economics, Chain-480 95/5 WLD Tiers & AA Support
+- **Fixed Crown Supply:** `33,000,000 $TANDA` genesis cap with zero `mint()` selector (`98%` Community River Vault `32,340,000 $TANDA` / `2%` 104-epoch `POLVault` `660,000 $TANDA` / `0%` Founder & VC via `FounderExcluded()`; `TRAIN-2 PAUSED_NO_GO`, `$0` market value today).
+- **Utilization-Gated Geometric Decay:** `tau = 208` weeks, `K_half = 5,000`, `r = 2**(-1/208) = 0.996673108042`, `E_base(208) = 107,591.685924`, closed-loop oracle-free burn controller (`beta in [0.10, 1.50]`), `50%` burn / `50%` FP Appeal Remediation Buffer expiry split (`5.0%/epoch` FIFO cap).
+- **Canonical v3.3 3-Pool Distribution (`40/35/25`):**
+  - **Pool 1 (`40%`, valve `W_p/(W_p+25)`):** Lane 1A Direct Build (`70%` Builder / `15%` Evaluator with reciprocity damping / `15%` `H=4` Antibody Reserve) and Lane 1B Falsification/Healing (`25%` Scout / `60%` Healer / `15%` Evaluator, disjoint lineage + `24h` sniper window; self-heals collapse to Lane 1A).
+  - **Pool 2 (`35%`):** RCR-filtered diverse escrow (`0.5*w_amt` bilateral credit, sink fan-in normalization, and CHAR-RCR `26`-epoch rolling high-water mark with `3.00x` multi-hop relay cap).
+  - **Pool 3 (`25%`):** TandaSave stewardship (`168h Share-Unit CVaR_0.10 * sqrt(s_min/max(TWAB, eps))` plus CCQC `sqrt`, blocking flash and half-week step-wave rotation).
+- **Commercial Rail B x402 WLD Tiers (Chain-480 `9500/500 bps` Split):** `60` free calls/hr per RFC-6454 origin; paid bursts settle via `WORLD_CHAIN_WLD` (`0x2cFc85d8E48F8EAB294be644d9E25C3030863003`) at `0.002 WLD` sub-lease, `0.010 WLD` 3-seat ERC-8183 triad, `1.80 WLD` (`1,000`-pull pack), and `16.00 WLD` (`10,000`-pull pack), splitting `95%` to active Attester/Paradiso nodes and `5%` to immortal Soulbound `TANDA-TORCH #0` (`0xb3d6c7745D84bCD845dbbc996994fE698Dd171F8`, `0 $TANDA` forever, `0 bps` Rail A, `0` PoT/PoC boost under `2026 CLARITY Act` safe harbor).
 - **Checkout Separation:** Every `USDC`/`WLD` bill settles via `claimSettlement()` and 72h `refundExpired()` with `0 $TANDA` required at checkout (`$0.00` split fee, no streaks).
-- **4-Spring Distribution:** `65%` Verified Work, `20%` Continuity Trickle, `10%` `B2..B5` Ascent Milestones (`15 / 45 / 120 / 300 = 480 $TANDA` via `VALID_ASCENT_MASK = 0x3C`), and `5%` Public-Good Stewardship (`72h` rescues + verified fixes).
 - **AA Parity:** 6-chain scans query Safe `nonce()`, ERC-4337 EntryPoint v0.6, and EntryPoint v0.7 with strict `uint64` parsing and paymaster gas neutrality.
 - **Planner Tool:** Call MCP tool `tandahbs_plan_standing_and_river_utility` or inspect `tanda_river_utility` on `GET /api/wallet-behavior`.

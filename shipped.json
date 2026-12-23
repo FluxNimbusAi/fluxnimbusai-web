@@ -1,6 +1,55 @@
 {
  "items": [
   {
+   "repo": "tanda-miniapp",
+   "number": 554,
+   "title": "fix(security-airlock): wire inboundAirlock + EIP-191 appeal queue (#427) and publish Epoch-1 attester",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/554",
+   "mergedAt": "2026-12-23T01:46:02Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
+   "number": 147,
+   "title": "feat(gtm-compliance): publish Epoch-1 attester allowlist, SECURITY.md, and Jan 2027 GENIUS Act Dual-Rail brief",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/147",
+   "mergedAt": "2026-12-23T01:45:54Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 103,
+   "title": "feat(trust-keys): publish ratified Epoch-1 production attester in tandahbs-issuer-keys.json",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/103",
+   "mergedAt": "2026-12-23T01:45:45Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 429,
+   "title": "fix(security,ssot): align SECURITY.md contact to live AgentMail, sync app_e691 SSOT, and export Epoch-1 attester",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/429",
+   "mergedAt": "2026-12-23T01:45:36Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 428,
+   "title": "fix(covenant): WLD recovery replay guard - nonce-bound signal (card t_9d122204)",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/428",
+   "mergedAt": "2026-12-23T01:44:26Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 553,
+   "title": "fix(ux,hbs): Wave-2 SMT nInfo parity, AA muted token #7D8CA3, standing-statement anchor, and LearnHub lang carry-through",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/553",
+   "mergedAt": "2026-12-23T01:03:51Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 552,
+   "title": "fix(g9-signer): fail closed prod attester, scrub :8096, Cold-SSR Card 1 144px floor, G9 480 guard",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/552",
+   "mergedAt": "2026-12-23T00:23:52Z"
+  },
+  {
    "repo": "fluxnimbusai-web",
    "number": 146,
    "title": "feat(gtm-wave2): sync Wave-2 trust-guard math, v3.3 physics, v2 canaries, and 40-URL IndexNow",
@@ -34,56 +83,7 @@
    "title": "feat(whitepaper): upgrade v3.3 GTM to 20/20 proofs, Torch #0/#1/#2 Lab, and print CSS",
    "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/101",
    "mergedAt": "2026-12-22T00:19:27Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 426,
-   "title": "feat(covenant): stage Origin Ideator 95/5 WLD covenant, x402 nonce guard, Proof 18, and post-v3.3 KTP roadmap",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/426",
-   "mergedAt": "2026-12-22T00:14:55Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 144,
-   "title": "fix(wire-parity): sync trust_guard RFC-6454 0x nonce, gross margin, JSON-RPC -32029 429, and v3.3 40/35/25",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/144",
-   "mergedAt": "2026-12-22T00:01:51Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 100,
-   "title": "feat(whitepaper): v3.3 2027 Go-To-Market Cornerstone living lab and 17-proof verifier",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/100",
-   "mergedAt": "2026-12-21T22:56:58Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 425,
-   "title": "feat(whitepaper): v3.3 GTM trust-guard issuer tombstone, depth-256 SMT, unified Pool 1, and 17-proof canon",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/425",
-   "mergedAt": "2026-12-21T22:56:31Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 99,
-   "title": "feat(whitepaper): v2.0 2027 Cornerstone living lab and stdlib verifier (WP2027 Sprint2.12)",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/99",
-   "mergedAt": "2026-12-21T18:48:29Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 424,
-   "title": "docs(whitepaper): v2.0 2027 Cornerstone Edition golden export with stdlib verifier",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/424",
-   "mergedAt": "2026-12-21T18:34:24Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 423,
-   "title": "test(pillar): SSOT math parity invariants for PR422 triad (card A2A_Pass1.13)",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/423",
-   "mergedAt": "2026-12-21T17:18:15Z"
   }
  ],
- "generatedAt": "2026-12-22T20:01:52.646107+00:00"
+ "generatedAt": "2026-12-23T01:46:08.382166+00:00"
 }

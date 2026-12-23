@@ -541,6 +541,9 @@ function sanitizeWalletReportForMcp(report) {
     world_handle: cleanHandle,
     recommended_escrow_url: recommendedEscrowUrl,
     shareable_report_url: shareableReportUrl,
+    ...(report.hbs_v54_parity && typeof report.hbs_v54_parity === "object"
+      ? { hbs_v54_parity: report.hbs_v54_parity }
+      : {}),
     ...(report.share && typeof report.share === "object"
       ? {
           share: {
@@ -1243,14 +1246,27 @@ export async function handleMcpRpc(msg, ctx = {}) {
           pool_3_tandasave_reserve_pct: 25,
           pool_3_mechanism: "168h Share-Unit CVaR_0.10",
         };
+        const v54CoMining = {
+          model: "Whitepaper Section 10.11 (v5.4) Generational PoC Co-Mining",
+          pool_1_split: "95/5 (38% current 6-stage miners / 2% surviving code heritage)",
+          eta_t_clean_bands: 1.0,
+          d_eta_d_band: 0,
+          wallet_clawbacks: 0,
+          h_claim_epochs: 26,
+          h_claim_days: 182,
+          recovery_hold_days: 90,
+          d_pot_d_balance: 0,
+          epost_usdc_credit_extrapolation: 0,
+        };
         const structuredContent = walletSummary
-          ? { ...roadmap, tandanomics_v33_pools: tandanomicsV33Pools, wallet_standing: walletSummary }
-          : { ...roadmap, tandanomics_v33_pools: tandanomicsV33Pools };
+          ? { ...roadmap, tandanomics_v33_pools: tandanomicsV33Pools, v54_co_mining: v54CoMining, wallet_standing: walletSummary }
+          : { ...roadmap, tandanomics_v33_pools: tandanomicsV33Pools, v54_co_mining: v54CoMining };
         const text = [
           `## Crown $TANDA River & HBS Utility Planner (${walletSummary ? walletSummary.world_handle || walletSummary.address : "Baseline Guide"})`,
           `- **Standing Band:** ${roadmap.band}${roadmap.founder_excluded ? " (founder permanently pinned at B1)" : ""}`,
           `- **Fixed Crown Supply:** 33,000,000 $TANDA (0 mint(), 98% River Vault / 2% 104-wk POL / 0% Founder, 175 bps/wk taper + 20% R7 burn -> 29,735,517.30 $TANDA by Year 50)`,
           `- **3-Pool Effort-Fair PoC (v3.3 40/35/25):** Pool 1 40% (Lane 1A 70/15/15 & Lane 1B 25/60/15) · Pool 2 35% (CHAR-RCR) · Pool 3 25% (168h Share-Unit CVaR_0.10)`,
+          `- **v5.4 Co-Mining & Accountability:** Pool-1 95/5 generational split · eta_t = 1.0 across clean B1..B5 (0 wallet clawbacks) · H_claim = 26 epochs (182d, +90d recovery hold)`,
           `- **Daily Bureau Allowance:** ${roadmap.daily_bureau_lookup_allowance} checks/day`,
           `- **Sacred Checkout Guarantee:** ${roadmap.sacred_checkout_tanda_required} $TANDA required at USDC checkout`,
           `- **Ascent Milestones (0x3C):** ${roadmap.ascent_unlocked_tanda}/${roadmap.total_possible_ascent_tanda} $TANDA unlocked (${roadmap.ascent_remaining_tanda} remaining across B2 15 / B3 45 / B4 120 / B5 300)`,

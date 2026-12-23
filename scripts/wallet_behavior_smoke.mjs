@@ -732,11 +732,17 @@ await assert.rejects(
   assert.equal(safeRes.multichain_scan.networks[0].contract_subtype, "safe_proxy_aa");
   assert.equal(safeRes.caution_indicators.length, 0);
   assert.equal(safeRes.trust_score.classification, "normal_use");
-  assert.ok(safeRes.trust_score.score_100 >= 62, `expected gasless Safe score >= 62 under CI stub, got ${safeRes.trust_score.score_100}`);
-  assert.ok(
-    safeRes.two_part_score.part1_wallet_usage.subcategories.find((c) => c.id === "economic_posture").score_100 >= 70,
-    "expected paymaster-neutral economic_posture >= 70",
+  assert.ok(safeRes.trust_score.score_100 >= 58, `expected gasless Safe score >= 58 under v5.4 balance-orthogonal baseline, got ${safeRes.trust_score.score_100}`);
+  assert.equal(
+    safeRes.two_part_score.part1_wallet_usage.subcategories.find((c) => c.id === "economic_posture").score_100,
+    50,
+    "expected v5.4 balance-orthogonal economic_posture === 50",
   );
+  assert.equal(safeRes.hbs_v54_parity?.hbs_engine_version, "5.4.0");
+  assert.equal(safeRes.hbs_v54_parity?.eta_t, 1);
+  assert.equal(safeRes.hbs_v54_parity?.d_pot_d_balance, 0);
+  assert.equal(safeRes.hbs_v54_parity?.epost_usdc_credit_extrapolation, 0);
+  assert.equal(safeRes.hbs_v54_parity?.stream_4epoch_threshold_ratio, 0.25);
   assert.ok(safeRes.trust_score.assurance_0_1 > 0.5, `expected assurance > 0.5, got ${safeRes.trust_score.assurance_0_1}`);
 
   // 6e. ERC-4337 EntryPoint v0.7 Nonce Fallback + EIP-1167 Minimal Proxy detection

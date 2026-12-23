@@ -12,6 +12,7 @@
   "zeroSignerForbidden": true,
   "activeIssuer": "0x4edC9dd38117702303fB78Ab0Db8118b28cCfcD1",
   "standbyIssuer": "0x3339c511143da4c1654d6a5210A1BBACFa10e1f3",
+  "epoch1Attester": "0x9a59fD7274084429fA11EA5575C509a7682062B3",
   "keys": [
     {
       "kid": "bureau-attester-primary",
@@ -30,11 +31,21 @@
       "role": "bureau_attester_standby",
       "chainId": 480,
       "scheme": "EIP-712 TrustAttestationV2"
+    },
+    {
+      "kid": "chain480-epoch1-9a59fd72",
+      "agent": "TandaHBS-Epoch1",
+      "address": "0x9a59fD7274084429fA11EA5575C509a7682062B3",
+      "status": "ACTIVE",
+      "role": "production_attester_epoch1",
+      "chainId": 480,
+      "scheme": "EIP-712 TrustAttestationV1Hard"
     }
   ],
   "issuers": {
     "0x4edC9dd38117702303fB78Ab0Db8118b28cCfcD1": "ACTIVE",
-    "0x3339c511143da4c1654d6a5210A1BBACFa10e1f3": "STANDBY"
+    "0x3339c511143da4c1654d6a5210A1BBACFa10e1f3": "STANDBY",
+    "0x9a59fD7274084429fA11EA5575C509a7682062B3": "ACTIVE"
   },
   "founderExcluded": {
     "address": "0xb3d6c7745D84bCD845dbbc996994fE698Dd171F8",

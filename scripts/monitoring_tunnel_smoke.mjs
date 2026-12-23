@@ -6,7 +6,12 @@
 // Pure Node ESM — zero external deps (no node_modules needed).
 // Pattern: scripts/og_smoke.mjs.
 import handler from "../api/monitoring.js";
-import { MAX_BODY_BYTES, REDACTED } from "../lib/sentry_scrubber.js";
+import {
+  MAX_BODY_BYTES,
+  REDACTED,
+  buildSentryAuthHeader,
+  stampEnvelopeDsn,
+} from "../lib/sentry_scrubber.js";
 
 const ENV_DSN = "https://public@ingest.example.com/42";
 const ADDR = "0x1234567890abcdef1234567890abcdef12345678";
@@ -139,7 +144,13 @@ function envelope(dsn) {
   check("address scrubbed", !fwd.includes(ADDR));
   check("handle scrubbed", !fwd.includes("@mallory"));
   check("server secret scrubbed", !fwd.includes("tok-secret-xyz"));
+  check("line-1 dsn preserved", JSON.parse(fwd.split("\n")[0]).dsn === ENV_DSN);
   const fh = captured?.init?.headers ?? {};
+  check(
+    "x-sentry-auth stamped",
+    fh["x-sentry-auth"] ===
+      "Sentry sentry_version=7, sentry_key=public, sentry_client=tanda-monitoring-tunnel/1.0",
+  );
   check("cookie stripped", !("cookie" in fh));
   check("authorization stripped", !("authorization" in fh));
   check("x-forwarded-for stripped", !("x-forwarded-for" in fh));
@@ -199,6 +210,54 @@ function envelope(dsn) {
     deps,
   );
   check("forward failure -> 502", res.statusCode === 502);
+}
+
+// 9. Headerless client crash envelope stamps runtime DSN and X-Sentry-Auth while scrubbing PII
+{
+  const ORG_DSN = "https://pubkey123@o999999.ingest.us.sentry.io/42";
+  let captured = null;
+  const deps = {
+    env: { SENTRY_DSN: ORG_DSN },
+    fetch: async (target, init) => {
+      captured = { target, init };
+      return { status: 200, text: async () => '{"id":"ok"}' };
+    },
+  };
+  const headerless = [
+    JSON.stringify({ event_id: "e2", sdk: { name: "tanda.web.boundary", version: "3.3.4" } }),
+    JSON.stringify({ type: "event" }),
+    JSON.stringify({ message: `err ${ADDR} @mallory nonce=secret1` }),
+  ].join("\n");
+  const res = fakeRes();
+  await handler(
+    makeReq("POST", headerless, {
+      "content-type": "application/x-sentry-envelope",
+      "x-forwarded-for": "198.51.100.80",
+    }),
+    res,
+    deps,
+  );
+  const fwd = String(captured?.init?.body ?? "");
+  const fwdHeader = JSON.parse(fwd.split("\n")[0]);
+  check("headerless -> 200", res.statusCode === 200);
+  check(
+    "headerless target org host",
+    captured?.target === "https://o999999.ingest.us.sentry.io/api/42/envelope/",
+  );
+  check("headerless stamps exact org DSN", fwdHeader.dsn === ORG_DSN);
+  check(
+    "headerless x-sentry-auth key",
+    String(captured?.init?.headers?.["x-sentry-auth"] ?? "").includes("sentry_key=pubkey123"),
+  );
+  check(
+    "headerless payload PII scrubbed",
+    !fwd.includes(ADDR) && !fwd.includes("@mallory") && !fwd.includes("secret1") && fwd.includes(REDACTED),
+  );
+  check("buildSentryAuthHeader rejects bad DSN", buildSentryAuthHeader("not-a-dsn") === null);
+  check(
+    "stampEnvelopeDsn leaves non-JSON unchanged",
+    stampEnvelopeDsn("raw-line", ORG_DSN) === "raw-line",
+  );
 }
 
 console.log(`SMOKE monitoring_tunnel: pass=${pass} fail=${fail}`);

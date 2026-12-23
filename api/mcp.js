@@ -106,11 +106,19 @@ export const TOOLS = [
     inputSchema: {
       type: "object",
       additionalProperties: false,
-      required: ["query"],
+      required: [],
       properties: {
         query: {
           type: "string",
           description: "World @username or 42-char Chain-480 0x wallet address.",
+        },
+        wallet: {
+          type: "string",
+          description: "Alias for query when omitted: World @username or 0x wallet address.",
+        },
+        address: {
+          type: "string",
+          description: "Alias for query when omitted: World @username or 0x wallet address.",
         },
         requester: {
           type: "string",
@@ -807,11 +815,58 @@ export async function handleMcpRpc(msg, ctx = {}) {
 
     try {
       if (toolName === "tandahbs_check_wallet") {
-        const rawRes = await inspectWalletBehavior(String(args.query || ""), {
+        const pickQueryArg = (v) => (typeof v === "string" && v.trim() ? v.trim() : "");
+        const queryArg =
+          pickQueryArg(args.query) || pickQueryArg(args.wallet) || pickQueryArg(args.address);
+        if (!queryArg) {
+          return {
+            isNotification: false,
+            response: {
+              jsonrpc: "2.0",
+              id,
+              result: {
+                isError: true,
+                content: [
+                  { type: "text", text: "query, wallet, or address parameter is required." },
+                ],
+                structuredContent: { error: "missing_query", status: 400 },
+              },
+            },
+          };
+        }
+        const rawRes = await inspectWalletBehavior(queryArg, {
           ...lookupDeps,
           shieldOperation: "check_wallet",
         });
         const res = sanitizeWalletReportForMcp(rawRes);
+        // Lease slice and dollar-bounded admissibility derived strictly from
+        // the existing attestation response (single math canon, no new formula).
+        const attestation = res.trust_attestation || null;
+        const attMessage =
+          (attestation && attestation.typed_data && attestation.typed_data.message) || {};
+        const rawSlice = attMessage.leaseSliceUsdcMicros;
+        const leaseSliceUsdcMicros =
+          typeof rawSlice === "string" || typeof rawSlice === "number"
+            ? String(rawSlice)
+            : null;
+        const leaseSliceUsdc =
+          leaseSliceUsdcMicros !== null
+            ? (Number(leaseSliceUsdcMicros) / 1e6).toFixed(6)
+            : null;
+        const policyHash =
+          typeof attMessage.policyHash === "string" ? attMessage.policyHash : null;
+        const admissibility = {
+          lease_slice_usdc_micros: leaseSliceUsdcMicros,
+          lease_slice_usdc: leaseSliceUsdc,
+          policy_hash: policyHash,
+          band_id: typeof attMessage.bandId === "string" ? attMessage.bandId : null,
+          expires_at: attMessage.expiresAt ?? null,
+          attestation_schema:
+            attestation && typeof attestation.schema === "string"
+              ? attestation.schema
+              : null,
+          source: "tandahbs_check_wallet attestation response",
+        };
         return {
           isNotification: false,
           response: {
@@ -819,7 +874,11 @@ export async function handleMcpRpc(msg, ctx = {}) {
             id,
             result: {
               content: [{ type: "text", text: formatWalletMarkdown(res) }],
-              structuredContent: res,
+              structuredContent: {
+                ...res,
+                lease_slice_usdc_micros: leaseSliceUsdcMicros,
+                admissibility,
+              },
             },
           },
         };

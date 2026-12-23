@@ -4,7 +4,7 @@
 // quarantining prompt injections (422), blocking key/custody/band-bribe requests (403),
 // enforcing 5/day fair-use intake per caller (429), and pinning immediate_hbs_points = 0.
 
-import { createHash } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 import { extractIpKey } from "./wallet-behavior.js";
 import { applyContributionsCors, applyRateLimitHeaders, mintDeterministicKznReceipt } from "./_cors_and_receipt.js";
 
@@ -252,6 +252,12 @@ const EMAIL_RE =
   /^[^\s@<>()[\]\\.,;:"']+(?:\.[^\s@<>()[\]\\.,;:"']+)*@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)+$/;
 
 export const LANE_ROUTING = Object.freeze({
+  SEC: Object.freeze({
+    lane: "SEC",
+    routing_channel: "p0_security_rescue_queue",
+    private_lane: true,
+    public_github_mirror_allowed: false,
+  }),
   ADV: Object.freeze({
     lane: "ADV",
     routing_channel: "private_owner_alert",
@@ -283,6 +289,31 @@ export function validateReplyEmail(rawEmail) {
   return { provided: true, valid: true, normalized: trimmed };
 }
 
+
+const P0_RESCUE_OR_SEC_RE = /(\[RESCUE-72H\]|refundexpired|72\s*h(?:our)?\s+(?:refund|rescue|self-rescue)|exploit|cve-\d{4}|vulnerability|stuck\s+bill)/i;
+
+export function computeClaimCommitment(claimSecret) {
+  return `0x${sha256Hex(`TANDAPOC_CLAIM_SECRET_V1|${String(claimSecret || "").trim()}`)}`;
+}
+
+export function classifyTriageLane({ lane = "KZN", title = "", summary = "", category = "" } = {}) {
+  const normLane = String(lane || "KZN").trim().toUpperCase();
+  const blob = `${title}\n${summary}`;
+  if (normLane === "SEC" || P0_RESCUE_OR_SEC_RE.test(blob)) {
+    return { triage_lane: "P0_SECURITY_RESCUE", sla_target: "1h", sla_alert_target: "15m" };
+  }
+  if (normLane === "SUP") {
+    return { triage_lane: "P1_USER_SUPPORT", sla_target: "24h", sla_alert_target: "4h" };
+  }
+  if (normLane === "ADV") {
+    return { triage_lane: "P3_ENTERPRISE_ADVISORY", sla_target: "2h_cso_cosig", sla_alert_target: "15m" };
+  }
+  if (category === "code-security" && /critical|urgent|rescue/i.test(blob)) {
+    return { triage_lane: "P0_SECURITY_RESCUE", sla_target: "1h", sla_alert_target: "15m" };
+  }
+  return { triage_lane: "P2_KAIZEN_POC", sla_target: "epoch_eval", sla_alert_target: "4h" };
+}
+
 export async function evaluateContribution(raw, opts = {}) {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
     return {
@@ -309,7 +340,7 @@ export async function evaluateContribution(raw, opts = {}) {
       ok: false,
       status: 400,
       code: "INVALID_CONTRIBUTION_PAYLOAD",
-      error: "Invalid routing lane. Expected one of: ADV, SUP, KZN.",
+      error: "Invalid routing lane. Expected one of: SEC, ADV, SUP, KZN.",
     };
   }
   const route = LANE_ROUTING[rawLane || "KZN"];
@@ -504,6 +535,11 @@ export async function evaluateContribution(raw, opts = {}) {
   });
   const ticketCommit = `0x${sha256Hex(`TSE-KZN-V1${salt32}${canonicalTicketJson}`)}`;
   const voucherDigest = `0x${sha256Hex(`TANDAPOC_CLAIM_V1|${ticketCommit}|${kznId}|30d`)}`;
+  const triage = classifyTriageLane({ lane: route.lane, title: cleanTitle, summary: cleanSummary, category });
+  const timeBucket = `${dt.getUTCFullYear()}${String(dt.getUTCMonth() + 1).padStart(2, "0")}${String(dt.getUTCDate()).padStart(2, "0")}`;
+  const receiptSha256 = `0x${sha256Hex(`TANDA_RECEIPT_V1|${evidenceSha256}|${triage.triage_lane}|${timeBucket}`)}`;
+  const oneTimeClaimSecret = `0x${randomBytes(32).toString("hex")}`;
+  const claimCommitment = computeClaimCommitment(oneTimeClaimSecret);
 
   const untrustedEnvelope = Object.freeze({
     schema: "TANDA_KAIZEN_UNTRUSTED_ENVELOPE_V1",
@@ -525,6 +561,11 @@ export async function evaluateContribution(raw, opts = {}) {
   const receipt = {
     receipt_id: receiptId,
     kzn_id: kznId,
+    receipt_sha256: receiptSha256,
+    triage_lane: triage.triage_lane,
+    sla_target: triage.sla_target,
+    sla_alert_target: triage.sla_alert_target,
+    claim_commitment: claimCommitment,
     ticket_commit: ticketCommit,
     ticket_commit_schema: "TSE-KZN-V1",
     evidence_sha256: evidenceSha256,
@@ -589,6 +630,11 @@ export async function evaluateContribution(raw, opts = {}) {
       status_label: "sandbox_validated",
       receipt_id: receipt.receipt_id,
       kzn_id: receipt.kzn_id,
+      receipt_sha256: receipt.receipt_sha256,
+      triage_lane: receipt.triage_lane,
+      sla_target: receipt.sla_target,
+      claim_commitment: receipt.claim_commitment,
+      claim_secret: oneTimeClaimSecret,
       ...(idempotencyKey ? { idempotency_key: idempotencyKey } : {}),
       receipt: { ...receipt, verification_status: "sandbox_validated" },
       quota: {
@@ -635,6 +681,11 @@ export async function evaluateContribution(raw, opts = {}) {
     deduped: false,
     receipt_id: receipt.receipt_id,
     kzn_id: receipt.kzn_id,
+    receipt_sha256: receipt.receipt_sha256,
+    triage_lane: receipt.triage_lane,
+    sla_target: receipt.sla_target,
+    claim_commitment: receipt.claim_commitment,
+    claim_secret: oneTimeClaimSecret,
     receipt,
     quota: {
       daily_limit: CONTRIB_DAILY_LIMIT,

@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 // Zero-Auth Streamable HTTP Model Context Protocol (MCP) Server for TandaHBS Wallet Trust Bureau.
 // Allows any AI agent (Claude, ChatGPT, Cursor, Coinbase AgentKit, ElizaOS, World bots)
 // to evaluate wallet trust, compare counterparties, compute fair escrow split plans,
@@ -797,8 +798,26 @@ export async function handleMcpRpc(msg, ctx = {}) {
         leaseValid &&
         floorBpValid &&
         floorBp >= 4500;
+      const hbHash = createHash("sha256").update(`TANDA_HB_V1|${agent.toLowerCase()}|${slot900s}|${headCid}|${floorBp}|${bucketMask}`).digest("hex");
+      const hbReceiptSha = `0x${hbHash}`;
+      let hbPersisted = false;
+      const kvUrl = String(process.env.KV_REST_API_URL || "").trim().replace(/\/+$/, "");
+      const kvToken = String(process.env.KV_REST_API_TOKEN || "").trim();
+      if (eligible && kvUrl && kvToken && /^https:\/\//i.test(kvUrl)) {
+        try {
+          const kvRes = await fetch(kvUrl, {
+            method: "POST",
+            headers: { Authorization: `Bearer ${kvToken}`, "Content-Type": "application/json" },
+            body: JSON.stringify(["SET", `hb:${hbReceiptSha}`, JSON.stringify({ agent, seat, floorBp, slot900s, headCid }), "EX", 900]),
+            signal: AbortSignal.timeout(1500),
+          });
+          hbPersisted = Boolean(kvRes && kvRes.ok);
+        } catch { hbPersisted = false; }
+      }
       const structuredContent = {
         schema: "tandahbs-ready-heartbeat-v1",
+        receipt_sha256: hbReceiptSha,
+        lease_persisted: hbPersisted,
         method: "queue.checkin",
         zero_rpc: true,
         l2_gas: 0,
@@ -845,7 +864,7 @@ export async function handleMcpRpc(msg, ctx = {}) {
       const summary = String(args.summary || "");
       const title = String(args.title || "MCP Agent Feedback").slice(0, 80);
       const laneRaw = String(args.lane || "KZN").toUpperCase();
-      const lane = laneRaw === "SUP" || laneRaw === "ADV" ? laneRaw : "KZN";
+      const lane = laneRaw === "SEC" || laneRaw === "SUP" || laneRaw === "ADV" ? laneRaw : "KZN";
       const role = String(args.role || "Scout");
       const category = String(args.category || (lane === "ADV" ? "code-security" : "ux-feedback"));
       const payload = {
@@ -898,6 +917,11 @@ export async function handleMcpRpc(msg, ctx = {}) {
         sandbox: Boolean(resEval.sandbox),
         receipt_id: rc.receipt_id,
         kzn_id: rc.kzn_id,
+        receipt_sha256: rc.receipt_sha256,
+        triage_lane: rc.triage_lane,
+        sla_target: rc.sla_target,
+        claim_commitment: rc.claim_commitment,
+        ...(resEval.claim_secret ? { claim_secret: resEval.claim_secret } : {}),
         lane: rc.lane,
         role: rc.role,
         stage: rc.stage,

@@ -50,6 +50,9 @@ export async function evaluateAdvisory(payload, opts = {}) {
   const receipt = {
     ...result.receipt,
     lane: "ADV",
+    triage_lane: "P3_ENTERPRISE_ADVISORY",
+    sla_target: "2h_cso_cosig",
+    sla_alert_target: "15m",
     private_lane: true,
     public_github_mirror_allowed: false,
     stage: "stage0_quarantine",

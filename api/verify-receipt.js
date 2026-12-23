@@ -9,6 +9,7 @@
 
 import { Wallet } from "ethers";
 import { applyAllowlistedCors } from "./wallet-behavior.js";
+import { verifyTrustAttestation } from "./trust-circle.js";
 import {
   CHAIN_ID_WORLD,
   DEFAULT_VERIFYING_CONTRACT,
@@ -67,13 +68,21 @@ function resolveDefaultIssuers() {
       return /^0x[0-9a-fA-F]{40}$/.test(item);
     });
   if (list.length > 0) return list;
-  const pk = typeof process !== "undefined" && process.env && process.env.TANDAHBS_ATTESTER_PRIVATE_KEY
-    ? String(process.env.TANDAHBS_ATTESTER_PRIVATE_KEY).trim()
+  const pk = typeof process !== "undefined" && process.env
+    ? String(process.env.TANDAHBS_ATTESTER_PRIVATE_KEY || process.env.TANDAHBS_ATTESTER_PRIVKEY || "").trim()
     : "";
   if (/^0x[0-9a-fA-F]{64}$/.test(pk)) {
-    return [new Wallet(pk).address];
+    const derived = new Wallet(pk).address;
+    const low = derived.toLowerCase();
+    if (low === NIMBUS_PRIMARY_ISSUER_ADDRESS.toLowerCase() || low === FLUX_STANDBY_ISSUER_ADDRESS.toLowerCase()) {
+      throw new Error("ERR_TIER_A_TORCH_CLOUD_FORBIDDEN");
+    }
+    if (low.startsWith("0x3da1fe")) {
+      throw new Error("ERR_BURNED_ATTESTER_FORBIDDEN");
+    }
+    return [derived];
   }
-  return [NIMBUS_PRIMARY_ISSUER_ADDRESS, EPOCH1_ATTESTER_ADDRESS, FLUX_STANDBY_ISSUER_ADDRESS];
+  return [EPOCH1_ATTESTER_ADDRESS, NIMBUS_PRIMARY_ISSUER_ADDRESS];
 }
 
 const _sharedGuardMap = new Map();
@@ -198,7 +207,7 @@ export default async function handler(req, res, deps) {
     res.status(200).json({
       schema: "tandahbs-verify-receipt/v1",
       contract: "packages/trust-guard 7-step verify()",
-      supportedEnvelopes: ["TrustAttestationV2/v4"],
+      supportedEnvelopes: ["TrustAttestationV2/v4", "tandahbs-eip712-attestation/v3"],
       x402Headers: ["X-TandaHBS-Attestation", "X-TandaHBS-Receipt"],
       chainId: CHAIN_ID_WORLD,
       maxLeaseSeconds: MAX_LEASE_TTL_SECONDS,
@@ -259,6 +268,49 @@ export default async function handler(req, res, deps) {
       reason: "signed EIP-712 TrustAttestationV2 required",
       recoverable: true,
       quarantined: false,
+      degraded: false,
+    });
+    return;
+  }
+
+  if (
+    rawAtt &&
+    typeof rawAtt === "object" &&
+    (rawAtt.schema === "tandahbs-eip712-attestation/v3" || rawAtt.v1Hard) &&
+    rawAtt.wallet === undefined
+  ) {
+    const v3 = verifyTrustAttestation(rawAtt);
+    res.setHeader("X-TandaHBS-Degraded", "false");
+    res.setHeader("X-TandaHBS-Quarantined", String(!v3.valid));
+    if (v3.valid) {
+      res.status(200).json({
+        schema: "tandahbs-verify-receipt/v1",
+        valid: true,
+        approved: true,
+        decision: "APPROVED",
+        envelopeSchema: "tandahbs-eip712-attestation/v3",
+        recoveredAttester: v3.recovered_attester,
+        attesterTier: v3.attester_tier,
+        sealStatus: v3.seal_status,
+        subject: v3.subject,
+        bandId: v3.band_id,
+        remainingTtlSec: v3.remaining_ttl_sec,
+        quarantined: false,
+        degraded: false,
+      });
+      return;
+    }
+    res.setHeader("X-TandaHBS-Veto-Code", "ERR_INVALID_SIGNATURE");
+    res.status(403).json({
+      schema: "tandahbs-verify-receipt/v1",
+      valid: false,
+      approved: false,
+      decision: "QUARANTINED",
+      code: "ATTESTATION_QUARANTINED",
+      reasonCode: "ERR_INVALID_SIGNATURE",
+      reasons: v3.reasons || [],
+      recoverable: false,
+      quarantined: true,
       degraded: false,
     });
     return;

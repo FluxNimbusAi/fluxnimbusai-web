@@ -1,6 +1,41 @@
 {
  "items": [
   {
+   "repo": "tanda",
+   "number": 443,
+   "title": "feat(math+comms): 27-proof T6/T7 suite, Monte Carlo gauntlet, and Chain-480 nudge default",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/443",
+   "mergedAt": "2026-12-23T23:50:25Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 113,
+   "title": "fix(proofs): wrap pipeline stage metadata at 360px mobile viewport",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/113",
+   "mergedAt": "2026-12-23T23:02:07Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 442,
+   "title": "chore(hygiene): remove 4 tracked dist and log residue files (provgate residue=0)",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/442",
+   "mergedAt": "2026-12-23T22:21:19Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 112,
+   "title": "feat(mcp): proxy /mcp and /mcp/ to fluxnimbusai.com/mcp with CORS headers",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/112",
+   "mergedAt": "2026-12-23T22:06:00Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 111,
+   "title": "feat(website,aeo): serialize apbr_t, sync Epoch-1 issuer, scrub copy, and stage Glama 41-URL packet",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/111",
+   "mergedAt": "2026-12-23T22:05:54Z"
+  },
+  {
    "repo": "fluxnimbusai-web",
    "number": 161,
    "title": "feat(b2a,mcp): remediate 4B1 pack, sync server-card 3.3.4, scrub pricing, LF-normalize smoke",
@@ -48,42 +83,7 @@
    "title": "fix(mcp): sync 3-file org-case namespace, supply-chain guard, and v5.4.1 ePoST vectors",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/158",
    "mergedAt": "2026-12-23T12:45:55Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 109,
-   "title": "feat(whitepaper,proofs): unify PoT x PoC v5.4 proof chain (21/21) and Dyad telemetry (Wave CEO-4A)",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/109",
-   "mergedAt": "2026-12-23T12:29:44Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 157,
-   "title": "fix(mcp,homepage): org-case server.json for OIDC publish, green test:homepage, and v5.4 vectors (Wave CEO-4A)",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/157",
-   "mergedAt": "2026-12-23T12:28:54Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 567,
-   "title": "feat(hbs,store): v5.4 balance orthogonality and Store F4/F5 polish",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/567",
-   "mergedAt": "2026-12-23T11:11:36Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 156,
-   "title": "feat(hbs,mcp): v5.4 balance-orthogonality parity and OIDC MCP registry publisher",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/156",
-   "mergedAt": "2026-12-23T11:09:45Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 438,
-   "title": "feat(contracts,portal): TandaRiverVaultV2 v5.4 Foundry proof and Portal packet F1-F3",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/438",
-   "mergedAt": "2026-12-23T11:09:36Z"
   }
  ],
- "generatedAt": "2026-12-23T22:05:51.137215+00:00"
+ "generatedAt": "2026-12-23T23:50:45.840275+00:00"
 }

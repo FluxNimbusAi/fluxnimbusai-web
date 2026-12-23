@@ -1043,6 +1043,7 @@ export async function handleMcpRpc(msg, ctx = {}) {
         const rawRes = await inspectWalletBehavior(queryArg, {
           ...lookupDeps,
           shieldOperation: "check_wallet",
+          x402Fast: args.x402_fast === true,
         });
         const res = sanitizeWalletReportForMcp(rawRes);
         // Lease slice and dollar-bounded admissibility derived strictly from

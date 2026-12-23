@@ -10,7 +10,7 @@
   },
   "rejectTestSignersInProduction": true,
   "zeroSignerForbidden": true,
-  "activeIssuer": "0x4edC9dd38117702303fB78Ab0Db8118b28cCfcD1",
+  "activeIssuer": "0x9a59fD7274084429fA11EA5575C509a7682062B3",
   "standbyIssuer": "0x3339c511143da4c1654d6a5210A1BBACFa10e1f3",
   "epoch1Attester": "0x9a59fD7274084429fA11EA5575C509a7682062B3",
   "keys": [

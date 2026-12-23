@@ -14,6 +14,10 @@ import {
   resetCsoHbsShield,
 } from "../lib/cso_hbs_shield.js";
 import { applyNodeFloorContract, FOUNDER_EXCLUDED_ADDRESS } from "../lib/floorHeaders.js";
+import { createBuyerLruCache } from "../lib/trust_guard.js";
+
+const MIN_STANDING_BILL_USDC = 10;
+const X402_BUYER_LRU = createBuyerLruCache({ ttlMs: 60_000, maxEntries: 512 });
 
 const BILLS_FOR_BASE = "https://app.tandabill.world/api/bills-for";
 const SNAPSHOT_URL = "https://raw.githubusercontent.com/FluxNimbusAi/tanda-miniapp/snapshots/bill_snapshot.json";
@@ -1984,7 +1988,7 @@ function deriveBehaviorSummary({
     bandTitle = "Band 2 · steady hands (preview)";
     guidance =
       "Multiple clean settled circles across distinct counterparties unlock Band 2 reach (250 USDC) strictly below verified contribution.";
-  } else if (settled >= 1 || billsTotal >= 1 || multichain.totalVerifiedTxs > 0 || multichain.anyNativeNonzero || multichain.anyStableNonzero) {
+  } else if (settled >= 1 || billsTotal >= 1 || multichain.totalVerifiedTxs > 0) {
     posture = "building_history";
     bandTitle = "Band 1 · first trust (building)";
     guidance =
@@ -1999,8 +2003,6 @@ function deriveBehaviorSummary({
   let classificationLabel = "Normal On-Chain Use";
   if (
     multichain.totalVerifiedTxs === 0 &&
-    !multichain.anyNativeNonzero &&
-    !multichain.anyStableNonzero &&
     billsTotal === 0 &&
     cautionIndicators.length === 0
   ) {
@@ -2125,7 +2127,11 @@ function summarizeBillStats(bills, lower) {
   let refunded = 0;
   let open = 0;
   let earnedStandingUsdc = 0;
+  let qualifiedSettled = 0;
+  let qualifiedStandingUsdc = 0;
+  let guestPoolUsdc = 0;
   const counterparties = new Set();
+  const effectiveCounterparties = new Set();
   const seenBills = new Set();
   const normalizedBills = [];
 
@@ -2139,9 +2145,19 @@ function summarizeBillStats(bills, lower) {
       typeof b.counterparty === "string" && ADDRESS_RE.test(b.counterparty)
         ? b.counterparty.toLowerCase()
         : null;
+    const billUsdc = status === "executed" || status === "settled" ? parseSettledBillUsdc(b) : 0;
+    const isExplicitGuest = b.poh_verified === false || b.unverified_guest === true;
     if (status === "executed" || status === "settled") {
       settled += 1;
-      earnedStandingUsdc += parseSettledBillUsdc(b);
+      earnedStandingUsdc += billUsdc;
+      if (billUsdc >= MIN_STANDING_BILL_USDC) {
+        qualifiedSettled += 1;
+        if (isExplicitGuest) {
+          guestPoolUsdc += billUsdc;
+        } else {
+          qualifiedStandingUsdc += billUsdc;
+        }
+      }
     } else if (status === "refunded") {
       refunded += 1;
     } else {
@@ -2149,6 +2165,7 @@ function summarizeBillStats(bills, lower) {
     }
     if (counterparty && counterparty !== lower) {
       counterparties.add(counterparty);
+      effectiveCounterparties.add(isExplicitGuest ? "guest_pool" : counterparty);
     }
     normalizedBills.push({
       bill_id: billId,
@@ -2158,13 +2175,19 @@ function summarizeBillStats(bills, lower) {
     });
   }
 
+  const cappedGuestUsdc = Math.min(250, guestPoolUsdc);
+  const guestPoolCreditUsdc = cappedGuestUsdc > 0 ? 500 * Math.log(1 + cappedGuestUsdc / 500) : 0;
   return {
     normalizedBills,
     settled,
+    qualifiedSettled,
     refunded,
     open,
     distinctCounterparties: counterparties.size,
+    effectiveCounterparties: effectiveCounterparties.size,
     earnedStandingUsdc: Math.floor(earnedStandingUsdc * 100) / 100,
+    qualifiedStandingUsdc: Math.floor((qualifiedStandingUsdc + guestPoolCreditUsdc) * 100) / 100,
+    guestPoolCreditUsdc: Number(guestPoolCreditUsdc.toFixed(2)),
   };
 }
 
@@ -2829,7 +2852,15 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
     typeof deps.shieldOperation === "string" ? deps.shieldOperation : "check_wallet";
 
   const useCache = deps.useCache !== false && !deps.fetch;
+  const x402Fast = deps.x402Fast === true;
   const cacheKey = parsed.kind === "address" ? parsed.address : `u:${parsed.handle}`;
+  const buyerCacheKey = `${requesterLower || callerKey || "anon"}|${cacheKey}`;
+  if (x402Fast && deps.useCache !== false) {
+    const fastHit = X402_BUYER_LRU.get(buyerCacheKey);
+    if (fastHit) {
+      return { ...fastHit, x402_fast_cache_hit: true };
+    }
+  }
   if (useCache) {
     const cached = readCache(cacheKey);
     if (cached) {
@@ -2997,12 +3028,21 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
     profilePictureUrl = reverseRec.profile_picture_url;
   }
 
-  const { normalizedBills, settled, refunded, open, distinctCounterparties, earnedStandingUsdc } =
-    summarizeBillStats(billsRes.bills, lower);
+  const {
+    normalizedBills,
+    settled,
+    qualifiedSettled,
+    refunded,
+    open,
+    distinctCounterparties,
+    effectiveCounterparties,
+    earnedStandingUsdc,
+    qualifiedStandingUsdc,
+  } = summarizeBillStats(billsRes.bills, lower);
   const effectiveStandingUsdc =
     typeof deps.earnedStandingUsdc === "number" && Number.isFinite(deps.earnedStandingUsdc)
       ? Math.max(0, deps.earnedStandingUsdc)
-      : earnedStandingUsdc;
+      : Math.min(earnedStandingUsdc, qualifiedStandingUsdc);
   const billsTotal = normalizedBills.length;
   const isZeroActivityTarget =
     multichain.totalVerifiedTxs === 0 &&
@@ -3053,7 +3093,7 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
     settled,
     refunded,
     open,
-    distinctCounterparties,
+    distinctCounterparties: effectiveCounterparties,
     earnedStandingUsdc: effectiveStandingUsdc,
     billsTotal,
     worldUsername,
@@ -3719,20 +3759,79 @@ export function verifyAnduinNetFlowInvariants({
     const signed = u < v ? w : -w;
     pairMap.set(key, (pairMap.get(key) || 0) + signed);
   }
-  let netAnchoredCutFlow = 0;
-  let internalWashResidual = 0;
-  const nonZeroDirected = [];
+  const residualAdj = new Map();
+  const addEdge = (u, v, mag) => {
+    if (!residualAdj.has(u)) residualAdj.set(u, new Map());
+    const m = residualAdj.get(u);
+    m.set(v, (m.get(v) || 0) + mag);
+  };
   for (const [key, signed] of pairMap.entries()) {
     if (Math.abs(signed) < 1e-9) continue;
     const [a, b] = key.split("|");
-    const from = signed > 0 ? a : b;
-    const to = signed > 0 ? b : a;
-    const mag = Math.abs(signed);
-    nonZeroDirected.push({ from, to, weight: Number(mag.toFixed(6)) });
-    if (anchorSet.has(from) && !anchorSet.has(to)) {
-      netAnchoredCutFlow += mag;
-    } else if (!anchorSet.has(from) && !anchorSet.has(to)) {
-      internalWashResidual += mag;
+    addEdge(signed > 0 ? a : b, signed > 0 ? b : a, Math.abs(signed));
+  }
+  // Iteratively cancel directed cycles of length k >= 2 (wash rings).
+  let guardIter = 0;
+  while (guardIter < 256) {
+    guardIter += 1;
+    const nodes = Array.from(residualAdj.keys());
+    let cycle = null;
+    const color = new Map();
+    const stack = [];
+    const dfs = (u) => {
+      color.set(u, 1);
+      stack.push(u);
+      const nbrs = residualAdj.get(u);
+      if (nbrs) {
+        for (const [v, cap] of nbrs.entries()) {
+          if (cap <= 1e-9) continue;
+          const c = color.get(v) || 0;
+          if (c === 1) {
+            const idx = stack.indexOf(v);
+            if (idx >= 0) {
+              cycle = stack.slice(idx);
+              return true;
+            }
+          } else if (c === 0 && dfs(v)) {
+            return true;
+          }
+        }
+      }
+      stack.pop();
+      color.set(u, 2);
+      return false;
+    };
+    for (const start of nodes) {
+      if ((color.get(start) || 0) === 0 && dfs(start)) break;
+    }
+    if (!cycle || cycle.length < 2) break;
+    let bottleneck = Infinity;
+    for (let i = 0; i < cycle.length; i += 1) {
+      const u = cycle[i];
+      const v = cycle[(i + 1) % cycle.length];
+      bottleneck = Math.min(bottleneck, residualAdj.get(u)?.get(v) || 0);
+    }
+    if (!Number.isFinite(bottleneck) || bottleneck <= 1e-9) break;
+    for (let i = 0; i < cycle.length; i += 1) {
+      const u = cycle[i];
+      const v = cycle[(i + 1) % cycle.length];
+      const rem = (residualAdj.get(u)?.get(v) || 0) - bottleneck;
+      if (rem <= 1e-9) residualAdj.get(u).delete(v);
+      else residualAdj.get(u).set(v, rem);
+    }
+  }
+  let netAnchoredCutFlow = 0;
+  let internalWashResidual = 0;
+  const nonZeroDirected = [];
+  for (const [from, nbrs] of residualAdj.entries()) {
+    for (const [to, mag] of nbrs.entries()) {
+      if (mag <= 1e-9) continue;
+      nonZeroDirected.push({ from, to, weight: Number(mag.toFixed(6)) });
+      if (anchorSet.has(from) && !anchorSet.has(to)) {
+        netAnchoredCutFlow += mag;
+      } else if (!anchorSet.has(from) && !anchorSet.has(to)) {
+        internalWashResidual += mag;
+      }
     }
   }
   // Unanchored internal rings produce strictly zero net flow from anchor roots.
@@ -3797,3 +3896,5 @@ export function computeV54ParityEnvelope({
     stream_4epoch_threshold_ratio: 0.25,
   };
 }
+
+export { summarizeBillStats, X402_BUYER_LRU };

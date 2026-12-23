@@ -18,6 +18,7 @@ import {
   verifyTrustAttestation,
 } from "./trust-circle.js";
 import { evaluateErc8183Triad } from "../lib/trust_guard.js";
+import { POT_POC_V54_SUMMARY, POT_POC_V54_VECTORS_TEXT } from "../lib/pot_poc_v54_vectors.js";
 import { evaluateContribution } from "./contributions.js";
 const RIVER_UTILITY_MARKDOWN = `# Crown $TANDA River Utility & 3-Pool v3.3 PoC Reference
 
@@ -97,6 +98,7 @@ const CODE_IS_CODE_PROOF = {
     core_custody_owner: "FluxNimbusAi",
     gate0_airlock_endpoint: "https://fluxnimbusai.com/api/contributions",
   },
+  pot_poc_v54_vectors: POT_POC_V54_SUMMARY,
 };
 
 export const TOOLS = [
@@ -1509,6 +1511,11 @@ export async function handleMcpRpc(msg, ctx = {}) {
               name: "Crown $TANDA River Utility & 3-Pool v3.3 (40/35/25) Reference",
               mimeType: "text/markdown",
             },
+            {
+              uri: "tandahbs://math/pot-poc-v54-vectors.json",
+              name: "Canonical PoT x PoC v5.4 Cross-Repo Test Vectors (8 Links)",
+              mimeType: "application/json",
+            },
           ],
         },
       },
@@ -1549,6 +1556,18 @@ export async function handleMcpRpc(msg, ctx = {}) {
           id,
           result: {
             contents: [{ uri, mimeType: "text/markdown", text: RIVER_UTILITY_MARKDOWN }],
+          },
+        },
+      };
+    }
+    if (uri === "tandahbs://math/pot-poc-v54-vectors.json") {
+      return {
+        isNotification: false,
+        response: {
+          jsonrpc: "2.0",
+          id,
+          result: {
+            contents: [{ uri, mimeType: "application/json", text: POT_POC_V54_VECTORS_TEXT }],
           },
         },
       };

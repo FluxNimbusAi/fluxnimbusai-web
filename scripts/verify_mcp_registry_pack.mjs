@@ -11,6 +11,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
+const EXPECTED_NAME = "io.github.FluxNimbusAi/tandahbs-trust-bureau";
 const EXPECTED_REPO_ID = "1481283061";
 const EXPECTED_URL = "https://fluxnimbusai.com/mcp";
 const FILES = [
@@ -55,9 +56,12 @@ function checkFile(rel) {
 const docs = {};
 for (const rel of FILES) docs[rel] = checkFile(rel);
 
-// server.json specifics: repository id parity + streamable http remote.
+// server.json specifics: exact org-case name + repository id parity + streamable http remote.
 const server = docs["server.json"];
 if (server && typeof server === "object") {
+  if (server.name !== EXPECTED_NAME) {
+    violations.push(`server.json: name is ${JSON.stringify(server.name)}, expected exact org-case ${EXPECTED_NAME}`);
+  }
   const repoId = server.repository && server.repository.id;
   if (repoId !== EXPECTED_REPO_ID) {
     violations.push(`server.json: repository.id is ${JSON.stringify(repoId)}, expected ${EXPECTED_REPO_ID}`);

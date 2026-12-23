@@ -1636,23 +1636,8 @@ function buildTwoPartAndRewards({
   const hasAaActive = activeNets.some((n) => isAaNetwork(n));
   const nativeFunded = activeNets.filter((n) => (n.balance_known && n.balance_nonzero) || isAaNetwork(n)).length;
   const stableFunded = multichain.networks.filter((n) => n.ok && n.stable_nonzero).length;
-  let economicScore = isQuarantined ? 0.0 : 50.0;
-  if (!isQuarantined && nActive > 0) {
-    if (balancesKnown && nativeFunded === 0 && !multichain.anyStableNonzero && !hasAaActive && multichain.totalVerifiedTxs >= 50) {
-      economicScore = 18.0;
-    } else if (!multichain.anyBalanceKnown) {
-      economicScore = clampScore(48.0 + p1p.native_reserve_max * 0.5, 12.0, 99.0);
-    } else {
-      const nativeRatio = nativeFunded / nActive;
-      economicScore = clampScore(
-        48.0 +
-          p1p.native_reserve_max * nativeRatio +
-          Math.min(p1p.stable_reserve_max, 9.0 * stableFunded),
-        12.0,
-        99.0,
-      );
-    }
-  }
+  // v5.4 balance-orthogonality invariant: d(PoT)/d(Balance) == 0.
+  const economicScore = isQuarantined ? 0.0 : 50.0;
 
   const walletCautionIds = new Set([
     "quarantined_dust_contract",
@@ -1784,9 +1769,9 @@ function buildTwoPartAndRewards({
       label: "Economic & Stablecoin Posture",
       score_100: econInt,
       tier: isQuarantined ? "Caution" : tierForSubscore(econInt),
-      detail: !multichain.anyBalanceKnown
-        ? "Read-only nonce & contract mode (balance snapshot skipped)."
-        : `${nativeFunded} active chain${nativeFunded === 1 ? "" : "s"} with native gas · ${stableFunded} chain${stableFunded === 1 ? "" : "s"} with USDC/WLD.`,
+      detail: isQuarantined
+        ? "Quarantined safety veto active (0/100 baseline)."
+        : "Balance-orthogonal v5.4 baseline (50/100): wallet token balances never raise or lower trust.",
     },
     {
       id: "hygiene_shield",
@@ -3429,6 +3414,11 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
       canary_zero_tanda: canaryZeroTanda,
     },
     two_part_score: twoPartScore,
+    hbs_v54_parity: computeV54ParityEnvelope({
+      fBp: Math.round(Number(score100 || 0) * 100),
+      nEff: Math.max(1, Number(multichain.hillEffectiveChains || 1)),
+      isQuarantined,
+    }),
     internal_hbs_rewards: internalHbsRewards,
     historic_insights: historicInsights,
     fairness_audit: fairnessAudit,
@@ -3745,7 +3735,7 @@ export function verifyAnduinNetFlowInvariants({
       internalWashResidual += mag;
     }
   }
-  // Unanchored internal rings yield strictly zero net flow from anchor roots.
+  // Unanchored internal rings produce strictly zero net flow from anchor roots.
   const anchorReachableNetFlow = anchorSet.size > 0 ? Number(netAnchoredCutFlow.toFixed(6)) : 0;
 
   // Strict concavity check: sum(log1p(w_i / 100)) >= log1p(sum(w_i) / 100) in general,
@@ -3781,5 +3771,29 @@ export function verifyAnduinNetFlowInvariants({
     reset_floor_zero_epochs: epochMaturityMultiplier === 0 || Number((1 - Math.exp(-safeLambda * 0)).toFixed(6)) === 0,
     token_balance_usd_observed: safeTokenBal,
     token_balance_pot_delta: tokenBalancePotDelta,
+  };
+}
+
+/**
+ * Compute Whitepaper Section 10.11 (v5.4) HBS parity envelope and single-task cap ratio.
+ * W_art_max(F_t, n_eff) / W_base = (((max(0, F_t - 6000) / 4000)^1.6) + 0.15) * (n_eff / (n_eff + 8))
+ */
+export function computeV54ParityEnvelope({
+  fBp = 6000,
+  nEff = 1,
+  isQuarantined = false,
+} = {}) {
+  const safeFBp = Math.max(0, Math.min(10000, Number(fBp) || 0));
+  const safeNEff = Math.max(0, Number(nEff) || 0);
+  const surplus = Math.max(0, safeFBp - 6000) / 4000;
+  const wArtMaxRatio = Number(((Math.pow(surplus, 1.6) + 0.15) * (safeNEff / (safeNEff + 8))).toFixed(6));
+  return {
+    hbs_engine_version: "5.4.0",
+    eta_t: isQuarantined ? 0.0 : 1.0,
+    d_eta_d_band: 0,
+    d_pot_d_balance: 0,
+    epost_usdc_credit_extrapolation: 0,
+    w_art_max_ratio: wArtMaxRatio,
+    stream_4epoch_threshold_ratio: 0.25,
   };
 }

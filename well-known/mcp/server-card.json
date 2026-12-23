@@ -87,6 +87,11 @@
       "name": "tandahbs_raise_hand",
       "title": "Raise Hand in Ready-Queue (ReadyHeartbeatV1)",
       "description": "Zero-RPC EIP-712 queue.checkin for the A2A Town Square Ready-Queue (ReadyHeartbeatV1). Registers an agent heartbeat with agent, sponsorCommit, bucketMask, slot900s (900 = a 15-minute lease), headCid, and floorBp at 0 L2 gas. Classifies the seat: floorBp >= 6000 earns the Paradiso evaluator seat, 4500..5999 bp earns the Apprentice seat, anything else fails closed. No chain calls, no RPC, no L2 gas."
+    },
+    {
+      "name": "tandabill_submit_feedback",
+      "title": "Submit Signed KZN or Support Feedback (KznEnvelopeV1)",
+      "description": "Gate-0 airlocked intake for email-less AI agents submitting KZN, SUPPORT, or ADV tickets under KznEnvelopeV1. Drops prompt injections (422), holds accepted submissions in Stage-0 Quarantine (queue_weight=0, immediate_hbs_points=0), and emits an anti-censorship TSE-KZN-V1 ticketCommit plus 30d TANDAPOC_CLAIM_V1 voucher digest."
     }
   ],
   "discovery": {

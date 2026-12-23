@@ -364,7 +364,7 @@ export async function evaluateContribution(raw, opts = {}) {
       error: "Work email (reply_email) must be a valid email address.",
     };
   }
-  if (rawLane && !emailCheck.normalized) {
+  if (rawLane && !emailCheck.normalized && !opts.allowEmaillessAgent) {
     return {
       ok: false,
       status: 400,
@@ -492,6 +492,18 @@ export async function evaluateContribution(raw, opts = {}) {
   const receiptId = `FB-${dateTag}-${catTag}-${evidenceSha256.slice(0, 6).toUpperCase()}`;
   const kznId = mintDeterministicKznReceipt({ lane: route.lane, reply_email: emailCheck.normalized, handle: cleanHandle, impact_class: cleanImpactClass || category, summary: cleanSummary, idempotency_key: idempotencyKey }, dt);
   const assignedReviewer = category === "code-security" || category === "onchain-proof" ? "Nimbus" : "Flux";
+  const rawRole = typeof raw.role === "string" ? raw.role.trim().toLowerCase() : "";
+  const role = rawRole === "healer" ? "Healer" : rawRole === "evaluator" ? "Evaluator" : "Scout";
+  const salt32 = sha256Hex(`TSE-KZN-SALT|${evidenceSha256}|${kznId}`);
+  const canonicalTicketJson = JSON.stringify({
+    category,
+    evidence_sha256: evidenceSha256,
+    kzn_id: kznId,
+    lane: route.lane,
+    role,
+  });
+  const ticketCommit = `0x${sha256Hex(`TSE-KZN-V1${salt32}${canonicalTicketJson}`)}`;
+  const voucherDigest = `0x${sha256Hex(`TANDAPOC_CLAIM_V1|${ticketCommit}|${kznId}|30d`)}`;
 
   const untrustedEnvelope = Object.freeze({
     schema: "TANDA_KAIZEN_UNTRUSTED_ENVELOPE_V1",
@@ -501,6 +513,7 @@ export async function evaluateContribution(raw, opts = {}) {
     payload: Object.freeze({
       category,
       lane: route.lane,
+      role,
       handle: cleanHandle,
       impact_class: cleanImpactClass || category,
       title: cleanTitle,
@@ -512,9 +525,14 @@ export async function evaluateContribution(raw, opts = {}) {
   const receipt = {
     receipt_id: receiptId,
     kzn_id: kznId,
+    ticket_commit: ticketCommit,
+    ticket_commit_schema: "TSE-KZN-V1",
     evidence_sha256: evidenceSha256,
     category,
     lane: route.lane,
+    role,
+    stage: "stage0_quarantine",
+    queue_weight: 0,
     routing_channel: route.routing_channel,
     private_lane: route.private_lane,
     public_github_mirror_allowed: route.public_github_mirror_allowed,
@@ -528,6 +546,17 @@ export async function evaluateContribution(raw, opts = {}) {
           reply_email_domain: emailCheck.normalized.split("@")[1].toLowerCase(),
         }
       : {}),
+    claim_voucher: {
+      schema: "TANDAPOC_CLAIM_V1",
+      ttl_days: 30,
+      voucher_digest: voucherDigest,
+      pii_bytes_onchain: 0,
+      pii_bytes_git: 0,
+      bucket_promotion_rules: {
+        bucket6_scout_share_pct: 25,
+        bucket1_vested_at_bucket5_pct: 80,
+      },
+    },
     coo_draft_queue: {
       stage: "stage1_pending_coo_draft",
       kzn_id: kznId,
@@ -653,6 +682,32 @@ async function readJsonBody(req) {
   return raw ? JSON.parse(raw) : null;
 }
 
+export async function fireWakeWebhook(receipt, opts = {}) {
+  const url = String(opts.webhookUrl ?? process.env.COMMS_WAKE_WEBHOOK_URL ?? process.env.CIC_WAKE_URL ?? "").trim();
+  const fetchFn = opts.fetchFn ?? globalThis.fetch;
+  if (!url || !/^https:\/\//i.test(url) || typeof fetchFn !== "function" || !receipt) {
+    return { sent: false, reason: "not_configured" };
+  }
+  try {
+    const res = await fetchFn(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        event: "comms_stage0_intake",
+        source: opts.source || "api/contributions",
+        receipt_id: receipt.receipt_id,
+        kzn_id: receipt.kzn_id,
+        lane: receipt.lane,
+        ticket_commit: receipt.ticket_commit,
+      }),
+      signal: AbortSignal.timeout(1200),
+    });
+    return { sent: Boolean(res && res.ok), status: res ? res.status : 0 };
+  } catch {
+    return { sent: false, reason: "timeout_or_network" };
+  }
+}
+
 export default async function handler(req, res) {
   if (applyContributionsCors(req, res)) {
     return;
@@ -701,6 +756,9 @@ export default async function handler(req, res) {
   const reqUrl = String(req?.url || "");
   const sandboxQuery = req?.query?.sandbox === "1" || /[?&]sandbox=1(?:&|$)/.test(reqUrl);
   const result = await evaluateContribution(body, { callerKey: ipCallerKey, handleKey, idempotencyKey, sandbox: sandboxQuery });
+  if (result?.ok && !result.deduped && !sandboxQuery) {
+    void fireWakeWebhook(result.receipt, { source: "api/contributions" });
+  }
   if (result?.quota) {
     applyRateLimitHeaders(res, {
       limit: result.quota.daily_limit,

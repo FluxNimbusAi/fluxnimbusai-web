@@ -2,6 +2,20 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 157,
+   "title": "fix(mcp,homepage): org-case server.json for OIDC publish, green test:homepage, and v5.4 vectors (Wave CEO-4A)",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/157",
+   "mergedAt": "2026-12-23T12:28:54Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 567,
+   "title": "feat(hbs,store): v5.4 balance orthogonality and Store F4/F5 polish",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/567",
+   "mergedAt": "2026-12-23T11:11:36Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 156,
    "title": "feat(hbs,mcp): v5.4 balance-orthogonality parity and OIDC MCP registry publisher",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/156",
@@ -69,21 +83,7 @@
    "title": "feat(canvas): ship v3.3.3 5-layer stack, 6-stage proofs pipeline, and v5.3 whitepaper appendix",
    "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/107",
    "mergedAt": "2026-12-23T07:25:58Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 564,
-   "title": "feat(hbs): POT_AND_POC_V5_2 orthogonal standing ledger (D1/D2/D3) + residual Dependabot overrides",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/564",
-   "mergedAt": "2026-12-23T07:23:08Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 563,
-   "title": "feat(save): add non-custodial Morpho protocol risk disclosure on Card 1",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/563",
-   "mergedAt": "2026-12-23T05:00:04Z"
   }
  ],
- "generatedAt": "2026-12-23T11:10:03.853654+00:00"
+ "generatedAt": "2026-12-23T12:29:21.294221+00:00"
 }

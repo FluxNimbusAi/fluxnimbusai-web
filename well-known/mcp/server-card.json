@@ -82,6 +82,11 @@
       "name": "evaluate_erc8183_triad",
       "title": "Evaluate ERC-8183 Three-Seat Triad",
       "description": "Evaluate an ERC-8183 three-seat work triad (client, provider, evaluator) for clusters.size === 3 sponsor independence, 6000 bp Paradiso evaluator floor, audience-committed taskNonce binding (TANDAHBS_AUD_V1), and bilateral actuarial margin in USDC micros."
+    },
+    {
+      "name": "tandahbs_raise_hand",
+      "title": "Raise Hand in Ready-Queue (ReadyHeartbeatV1)",
+      "description": "Zero-RPC EIP-712 queue.checkin for the A2A Town Square Ready-Queue (ReadyHeartbeatV1). Registers an agent heartbeat with agent, sponsorCommit, bucketMask, slot900s (900 = a 15-minute lease), headCid, and floorBp at 0 L2 gas. Classifies the seat: floorBp >= 6000 earns the Paradiso evaluator seat, 4500..5999 bp earns the Apprentice seat, anything else fails closed. No chain calls, no RPC, no L2 gas."
     }
   ],
   "discovery": {

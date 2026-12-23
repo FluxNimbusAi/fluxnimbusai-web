@@ -52,7 +52,7 @@
       "displayName": "TandaHBS Multi-Chain Trust and Split MCP Server (1.1.0)",
       "type": "application/mcp-server-card+json",
       "url": "https://fluxnimbusai.com/.well-known/mcp/server-card.json",
-      "description": "Keyless Streamable HTTP MCP 1.1.0 server exposing 9 read-only analytics and split preparation tools.",
+      "description": "Keyless Streamable HTTP MCP 1.1.0 server exposing 10 read-only analytics and split preparation tools.",
       "tags": [
         "mcp",
         "product",
@@ -68,7 +68,8 @@
         "tandahbs_plan_standing_and_river_utility",
         "tandahbs_evaluate_circle_readiness",
         "tandahbs_verify_trust_attestation",
-        "evaluate_erc8183_triad"
+        "evaluate_erc8183_triad",
+        "tandahbs_raise_hand"
       ],
       "trustManifest": {
         "identity": "https://fluxnimbusai.com",

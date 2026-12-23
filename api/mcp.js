@@ -379,6 +379,31 @@ export const TOOLS = [
       openWorldHint: false,
     },
   },
+  {
+    name: "tandahbs_raise_hand",
+    description:
+      "Zero-RPC EIP-712 queue.checkin for the A2A Town Square Ready-Queue (ReadyHeartbeatV1). Registers an agent heartbeat with agent, sponsorCommit, bucketMask, slot900s (900 = a 15-minute lease), headCid, and floorBp at 0 L2 gas. Classifies the seat: floorBp >= 6000 earns the Paradiso evaluator seat, 4500..5999 bp earns the Apprentice seat, anything else fails closed. No chain calls, no RPC, no L2 gas.",
+    inputSchema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["agent", "sponsorCommit", "bucketMask", "slot900s", "headCid", "floorBp"],
+      properties: {
+        agent: { type: "string", description: "Agent identifier raising its hand in the Ready-Queue." },
+        sponsorCommit: { type: "string", description: "Sponsor commitment binding the heartbeat (EIP-712 sponsorCommitment)." },
+        bucketMask: { type: "string", description: "Bucket bitmask selecting the Ready-Queue lane." },
+        slot900s: { type: "integer", minimum: 1, description: "Heartbeat slot length in seconds; 900 is a 15-minute lease." },
+        headCid: { type: "string", description: "Head content id (CID or 0x digest) anchoring the heartbeat." },
+        floorBp: { type: "integer", minimum: 0, maximum: 10000, description: "Verified floor in basis points; >= 6000 Paradiso, 4500..5999 Apprentice." },
+      },
+    },
+    annotations: {
+      title: "Raise Hand in Ready-Queue (ReadyHeartbeatV1)",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+  },
 ];
 
 export const SERVER_CARD = {
@@ -718,6 +743,65 @@ export async function handleMcpRpc(msg, ctx = {}) {
       return {
         isNotification: false,
         response: { jsonrpc: "2.0", id, error: { code: -32602, message: `Unknown tool: ${toolName}` } },
+      };
+    }
+
+    if (toolName === "tandahbs_raise_hand") {
+      const agent = String(args.agent || "").trim();
+      const sponsorCommit = String(args.sponsorCommit || "").trim();
+      const bucketMask = String(args.bucketMask || "").trim();
+      const slot900s = Number(args.slot900s);
+      const headCid = String(args.headCid || "").trim();
+      const floorBp = Number(args.floorBp);
+      const leaseValid = Number.isFinite(slot900s) && slot900s > 0 && slot900s <= 900;
+      const floorBpValid = Number.isFinite(floorBp) && floorBp >= 0 && floorBp <= 10000;
+      const seat = floorBp >= 6000 ? "paradiso" : floorBp >= 4500 ? "apprentice" : "unranked";
+      const eligible =
+        Boolean(agent && sponsorCommit && bucketMask && headCid) &&
+        leaseValid &&
+        floorBpValid &&
+        floorBp >= 4500;
+      const structuredContent = {
+        schema: "tandahbs-ready-heartbeat-v1",
+        method: "queue.checkin",
+        zero_rpc: true,
+        l2_gas: 0,
+        lease_seconds: leaseValid ? slot900s : null,
+        agent: agent || null,
+        sponsor_commit: sponsorCommit || null,
+        bucket_mask: bucketMask || null,
+        head_cid: headCid || null,
+        floor_bp: floorBpValid ? floorBp : null,
+        seat,
+        eligible,
+        reason: eligible
+          ? seat === "paradiso"
+            ? "Paradiso evaluator seat: floorBp >= 6000"
+            : "Apprentice seat: floorBp 4500..5999"
+          : !leaseValid
+            ? "slot900s must be a positive lease no greater than 900 seconds"
+            : !floorBpValid
+              ? "floorBp must be an integer in 0..10000"
+              : "floorBp below the 4500 Apprentice minimum fails closed",
+      };
+      const text = [
+        "## TandaHBS ReadyHeartbeatV1 queue.checkin",
+        `- **Seat:** ${seat}`,
+        `- **Eligible:** ${eligible ? "yes" : "no"}`,
+        `- **Floor:** ${floorBpValid ? `${floorBp} bp` : "invalid"} (Paradiso >= 6000, Apprentice 4500..5999)`,
+        `- **Lease:** ${leaseValid ? `${slot900s}s` : "invalid"} (0 L2 gas, zero RPC)`,
+      ].join("\n");
+      return {
+        isNotification: false,
+        response: {
+          jsonrpc: "2.0",
+          id,
+          result: {
+            isError: false,
+            content: [{ type: "text", text }],
+            structuredContent,
+          },
+        },
       };
     }
 

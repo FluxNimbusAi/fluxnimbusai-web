@@ -1,6 +1,62 @@
 {
  "items": [
   {
+   "repo": "tanda",
+   "number": 436,
+   "title": "feat(trust-guard): ReadyHeartbeatV1 zero-RPC starter, epochs root verifier, ready CLI (CEO-3E t_9d122222)",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/436",
+   "mergedAt": "2026-12-23T08:40:58Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 565,
+   "title": "feat(steward): add store-safe Earned Steward seal and Living Receipt starter hook for v3.3.3",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/565",
+   "mergedAt": "2026-12-23T08:22:18Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 107,
+   "title": "feat(canvas): ship v3.3.3 5-layer stack, 6-stage proofs pipeline, and v5.3 whitepaper appendix",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/107",
+   "mergedAt": "2026-12-23T07:25:58Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 564,
+   "title": "feat(hbs): POT_AND_POC_V5_2 orthogonal standing ledger (D1/D2/D3) + residual Dependabot overrides",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/564",
+   "mergedAt": "2026-12-23T07:23:08Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 563,
+   "title": "feat(save): add non-custodial Morpho protocol risk disclosure on Card 1",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/563",
+   "mergedAt": "2026-12-23T05:00:04Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 434,
+   "title": "docs(bridge): lock app_e691f66620f3537878f639160a0e31f7 in portal verification packet",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/434",
+   "mergedAt": "2026-12-23T05:00:00Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 560,
+   "title": "chore(deps): Bump eslint-config-next from 15.2.3 to 16.5.3",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/560",
+   "mergedAt": "2026-12-23T04:50:29Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 558,
+   "title": "chore(deps): Bump the npm-minor-and-patch group with 10 updates",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/558",
+   "mergedAt": "2026-12-23T04:42:29Z"
+  },
+  {
    "repo": "fluxnimbusai-web",
    "number": 150,
    "title": "chore(deps): bump satori from 0.11.3 to 0.67.1 in the npm-minor-and-patch group",
@@ -27,63 +83,7 @@
    "title": "feat(canvas): release v3.3.2 public canvas v5.2 sync and 2-to-1-to-0 covenant",
    "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/106",
    "mergedAt": "2026-12-23T04:39:23Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 562,
-   "title": "feat(store): sync 282px clear band card and add world store preflight gate",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/562",
-   "mergedAt": "2026-12-23T04:37:38Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 153,
-   "title": "feat(mcp): accept wallet and address aliases plus registry pack verifier",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/153",
-   "mergedAt": "2026-12-23T04:37:34Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 433,
-   "title": "feat(trust-guard): add live check CLI command with mocked HTTP test coverage",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/433",
-   "mergedAt": "2026-12-23T04:37:31Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 104,
-   "title": "chore(discovery,ci): add llms-full.txt to sitemap and grouped 48h Dependabot config",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/104",
-   "mergedAt": "2026-12-23T02:41:57Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 431,
-   "title": "fix(covenant,deps): enforce BN254 World ID field shift, Merkle quorum proofs, and ethers 6.18 bump",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/431",
-   "mergedAt": "2026-12-23T02:41:53Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 556,
-   "title": "fix(og,deps): resolve wallet Bureau Card OG 500 in Satori and add grouped 48h Dependabot rules",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/556",
-   "mergedAt": "2026-12-23T02:41:50Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 149,
-   "title": "fix(mcp-discovery): accept verified v1Hard proofs without HMAC seal, enrich server.json, and add Dependabot groups",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/149",
-   "mergedAt": "2026-12-23T02:41:46Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 555,
-   "title": "feat(trust-verifier): enforce Tier-A Torch cloud guard, Epoch-1 allowlist SSOT, and Anduin net-flow proofs",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/555",
-   "mergedAt": "2026-12-23T02:15:46Z"
   }
  ],
- "generatedAt": "2026-12-23T04:42:21.717102+00:00"
+ "generatedAt": "2026-12-23T08:41:07.034532+00:00"
 }

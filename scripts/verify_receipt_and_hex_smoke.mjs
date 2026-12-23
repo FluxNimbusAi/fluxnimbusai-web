@@ -15,14 +15,21 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { Wallet } from "ethers";
+import { createHash } from "node:crypto";
+import { TypedDataEncoder, Wallet } from "ethers";
 import verifyReceiptHandler from "../api/verify-receipt.js";
 import badgeHandler from "../api/badge.js";
-import walletBehaviorHandler from "../api/wallet-behavior.js";
+import walletBehaviorHandler, { verifyAnduinNetFlowInvariants } from "../api/wallet-behavior.js";
 import hbsStandingHandler from "../api/hbs-standing.js";
+import { verifyTrustAttestation } from "../api/trust-circle.js";
 import {
   ATTESTATION_TYPES,
   CANONICAL_ATTESTATION_TYPES,
+  ERC8183_SUPPORTED_CHAIN_IDS,
+  PRODUCTION_ACTIVE_ISSUERS,
+  X402_V2_HEADERS,
+  decodeX402V2PaymentRequired,
+  encodeX402V2Header,
   CHAIN_ID_WORLD,
   CODE,
   DECISION,
@@ -554,7 +561,136 @@ async function runTests() {
     assert.equal(ingestEpochSmtNInfo({ smt: { depth: 256 }, stewards: [] }, "bad").ok, false);
   }
 
-  console.log("VERIFY_RECEIPT_AND_HEX_SMOKE PASS (all 12 checks green)");
+  // Check 13: Wave CEO-2C (v1Hard signature verification, ERC-8183 hash, x402 V2, Anduin net-flow)
+  {
+    assert.ok(PRODUCTION_ACTIVE_ISSUERS.includes("0x9a59fD7274084429fA11EA5575C509a7682062B3"));
+    const signer = Wallet.createRandom();
+    const nowSec = Math.floor(Date.now() / 1000);
+    const typedData = {
+      domain: { name: "TandaHBS Trust Oracle", version: "3.0", chainId: 480 },
+      primaryType: "TrustAttestation",
+      message: {
+        subject: "0x1111111111111111111111111111111111111111",
+        chainMask: 1,
+        headBlockRoot: "0x" + "a".repeat(64),
+        score100: 74,
+        confidenceBp: 9000,
+        bandId: "B3",
+        cautionBitmap: 0,
+        issuedAt: nowSec - 10,
+        expiresAt: nowSec + 300,
+      },
+    };
+    const canonical = JSON.stringify(typedData, Object.keys(typedData).sort());
+    const stableJson = (v) => (v === null || typeof v !== "object" ? JSON.stringify(v) : Array.isArray(v) ? `[${v.map(stableJson).join(",")}]` : `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${stableJson(v[k])}`).join(",")}}`);
+    const digestSha256 = createHash("sha256").update(stableJson(typedData), "utf8").digest("hex");
+    assert.ok(canonical.length > 0);
+    const v1Types = {
+      TrustAttestationV1Hard: [
+        { name: "subject", type: "address" },
+        { name: "chainMask", type: "uint256" },
+        { name: "headBlockRoot", type: "bytes32" },
+        { name: "score100", type: "uint8" },
+        { name: "confidenceBp", type: "uint16" },
+        { name: "bandId", type: "string" },
+        { name: "cautionBitmap", type: "uint32" },
+        { name: "issuedAt", type: "uint64" },
+        { name: "expiresAt", type: "uint64" },
+        { name: "actuationNonce", type: "bytes32" },
+        { name: "worldChainHeadBlock", type: "uint64" },
+        { name: "maxReorgDepthBlocks", type: "uint16" },
+        { name: "attesterEpoch", type: "uint32" },
+      ],
+    };
+    const v1Msg = {
+      subject: typedData.message.subject,
+      chainMask: BigInt(typedData.message.chainMask),
+      headBlockRoot: typedData.message.headBlockRoot,
+      score100: typedData.message.score100,
+      confidenceBp: typedData.message.confidenceBp,
+      bandId: typedData.message.bandId,
+      cautionBitmap: typedData.message.cautionBitmap,
+      issuedAt: BigInt(typedData.message.issuedAt),
+      expiresAt: BigInt(typedData.message.expiresAt),
+      actuationNonce: "0x" + "b".repeat(64),
+      worldChainHeadBlock: 39327396n,
+      maxReorgDepthBlocks: 64,
+      attesterEpoch: 1,
+    };
+    const structHash = TypedDataEncoder.hash(typedData.domain, v1Types, v1Msg);
+    const signature = await signer.signTypedData(typedData.domain, v1Types, v1Msg);
+    const env = {
+      schema: "tandahbs-eip712-attestation/v3",
+      typed_data: typedData,
+      digest_sha256: digestSha256,
+      v1Hard: {
+        version: "tandahbs-eip712-v1-hard",
+        attester: signer.address.toLowerCase(),
+        keyId: "test-key",
+        attesterEpoch: 1,
+        issuedAt: typedData.message.issuedAt,
+        expiresAt: typedData.message.expiresAt,
+        actuationNonce: v1Msg.actuationNonce,
+        worldChainHeadBlock: 39327396,
+        maxReorgDepthBlocks: 64,
+        eip712StructHash: structHash,
+        signature,
+      },
+    };
+    const okV1 = verifyTrustAttestation(env, { nowSec, allowedAttesters: [signer.address] });
+    assert.equal(okV1.valid, true);
+    assert.equal(okV1.v1_hard_verified, true);
+    assert.equal(okV1.recovered_attester, signer.address.toLowerCase());
+
+    const burnedEnv = structuredClone(env);
+    burnedEnv.v1Hard.attester = "0x3da1fe0000000000000000000000000000003a43";
+    const badBurned = verifyTrustAttestation(burnedEnv, { nowSec, allowedAttesters: [signer.address] });
+    assert.equal(badBurned.valid, false);
+    assert.ok(badBurned.reasons.includes("burned_attester_forbidden"));
+
+    const triad480 = evaluateErc8183Triad({
+      chain_id: 480,
+      job_id: "job-c2",
+      client: { wallet: "0x1111111111111111111111111111111111111111", sponsorCommitment: "c1", clusterId: "k1", verifiedFloorBp: 7000 },
+      provider: { wallet: "0x2222222222222222222222222222222222222222", sponsorCommitment: "c2", clusterId: "k2", verifiedFloorBp: 7000 },
+      evaluator: { wallet: "0x3333333333333333333333333333333333333333", sponsorCommitment: "c3", clusterId: "k3", verifiedFloorBp: 7000 },
+      job_micros: 1000000,
+      audience_origin: "https://fluxnimbusai.com",
+      raw_nonce: "abc",
+    });
+    const triad8453 = evaluateErc8183Triad({
+      chain_id: 8453,
+      job_id: "job-c2",
+      client: { wallet: "0x1111111111111111111111111111111111111111", sponsorCommitment: "c1", clusterId: "k1", verifiedFloorBp: 7000 },
+      provider: { wallet: "0x2222222222222222222222222222222222222222", sponsorCommitment: "c2", clusterId: "k2", verifiedFloorBp: 7000 },
+      evaluator: { wallet: "0x3333333333333333333333333333333333333333", sponsorCommitment: "c3", clusterId: "k3", verifiedFloorBp: 7000 },
+      job_micros: 1000000,
+      audience_origin: "https://fluxnimbusai.com",
+      raw_nonce: "abc",
+    });
+    assert.deepEqual([...ERC8183_SUPPORTED_CHAIN_IDS], [480, 8453]);
+    assert.match(triad480.erc8183_settlement_proof.attestation_hash, /^0x[0-9a-f]{64}$/);
+    assert.notEqual(triad480.erc8183_settlement_proof.attestation_hash, triad8453.erc8183_settlement_proof.attestation_hash);
+
+    const b64 = encodeX402V2Header({ x402Version: 2, accepts: [{ payTo: "0x1111111111111111111111111111111111111111", amount: "100000" }] });
+    assert.equal(decodeX402V2PaymentRequired({ [X402_V2_HEADERS.PAYMENT_REQUIRED]: b64 }).ok, true);
+    assert.equal(decodeX402V2PaymentRequired({ "X-PAYMENT": "legacy" }).code, "ERR_X402_V1_DEPRECATED");
+
+    const wash = verifyAnduinNetFlowInvariants({
+      edges: [{ from: "0xa", to: "0xb", amountUsd: 50 }, { from: "0xb", to: "0xa", amountUsd: 50 }],
+      anchors: ["0xanchor"],
+      sybilSplitVolumes: [500, 500],
+      epochCount: 0,
+      tokenBalanceUsd: 1000000,
+    });
+    assert.equal(wash.ok, true);
+    assert.equal(wash.anchor_reachable_net_flow_usd, 0);
+    assert.equal(wash.sybil_subadditive, true);
+    assert.equal(wash.reset_floor_zero_epochs, true);
+    assert.equal(wash.token_balance_pot_delta, 0);
+  }
+
+  console.log("VERIFY_RECEIPT_AND_HEX_SMOKE PASS (all 13 checks green)");
 }
 
 runTests().catch(function onErr(err) {

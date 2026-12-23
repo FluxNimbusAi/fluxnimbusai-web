@@ -1,4 +1,5 @@
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
+import { TypedDataEncoder, verifyTypedData } from "ethers";
 import {
   applyAllowlistedCors,
   extractIpKey,
@@ -11,6 +12,14 @@ import {
   createShieldBlockError,
   evaluateExtractionShield,
 } from "../lib/cso_hbs_shield.js";
+import {
+  BURNED_ATTESTER_PREFIX,
+  EPOCH1_ATTESTER_ADDRESS,
+  FORBIDDEN_SIGNERS,
+  PRODUCTION_ACTIVE_ISSUERS,
+  TANDAHBS_ISSUER_KEYS_DOC,
+  createTrustGuard,
+} from "../lib/trust_guard.js";
 
 const ADDRESS_RE = /^0x[a-f0-9]{40}$/;
 const HEX64_RE = /^[a-f0-9]{64}$/;
@@ -75,6 +84,38 @@ function decodeCautionBits(bitmap) {
   );
 }
 
+const V1_HARD_EIP712_TYPES = {
+  TrustAttestationV1Hard: [
+    { name: "subject", type: "address" },
+    { name: "chainMask", type: "uint256" },
+    { name: "headBlockRoot", type: "bytes32" },
+    { name: "score100", type: "uint8" },
+    { name: "confidenceBp", type: "uint16" },
+    { name: "bandId", type: "string" },
+    { name: "cautionBitmap", type: "uint32" },
+    { name: "issuedAt", type: "uint64" },
+    { name: "expiresAt", type: "uint64" },
+    { name: "actuationNonce", type: "bytes32" },
+    { name: "worldChainHeadBlock", type: "uint64" },
+    { name: "maxReorgDepthBlocks", type: "uint16" },
+    { name: "attesterEpoch", type: "uint32" },
+  ],
+};
+
+const TIER_A_TORCH_SET = new Set([
+  String(TANDAHBS_ISSUER_KEYS_DOC.activeIssuer || "").toLowerCase(),
+  String(TANDAHBS_ISSUER_KEYS_DOC.standbyIssuer || "").toLowerCase(),
+].filter(Boolean));
+
+function classifyAttesterTier(addrLow) {
+  if (!addrLow) return null;
+  if (TIER_A_TORCH_SET.has(addrLow)) return "TIER_A_SOVEREIGN_TORCH";
+  if (addrLow === String(EPOCH1_ATTESTER_ADDRESS || "").toLowerCase()) {
+    return "TIER_B_DELEGATED_HOT_ATTESTER";
+  }
+  return "ALLOWLISTED_ATTESTER";
+}
+
 export function verifyTrustAttestation(rawInput, opts = {}) {
   const reasons = [];
   let parsedEnv = null;
@@ -107,6 +148,10 @@ export function verifyTrustAttestation(rawInput, opts = {}) {
       future_issued: false,
       remaining_ttl_sec: 0,
       seal_status: "not_checked",
+      v1_hard_verified: null,
+      recovered_attester: null,
+      attester_tier: null,
+      key_id: null,
       subject: null,
       score_100: null,
       confidence_0_1: null,
@@ -118,6 +163,76 @@ export function verifyTrustAttestation(rawInput, opts = {}) {
   }
 
   const schemaVal = String(parsedEnv.schema || "").trim();
+
+  // Support TrustAttestationV2 (tandahbs-eip712-attestation/v4) or direct { attestation, signature }
+  if (schemaVal === "tandahbs-eip712-attestation/v4" || (parsedEnv.attestation && parsedEnv.signature && !parsedEnv.typed_data && !parsedEnv.typedData)) {
+    const allowed = Array.isArray(opts.allowedAttesters) && opts.allowedAttesters.length > 0
+      ? opts.allowedAttesters
+      : PRODUCTION_ACTIVE_ISSUERS;
+    const guard = createTrustGuard({ issuers: allowed });
+    const v2Res = guard.verify({
+      attestation: parsedEnv.attestation || parsedEnv.message,
+      signature: parsedEnv.signature,
+      domain: parsedEnv.domain,
+      now: opts.nowSec,
+    });
+    const rec = String(v2Res.recoveredSigner || v2Res.signer || "").toLowerCase() || null;
+    if (rec && rec.startsWith(BURNED_ATTESTER_PREFIX)) {
+      return {
+        schema: "tandahbs-attestation-verification/v1",
+        valid: false,
+        tampered: true,
+        digest_match: false,
+        expected_digest_sha256: null,
+        provided_digest_sha256: null,
+        domain_ok: false,
+        schema_ok: true,
+        message_ok: false,
+        expired: false,
+        future_issued: false,
+        remaining_ttl_sec: 0,
+        seal_status: "not_checked",
+        v1_hard_verified: false,
+        recovered_attester: rec,
+        attester_tier: null,
+        key_id: null,
+        subject: null,
+        score_100: null,
+        confidence_0_1: null,
+        band_id: null,
+        active_chains: [],
+        decoded_cautions: [],
+        reasons: ["burned_attester_forbidden"],
+      };
+    }
+    return {
+      schema: "tandahbs-attestation-verification/v1",
+      valid: Boolean(v2Res.allowed || v2Res.decision === "ALLOW"),
+      tampered: v2Res.decision === "QUARANTINED",
+      digest_match: Boolean(v2Res.allowed || v2Res.decision === "ALLOW"),
+      expected_digest_sha256: null,
+      provided_digest_sha256: null,
+      domain_ok: v2Res.code !== "CHAIN_MISMATCH",
+      schema_ok: true,
+      message_ok: v2Res.code !== "ATTESTATION_MALFORMED",
+      expired: v2Res.code === "LEASE_EXPIRED",
+      future_issued: v2Res.code === "LEASE_NOT_YET_ACTIVE",
+      remaining_ttl_sec: 0,
+      seal_status: "not_checked",
+      v1_hard_verified: Boolean(v2Res.allowed || v2Res.decision === "ALLOW"),
+      recovered_attester: rec,
+      attester_tier: classifyAttesterTier(rec),
+      key_id: null,
+      subject: String(parsedEnv.attestation?.subject || "").toLowerCase() || null,
+      score_100: null,
+      confidence_0_1: null,
+      band_id: null,
+      active_chains: [],
+      decoded_cautions: [],
+      reasons: v2Res.allowed || v2Res.decision === "ALLOW" ? [] : [String(v2Res.code || "v2_rejected")],
+    };
+  }
+
   const schemaOk = schemaVal === "tandahbs-eip712-attestation/v3";
   if (!schemaOk) reasons.push("unsupported_schema");
 
@@ -144,6 +259,10 @@ export function verifyTrustAttestation(rawInput, opts = {}) {
       future_issued: false,
       remaining_ttl_sec: 0,
       seal_status: "not_checked",
+      v1_hard_verified: null,
+      recovered_attester: null,
+      attester_tier: null,
+      key_id: null,
       subject: null,
       score_100: null,
       confidence_0_1: null,
@@ -256,6 +375,86 @@ export function verifyTrustAttestation(rawInput, opts = {}) {
     }
   }
 
+  // Cryptographic EIP-712 TrustAttestationV1Hard verification when v1Hard proof is present.
+  const v1Hard = parsedEnv.v1Hard && typeof parsedEnv.v1Hard === "object"
+    ? parsedEnv.v1Hard
+    : parsedEnv.v1_hard && typeof parsedEnv.v1_hard === "object"
+      ? parsedEnv.v1_hard
+      : null;
+  let v1HardVerified = null;
+  let recoveredAttester = null;
+  let attesterTier = null;
+  let keyId = null;
+
+  if (v1Hard) {
+    keyId = typeof v1Hard.keyId === "string" ? v1Hard.keyId : null;
+    const claimedAttester = String(v1Hard.attester || "").trim().toLowerCase();
+    const v1HardReasons = [];
+    if (claimedAttester.startsWith(BURNED_ATTESTER_PREFIX)) {
+      v1HardReasons.push("burned_attester_forbidden");
+    }
+    try {
+      const v1Domain = {
+        name: "TandaHBS Trust Oracle",
+        version: "3.0",
+        chainId: 480,
+      };
+      const v1Msg = {
+        subject: String(msg.subject || ""),
+        chainMask: BigInt(msg.chainMask ?? 0),
+        headBlockRoot: String(msg.headBlockRoot || "0x" + "0".repeat(64)),
+        score100: Number(parsedScore ?? 0),
+        confidenceBp: Number(confidenceBp),
+        bandId: String(rawBand),
+        cautionBitmap: Number(cautionBitmap),
+        issuedAt: BigInt(v1Hard.issuedAt ?? issuedAt),
+        expiresAt: BigInt(v1Hard.expiresAt ?? expiresAt),
+        actuationNonce: String(v1Hard.actuationNonce || "").toLowerCase(),
+        worldChainHeadBlock: BigInt(v1Hard.worldChainHeadBlock ?? 0),
+        maxReorgDepthBlocks: Number(v1Hard.maxReorgDepthBlocks ?? 64),
+        attesterEpoch: Number(v1Hard.attesterEpoch ?? 1),
+      };
+      const expectedStructHash = TypedDataEncoder.hash(v1Domain, V1_HARD_EIP712_TYPES, v1Msg).toLowerCase().replace(/^0x/, "");
+      const providedStructHash = String(v1Hard.eip712StructHash || "").trim().toLowerCase().replace(/^0x/, "");
+      if (providedStructHash && !constantTimeHexEqual(expectedStructHash, providedStructHash)) {
+        v1HardReasons.push("v1hard_struct_hash_mismatch");
+      }
+      const rec = verifyTypedData(v1Domain, V1_HARD_EIP712_TYPES, v1Msg, String(v1Hard.signature || "")).toLowerCase();
+      recoveredAttester = rec;
+      if (rec.startsWith(BURNED_ATTESTER_PREFIX)) {
+        v1HardReasons.push("burned_attester_forbidden");
+      }
+      if (FORBIDDEN_SIGNERS.includes(rec)) {
+        v1HardReasons.push("forbidden_attester_signer");
+      }
+      if (claimedAttester && rec !== claimedAttester) {
+        v1HardReasons.push("recovered_attester_mismatch");
+      }
+      const docIssuers = Object.entries(TANDAHBS_ISSUER_KEYS_DOC.issuers || {})
+        .filter(([, status]) => String(status).toUpperCase() === "ACTIVE")
+        .map(([addr]) => String(addr).toLowerCase());
+      const allowSet = new Set(
+        Array.isArray(opts.allowedAttesters) && opts.allowedAttesters.length > 0
+          ? opts.allowedAttesters.map((a) => String(a).toLowerCase())
+          : [...docIssuers, EPOCH1_ATTESTER_ADDRESS.toLowerCase()],
+      );
+      if (!allowSet.has(rec)) {
+        v1HardReasons.push("attester_not_allowlisted");
+      }
+      attesterTier = classifyAttesterTier(rec);
+    } catch {
+      v1HardReasons.push("invalid_v1hard_signature");
+    }
+    if (v1HardReasons.length > 0) {
+      for (const r of v1HardReasons) {
+        if (!reasons.includes(r)) reasons.push(r);
+      }
+      v1HardVerified = false;
+    } else {
+      v1HardVerified = true;
+    }
+  }
+
   const activeChains = decodeChainBits(chainMask);
   const decodedCautions = decodeCautionBits(cautionBitmap);
 
@@ -266,12 +465,13 @@ export function verifyTrustAttestation(rawInput, opts = {}) {
     digestMatch &&
     !expired &&
     !futureIssued &&
-    (sealStatus === "not_checked" || sealStatus === "verified");
+    (sealStatus === "not_checked" || sealStatus === "verified") &&
+    (v1HardVerified === null || v1HardVerified === true);
 
   return {
     schema: "tandahbs-attestation-verification/v1",
     valid,
-    tampered,
+    tampered: tampered || v1HardVerified === false,
     digest_match: digestMatch,
     expected_digest_sha256: expectedDigest,
     provided_digest_sha256: providedDigest || null,
@@ -282,6 +482,10 @@ export function verifyTrustAttestation(rawInput, opts = {}) {
     future_issued: futureIssued,
     remaining_ttl_sec: remainingTtlSec,
     seal_status: sealStatus,
+    v1_hard_verified: v1HardVerified,
+    recovered_attester: recoveredAttester,
+    attester_tier: attesterTier,
+    key_id: keyId,
     subject: validSubject ? subject : null,
     score_100: scoreIsNull ? null : scoreOk ? parsedScore : null,
     confidence_0_1:

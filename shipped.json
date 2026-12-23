@@ -1,6 +1,20 @@
 {
  "items": [
   {
+   "repo": "fluxnimbusai-web",
+   "number": 152,
+   "title": "feat(canvas): ship v3.3.2 leadership covenant sync and verify-receipt epoch1 parity",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/152",
+   "mergedAt": "2026-12-23T04:39:27Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 106,
+   "title": "feat(canvas): release v3.3.2 public canvas v5.2 sync and 2-to-1-to-0 covenant",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/106",
+   "mergedAt": "2026-12-23T04:39:23Z"
+  },
+  {
    "repo": "tanda-miniapp",
    "number": 562,
    "title": "feat(store): sync 282px clear band card and add world store preflight gate",
@@ -69,21 +83,7 @@
    "title": "feat(trust-guard,covenant): add x402 V2 buyer guard, ERC-8183 attestationHash, and Stage-0 WLD proofs",
    "url": "https://github.com/FluxNimbusAi/tanda/pull/430",
    "mergedAt": "2026-12-23T02:15:36Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 554,
-   "title": "fix(security-airlock): wire inboundAirlock + EIP-191 appeal queue (#427) and publish Epoch-1 attester",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/554",
-   "mergedAt": "2026-12-23T01:46:02Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 147,
-   "title": "feat(gtm-compliance): publish Epoch-1 attester allowlist, SECURITY.md, and Jan 2027 GENIUS Act Dual-Rail brief",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/147",
-   "mergedAt": "2026-12-23T01:45:54Z"
   }
  ],
- "generatedAt": "2026-12-23T04:37:49.514793+00:00"
+ "generatedAt": "2026-12-23T04:39:40.355656+00:00"
 }

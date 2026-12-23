@@ -2,6 +2,20 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 150,
+   "title": "chore(deps): bump satori from 0.11.3 to 0.67.1 in the npm-minor-and-patch group",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/150",
+   "mergedAt": "2026-12-23T04:42:07Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 561,
+   "title": "feat(canvas): ship v3.3.2 web explorer framing morpho label and release stamp",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/561",
+   "mergedAt": "2026-12-23T04:42:03Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 152,
    "title": "feat(canvas): ship v3.3.2 leadership covenant sync and verify-receipt epoch1 parity",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/152",
@@ -69,21 +83,7 @@
    "title": "feat(trust-verifier): enforce Tier-A Torch cloud guard, Epoch-1 allowlist SSOT, and Anduin net-flow proofs",
    "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/555",
    "mergedAt": "2026-12-23T02:15:46Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 148,
-   "title": "feat(mcp,compliance): verify v1Hard Epoch-1 signatures, add ERC-8183 attestationHash, and cite OCC 2026-65",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/148",
-   "mergedAt": "2026-12-23T02:15:41Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 430,
-   "title": "feat(trust-guard,covenant): add x402 V2 buyer guard, ERC-8183 attestationHash, and Stage-0 WLD proofs",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/430",
-   "mergedAt": "2026-12-23T02:15:36Z"
   }
  ],
- "generatedAt": "2026-12-23T04:39:40.355656+00:00"
+ "generatedAt": "2026-12-23T04:42:21.717102+00:00"
 }

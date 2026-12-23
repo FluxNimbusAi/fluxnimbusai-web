@@ -21,9 +21,9 @@
 - [Agents Playbook (`agents.md`)](https://fluxnimbusai.com/agents.md): 4-Pillar integration guide, comparison matrix, and MCP quickstart
 - [Streamable HTTP MCP Server](https://fluxnimbusai.com/mcp): Zero-auth MCP with all 9 read-only tools (`tandahbs_check_wallet`, `tandahbs_compare_wallets`, `tandabill_prepare_escrow_split`, `tandabill_code_is_code_facts`, `tandabill_cyoa_quest_invite`, `tandahbs_plan_standing_and_river_utility`, `tandahbs_evaluate_circle_readiness`, `tandahbs_verify_trust_attestation`, `evaluate_erc8183_triad`)
 - [ARD v0.91 Catalog](https://fluxnimbusai.com/.well-known/ard.json): Agent Resource Discovery catalog with `urn:air` entries and trust manifest
-- [Agent Auth & x402 Guide (`auth.md`)](https://fluxnimbusai.com/auth.md
+- [Agent Auth & x402 Guide (`auth.md`)](https://fluxnimbusai.com/auth.md): Keyless MCP 1.1.0, `x402`, and EIP-712 `TrustAttestationV2` (`v4`) verification guide
 - Pricing (`pricing.md`, `$0.00` public tiers): https://fluxnimbusai.com/pricing.md
-- RFC 9728 Protected Resource Metadata: https://fluxnimbusai.com/.well-known/oauth-protected-resource): Keyless MCP 1.1.0, `x402`, and EIP-712 `TrustAttestationV2` (`v4`) verification guide
+- RFC 9728 Protected Resource Metadata: https://fluxnimbusai.com/.well-known/oauth-protected-resource
 - [MCP Server Card](https://fluxnimbusai.com/.well-known/mcp/server-card.json): Machine-readable MCP discovery metadata
 - [A2A Agent Card](https://fluxnimbusai.com/.well-known/agent.json): Agent-to-Agent capability manifest
 - [A2A v1.0.1 Agent Card](https://fluxnimbusai.com/.well-known/agent-card.json): canonical A2A v1.0.1 alias with the tandahbs-poc/v1 extension
@@ -43,7 +43,7 @@
 - [On-Chain Behavioral Analytics Console](https://tandabill.world/trust/): 6-chain behavioral wallet scanner and Fair Escrow Comfort caps
 - [Circle Compatibility Oracle & Comparison Matrix](https://fluxnimbusai.com/tandabill/trust/compare/): Multi-seat roster readiness checker, EIP-712 verifier, and Trustless Work / Vaultion comparison
 - [World Circles & Red-Team Studio](https://fluxnimbusai.com/tandabill/circles/): Community bill circles, Red-Team stress tests, and ERC-8004 agent league studio
-- [TandaBill WhitePaper v1.1 & PoC Intake](https://tandabill.world/whitepaper/): Canonical `$TANDA` v3.1 architecture, Phase-1 ACTIVE PoC River Ledger, and Kaizen drawer
+- [TandaBill WhitePaper v3.3 (20/20 Stdlib Proofs) & PoC Intake](https://tandabill.world/whitepaper/): Public `$TANDA` v3.3 specification, 20/20 stdlib theorem verifier, Phase-1 ACTIVE PoC River Ledger, and Kaizen drawer
 - [Circle & Friendly-Tester QR Invite Kit](https://tandabill.world/invite/): Printable QR table-tent pass and localized 4-language World Chat, group chats, Telegram, and AI Agent MCP invite builder
 - [Rewards & Community River Guide](https://fluxnimbusai.com/tandabill/rewards/): TandaHBS trust bands, Positive-Sum simulator, and Gate-0 Contributions Portal
 - [V3 Trust & Cap Simulator](https://tandabill.world/v3-flagship/): Interactive 5-band cap calculator and red-team Sybil defense simulator

@@ -642,6 +642,21 @@ async function runTests() {
     assert.equal(okV1.v1_hard_verified, true);
     assert.equal(okV1.recovered_attester, signer.address.toLowerCase());
 
+    const okCrossApp = verifyTrustAttestation(env, {
+      nowSec,
+      hmacKey: "prod-pepper-simulation",
+      allowedAttesters: [signer.address],
+    });
+    assert.equal(okCrossApp.valid, true);
+    assert.equal(okCrossApp.seal_status, "v1hard_ecdsa_verified");
+
+    const badSeal = verifyTrustAttestation(
+      { ...env, oracle_seal: "0".repeat(64) },
+      { nowSec, hmacKey: "prod-pepper-simulation", allowedAttesters: [signer.address] },
+    );
+    assert.equal(badSeal.valid, false);
+    assert.ok(badSeal.reasons.includes("oracle_seal_mismatch"));
+
     const burnedEnv = structuredClone(env);
     burnedEnv.v1Hard.attester = "0x3da1fe0000000000000000000000000000003a43";
     const badBurned = verifyTrustAttestation(burnedEnv, { nowSec, allowedAttesters: [signer.address] });

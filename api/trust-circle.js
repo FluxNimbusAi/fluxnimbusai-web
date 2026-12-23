@@ -359,22 +359,6 @@ export function verifyTrustAttestation(rawInput, opts = {}) {
         : "";
   const providedSeal = rawSeal.trim().toLowerCase();
 
-  let sealStatus = "not_checked";
-  if (hmacKey) {
-    if (!providedSeal) {
-      sealStatus = "missing_seal";
-      reasons.push("missing_oracle_seal");
-    } else {
-      const expectedSeal = createHmac("sha256", hmacKey).update(canonicalBytes).digest("hex");
-      if (constantTimeHexEqual(expectedSeal, providedSeal)) {
-        sealStatus = "verified";
-      } else {
-        sealStatus = "mismatch";
-        reasons.push("oracle_seal_mismatch");
-      }
-    }
-  }
-
   // Cryptographic EIP-712 TrustAttestationV1Hard verification when v1Hard proof is present.
   const v1Hard = parsedEnv.v1Hard && typeof parsedEnv.v1Hard === "object"
     ? parsedEnv.v1Hard
@@ -455,6 +439,22 @@ export function verifyTrustAttestation(rawInput, opts = {}) {
     }
   }
 
+  let sealStatus = "not_checked";
+  if (providedSeal && hmacKey) {
+    const expectedSeal = createHmac("sha256", hmacKey).update(canonicalBytes).digest("hex");
+    if (constantTimeHexEqual(expectedSeal, providedSeal)) {
+      sealStatus = "verified";
+    } else {
+      sealStatus = "mismatch";
+      reasons.push("oracle_seal_mismatch");
+    }
+  } else if (v1HardVerified === true) {
+    sealStatus = "v1hard_ecdsa_verified";
+  } else if (hmacKey) {
+    sealStatus = "missing_seal";
+    reasons.push("missing_oracle_seal");
+  }
+
   const activeChains = decodeChainBits(chainMask);
   const decodedCautions = decodeCautionBits(cautionBitmap);
 
@@ -465,7 +465,7 @@ export function verifyTrustAttestation(rawInput, opts = {}) {
     digestMatch &&
     !expired &&
     !futureIssued &&
-    (sealStatus === "not_checked" || sealStatus === "verified") &&
+    (sealStatus === "not_checked" || sealStatus === "verified" || sealStatus === "v1hard_ecdsa_verified") &&
     (v1HardVerified === null || v1HardVerified === true);
 
   return {

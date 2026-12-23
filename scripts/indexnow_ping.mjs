@@ -42,6 +42,7 @@ export const HOST_URL_BATCHES = [
       "https://tandabill.world/v3-flagship/",
       "https://tandabill.world/agents.md",
       "https://tandabill.world/llms.txt",
+      "https://tandabill.world/llms-full.txt",
       "https://tandabill.world/auth.md",
       "https://tandabill.world/pricing.md",
       "https://tandabill.world/.well-known/agent.json",
@@ -85,7 +86,7 @@ export function buildPayloads() {
       urlList: entry.urlList,
     };
   });
-  assert.equal(total, 40, `Expected 40 total URLs, got ${total}`);
+  assert.equal(total, 41, `Expected 41 total URLs, got ${total}`);
   return payloads;
 }
 

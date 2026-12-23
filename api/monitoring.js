@@ -23,10 +23,12 @@ import {
   RATE_LIMIT,
   RATE_WINDOW_MS,
   RateLimiter,
+  buildSentryAuthHeader,
   envelopeHeaderDsn,
   ipKey,
   parseSentryDsn,
   scrubEnvelope,
+  stampEnvelopeDsn,
 } from "../lib/sentry_scrubber.js";
 
 // Best-effort per-instance fixed-window limiter (flood dampener, not a
@@ -102,18 +104,21 @@ export default async function handler(req, res, deps = {}) {
   }
 
   const scrubbed = scrubEnvelope(body, serverSecrets(env));
+  const forwardBody = stampEnvelopeDsn(scrubbed, dsnRaw);
   const target = `${envDsn.origin}/api/${envDsn.projectId}/envelope/`;
   // Minimal header set: Cookie / Authorization / X-Forwarded-For are never
   // copied through, so stripping is structural, not best-effort.
+  const sentryAuth = buildSentryAuthHeader(dsnRaw);
   const headers = {
     "content-type": req?.headers?.["content-type"] ?? "application/x-sentry-envelope",
+    ...(sentryAuth ? { "x-sentry-auth": sentryAuth } : {}),
   };
 
   try {
     const upstream = await doFetch(target, {
       method: "POST",
       headers,
-      body: scrubbed,
+      body: forwardBody,
       signal: AbortSignal.timeout(FORWARD_TIMEOUT_MS),
     });
     const text = await upstream.text().catch(() => "");

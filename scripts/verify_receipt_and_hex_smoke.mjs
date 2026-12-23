@@ -34,6 +34,7 @@ import {
   CODE,
   DECISION,
   DEFAULT_ACTIVE_ISSUERS,
+  EPOCH1_ATTESTER_ADDRESS,
   DEFAULT_VERIFYING_CONTRACT,
   FLUX_STANDBY_ISSUER_ADDRESS,
   FOUNDER_EXCLUDED_ADDRESS,
@@ -388,7 +389,7 @@ async function runTests() {
     assert.equal(rProxyFwd.getHeader("x-tandahbs-verified-floor"), "59.7");
 
     const keysDoc = JSON.parse(fs.readFileSync(path.join(ROOT, "well-known/tandahbs-issuer-keys.json"), "utf8"));
-    assert.equal(keysDoc.activeIssuer, NIMBUS_PRIMARY_ISSUER_ADDRESS);
+    assert.equal(keysDoc.activeIssuer, EPOCH1_ATTESTER_ADDRESS);
     assert.equal(keysDoc.standbyIssuer, FLUX_STANDBY_ISSUER_ADDRESS);
     assert.equal(keysDoc.issuers[NIMBUS_PRIMARY_ISSUER_ADDRESS], "ACTIVE");
     assert.equal(keysDoc.issuers[FLUX_STANDBY_ISSUER_ADDRESS], "STANDBY");
@@ -492,7 +493,7 @@ async function runTests() {
       policyHash: "0x1a36eef1bbff87463f9853de058ff32b586ba5e9c02a386cf9f45507d2f07992",
     });
 
-    assert.deepEqual(Array.from(DEFAULT_ACTIVE_ISSUERS), [NIMBUS_PRIMARY_ISSUER_ADDRESS]);
+    assert.deepEqual(Array.from(DEFAULT_ACTIVE_ISSUERS), [NIMBUS_PRIMARY_ISSUER_ADDRESS, EPOCH1_ATTESTER_ADDRESS]);
     const canonGuard = createCanonicalTrustGuard({
       chainId: CHAIN_ID_WORLD,
       verifyingContract: DEFAULT_VERIFYING_CONTRACT,

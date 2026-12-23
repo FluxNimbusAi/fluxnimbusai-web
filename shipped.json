@@ -1,6 +1,27 @@
 {
  "items": [
   {
+   "repo": "tandabill-website",
+   "number": 110,
+   "title": "feat(homepage,whitepaper): sweep TandaHBS v5.4.0/11 MCP prose and add ePoST firewall + 7 invariants",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/110",
+   "mergedAt": "2026-12-23T12:46:08Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
+   "number": 158,
+   "title": "fix(mcp): sync 3-file org-case namespace, supply-chain guard, and v5.4.1 ePoST vectors",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/158",
+   "mergedAt": "2026-12-23T12:45:55Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 109,
+   "title": "feat(whitepaper,proofs): unify PoT x PoC v5.4 proof chain (21/21) and Dyad telemetry (Wave CEO-4A)",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/109",
+   "mergedAt": "2026-12-23T12:29:44Z"
+  },
+  {
    "repo": "fluxnimbusai-web",
    "number": 157,
    "title": "fix(mcp,homepage): org-case server.json for OIDC publish, green test:homepage, and v5.4 vectors (Wave CEO-4A)",
@@ -62,28 +83,7 @@
    "title": "feat(tandanomics): v5.3 Pool-1 six-stage contractive backpressure, integer bitwise cluster quorum, and Pool-3 active-con",
    "url": "https://github.com/FluxNimbusAi/tanda/pull/435",
    "mergedAt": "2026-12-23T08:42:36Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 436,
-   "title": "feat(trust-guard): ReadyHeartbeatV1 zero-RPC starter, epochs root verifier, ready CLI (CEO-3E t_9d122222)",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/436",
-   "mergedAt": "2026-12-23T08:40:58Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 565,
-   "title": "feat(steward): add store-safe Earned Steward seal and Living Receipt starter hook for v3.3.3",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/565",
-   "mergedAt": "2026-12-23T08:22:18Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 107,
-   "title": "feat(canvas): ship v3.3.3 5-layer stack, 6-stage proofs pipeline, and v5.3 whitepaper appendix",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/107",
-   "mergedAt": "2026-12-23T07:25:58Z"
   }
  ],
- "generatedAt": "2026-12-23T12:29:21.294221+00:00"
+ "generatedAt": "2026-12-23T12:46:24.426629+00:00"
 }

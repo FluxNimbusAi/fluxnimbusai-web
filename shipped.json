@@ -1,6 +1,34 @@
 {
  "items": [
   {
+   "repo": "tandabill-website",
+   "number": 104,
+   "title": "chore(discovery,ci): add llms-full.txt to sitemap and grouped 48h Dependabot config",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/104",
+   "mergedAt": "2026-12-23T02:41:57Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 431,
+   "title": "fix(covenant,deps): enforce BN254 World ID field shift, Merkle quorum proofs, and ethers 6.18 bump",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/431",
+   "mergedAt": "2026-12-23T02:41:53Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 556,
+   "title": "fix(og,deps): resolve wallet Bureau Card OG 500 in Satori and add grouped 48h Dependabot rules",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/556",
+   "mergedAt": "2026-12-23T02:41:50Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
+   "number": 149,
+   "title": "fix(mcp-discovery): accept verified v1Hard proofs without HMAC seal, enrich server.json, and add Dependabot groups",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/149",
+   "mergedAt": "2026-12-23T02:41:46Z"
+  },
+  {
    "repo": "tanda-miniapp",
    "number": 555,
    "title": "feat(trust-verifier): enforce Tier-A Torch cloud guard, Epoch-1 allowlist SSOT, and Anduin net-flow proofs",
@@ -55,35 +83,7 @@
    "title": "fix(covenant): WLD recovery replay guard - nonce-bound signal (card t_9d122204)",
    "url": "https://github.com/FluxNimbusAi/tanda/pull/428",
    "mergedAt": "2026-12-23T01:44:26Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 553,
-   "title": "fix(ux,hbs): Wave-2 SMT nInfo parity, AA muted token #7D8CA3, standing-statement anchor, and LearnHub lang carry-through",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/553",
-   "mergedAt": "2026-12-23T01:03:51Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 552,
-   "title": "fix(g9-signer): fail closed prod attester, scrub :8096, Cold-SSR Card 1 144px floor, G9 480 guard",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/552",
-   "mergedAt": "2026-12-23T00:23:52Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 146,
-   "title": "feat(gtm-wave2): sync Wave-2 trust-guard math, v3.3 physics, v2 canaries, and 40-URL IndexNow",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/146",
-   "mergedAt": "2026-12-22T20:01:22Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 102,
-   "title": "chore(whitepaper): pin upstream tanda#427 git SHA a67efc2864e5",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/102",
-   "mergedAt": "2026-12-22T20:01:12Z"
   }
  ],
- "generatedAt": "2026-12-23T02:16:11.833025+00:00"
+ "generatedAt": "2026-12-23T02:42:14.225122+00:00"
 }

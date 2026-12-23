@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.fluxnimbusai/tandahbs-trust-bureau",
   "title": "TandaHBS Behavioral Analytics Console and TandaBill Escrow Advisor",
-  "description": "Pre-payment 6-chain behavior verification, ERC-8183 triads, and $0 USDC/WLD World Chain escrows.",
-  "version": "1.1.0",
+  "description": "11-tool 6-chain wallet trust, ERC-8183 triads, KZN airlock, and $0 USDC/WLD escrows.",
+  "version": "3.3.4",
   "repository": {
     "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web",
     "source": "github",

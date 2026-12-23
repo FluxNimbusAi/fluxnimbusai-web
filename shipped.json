@@ -1,6 +1,20 @@
 {
  "items": [
   {
+   "repo": "fluxnimbusai-web",
+   "number": 156,
+   "title": "feat(hbs,mcp): v5.4 balance-orthogonality parity and OIDC MCP registry publisher",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/156",
+   "mergedAt": "2026-12-23T11:09:45Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 438,
+   "title": "feat(contracts,portal): TandaRiverVaultV2 v5.4 Foundry proof and Portal packet F1-F3",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/438",
+   "mergedAt": "2026-12-23T11:09:36Z"
+  },
+  {
    "repo": "tanda-miniapp",
    "number": 566,
    "title": "chore(release): sync app manifest and web footer stamp to v3.3.4 / HBS v5.4",
@@ -69,21 +83,7 @@
    "title": "feat(save): add non-custodial Morpho protocol risk disclosure on Card 1",
    "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/563",
    "mergedAt": "2026-12-23T05:00:04Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 434,
-   "title": "docs(bridge): lock app_e691f66620f3537878f639160a0e31f7 in portal verification packet",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/434",
-   "mergedAt": "2026-12-23T05:00:00Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 560,
-   "title": "chore(deps): Bump eslint-config-next from 15.2.3 to 16.5.3",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/560",
-   "mergedAt": "2026-12-23T04:50:29Z"
   }
  ],
- "generatedAt": "2026-12-23T10:26:44.292968+00:00"
+ "generatedAt": "2026-12-23T11:10:03.853654+00:00"
 }

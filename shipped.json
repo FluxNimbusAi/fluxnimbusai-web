@@ -1,6 +1,41 @@
 {
  "items": [
   {
+   "repo": "tanda-miniapp",
+   "number": 566,
+   "title": "chore(release): sync app manifest and web footer stamp to v3.3.4 / HBS v5.4",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/566",
+   "mergedAt": "2026-12-23T10:26:42Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 108,
+   "title": "feat(v3.3.4): add v5.4 co-mining dogfood ledger and WhitePaper Section 10.11",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/108",
+   "mergedAt": "2026-12-23T10:26:37Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
+   "number": 155,
+   "title": "feat(comms-3f): add /api/advisory, MCP #11 feedback airlock, and v3.3.4 dyad ledger",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/155",
+   "mergedAt": "2026-12-23T10:26:32Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 437,
+   "title": "feat(tandanomics,trust-guard): v5.4 uint256 0-wei-drift 95/5 co-mining and v3.4 verifier",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/437",
+   "mergedAt": "2026-12-23T10:25:02Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 435,
+   "title": "feat(tandanomics): v5.3 Pool-1 six-stage contractive backpressure, integer bitwise cluster quorum, and Pool-3 active-con",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/435",
+   "mergedAt": "2026-12-23T08:42:36Z"
+  },
+  {
    "repo": "tanda",
    "number": 436,
    "title": "feat(trust-guard): ReadyHeartbeatV1 zero-RPC starter, epochs root verifier, ready CLI (CEO-3E t_9d122222)",
@@ -48,42 +83,7 @@
    "title": "chore(deps): Bump eslint-config-next from 15.2.3 to 16.5.3",
    "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/560",
    "mergedAt": "2026-12-23T04:50:29Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 558,
-   "title": "chore(deps): Bump the npm-minor-and-patch group with 10 updates",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/558",
-   "mergedAt": "2026-12-23T04:42:29Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 150,
-   "title": "chore(deps): bump satori from 0.11.3 to 0.67.1 in the npm-minor-and-patch group",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/150",
-   "mergedAt": "2026-12-23T04:42:07Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 561,
-   "title": "feat(canvas): ship v3.3.2 web explorer framing morpho label and release stamp",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/561",
-   "mergedAt": "2026-12-23T04:42:03Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 152,
-   "title": "feat(canvas): ship v3.3.2 leadership covenant sync and verify-receipt epoch1 parity",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/152",
-   "mergedAt": "2026-12-23T04:39:27Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 106,
-   "title": "feat(canvas): release v3.3.2 public canvas v5.2 sync and 2-to-1-to-0 covenant",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/106",
-   "mergedAt": "2026-12-23T04:39:23Z"
   }
  ],
- "generatedAt": "2026-12-23T08:41:07.034532+00:00"
+ "generatedAt": "2026-12-23T10:26:44.292968+00:00"
 }

@@ -451,6 +451,18 @@ async function runTests() {
     assert.ok(html.includes("Working-CIC Guru v6"), "index.html missing Working-CIC Guru v6");
     assert.ok(html.includes("Live v5.2 (6 Chains)"), "index.html missing Live v5.2 (6 Chains)");
     assert.ok(html.includes("0xb3d6c7745D84bCD845dbbc996994fE698Dd171F8"), "index.html missing @d3b0m3n patronage address");
+
+    const releaseManifest = JSON.parse(fs.readFileSync(path.join(ROOT, "well-known", "tanda-release.json"), "utf8"));
+    assert.equal(releaseManifest.suite_version, "3.3.2");
+    assert.equal(releaseManifest.hbs_engine_version, "5.2.0");
+    assert.equal(releaseManifest.mcp_tool_count, 9);
+    assert.equal(releaseManifest.covenant_stage, 2);
+
+    const getRes = makeRes();
+    await verifyReceiptHandler({ method: "GET", headers: {} }, getRes, {});
+    assert.equal(getRes.statusCode, 200);
+    assert.equal(getRes.body.activeAttester, "0x9a59fd7274084429fa11ea5575c509a7682062b3");
+    assert.ok(getRes.body.supportedEnvelopes.includes("tandahbs-eip712-attestation/v3"));
   }
 
   // 11. KTP_P0_WIRE_AND_G9_PARITY.12: RFC-6454 0x taskNonce, gross jobMicros margin, canonical 10-field V2, Rail B WLD 9500/500

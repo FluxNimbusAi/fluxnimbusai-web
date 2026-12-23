@@ -1,0 +1,15 @@
+{
+  "schema": "tanda-release-manifest/v1",
+  "suite_version": "3.3.2",
+  "hbs_engine_version": "5.2.0",
+  "whitepaper_version": "3.3",
+  "mcp_version": "1.1.0",
+  "mcp_tool_count": 9,
+  "covenant_stage": 2,
+  "covenant_trajectory": "2->1->0",
+  "active_genesis_seats": 2,
+  "founder_og_torch0_mode": "WLD_ONLY_ZERO_TANDA",
+  "active_hot_attester": "0x9a59fd7274084429fa11ea5575c509a7682062b3",
+  "genius_act_posture": "RAIL_A_0BPS_NON_CUSTODIAL_ACTIVE_POC_ONLY",
+  "updated_at": "2026-12-23T03:00:00Z"
+}

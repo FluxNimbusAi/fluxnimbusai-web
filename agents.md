@@ -27,7 +27,7 @@ Canonical interactive page: https://fluxnimbusai.com/tandabill/trust/compare/#pr
 - **ARD v0.91 Catalog:** `https://fluxnimbusai.com/.well-known/ard.json`
 - **Auth & x402 Guide:** `https://fluxnimbusai.com/auth.md`
 - **x402 / EIP-712 Receipt Verifier:** `POST https://app.tandabill.world/api/verify-receipt`
-- **All 8 Read-Only Tools:**
+- **All 9 Read-Only Tools:**
   1. `tandahbs_check_wallet`: 6-chain zero-API behavioral scan & EIP-712 TrustAttestation
   2. `tandahbs_compare_wallets`: Pairwise counterparty standing comparison
   3. `tandabill_prepare_escrow_split`: Single-escrow vs. comfort-capped tranche plan

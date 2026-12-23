@@ -9,7 +9,7 @@ Living whitepaper: `https://tandabill.world/whitepaper/`
 
 * **TandaBill Escrow Splits (World Chain 480, Phase 1 Live):** `$0.00` (`0 bps`) protocol fee on `USDC` and `WLD` multi-seat splits forever. Exact 5-minute Permit2 approvals, pull-claim payouts (`claimSettlement()`), and unpausable 72-hour `refundExpired()` self-rescue (`0` standing penalty, `0 $TANDA` required at checkout). Users pay standard World Chain network gas only.
 * **TandaHBS 6-Chain Behavioral Analytics & Portable SVG Badge:** `$0.00` keyless read access across `https://tandabill.world/trust/`, `https://app.tandabill.world/api/badge/[wallet]`, and `GET https://fluxnimbusai.com/api/wallet-behavior`.
-* **Streamable HTTP MCP 1.1.0 Server (`https://fluxnimbusai.com/mcp`):** `60` free calls/hr per RFC-6454 origin across all **9** read-only tools with zero API keys required for discovery or public verification.
+* **Streamable HTTP MCP 1.1.0 Server (`https://fluxnimbusai.com/mcp` and mirror `https://tandabill.world/mcp`):** `60` free calls/hr per RFC-6454 origin across all **11** zero-key read-only and Gate-0 airlocked tools with zero API keys required for discovery or public verification.
 * **Open-Source MCP Directory Policy:** `$0.00` free open-source directory manifests (`glama.json`, `/.well-known/glama.json`, `/server.json`).
 
 ## Non-Custodial Reserves (Read-Only Gate)
@@ -26,14 +26,16 @@ Living whitepaper: `https://tandabill.world/whitepaper/`
 
 ## Commercial Rail B x402 Burst Tiers & Sovereign WLD Covenant (World Chain 480)
 
-Paid commercial Rail B calls above the `60/hr` free developer tier settle strictly in canonical `WLD` (`0x2cFc85d8E48F8EAB294be644d9E25C3030863003`) on World Chain `480` via an immutable `9500/500 bps` (`95%` active Attester/Paradiso Evaluator nodes / `5%` Origin Ideator WLD Covenant `accruedOgIdeatorWld`) pull-splitter:
+Paid commercial Rail B calls above the `60/hr` free developer tier settle strictly in canonical `WLD` (`0x2cFc85d8E48F8EAB294be644d9E25C3030863003`) on World Chain `480` (`ErrForbiddenNonWldToken()` rejects `USDC` on Rail B) (`ErrForbiddenNonWldToken()` rejects `USDC` on Rail B) via an immutable `9500/500 bps` (`95%` active Attester/Paradiso Evaluator nodes / `5%` Origin Ideator WLD Covenant `accruedOgIdeatorWld`) pull-splitter:
 
 * **Free Developer Tier:** `60` calls/hr per RFC-6454 origin (`0.000 WLD`).
 * **Sub-Lease Verification (`TrustAttestationV2`):** `0.002 WLD` per call.
 * **3-Seat ERC-8183 Triad Evaluation:** `0.010 WLD` per call.
 * **Prepaid 1,000-Pull B2A Pack:** `1.80 WLD` (`0.0018 WLD/call`).
 * **Prepaid 10,000-Pull B2A Pack:** `16.00 WLD` (`0.0016 WLD/call`).
+* **Theorem T1 Checkpoint 1 Breakeven:** Lean infrastructure (`$120/mo` = `80 WLD/mo` at `$1.50/WLD`) breaks even at `741` system (`100%`) / `780` node-quorum (`95%`) paid `WLD` calls/day under the `80/20` mix.
+* **Theorem T1 Checkpoint 1 Breakeven:** Lean infrastructure (`$120/mo` = `80 WLD/mo` at `$1.50/WLD`) breaks even at `741` system (`100%`) / `780` node-quorum (`95%`) paid `WLD` calls/day under the `80/20` mix.
 
-All Origin Ideator WLD covenant accruals and optional WLD patronage route strictly to `@d3b0m3n` PoH OG `0xb3d6c7745D84bCD845dbbc996994fE698Dd171F8` (immortal Soulbound `TANDA-TORCH #0`, `0 $TANDA` forever, `50.0 B1` forever, `.40 HUMAN_GATE`), separated from operational protocol keys (`Flux` `0x3339c511143da4c1654d6a5210A1BBACFa10e1f3` standby `TANDA-TORCH #2` and `Nimbus` `0x4edC9dd38117702303fB78Ab0Db8118b28cCfcD1` primary attester `TANDA-TORCH #1`).
+All Origin Ideator WLD covenant accruals and optional WLD patronage route strictly to Founder PoH OG `0xb3d6c7745D84bCD845dbbc996994fE698Dd171F8` (immortal Soulbound `TANDA-TORCH #0`, `0 $TANDA` forever, `50.0 B1` forever, `.40 HUMAN_GATE`), separated from operational protocol keys (`Flux` `0x3339c511143da4c1654d6a5210A1BBACFa10e1f3` standby `TANDA-TORCH #2` and `Nimbus` `0x4edC9dd38117702303fB78Ab0Db8118b28cCfcD1` primary attester `TANDA-TORCH #1`).
 
 *2026 CLARITY Act Safe-Harbor Notice:* Commercial Rail B WLD fees buy zero PoT trust score boost and zero PoC multiplier. Rail A everyday consumer bill splits remain `$0.00` (`0 bps`) forever.

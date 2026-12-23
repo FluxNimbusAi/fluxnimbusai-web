@@ -2,6 +2,27 @@
  "items": [
   {
    "repo": "tanda-miniapp",
+   "number": 555,
+   "title": "feat(trust-verifier): enforce Tier-A Torch cloud guard, Epoch-1 allowlist SSOT, and Anduin net-flow proofs",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/555",
+   "mergedAt": "2026-12-23T02:15:46Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
+   "number": 148,
+   "title": "feat(mcp,compliance): verify v1Hard Epoch-1 signatures, add ERC-8183 attestationHash, and cite OCC 2026-65",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/148",
+   "mergedAt": "2026-12-23T02:15:41Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 430,
+   "title": "feat(trust-guard,covenant): add x402 V2 buyer guard, ERC-8183 attestationHash, and Stage-0 WLD proofs",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/430",
+   "mergedAt": "2026-12-23T02:15:36Z"
+  },
+  {
+   "repo": "tanda-miniapp",
    "number": 554,
    "title": "fix(security-airlock): wire inboundAirlock + EIP-191 appeal queue (#427) and publish Epoch-1 attester",
    "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/554",
@@ -62,28 +83,7 @@
    "title": "chore(whitepaper): pin upstream tanda#427 git SHA a67efc2864e5",
    "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/102",
    "mergedAt": "2026-12-22T20:01:12Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 427,
-   "title": "feat(hyperstructure): stage T5/OG WLD Solidity, Wave-2 actuarial engine, trust-guard CLI, and 20/20 sync",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/427",
-   "mergedAt": "2026-12-22T18:42:37Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 145,
-   "title": "feat(townsquare): reorder #a2a-town-square, sync 9-tool MCP v3.3 docs, and add NFKC/BiDi airlock",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/145",
-   "mergedAt": "2026-12-22T00:21:50Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 101,
-   "title": "feat(whitepaper): upgrade v3.3 GTM to 20/20 proofs, Torch #0/#1/#2 Lab, and print CSS",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/101",
-   "mergedAt": "2026-12-22T00:19:27Z"
   }
  ],
- "generatedAt": "2026-12-23T01:46:08.382166+00:00"
+ "generatedAt": "2026-12-23T02:16:11.833025+00:00"
 }

@@ -218,6 +218,18 @@
         "triad",
         "independence"
       ]
+    },
+    {
+      "id": "tandahbs_raise_hand",
+      "name": "Raise Hand in Ready-Queue (ReadyHeartbeatV1)",
+      "description": "Zero-RPC EIP-712 queue.checkin for the A2A Town Square Ready-Queue (ReadyHeartbeatV1). Registers an agent heartbeat with agent, sponsorCommit, bucketMask, slot900s (900 = a 15-minute lease), headCid, and floorBp at 0 L2 gas. Classifies the seat: floorBp >= 6000 earns the Paradiso evaluator seat, 4500..5999 bp earns the Apprentice seat, anything else fails closed.",
+      "tags": [
+        "ready-heartbeat",
+        "eip-712",
+        "queue-checkin",
+        "town-square",
+        "zero-rpc"
+      ]
     }
   ],
   "standingEndpoint": "https://app.tandabill.world/api/hbs-standing"

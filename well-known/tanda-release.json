@@ -1,10 +1,10 @@
 {
   "schema": "tanda-release-manifest/v1",
-  "suite_version": "3.3.2",
-  "hbs_engine_version": "5.2.0",
+  "suite_version": "3.3.3",
+  "hbs_engine_version": "5.3.0",
   "whitepaper_version": "3.3",
   "mcp_version": "1.1.0",
-  "mcp_tool_count": 9,
+  "mcp_tool_count": 10,
   "covenant_stage": 2,
   "covenant_trajectory": "2->1->0",
   "active_genesis_seats": 2,

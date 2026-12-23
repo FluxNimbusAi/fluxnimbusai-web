@@ -453,9 +453,9 @@ async function runTests() {
     assert.ok(html.includes("0xb3d6c7745D84bCD845dbbc996994fE698Dd171F8"), "index.html missing @d3b0m3n patronage address");
 
     const releaseManifest = JSON.parse(fs.readFileSync(path.join(ROOT, "well-known", "tanda-release.json"), "utf8"));
-    assert.equal(releaseManifest.suite_version, "3.3.2");
-    assert.equal(releaseManifest.hbs_engine_version, "5.2.0");
-    assert.equal(releaseManifest.mcp_tool_count, 9);
+    assert.equal(releaseManifest.suite_version, "3.3.3");
+    assert.equal(releaseManifest.hbs_engine_version, "5.3.0");
+    assert.equal(releaseManifest.mcp_tool_count, 10);
     assert.equal(releaseManifest.covenant_stage, 2);
 
     const getRes = makeRes();

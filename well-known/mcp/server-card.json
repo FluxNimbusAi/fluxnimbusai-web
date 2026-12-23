@@ -1,9 +1,9 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/server-card/v1.json",
   "name": "io.github.FluxNimbusAi/tandahbs-trust-bureau",
-  "title": "TandaHBS v3.1 On-Chain Behavioral Analytics Console & TandaBill Escrow Advisor",
-  "version": "1.1.0",
-  "description": "Unbiased 6-chain zero-API AI Swarm wallet Trust Score (TandaHBS v3.1), 2-8 seat Circle Pre-Check, non-custodial World Chain 480 group bill escrow ($0.00 protocol fee, World ID v4 caps, 72h self-rescue), TandaSave x Morpho Re7 vault disclosures, and $TANDA TandaRiver utility planner under the TandaHBS Code of Ethics. Zero API keys, zero paywalls, proprietary IP protected server-side.",
+  "title": "TandaHBS v5.4.0 Behavioral Analytics Console and TandaBill Escrow Advisor",
+  "version": "3.3.4",
+  "description": "Unbiased 6-chain zero-API AI Swarm wallet Trust Score (TandaHBS v5.4.0, 11 zero-key tools), 2 to 8 seat Circle Pre-Check, non-custodial World Chain 480 group bill escrow ($0.00 protocol fee, World ID v4 caps, 72h self-rescue), TandaSave x Morpho Re7 vault disclosures, and $TANDA TandaRiver utility planner under the TandaHBS Code of Ethics. Zero API keys, zero paywalls, proprietary IP protected server-side.",
   "protocolVersion": "2025-03-26",
   "transport": {
     "type": "streamable-http",
@@ -66,7 +66,7 @@
     {
       "name": "tandahbs_plan_standing_and_river_utility",
       "title": "Plan TandaHBS Standing & Crown $TANDA River Utility",
-      "description": "Plan customer TandaHBS band progression, Crown $TANDA fixed physics (33M cap, 98% River Vault / 2% 104-wk POL / 0% Founder, 175 bps/wk taper + 20% R7 burn, 365d Jubilee), 4-Spring utility (65% Work / 20% Trickle / 10% Ascent 15/45/120/300 / 5% Stewardship), daily lookup quota, sacred checkout separation (0 $TANDA required), and 0-gain anti-wash simulations."
+      "description": "Plan customer TandaHBS band progression, Crown $TANDA fixed physics (33M cap, 98% River Vault / 2% 104-wk POL / 0% Founder, tau=208 wk, K_half=5000, TRAIN-2 PAUSED_NO_GO), 3-Pool v3.3 PoC utility (40% Kaizen / 35% diverse escrow / 25% Active-PoC 168h stewardship), daily lookup quota, sacred checkout separation (0 $TANDA required), and 0-gain anti-wash simulations."
     },
     {
       "name": "tandahbs_evaluate_circle_readiness",

@@ -120,8 +120,8 @@ for (const rel of requiredFiles) {
   }
 }
 
-const skillBytes = fs.readFileSync(path.join(ROOT, "skills/tandahbs-trust-bureau/SKILL.md"));
-const skillSha = createHash("sha256").update(skillBytes).digest("hex");
+const skillRawLf = fs.readFileSync(path.join(ROOT, "skills/tandahbs-trust-bureau/SKILL.md"), "utf8").replace(/\r\n/g, "\n");
+const skillSha = createHash("sha256").update(Buffer.from(skillRawLf, "utf8")).digest("hex");
 const skillsIdx = JSON.parse(fs.readFileSync(path.join(ROOT, "well-known/agent-skills/index.json"), "utf8"));
 assert.equal(skillsIdx.skills[0].sha256, skillSha);
 assert.equal(skillsIdx.skills[0].digest, `sha256:${skillSha}`);

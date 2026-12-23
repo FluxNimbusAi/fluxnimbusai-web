@@ -1042,6 +1042,9 @@ export async function handleMcpRpc(msg, ctx = {}) {
           `- **Subject:** \`${verification.subject || "unknown"}\` · **Standing:** ${verification.band_id || "--"} (${verification.score_100 ?? "--"}/100)`,
           `- **SHA-256 Digest Match:** \`${verification.digest_match}\` (\`${verification.expected_digest_sha256 || "--"}\`)`,
           `- **World Chain (480) Domain:** \`${verification.domain_ok}\` · **Oracle Seal:** \`${verification.seal_status}\` · **TTL:** ${verification.expired ? "Expired" : `${verification.remaining_ttl_sec}s remaining`}`,
+          verification.v1_hard_verified !== null && verification.v1_hard_verified !== undefined
+            ? `- **EIP-712 v1Hard Signature:** \`${verification.v1_hard_verified}\` · **Recovered Attester:** \`${verification.recovered_attester || "none"}\` (\`${verification.attester_tier || "unknown"}\`)`
+            : null,
           `- **Decoded Active Chains:** ${chainsLine}`,
           `- **Decoded Cautions:** ${cautionsLine}`,
           verification.reasons.length > 0 ? `- **Failure Reasons:** ${verification.reasons.join(", ")}` : null,
@@ -1070,7 +1073,12 @@ export async function handleMcpRpc(msg, ctx = {}) {
           `* Evaluator Floor: ${triad.evaluator_floor_bp} bp (minimum ${triad.min_evaluator_floor_bp} bp)`,
           `* Audience Binding: ${triad.audience_binding.verified ? "VERIFIED" : triad.audience_binding.code} (${triad.audience_binding.prefix})`,
           `* Bilateral Actuarial Margin: ${triad.actuarial_margin.bilateral_margin_micros} USDC micros`,
-        ].join("\n");
+          triad.erc8183_settlement_proof
+            ? `* ERC-8183 Attestation Hash (${triad.erc8183_settlement_proof.chain_id}): ${triad.erc8183_settlement_proof.attestation_hash} (${triad.erc8183_settlement_proof.settlement_action})`
+            : null,
+        ]
+          .filter(Boolean)
+          .join("\n");
         return {
           isNotification: false,
           response: {

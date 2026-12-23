@@ -1,0 +1,451 @@
+{
+  "schema": "tandahbs-pot-poc-v54-vectors/v1",
+  "suite_version": "3.3.4",
+  "hbs_engine_version": "5.4.0",
+  "mcp_tool_count": 11,
+  "canonical_chain_id": 480,
+  "balance_orthogonality": {
+    "d_pot_d_balance": 0,
+    "cases": [
+      {
+        "label": "zero_balance_clean",
+        "balance_usdc": 0,
+        "quarantined": false,
+        "expected_economic_score": 50.0
+      },
+      {
+        "label": "small_balance_clean",
+        "balance_usdc": 250,
+        "quarantined": false,
+        "expected_economic_score": 50.0
+      },
+      {
+        "label": "whale_balance_clean",
+        "balance_usdc": 1000000,
+        "quarantined": false,
+        "expected_economic_score": 50.0
+      },
+      {
+        "label": "quarantined_wallet",
+        "balance_usdc": 1000000,
+        "quarantined": true,
+        "expected_economic_score": 0.0
+      }
+    ]
+  },
+  "hodge_helmholtz_wash_projection": {
+    "node_count": 5,
+    "nodes": [
+      "anchor",
+      "A",
+      "B",
+      "C",
+      "sink"
+    ],
+    "anchor_index": 0,
+    "edges": [
+      {
+        "from": 0,
+        "to": 1,
+        "flow": 120.0,
+        "kind": "anchored_settlement"
+      },
+      {
+        "from": 1,
+        "to": 4,
+        "flow": 120.0,
+        "kind": "anchored_settlement"
+      },
+      {
+        "from": 1,
+        "to": 2,
+        "flow": 1000.0,
+        "kind": "wash_cycle"
+      },
+      {
+        "from": 2,
+        "to": 3,
+        "flow": 1000.0,
+        "kind": "wash_cycle"
+      },
+      {
+        "from": 3,
+        "to": 1,
+        "flow": 1000.0,
+        "kind": "wash_cycle"
+      }
+    ],
+    "expected_potentials": [
+      0.0,
+      -120.0,
+      -120.0,
+      -120.0,
+      -240.0
+    ],
+    "expected_f_acyc": [
+      120.0,
+      120.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "expected_f_cyc": [
+      0.0,
+      0.0,
+      1000.0,
+      1000.0,
+      1000.0
+    ],
+    "expected_cyclic_wash_net_standing": 0.0,
+    "expected_anchored_acyclic_flow": 120.0
+  },
+  "screened_helmholtz_dirichlet_grounding": {
+    "topology": "1_anchor_20_newcomers_5_dust_ring_10_k55_island",
+    "node_count": 36,
+    "raw_volume_weight": 0.25,
+    "tanh_gain": 4.0,
+    "max_dust_ring_psi": 0.001599,
+    "max_k55_bipartite_psi": 0.001599,
+    "min_honest_newcomer_psi": 0.999329,
+    "honest_retention_share": 0.951293,
+    "permutation_drift_max_bound": 1e-12,
+    "dust_collapse_bound": 0.01,
+    "newcomer_preservation_bound": 0.9
+  },
+  "nsmf_conductance_saturation": {
+    "nullifier_unit_capacity": 1.0,
+    "bot_capacity": 0.0,
+    "tanh_gain": 4.0,
+    "flow_cases": [
+      {
+        "label": "one_human_hundred_bots",
+        "verified_humans": 1,
+        "unverified_bots": 100,
+        "expected_max_flow": 1.0
+      },
+      {
+        "label": "zero_humans_twentyfive_bots",
+        "verified_humans": 0,
+        "unverified_bots": 25,
+        "expected_max_flow": 0.0
+      },
+      {
+        "label": "fifty_humans_zero_bots",
+        "verified_humans": 50,
+        "unverified_bots": 0,
+        "expected_max_flow": 50.0
+      }
+    ],
+    "conductance_cases": [
+      {
+        "label": "isolated_ring",
+        "phi_cut": 0.0,
+        "expected_saturation": 0.0
+      },
+      {
+        "label": "grounded_roommates",
+        "phi_cut": 0.35,
+        "expected_saturation": 0.885352
+      }
+    ]
+  },
+  "ville_youden_floor_compression": {
+    "alpha": 0.1,
+    "ville_rejection_threshold": 10.0,
+    "mu0": 0.5,
+    "bet_lambda": 0.5,
+    "gamma_decay": 0.8408964152537145,
+    "psi_fp": 2.0,
+    "j_min": 0.35,
+    "canary_defect_rate": 0.1,
+    "ville_clean_12_observations": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "expected_ville_clean_12_wealth": 14.551915,
+    "ville_fault_6_observations": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "expected_ville_fault_6_wealth": 0.177979,
+    "evaluator_cases": [
+      {
+        "label": "skilled_evaluator",
+        "tp": 36,
+        "fn": 4,
+        "tn": 38,
+        "fp": 2,
+        "expected_decayed_tpr": 0.880952,
+        "expected_decayed_tnr": 0.886364,
+        "expected_decayed_j_hat": 0.76732,
+        "expected_raw_youden_j": 0.85,
+        "expected_verdict": "ALLOW",
+        "expected_ville_compression_active": true,
+        "expected_paradiso_eligible": true,
+        "expected_verified_floor_bp": 7420
+      },
+      {
+        "label": "rubber_stamp_always_approve",
+        "tp": 40,
+        "fn": 0,
+        "tn": 0,
+        "fp": 40,
+        "expected_decayed_tpr": 0.97619,
+        "expected_decayed_tnr": 0.012195,
+        "expected_decayed_j_hat": -0.01161,
+        "expected_raw_youden_j": 0.0,
+        "expected_verdict": "REVOKED",
+        "expected_ville_compression_active": false,
+        "expected_paradiso_eligible": false,
+        "expected_slash_multiplier": 3,
+        "expected_cooldown_days": 7
+      }
+    ]
+  },
+  "erc8183_gram_sponsor_independence": {
+    "min_evaluator_floor_bp": 6000,
+    "gram_det_epsilon": 1e-09,
+    "cases": [
+      {
+        "label": "orthogonal_3_cluster_triad",
+        "vectors": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "evaluator_floor_bp": 6800,
+        "expected_gram_det": 1.0,
+        "expected_verdict": "ALLOW",
+        "expected_code": "OK"
+      },
+      {
+        "label": "shared_sponsor_duplicate",
+        "vectors": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            1.0,
+            0.0,
+            0.0
+          ]
+        ],
+        "evaluator_floor_bp": 6800,
+        "expected_gram_det": 0.0,
+        "expected_verdict": "VETO",
+        "expected_code": "ERR_COLLUSIVE_SPONSOR_RING"
+      },
+      {
+        "label": "correlated_linear_combination_ring",
+        "vectors": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.6,
+            0.8,
+            0.0
+          ]
+        ],
+        "evaluator_floor_bp": 6800,
+        "expected_gram_det": 0.0,
+        "expected_verdict": "VETO",
+        "expected_code": "ERR_COLLUSIVE_SPONSOR_RING"
+      },
+      {
+        "label": "low_evaluator_floor_veto",
+        "vectors": [
+          [
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "evaluator_floor_bp": 5999,
+        "expected_gram_det": 1.0,
+        "expected_verdict": "VETO",
+        "expected_code": "ERR_EVALUATOR_FLOOR_TOO_LOW"
+      }
+    ]
+  },
+  "cvar_168h_hbs_river_eta": {
+    "hopper_case": {
+      "s_min_usdc": 1.0,
+      "twab_7d_usdc": 1000000.0,
+      "expected_continuity_factor": 0.001,
+      "upper_bound": 0.0025
+    },
+    "idle_reserve_case": {
+      "balance_usdc": 100000.0,
+      "active_poc_count": 0,
+      "expected_i_active_poc": 0.0,
+      "expected_pool3_wei": "0"
+    },
+    "clean_bands_eta_t": {
+      "B1": 1.0,
+      "B2": 1.0,
+      "B3": 1.0,
+      "B4": 1.0,
+      "B5": 1.0
+    },
+    "d_eta_d_band": 0.0,
+    "recalled_fault_eta_steps": [
+      0.75,
+      0.5,
+      0.25,
+      0.0
+    ],
+    "recalled_fault_eta_bps": [
+      7500,
+      5000,
+      2500,
+      0
+    ]
+  },
+  "v54_uint256_6bucket_conservation": {
+    "genesis_cap_wei": "33000000000000000000000000",
+    "river_genesis_wei": "32340000000000000000000000",
+    "pol_genesis_wei": "660000000000000000000000",
+    "buckets": [
+      "vault",
+      "pol_unseeded",
+      "claim_queue",
+      "fp_reserve",
+      "circulating",
+      "burned"
+    ],
+    "burn_counters": [
+      "hbs_damping_burn",
+      "genesis_zero_pin_burn",
+      "aging_subdust_burn",
+      "dormant_expiry_burn"
+    ],
+    "pool1_split_pct": {
+      "frontier_active": 95,
+      "heritage_surviving": 5
+    },
+    "heritage_decay_num": 9867,
+    "heritage_decay_den": 10000,
+    "subdust_floor_wei": "10000000000000000",
+    "dormant_h_claim_epochs": 26,
+    "recovery_hold_days": 90,
+    "ancestor_citation_bps": {
+      "hop1": 1500,
+      "hop2": 300
+    },
+    "reference_epoch": {
+      "e_p1_wei": "100000000000000000000",
+      "frontier_weights_micros": {
+        "0x3339c511143da4c1654d6a5210a1bbacfa10e1f3": 500000,
+        "0x4edc9dd38117702303fb78ab0db8118b28ccfcd1": 500000
+      },
+      "heritage_weights_micros": {
+        "0x1111111111111111111111111111111111111111": 800000,
+        "0x2222222222222222222222222222222222222222": 200000
+      },
+      "eta_by_wallet_bps": {
+        "0x2222222222222222222222222222222222222222": 5000
+      },
+      "active_gen_age_by_wallet": {
+        "0x1111111111111111111111111111111111111111": 1
+      },
+      "expected_e_act_wei": "95000000000000000000",
+      "expected_e_leg_wei": "5000000000000000000",
+      "expected_released_leg_wei": "32675063432739439",
+      "expected_retained_vault_wei": "4967324936567260561",
+      "expected_claimable_wei": {
+        "0x1111111111111111111111111111111111111111": "26140050746191551",
+        "0x2222222222222222222222222222222222222222": "3267506343273944",
+        "0x3339c511143da4c1654d6a5210a1bbacfa10e1f3": "0",
+        "0x4edc9dd38117702303fb78ab0db8118b28ccfcd1": "0"
+      },
+      "expected_burn_counters_wei": {
+        "hbs_damping_burn": "3267506343273944",
+        "genesis_zero_pin_burn": "95000000000000000000",
+        "aging_subdust_burn": "0",
+        "dormant_expiry_burn": "0"
+      },
+      "expected_buckets_wei": {
+        "vault": "32339904967324936567260561",
+        "pol_unseeded": "660000000000000000000000",
+        "claim_queue": "29407557089465495",
+        "fp_reserve": "0",
+        "circulating": "0",
+        "burned": "95003267506343273944"
+      },
+      "expected_drift_wei": "0"
+    },
+    "epost_dex_buyin_resistance": {
+      "transferred_balance_wei": "660000000000000000000000",
+      "cumulative_earned_poc_wei": "0",
+      "cumulative_slashed_poc_wei": "0",
+      "expected_available_earned_poc_wei": "0"
+    },
+    "anti_hit_and_run_cap": {
+      "w_base_micros": 1000000,
+      "newcomer": {
+        "floor_bp": 6000,
+        "n_eff": 1,
+        "expected_cap_micros": 16667,
+        "expected_w_art_max_ratio": 0.016667,
+        "strict_upper_bound": 0.017
+      },
+      "veteran": {
+        "floor_bp": 8500,
+        "n_eff": 9,
+        "expected_cap_micros": 328987,
+        "expected_w_art_max_ratio": 0.328987
+      }
+    }
+  }
+}

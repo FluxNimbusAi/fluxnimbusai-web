@@ -1036,6 +1036,37 @@ resetQuotaForTests();
   );
   assert.equal(advBad.ok, false);
   assert.equal(advBad.status, 422);
+
+  // Wave CEO-4A: exact org-case server.json + canonical PoT x PoC v5.4 vectors MCP resource parity
+  const srvJson = JSON.parse(fs.readFileSync(path.join(ROOT, "server.json"), "utf8"));
+  assert.equal(srvJson.name, "io.github.FluxNimbusAi/tandahbs-trust-bureau");
+
+  const vecBytes = fs.readFileSync(path.join(ROOT, "scripts/pot_poc_v54_vectors.json"));
+  const vecSha = createHash("sha256").update(vecBytes).digest("hex");
+  const vecRes = await handleMcpRpc({
+    jsonrpc: "2.0",
+    id: 503,
+    method: "resources/read",
+    params: { uri: "tandahbs://math/pot-poc-v54-vectors.json" },
+  });
+  const vecText = vecRes.response.result.contents[0].text;
+  assert.equal(createHash("sha256").update(Buffer.from(vecText, "utf8")).digest("hex"), vecSha);
+  const vecParsed = JSON.parse(vecText);
+  assert.equal(
+    vecParsed.v54_uint256_6bucket_conservation.anti_hit_and_run_cap.newcomer.expected_w_art_max_ratio,
+    0.016667,
+  );
+  assert.ok(
+    vecParsed.v54_uint256_6bucket_conservation.anti_hit_and_run_cap.newcomer.expected_w_art_max_ratio < 0.017,
+  );
+  const factsRes = await handleMcpRpc({
+    jsonrpc: "2.0",
+    id: 504,
+    method: "tools/call",
+    params: { name: "tandabill_code_is_code_facts", arguments: {} },
+  });
+  assert.equal(factsRes.response.result.structuredContent.pot_poc_v54_vectors.vectors_sha256, vecSha);
+  assert.equal(factsRes.response.result.structuredContent.pot_poc_v54_vectors.newcomer_6000bp_neff1_w_art_max_ratio, 0.016667);
 }
 
 console.log("MCP & DISCOVERY SMOKE GREEN");

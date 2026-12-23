@@ -1,5 +1,6 @@
 {
   "name": "fluxnimbusai-web",
+  "mcpName": "io.github.FluxNimbusAi/tandahbs-trust-bureau",
   "private": true,
   "type": "module",
   "dependencies": {

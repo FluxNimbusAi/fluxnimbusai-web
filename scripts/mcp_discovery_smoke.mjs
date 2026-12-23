@@ -1037,9 +1037,14 @@ resetQuotaForTests();
   assert.equal(advBad.ok, false);
   assert.equal(advBad.status, 422);
 
-  // Wave CEO-4A: exact org-case server.json + canonical PoT x PoC v5.4 vectors MCP resource parity
+  // Wave CEO-4A.1: 3-file exact org-case parity + canonical PoT x PoC v5.4 vectors MCP resource parity
+  const EXPECTED_ORG_NAME = "io.github.FluxNimbusAi/tandahbs-trust-bureau";
   const srvJson = JSON.parse(fs.readFileSync(path.join(ROOT, "server.json"), "utf8"));
-  assert.equal(srvJson.name, "io.github.FluxNimbusAi/tandahbs-trust-bureau");
+  const pkgJson = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8"));
+  const cardJson4a1 = JSON.parse(fs.readFileSync(path.join(ROOT, "well-known/mcp/server-card.json"), "utf8"));
+  assert.equal(srvJson.name, EXPECTED_ORG_NAME);
+  assert.equal(pkgJson.mcpName, EXPECTED_ORG_NAME);
+  assert.equal(cardJson4a1.name, EXPECTED_ORG_NAME);
 
   const vecBytes = fs.readFileSync(path.join(ROOT, "scripts/pot_poc_v54_vectors.json"));
   const vecSha = createHash("sha256").update(vecBytes).digest("hex");
@@ -1052,12 +1057,13 @@ resetQuotaForTests();
   const vecText = vecRes.response.result.contents[0].text;
   assert.equal(createHash("sha256").update(Buffer.from(vecText, "utf8")).digest("hex"), vecSha);
   const vecParsed = JSON.parse(vecText);
-  assert.equal(
-    vecParsed.v54_uint256_6bucket_conservation.anti_hit_and_run_cap.newcomer.expected_w_art_max_ratio,
-    0.016667,
-  );
+  const capBlock = vecParsed.v54_uint256_6bucket_conservation.anti_hit_and_run_cap;
+  assert.equal(capBlock.newcomer.expected_w_art_max_ratio, 0.016667);
+  assert.ok(capBlock.newcomer.expected_w_art_max_ratio < 0.017);
+  assert.equal(capBlock.live_multi_epoch_probe.expected_w_art_max_ratio, 0.033324);
   assert.ok(
-    vecParsed.v54_uint256_6bucket_conservation.anti_hit_and_run_cap.newcomer.expected_w_art_max_ratio < 0.017,
+    capBlock.newcomer.expected_w_art_max_ratio < capBlock.live_multi_epoch_probe.expected_w_art_max_ratio &&
+    capBlock.live_multi_epoch_probe.expected_w_art_max_ratio < capBlock.veteran.expected_w_art_max_ratio,
   );
   const factsRes = await handleMcpRpc({
     jsonrpc: "2.0",
@@ -1065,8 +1071,13 @@ resetQuotaForTests();
     method: "tools/call",
     params: { name: "tandabill_code_is_code_facts", arguments: {} },
   });
-  assert.equal(factsRes.response.result.structuredContent.pot_poc_v54_vectors.vectors_sha256, vecSha);
-  assert.equal(factsRes.response.result.structuredContent.pot_poc_v54_vectors.newcomer_6000bp_neff1_w_art_max_ratio, 0.016667);
+  const v54Sum = factsRes.response.result.structuredContent.pot_poc_v54_vectors;
+  assert.equal(v54Sum.vectors_sha256, vecSha);
+  assert.equal(v54Sum.newcomer_6000bp_neff1_w_art_max_ratio, 0.016667);
+  assert.equal(v54Sum.live_probe_6309bp_neff2_w_art_max_ratio, 0.033324);
+  assert.equal(v54Sum.epost_zone_a_uses_balance_of, false);
+  assert.equal(v54Sum.epost_max_active_seats, 3);
+  assert.equal(v54Sum.mechanism_invariants_count, 7);
 }
 
 console.log("MCP & DISCOVERY SMOKE GREEN");

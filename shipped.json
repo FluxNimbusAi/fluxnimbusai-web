@@ -1,6 +1,41 @@
 {
  "items": [
   {
+   "repo": "fluxnimbusai-web",
+   "number": 161,
+   "title": "feat(b2a,mcp): remediate 4B1 pack, sync server-card 3.3.4, scrub pricing, LF-normalize smoke",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/161",
+   "mergedAt": "2026-12-23T22:05:48Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
+   "number": 160,
+   "title": "feat(trust-bureau): Epoch-1 activeIssuer, x402_fast LRU, and Door-A wash/ortho guards",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/160",
+   "mergedAt": "2026-12-23T22:05:42Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
+   "number": 159,
+   "title": "fix(monitoring): preserve runtime DSN and authenticate headerless Sentry envelopes",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/159",
+   "mergedAt": "2026-12-23T22:05:36Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 441,
+   "title": "feat(trust-guard,tandanomics): Epoch-1 issuer, buyer LRU, and Pool 3 Active-PoC default",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/441",
+   "mergedAt": "2026-12-23T22:05:30Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 440,
+   "title": "feat(trust-guard): split ePoST balance firewall and add 7 v5.3/v5.4 + COMMS-3F invariants",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/440",
+   "mergedAt": "2026-12-23T12:49:52Z"
+  },
+  {
    "repo": "tandabill-website",
    "number": 110,
    "title": "feat(homepage,whitepaper): sweep TandaHBS v5.4.0/11 MCP prose and add ePoST firewall + 7 invariants",
@@ -48,42 +83,7 @@
    "title": "feat(contracts,portal): TandaRiverVaultV2 v5.4 Foundry proof and Portal packet F1-F3",
    "url": "https://github.com/FluxNimbusAi/tanda/pull/438",
    "mergedAt": "2026-12-23T11:09:36Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 566,
-   "title": "chore(release): sync app manifest and web footer stamp to v3.3.4 / HBS v5.4",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/566",
-   "mergedAt": "2026-12-23T10:26:42Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 108,
-   "title": "feat(v3.3.4): add v5.4 co-mining dogfood ledger and WhitePaper Section 10.11",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/108",
-   "mergedAt": "2026-12-23T10:26:37Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 155,
-   "title": "feat(comms-3f): add /api/advisory, MCP #11 feedback airlock, and v3.3.4 dyad ledger",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/155",
-   "mergedAt": "2026-12-23T10:26:32Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 437,
-   "title": "feat(tandanomics,trust-guard): v5.4 uint256 0-wei-drift 95/5 co-mining and v3.4 verifier",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/437",
-   "mergedAt": "2026-12-23T10:25:02Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 435,
-   "title": "feat(tandanomics): v5.3 Pool-1 six-stage contractive backpressure, integer bitwise cluster quorum, and Pool-3 active-con",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/435",
-   "mergedAt": "2026-12-23T08:42:36Z"
   }
  ],
- "generatedAt": "2026-12-23T12:46:24.426629+00:00"
+ "generatedAt": "2026-12-23T22:05:51.137215+00:00"
 }

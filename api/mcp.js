@@ -441,7 +441,7 @@ export const TOOLS = [
 
 export const SERVER_CARD = {
   schema: "https://static.modelcontextprotocol.io/schemas/server-card/v1.json",
-  name: "tandahbs-trust-bureau",
+  name: "io.github.FluxNimbusAi/tandahbs-trust-bureau",
   title: "TandaHBS On-Chain Behavioral Analytics Console & TandaBill Escrow Advisor",
   version: "1.1.0",
   description:

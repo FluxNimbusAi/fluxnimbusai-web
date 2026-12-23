@@ -433,6 +433,7 @@
     },
     "anti_hit_and_run_cap": {
       "w_base_micros": 1000000,
+      "strict_0017_scope": "synthetic_cold_entry_6000bp_neff1_only",
       "newcomer": {
         "floor_bp": 6000,
         "n_eff": 1,
@@ -440,12 +441,192 @@
         "expected_w_art_max_ratio": 0.016667,
         "strict_upper_bound": 0.017
       },
+      "live_multi_epoch_probe": {
+        "floor_bp": 6309,
+        "n_eff": 2,
+        "expected_cap_micros": 33324,
+        "expected_w_art_max_ratio": 0.033324,
+        "observed_live_floor_rounded_6309_ratio": 0.033322
+      },
+      "live_fractional_probe": {
+        "floor_bp": 6670,
+        "n_eff": 1.53,
+        "expected_cap_micros": 33287,
+        "expected_w_art_max_ratio": 0.033287
+      },
       "veteran": {
         "floor_bp": 8500,
         "n_eff": 9,
         "expected_cap_micros": 328987,
         "expected_w_art_max_ratio": 0.328987
       }
+    },
+    "epost_firewall_and_quorum_draft": {
+      "zone_a_inside_tandahbs_pot": {
+        "formula": "max(0, cumulativeEarnedPoC - cumulativeSlashedPoC)",
+        "uses_balance_of": false,
+        "d_pot_d_balance": 0,
+        "usdc_credit_extrapolation": 0,
+        "cases": [
+          {
+            "label": "zero_balance_with_earned_poc",
+            "balance_wei": "0",
+            "cumulative_earned_poc_wei": "250000000000000000000",
+            "cumulative_slashed_poc_wei": "50000000000000000000",
+            "expected_e_net_wei": "200000000000000000000"
+          },
+          {
+            "label": "whale_balance_same_earned_poc",
+            "balance_wei": "1000000000000000000000000",
+            "cumulative_earned_poc_wei": "250000000000000000000",
+            "cumulative_slashed_poc_wei": "50000000000000000000",
+            "expected_e_net_wei": "200000000000000000000"
+          }
+        ]
+      },
+      "zone_b_post_train2_pool1_quorum_draft": {
+        "formula": "min(balanceOf, E_net) - encumberedStake >= L_j",
+        "max_active_seats": 3,
+        "s0_wei": "100000000000000000000",
+        "sortition_weight_formula": "1 + 0.25 * ln(1 + availableEarned / S_0)",
+        "cases": [
+          {
+            "label": "eligible_steward_locks_seat",
+            "balance_wei": "300000000000000000000",
+            "cumulative_earned_poc_wei": "250000000000000000000",
+            "cumulative_slashed_poc_wei": "50000000000000000000",
+            "encumbered_stake_wei": "100000000000000000000",
+            "active_seats": 2,
+            "lease_lock_wei": "50000000000000000000",
+            "expected_available_earned_wei": "100000000000000000000",
+            "expected_encumbered_next_wei": "150000000000000000000",
+            "expected_active_seats_next": 3,
+            "expected_sortition_weight": 1.173287,
+            "expected_verdict": "ALLOW",
+            "expected_code": "OK"
+          },
+          {
+            "label": "dex_whale_zero_earned_rejected",
+            "balance_wei": "660000000000000000000000",
+            "cumulative_earned_poc_wei": "0",
+            "cumulative_slashed_poc_wei": "0",
+            "encumbered_stake_wei": "0",
+            "active_seats": 0,
+            "lease_lock_wei": "50000000000000000000",
+            "expected_available_earned_wei": "0",
+            "expected_encumbered_next_wei": "0",
+            "expected_active_seats_next": 0,
+            "expected_sortition_weight": 1.0,
+            "expected_verdict": "REJECT",
+            "expected_code": "ERR_INSUFFICIENT_AVAILABLE_EARNED"
+          },
+          {
+            "label": "fourth_active_seat_rejected",
+            "balance_wei": "500000000000000000000",
+            "cumulative_earned_poc_wei": "500000000000000000000",
+            "cumulative_slashed_poc_wei": "0",
+            "encumbered_stake_wei": "150000000000000000000",
+            "active_seats": 3,
+            "lease_lock_wei": "50000000000000000000",
+            "expected_available_earned_wei": "350000000000000000000",
+            "expected_encumbered_next_wei": "150000000000000000000",
+            "expected_active_seats_next": 3,
+            "expected_sortition_weight": 1.376019,
+            "expected_verdict": "REJECT",
+            "expected_code": "ERR_MAX_ACTIVE_SEATS_EXCEEDED"
+          },
+          {
+            "label": "insufficient_unencumbered_rejected",
+            "balance_wei": "300000000000000000000",
+            "cumulative_earned_poc_wei": "200000000000000000000",
+            "cumulative_slashed_poc_wei": "0",
+            "encumbered_stake_wei": "180000000000000000000",
+            "active_seats": 1,
+            "lease_lock_wei": "50000000000000000000",
+            "expected_available_earned_wei": "20000000000000000000",
+            "expected_encumbered_next_wei": "180000000000000000000",
+            "expected_active_seats_next": 1,
+            "expected_sortition_weight": 1.04558,
+            "expected_verdict": "REJECT",
+            "expected_code": "ERR_INSUFFICIENT_AVAILABLE_EARNED"
+          }
+        ]
+      }
+    },
+    "mechanism_invariants_v53_v54": {
+      "count": 7,
+      "two_door_zero_fee_living_receipt": {
+        "entry_fee_usd": 0.0,
+        "living_receipt_hook": "Claim Next Starter Task"
+      },
+      "clean_bands_eta_recall_only": {
+        "clean_eta_t": 1.0,
+        "recall_only_trigger": "RECALLED_FAULT",
+        "fault_steps": [
+          0.75,
+          0.5,
+          0.25,
+          0.0
+        ]
+      },
+      "quorum_seat_sla_blind_apprentice": {
+        "equal_seat_base": true,
+        "sla_speed_bonus_above_dt_min": true,
+        "dt_min_class_a_s": 5,
+        "dt_min_class_b_s": 15,
+        "blind_commit_reveal": true,
+        "apprentice_seat_count_when_k_ge_5": 1,
+        "apprentice_floor_bp_min": 4500,
+        "apprentice_floor_bp_max": 5999,
+        "starter_reserve_pct_min": 20,
+        "starter_reserve_pct_max": 30
+      },
+      "six_stage_contractive_backpressure": {
+        "w0": [
+          0.06,
+          0.08,
+          0.38,
+          0.14,
+          0.12,
+          0.22
+        ],
+        "q_target": 25,
+        "gamma": 0.35,
+        "stage5_vesting_pct": 80,
+        "stage6_defect_clawback_pct": 50,
+        "defect_escrow_epochs": 4
+      },
+      "pool1_only_95_5_vault_slack_shadow_burn": {
+        "scope": "pool1_only",
+        "frontier_pct": 95,
+        "heritage_pct": 5,
+        "unreleased_slack_destination": "TandaRiverVault",
+        "zero_tanda_genesis_shadow_burn": "genesis_zero_pin_burn"
+      },
+      "ast_mdl_live_http_anti_hijack": {
+        "canonical_ast_gate": true,
+        "theorem_t4_mdl_gate": true,
+        "live_http_byte_sha256_check": true,
+        "ancestor_1hop_bps": 1500,
+        "ancestor_2hop_bps": 300
+      },
+      "dormant_h26_pause_90d_recovery": {
+        "h_claim_epochs": 26,
+        "pause_duration_extension": true,
+        "recovery_hold_days": 90,
+        "in_recovery_default": "HOLD"
+      }
+    },
+    "comms_3f_invariants": {
+      "stage0_queue_weight": 0,
+      "stage0_immediate_hbs_points": 0,
+      "ticket_commit_schema": "TSE-KZN-V1",
+      "claim_voucher_schema": "TANDAPOC_CLAIM_V1",
+      "claim_voucher_ttl_days": 30,
+      "pii_bytes_onchain_or_git": 0,
+      "outbound_policy_gate": "adjudicate_outbound_reply",
+      "outbound_tiers": 3,
+      "post_xmtp_messaging_roadmap": "Stage 2 -> 1 -> 0"
     }
   }
 }

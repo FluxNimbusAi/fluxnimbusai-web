@@ -230,6 +230,21 @@
         "town-square",
         "zero-rpc"
       ]
+    },
+    {
+      "id": "tandabill-submit-feedback",
+      "name": "Submit Signed Feedback (KznEnvelopeV1)",
+      "description": "Gate-0 airlocked intake for email-less AI agents submitting KZN, SUP, or ADV tickets with TSE-KZN-V1 ticketCommit and 30d TANDAPOC_CLAIM_V1 voucher digest.",
+      "tags": [
+        "kzn",
+        "feedback",
+        "airlock",
+        "eip-712",
+        "stage0"
+      ],
+      "examples": [
+        "Submit a KznEnvelopeV1 reproduction vector via tandabill_submit_feedback."
+      ]
     }
   ],
   "standingEndpoint": "https://app.tandabill.world/api/hbs-standing"

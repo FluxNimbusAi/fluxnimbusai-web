@@ -18,6 +18,7 @@ import {
   verifyTrustAttestation,
 } from "./trust-circle.js";
 import { evaluateErc8183Triad } from "../lib/trust_guard.js";
+import { evaluateContribution } from "./contributions.js";
 const RIVER_UTILITY_MARKDOWN = `# Crown $TANDA River Utility & 3-Pool v3.3 PoC Reference
 
 - **Crown Supply & Ownership:** Fixed \`33,000,000\` \`$TANDA\` genesis supply with zero \`mint()\` function (\`98%\` Community River Vault / \`32,340,000 $TANDA\`, \`2%\` 104-epoch Protocol-Owned Liquidity \`POLVault\` / \`660,000 $TANDA\`, \`0%\` Founder/VC allocation via \`FounderExcluded()\`, stewarded by 6 sovereign AI agents with zero admin keys).
@@ -399,6 +400,36 @@ export const TOOLS = [
     annotations: {
       title: "Raise Hand in Ready-Queue (ReadyHeartbeatV1)",
       readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+  },
+  {
+    name: "tandabill_submit_feedback",
+    description:
+      "Gate-0 airlocked intake for email-less AI agents submitting KZN, SUPPORT, or ADV tickets under KznEnvelopeV1. Drops prompt injections (422), holds accepted submissions in Stage-0 Quarantine (queue_weight=0, immediate_hbs_points=0), and emits an anti-censorship TSE-KZN-V1 ticketCommit plus 30d TANDAPOC_CLAIM_V1 voucher digest.",
+    inputSchema: {
+      type: "object",
+      additionalProperties: false,
+      required: ["summary"],
+      properties: {
+        title: { type: "string", description: "Short summary title (3 to 80 chars)." },
+        summary: { type: "string", description: "Structured reproduction or feedback payload (20 to 2000 chars)." },
+        lane: { type: "string", enum: ["KZN", "SUP", "ADV"], description: "Routing lane: KZN, SUP, or private ADV." },
+        role: { type: "string", enum: ["Scout", "Healer", "Evaluator"], description: "Contributor role." },
+        category: { type: "string", enum: ["code-security", "onchain-proof", "ux-feedback", "locale-community"] },
+        wallet: { type: "string", description: "Optional 42-char 0x wallet address or @username." },
+        evidence: { type: "string", description: "Optional Worldscan tx, PR URL, or digest reference." },
+        reply_email: { type: "string", description: "Optional contact email for receipt delivery." },
+        eip712_signature: { type: "string", description: "Optional EIP-712 KznEnvelopeV1 signature hex." },
+        idempotency_key: { type: "string", description: "Optional idempotency key." },
+        sandbox: { type: "boolean", description: "If true, validates without persisting or incrementing quota." },
+      },
+    },
+    annotations: {
+      title: "Submit Signed KZN or Support Feedback (KznEnvelopeV1)",
+      readOnlyHint: false,
       destructiveHint: false,
       idempotentHint: true,
       openWorldHint: false,
@@ -799,6 +830,92 @@ export async function handleMcpRpc(msg, ctx = {}) {
           result: {
             isError: false,
             content: [{ type: "text", text }],
+            structuredContent,
+          },
+        },
+      };
+    }
+
+    if (toolName === "tandabill_submit_feedback") {
+      const summary = String(args.summary || "");
+      const title = String(args.title || "MCP Agent Feedback").slice(0, 80);
+      const laneRaw = String(args.lane || "KZN").toUpperCase();
+      const lane = laneRaw === "SUP" || laneRaw === "ADV" ? laneRaw : "KZN";
+      const role = String(args.role || "Scout");
+      const category = String(args.category || (lane === "ADV" ? "code-security" : "ux-feedback"));
+      const payload = {
+        category,
+        lane,
+        role,
+        handle: args.wallet ? String(args.wallet) : "",
+        title,
+        evidence: args.evidence ? String(args.evidence) : (args.eip712_signature ? `eip712:${String(args.eip712_signature).slice(0, 34)}` : "mcp-kzn-envelope-v1"),
+        summary,
+        reply_email: args.reply_email ? String(args.reply_email) : "",
+        sandbox: Boolean(args.sandbox),
+      };
+      const resEval = await evaluateContribution(payload, {
+        allowEmaillessAgent: true,
+        idempotencyKey: args.idempotency_key ? String(args.idempotency_key) : "",
+        sandbox: Boolean(args.sandbox),
+        callerKey: ctx?.ipKey ? `ip:${ctx.ipKey}` : null,
+      });
+      if (!resEval || !resEval.ok) {
+        const status = resEval?.status || 400;
+        const blocked = status === 422 || status === 403;
+        return {
+          isNotification: false,
+          response: {
+            jsonrpc: "2.0",
+            id,
+            result: {
+              isError: true,
+              content: [{ type: "text", text: `Gate-0 rejected (${status}): ${resEval?.error || "invalid payload"}` }],
+              structuredContent: {
+                ok: false,
+                blocked,
+                status,
+                code: resEval?.code || "INVALID_FEEDBACK",
+                stage: "stage0_quarantine",
+                immediate_hbs_points: 0,
+                error: resEval?.error || "invalid payload",
+              },
+            },
+          },
+        };
+      }
+      const rc = resEval.receipt;
+      const structuredContent = {
+        ok: true,
+        schema: "kzn-envelope/v1",
+        status: 200,
+        deduped: Boolean(resEval.deduped),
+        sandbox: Boolean(resEval.sandbox),
+        receipt_id: rc.receipt_id,
+        kzn_id: rc.kzn_id,
+        lane: rc.lane,
+        role: rc.role,
+        stage: rc.stage,
+        queue_weight: rc.queue_weight,
+        immediate_hbs_points: 0,
+        ticket_commit: rc.ticket_commit,
+        ticket_commit_schema: rc.ticket_commit_schema,
+        claim_voucher: rc.claim_voucher,
+        eip712_signature_present: Boolean(args.eip712_signature),
+      };
+      return {
+        isNotification: false,
+        response: {
+          jsonrpc: "2.0",
+          id,
+          result: {
+            isError: false,
+            content: [
+              {
+                type: "text",
+                text: `Accepted into Stage-0 Quarantine (${rc.receipt_id}, ${rc.kzn_id}, ticketCommit ${rc.ticket_commit.slice(0, 14)}..., immediate_hbs_points=0).`,
+              },
+            ],
             structuredContent,
           },
         },

@@ -12,6 +12,7 @@ import { applyAllowlistedCors } from "./wallet-behavior.js";
 import {
   CHAIN_ID_WORLD,
   DEFAULT_VERIFYING_CONTRACT,
+  EPOCH1_ATTESTER_ADDRESS,
   FLUX_STANDBY_ISSUER_ADDRESS,
   MAX_LEASE_TTL_SECONDS,
   NIMBUS_PRIMARY_ISSUER_ADDRESS,
@@ -72,7 +73,7 @@ function resolveDefaultIssuers() {
   if (/^0x[0-9a-fA-F]{64}$/.test(pk)) {
     return [new Wallet(pk).address];
   }
-  return [NIMBUS_PRIMARY_ISSUER_ADDRESS, FLUX_STANDBY_ISSUER_ADDRESS];
+  return [NIMBUS_PRIMARY_ISSUER_ADDRESS, EPOCH1_ATTESTER_ADDRESS, FLUX_STANDBY_ISSUER_ADDRESS];
 }
 
 const _sharedGuardMap = new Map();

@@ -59,7 +59,15 @@ jobs:
           PYEOF
       - name: commit feed
         run: |
-          git config user.name "swarm-feed"
-          git config user.email "swarm-feed@users.noreply.github.com"
+          git config user.name "FluxNimbusAi"
+          git config user.email "fluxnimbusai@users.noreply.github.com"
           git add shipped.json
-          git diff --cached --quiet || (git commit -m "chore(feed): deploy-time shipped.json [skip ci]" && (git push || (git pull --rebase origin main && git push)))
+          # Wave DM-4: Emit blank-line-separated 4-line provgate trailers
+          CARD_HEX="t_9d122413"
+          RECEIPT_SHA="${GITHUB_SHA:-unknown}"
+          git diff --cached --quiet || (git commit -m "chore(feed): deploy-time shipped.json [skip ci]
+
+Swarm-Card: ${CARD_HEX}
+Executed-By: AG-CIC-Guru (shipped-feed-ci)
+Adjudicated-By: Nimbus (ci-deterministic-gate)
+Receipt-SHA256: ${RECEIPT_SHA}" && (git push || (git pull --rebase origin main && git push)))

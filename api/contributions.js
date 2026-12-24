@@ -34,6 +34,56 @@ const RECEIPT_SHA_TTL_SEC = 30 * 24 * 60 * 60; // 30 days
 const _claimCommitmentIndex = new Map(); // claim_commitment -> {record, receipt}
 const _receiptShaIndex = new Map(); // receipt_sha256 -> {record, receipt}
 
+// Wave DM-4: Zero-PII Claim KV Projection (strictly 10 fields, no PII)
+const CLAIM_KV_PROJECTION = Object.freeze({
+  schema: 'tandapoc-claim-kv/v1',
+  receipt_sha256: null, // populated at write time
+  claim_commitment: null,
+  ticket_commit: null,
+  triage_lane: null,
+  sla_target: null,
+  stage: null,
+  queue_weight: 0,
+  immediate_hbs_points: 0,
+  pii_bytes: 0,
+});
+
+// Blind salt32 for HMAC pepper (when configured) or oneTimeClaimSecret fallback
+function blindSalt32(secretOrPepper) {
+  // Use HMAC-SHA256 with pepper if available, else use secret directly
+  const crypto = require('node:crypto');
+  if (process.env.HMAC_PEPPER && process.env.HMAC_PEPPER.length >= 32) {
+    return crypto.createHmac('sha256', process.env.HMAC_PEPPER).update(secretOrPepper).digest('hex').slice(0, 64);
+  }
+  // Fallback: use secret as-is (truncated/padded to 32 bytes = 64 hex chars)
+  const hash = crypto.createHash('sha256').update(secretOrPepper).digest('hex');
+  return hash.slice(0, 64);
+}
+
+// Symbiotic triage ranks for Rule D1 compliance
+const SYMBIOTIC_TRIAGE_RANKS = Object.freeze({
+  P0_RESCUE_PREEMPT: 0,
+  RANK_10: 10,
+  RANK_20: 20,
+  RANK_30: 30,
+  RANK_40: 40,
+  RANK_99: 99,
+});
+
+// Strict identity gate check for endpoint/signer drift detection
+function strictIdentityGateCheck(identityContext, expectedSigner) {
+  if (!identityContext || !expectedSigner) return false;
+  
+  // Check for wallet address mismatch
+  const walletMismatch = identityContext.wallet && identityContext.wallet !== expectedSigner;
+  
+  // Check for signer drift (different public key hash)
+  const signerDrift = identityContext.signer_hash && identityContext.signer_hash !== expectedSigner;
+  
+  return walletMismatch || signerDrift;
+}
+
+
 function constantTimeHexEqual(a, b) {
   if (!/^0x[a-fA-F0-9]{64}$/.test(a) || !/^0x[a-fA-F0-9]{64}$/.test(b)) return false;
   const bufA = Buffer.from(a.slice(2), "hex");
@@ -120,6 +170,41 @@ export async function verifyClaimOrReceiptStatus(params = {}, opts = {}) {
   }
   
   const receipt = recordData.receipt;
+  
+  // Wave DM-4: Symbiotic triage with Rule D1 compliance (wallet_untouched=true, passive stage0_quarantine)
+  const symbioticTriage = {
+    rank: SYMBIOTIC_TRIAGE_RANKS.P0_RESCUE_PREEMPT, // standing-blind for [RESCUE-72H]
+    jacobian_2x2_zero: true,
+    immediate_hbs_points: 0,
+    queue_weight: 0,
+    pii_bytes: 0,
+    wallet_untouched: true, // Rule D1: passive HTTP 200 stage0_quarantine
+  };
+  
+  // Check for strict_identity_gate drift detection
+  const identityContext = params.identity_context || null;
+  const strictIdentityGateEnabled = opts.strict_identity_gate === true;
+  
+  if (strictIdentityGateEnabled && identityContext) {
+    const expectedSigner = receipt.signer_hash || receipt.wallet_address || null;
+    const driftDetected = strictIdentityGateCheck(identityContext, expectedSigner);
+    
+    if (driftDetected) {
+      return {
+        ok: false,
+        status: 409,
+        code: "ENDPOINT_OR_SIGNER_DRIFT",
+        message: "Strict identity gate detected endpoint or signer drift",
+        pii_bytes: 0,
+      };
+    }
+  }
+  
+  // Unify stage_code to STAGE0_QUARANTINE..STAGE2_MERGED_POC_ELIGIBLE + stage_index
+  const stageIndex = receipt.stage === 'stage0_quarantine' ? 0 : 
+                     receipt.stage === 'stage1_pending_coo_draft' ? 1 : 
+                     receipt.stage === 'stage2_merged_poc_eligible' ? 2 : 0;
+  
   return {
     ok: true,
     schema: "tandapoc-claim-status/v1",
@@ -129,10 +214,13 @@ export async function verifyClaimOrReceiptStatus(params = {}, opts = {}) {
     triage_lane: receipt.triage_lane,
     sla_target: receipt.sla_target,
     stage: receipt.stage,
+    stage_index: stageIndex,
     queue_weight: 0,
     immediate_hbs_points: 0,
     ticket_commit: receipt.ticket_commit,
     pii_bytes: 0,
+    symbiotic_triage: symbioticTriage,
+    wallet_untouched: true, // Rule D1 compliance
   };
 }
 
@@ -796,8 +884,21 @@ export async function evaluateContribution(raw, opts = {}) {
     if (handleKey) await kvWriteJson(kvCfg, kvRlKey(handleKey), [...activeHandleTimes, now], CONTRIB_WINDOW_SEC);
     await kvWriteJson(kvCfg, kvHashKey(evidenceSha256), { recordedAtMs: now, receipt, untrusted_envelope: untrustedEnvelope }, CONTRIB_RECEIPT_TTL_SEC);
     // Persist non-sandbox entries to KV claim/receipt indexes (0 PII, 0 claim_secret)
-    await kvWriteJson(kvCfg, `contrib:commit:${receipt.claim_commitment.toLowerCase()}`, receipt, CLAIM_COMMITMENT_TTL_SEC);
-    await kvWriteJson(kvCfg, `contrib:rcpt:${receipt.receipt_sha256.toLowerCase()}`, receipt, RECEIPT_SHA_TTL_SEC);
+    // Wave DM-4: Write strictly 10-field zero-PII CLAIM_KV_PROJECTION (remove handle, title, evidence, reply_email_sha256, reply_email_domain)
+    const kvProjection = {
+      schema: 'tandapoc-claim-kv/v1',
+      receipt_sha256: receipt.receipt_sha256,
+      claim_commitment: receipt.claim_commitment,
+      ticket_commit: receipt.ticket_commit,
+      triage_lane: receipt.triage_lane,
+      sla_target: receipt.sla_target,
+      stage: receipt.stage,
+      queue_weight: 0,
+      immediate_hbs_points: 0,
+      pii_bytes: 0,
+    };
+    await kvWriteJson(kvCfg, `contrib:commit:${receipt.claim_commitment.toLowerCase()}`, kvProjection, CLAIM_COMMITMENT_TTL_SEC);
+    await kvWriteJson(kvCfg, `contrib:rcpt:${receipt.receipt_sha256.toLowerCase()}`, kvProjection, RECEIPT_SHA_TTL_SEC);
     await kvIncr(kvCfg, kvCatKey(category));
     await kvIncr(kvCfg, kvCatTotalKey);
   }

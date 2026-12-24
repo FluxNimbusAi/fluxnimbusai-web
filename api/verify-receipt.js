@@ -207,6 +207,9 @@ export default async function handler(req, res, deps) {
     return;
   }
 
+  // Compute isProd for fail-closed production CTSLP KV default
+  const isProd = process.env.VERCEL_ENV === "production" || process.env.NODE_ENV === "production";
+
   const issuers = (deps && Array.isArray(deps.issuers) && deps.issuers.length > 0) ? deps.issuers : resolveDefaultIssuers();
   if (method === "GET") {
     res.setHeader("Content-Type", "application/json; charset=utf-8");
@@ -218,6 +221,8 @@ export default async function handler(req, res, deps) {
       chainId: CHAIN_ID_WORLD,
       maxLeaseSeconds: MAX_LEASE_TTL_SECONDS,
       activeAttester: String(issuers[0]).toLowerCase(),
+      ctslpKvConfigured: Boolean(process.env.KV_REST_API_URL && process.env.KV_REST_API_TOKEN),
+      ctslpFailClosedProduction: isProd,
       onMissingAttestation: {
         httpStatus: 401,
         task_state: "auth-required",
@@ -471,7 +476,8 @@ export default async function handler(req, res, deps) {
       else capAvMicros = 15000e6;
     }
 
-    // Reserve CTSLP slice
+    // Reserve CTSLP slice with fail-closed production KV default
+    const kvRequiredDefault = deps && deps.kvRequired !== undefined ? Boolean(deps.kvRequired) : isProd;
     const ctslpResult = await reserveCtslpSlice({
       wallet: attestation.wallet,
       sponsorCommitment: attestation.sponsorCommitment,
@@ -480,7 +486,7 @@ export default async function handler(req, res, deps) {
       capAvMicros,
       nowSec: deps?.nowSec,
       kvEval: deps?.kvEval || createUpstashKvEval(),
-      kvRequired: Boolean(deps?.kvRequired),
+      kvRequired: kvRequiredDefault,
     });
 
     if (!ctslpResult.ok) {

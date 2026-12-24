@@ -619,7 +619,7 @@ function formatWalletMarkdown(r) {
     chainLine,
     historicLine,
     fairnessLine,
-    `- **Fair Escrow Comfort Guideline:** Human ${g.verified_human_usdc ?? r.caps_usdc.human} USDC | Guest/BiStander ${g.guest_bistander_usdc ?? r.caps_usdc.bistander} USDC | Sponsored HBA ${g.sponsored_agent_usdc ?? r.caps_usdc.sponsored_hba} USDC | Standalone Bot ceiling ${g.standalone_bot_ceiling_usdc ?? 250} USDC`,
+    `- **Fair Escrow Comfort Guideline:** Human ${g.verified_human_usdc ?? r.caps_usdc.human} USDC | Guest ${g.guest_bistander_usdc ?? r.caps_usdc.bistander} USDC | Sponsored HBA ${g.sponsored_agent_usdc ?? r.caps_usdc.sponsored_hba} USDC | Standalone Bot ceiling ${g.standalone_bot_ceiling_usdc ?? 250} USDC`,
     `- **Verdict:** ${g.comfort_verdict || r.guidance}`,
     `- **Behavior Context:** ${bg.entity_label || "Wallet"} | ${bg.activity_maturity || "Multi-Chain EVM"} | ${bg.escrow_history_summary || "0 settled"} | Caution flags: ${(bg.adverse_flags || []).length}`,
     `- **Code-is-Code Proof:** \`${r.swarm_evaluation?.evidence_sha256}\` (paywall: false, human override: false, IP exposed: false)`,
@@ -654,7 +654,7 @@ function buildPrepareSplit(data, amountUsdc, mode) {
   } else if (modeCap <= 0) {
     recommendation = "sponsor_warmup_or_human_mode";
     tranches = Math.max(1, Math.ceil(amountUsdc / Math.max(10, caps.bistander || 25)));
-    rationale = `Sponsored HBA cap is 0 USDC at ${data.preview_band}. Have a Verified Human sponsor open or verify in Band 3+, or start with a ${data.fair_escrow_guideline_usdc?.first_split_suggestion_usdc || 10} USDC split as Verified Human (${caps.human} USDC) / BiStander (${caps.bistander} USDC).`;
+    rationale = `Sponsored HBA cap is 0 USDC at ${data.preview_band}. Have a Verified Human sponsor open or verify in Band 3+, or start with a ${data.fair_escrow_guideline_usdc?.first_split_suggestion_usdc || 10} USDC split as Verified Human (${caps.human} USDC) / Guest (${caps.bistander} USDC).`;
   } else if (amountUsdc > modeCap) {
     recommendation = "split_into_tranches";
     tranches = Math.ceil(amountUsdc / modeCap);

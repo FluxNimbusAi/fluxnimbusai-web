@@ -19,6 +19,9 @@ import {
   NIMBUS_PRIMARY_ISSUER_ADDRESS,
   createTrustGuard,
 } from "../lib/trust_guard.js";
+import { reserveCtslpSlice, releaseCtslpSlice } from "../lib/ctslp_ledger.js";
+
+export { reserveCtslpSlice, releaseCtslpSlice };
 
 const AUTH_CHALLENGE = 'TandaHBS realm="tandahbs-poc/v1", error="auth-required"';
 
@@ -45,6 +48,8 @@ const VETO_CODE_ENUM = new Set([
   "ERR_MASTER_WALLET",
   "ERR_SLICE_EXCEEDED",
   "ERR_ATTESTATION_VETO",
+  "ERR_CTSLP_300S_BUDGET_EXHAUSTED",
+  "ERR_CTSLP_LEDGER_UNAVAILABLE",
 ]);
 
 function toZeroPiiVetoCode(rawCode, httpStatus) {

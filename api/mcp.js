@@ -1154,7 +1154,7 @@ export async function handleMcpRpc(msg, ctx = {}) {
         wallet_required: false,
         protocol_fee_usdc: 0,
         levels: [
-          "Screen 1: Pick a character class (Everyday Human/BiStander, Venture Architect, or Bounded HBA Agent)",
+          "Screen 1: Pick a character class (Everyday Human/Guest, Venture Architect, or Bounded HBA Agent)",
           "Screen 2: Classify mission (Standard Escrow Run, 72h Ghosted Peer Rescue, or Ungameable Shield Check)",
           "Screen 3: Play contract levels, verify wash-loop zero-gain defense, optional 0.01 USDC rehearsal, and submit 1-tap CE Kaizen pulse",
         ],

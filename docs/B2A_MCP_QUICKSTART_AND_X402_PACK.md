@@ -99,16 +99,31 @@ curl -sS -X POST https://fluxnimbusai.com/mcp \
     "params": {
       "name": "evaluate_erc8183_triad",
       "arguments": {
-        "client": "0x1111111111111111111111111111111111111111",
-        "provider": "0x2222222222222222222222222222222222222222",
-        "evaluator": "0x3333333333333333333333333333333333333333",
-        "job_micros": "60000000",
+        "client": {
+          "wallet": "0x1111111111111111111111111111111111111111",
+          "sponsorCommitment": "0xsponsor1",
+          "clusterId": "cluster-alpha"
+        },
+        "provider": {
+          "wallet": "0x2222222222222222222222222222222222222222",
+          "sponsorCommitment": "0xsponsor2",
+          "clusterId": "cluster-beta"
+        },
+        "evaluator": {
+          "wallet": "0x3333333333333333333333333333333333333333",
+          "sponsorCommitment": "0xsponsor3",
+          "clusterId": "cluster-gamma",
+          "verifiedFloorBp": 6500
+        },
+        "job_micros": 60000000,
         "audience_origin": "https://fluxnimbusai.com",
         "raw_nonce": "0x0000000000000000000000000000000000000000000000000000000000000001"
       }
     }
   }'
 ```
+
+Note: `PAYMENT-REQUIRED.accepts[].extra.tandahbs.verifier_mcp_url` propagates the MCP verifier endpoint for x402 v2 payment flows.
 
 ### tandabill_prepare_escrow_split
 ```bash

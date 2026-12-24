@@ -7,7 +7,7 @@
  *      * 301s Sponsor Lease Delegation TTL and expired 301s clock reject 403 fail-closed
  *      * issuer-signed QUARANTINED rejects 403 ATTESTATION_QUARANTINED
  *  GET /api/badge founder (50.0, founder_neutral, B1) and quarantine (0.0, true)
- *  well-known/agent-card.json v1.1.0 exposes all 8 MCP tools including tandabill_code_is_code_facts
+ *  well-known/agent-card.json v3.3.4 exposes all 8 MCP tools including tandabill_code_is_code_facts
  *  index.html has #070A10 body bg and zero off-pillar hex accents
  */
 
@@ -274,7 +274,7 @@ async function runTests() {
     assert.equal(rQ.getHeader("x-tandahbs-degraded"), "false");
   }
 
-  // 7. agent-card.json and agent.json v1.1.0 list all 9 MCP tools
+  // 7. agent-card.json and agent.json v3.3.4 list all 9 MCP tools
   const expectedTools = [
     "tandahbs_check_wallet",
     "tandahbs_compare_wallets",
@@ -288,7 +288,7 @@ async function runTests() {
   ];
   for (const rel of ["well-known/agent-card.json", "well-known/agent.json"]) {
     const doc = JSON.parse(fs.readFileSync(path.join(ROOT, rel), "utf8"));
-    assert.equal(doc.version, "1.1.0", rel + " version must be 1.1.0");
+    assert.equal(doc.version, "3.3.4", rel + " version must be 3.3.4");
     assert.equal(doc.standingEndpoint, "https://app.tandabill.world/api/hbs-standing", rel + " missing standingEndpoint");
     const ids = (doc.skills || []).map(function pickId(s) {
       return s.id;

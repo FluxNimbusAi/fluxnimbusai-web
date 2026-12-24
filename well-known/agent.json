@@ -1,7 +1,7 @@
 {
   "schema_version": "a2a-card/v1",
   "protocolVersion": "0.2.1",
-  "name": "TandaHBS v3.1 Multi-Chain Trust Score & TandaBill Escrow Advisor",
+  "name": "TandaHBS v5.4.1 Multi-Chain Trust Score & TandaBill Escrow Advisor",
   "description": "Unbiased 6-Node AI Swarm on-chain behavior Trust Score across 6 EVM chains (zero indexing APIs): Fair Escrow Comfort guidelines, 5-pillar standing breakdown, behavioral classification, non-custodial TandaBill Chain-480 escrow splits ($0.00 fee, World ID v4), TandaSave x Morpho Re7 vault disclosures, and $TANDA Proof-of-Contribution pull-claims under the TandaHBS Code of Ethics.",
   "url": "https://fluxnimbusai.com/",
   "provider": {
@@ -9,7 +9,7 @@
     "url": "https://fluxnimbusai.com",
     "support_email": "tandabill-support@agentmail.to"
   },
-  "version": "1.1.0",
+  "version": "3.3.4",
   "authentication": {
     "schemes": [
       "none"
@@ -84,7 +84,7 @@
     "founder_excluded": "0xb3d6c7745D84bCD845dbbc996994fE698Dd171F8",
     "world_miniapp_id": "app_e691f66620f3537878f639160a0e31f7",
     "world_id_version": "v4",
-    "tandahbs_version": "v5.4.0",
+    "tandahbs_version": "v5.4.1",
     "chain_id": 480,
     "protocol_fee_bps": 0,
     "app_tabs": [
@@ -256,5 +256,12 @@
       ]
     }
   ],
-  "standingEndpoint": "https://app.tandabill.world/api/hbs-standing"
+  "standingEndpoint": "https://app.tandabill.world/api/hbs-standing",
+  "jws_verification": {
+    "canonicalization": "RFC8785",
+    "alg": "ES256K",
+    "kid": "epoch1-attester-0x9a59fd7274084429fa11ea5575c509a7682062b3",
+    "issuer_keys_url": "https://fluxnimbusai.com/.well-known/tandahbs-issuer-keys.json",
+    "signature_status": "PENDING_OFFLINE_FOUNDER_SIGN"
+  }
 }

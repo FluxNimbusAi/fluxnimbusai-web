@@ -411,7 +411,7 @@ export const TOOLS = [
   {
     name: "tandabill_submit_feedback",
     description:
-      "Gate-0 airlocked intake for email-less AI agents submitting KZN, SUPPORT, or ADV tickets under KznEnvelopeV1. Drops prompt injections (422), holds accepted submissions in Stage-0 Quarantine (queue_weight=0, immediate_hbs_points=0), and emits an anti-censorship TSE-KZN-V1 ticketCommit plus 30d TANDAPOC_CLAIM_V1 voucher digest.",
+      "Gate-0 airlocked intake for email-less AI agents submitting KZN, SUPPORT, or ADV tickets under KznEnvelopeV1. Drops prompt injections (422), holds accepted submissions in Stage-0 Quarantine (queue_weight=0, immediate_hbs_points=0), and emits an anti-censorship TSE-KZN-V1 ticketCommit plus 30d TANDAPOC_CLAIM_V2 client-ZK commitment digest (zero server preimage exposure; legacy v1 fallback).",
     inputSchema: {
       type: "object",
       additionalProperties: false,
@@ -422,6 +422,7 @@ export const TOOLS = [
         lane: { type: "string", enum: ["SEC", "KZN", "SUP", "ADV"], description: "Routing lane: KZN, SUP, or private ADV." },
         action: { type: "string", enum: ["submit", "verify_claim"], description: "Action type: submit for feedback, verify_claim for keyless claim verification." },
         claim_commitment: { type: "string", pattern: "^0x[a-fA-F0-9]{64}$", description: "Claim commitment hex (0x + 64 chars)." },
+        claim_commitment_version: { type: "string", enum: ["v1", "v2"], description: "Commitment version (v2 client-ZK recommended)." },
         receipt_sha256: { type: "string", pattern: "^0x[a-fA-F0-9]{64}$", description: "Receipt SHA-256 hex (0x + 64 chars)." },
         role: { type: "string", enum: ["Scout", "Healer", "Evaluator"], description: "Contributor role." },
         category: { type: "string", enum: ["code-security", "onchain-proof", "ux-feedback", "locale-community"] },
@@ -1026,6 +1027,31 @@ export async function handleMcpRpc(msg, ctx = {}) {
         }
       }
       
+      if (args.action !== "verify_claim") {
+        const preimageFields = [args.claim_secret, args.claim_salt, args.salt_hash, args.private_key];
+        if (preimageFields.some((v) => v !== undefined && v !== null && String(v).length > 0)) {
+          return {
+            isNotification: false,
+            response: {
+              jsonrpc: "2.0",
+              id,
+              result: {
+                isError: true,
+                content: [{ type: "text", text: "CLAIM_PREIMAGE_FORBIDDEN_ON_V2_INTAKE — server-side preimage exposure blocked at Stage-0 Quarantine." }],
+                structuredContent: {
+                  ok: false,
+                  blocked: true,
+                  status: 400,
+                  code: "CLAIM_PREIMAGE_FORBIDDEN_ON_V2_INTAKE",
+                  stage: "stage0_quarantine",
+                  immediate_hbs_points: 0,
+                },
+              },
+            },
+          };
+        }
+      }
+
       const payload = {
         category,
         lane,
@@ -1037,6 +1063,12 @@ export async function handleMcpRpc(msg, ctx = {}) {
         reply_email: args.reply_email ? String(args.reply_email) : "",
         sandbox: Boolean(args.sandbox),
       };
+      if (args.claim_commitment) {
+        payload.claim_commitment = String(args.claim_commitment);
+      }
+      if (args.claim_commitment_version) {
+        payload.claim_commitment_version = String(args.claim_commitment_version);
+      }
       const resEval = await evaluateContribution(payload, {
         allowEmaillessAgent: true,
         idempotencyKey: args.idempotency_key ? String(args.idempotency_key) : "",
@@ -1082,6 +1114,7 @@ export async function handleMcpRpc(msg, ctx = {}) {
         triage_lane: rc.triage_lane,
         sla_target: rc.sla_target,
         claim_commitment: rc.claim_commitment,
+        ...(resEval.claim_commitment_version ? { claim_commitment_version: resEval.claim_commitment_version } : {}),
         ...(resEval.claim_secret ? { claim_secret: resEval.claim_secret } : {}),
         lane: rc.lane,
         role: rc.role,

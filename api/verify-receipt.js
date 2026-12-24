@@ -19,7 +19,7 @@ import {
   NIMBUS_PRIMARY_ISSUER_ADDRESS,
   createTrustGuard,
 } from "../lib/trust_guard.js";
-import { reserveCtslpSlice, releaseCtslpSlice } from "../lib/ctslp_ledger.js";
+import { reserveCtslpSlice, releaseCtslpSlice, isLeaseRevoked, markLeaseRevoked, createUpstashKvEval, createUpstashKvCmd } from "../lib/ctslp_ledger.js";
 
 export { reserveCtslpSlice, releaseCtslpSlice };
 
@@ -50,6 +50,7 @@ const VETO_CODE_ENUM = new Set([
   "ERR_ATTESTATION_VETO",
   "ERR_CTSLP_300S_BUDGET_EXHAUSTED",
   "ERR_CTSLP_LEDGER_UNAVAILABLE",
+  "ERR_LEASE_ALREADY_RELEASED",
 ]);
 
 function toZeroPiiVetoCode(rawCode, httpStatus) {
@@ -321,6 +322,103 @@ export default async function handler(req, res, deps) {
     return;
   }
 
+
+  // Handle release_lease action
+  if (body.action === "release_lease") {
+    const wallet = body.wallet;
+    const sponsorCommitment = body.sponsorCommitment;
+    const taskNonce = body.taskNonce;
+    const settlementTxHash = body.settlementTxHash;
+    const audienceCaller = body.audienceCaller;
+    const releaseConfirmed = body.releaseConfirmed;
+
+    // Validate required fields
+    if (!wallet || !/^0x[0-9a-fA-F]{40}$/.test(wallet)) {
+      res.status(400).json({
+        schema: "tandahbs-verify-receipt/v1",
+        valid: false,
+        approved: false,
+        decision: "REJECTED",
+        code: "ERR_INVALID_ADDRESS",
+        reasonCode: "ERR_INVALID_ADDRESS",
+        recoverable: false,
+      });
+      return;
+    }
+
+    if (!sponsorCommitment || !/^0x[0-9a-fA-F]{64}$/.test(sponsorCommitment)) {
+      res.status(400).json({
+        schema: "tandahbs-verify-receipt/v1",
+        valid: false,
+        approved: false,
+        decision: "REJECTED",
+        code: "ERR_MALFORMED_ATTESTATION",
+        reasonCode: "ERR_MALFORMED_ATTESTATION",
+        recoverable: false,
+      });
+      return;
+    }
+
+    if (!taskNonce || !/^0x[0-9a-fA-F]{64}$/.test(taskNonce)) {
+      res.status(400).json({
+        schema: "tandahbs-verify-receipt/v1",
+        valid: false,
+        approved: false,
+        decision: "REJECTED",
+        code: "ERR_INVALID_NONCE",
+        reasonCode: "ERR_INVALID_NONCE",
+        recoverable: false,
+      });
+      return;
+    }
+
+    // Validate counterparty proof: either settlementTxHash OR audienceCaller with releaseConfirmed
+    const hasSettlementProof = settlementTxHash && /^0x[0-9a-fA-F]{64}$/.test(settlementTxHash);
+    const hasAudienceProof = audienceCaller && 
+      /^0x[0-9a-fA-F]{40}$/.test(audienceCaller) &&
+      audienceCaller.toLowerCase() !== wallet.toLowerCase() &&
+      releaseConfirmed === true;
+
+    if (!hasSettlementProof && !hasAudienceProof) {
+      res.status(403).json({
+        schema: "tandahbs-verify-receipt/v1",
+        valid: false,
+        approved: false,
+        decision: "REJECTED",
+        code: "ERR_CALLER_MISMATCH",
+        reasonCode: "ERR_CALLER_MISMATCH",
+        recoverable: false,
+      });
+      return;
+    }
+
+    // Reject self-release (audienceCaller === wallet)
+    if (audienceCaller && audienceCaller.toLowerCase() === wallet.toLowerCase()) {
+      res.status(403).json({
+        schema: "tandahbs-verify-receipt/v1",
+        valid: false,
+        approved: false,
+        decision: "REJECTED",
+        code: "ERR_CALLER_MISMATCH",
+        reasonCode: "ERR_CALLER_MISMATCH",
+        recoverable: false,
+      });
+      return;
+    }
+
+    // Release the slice and mark as revoked
+    await releaseCtslpSlice({ wallet, sponsorCommitment, requestId: taskNonce });
+    await markLeaseRevoked(taskNonce, deps?.kvCmd || createUpstashKvCmd());
+
+    res.status(200).json({
+      schema: "tandahbs-verify-receipt/v1",
+      ok: true,
+      released: true,
+      taskNonce,
+    });
+    return;
+  }
+
   const guard = getGuard(deps);
   const result = guard.verify(attestation, signature, {
     caller: body.caller,
@@ -334,6 +432,76 @@ export default async function handler(req, res, deps) {
   if (result.httpStatus === 401 || result.httpStatus === 403) {
     res.setHeader("X-TandaHBS-Veto-Code", toZeroPiiVetoCode(result.reasonCode, result.httpStatus));
   }
+
+  // Check for approved canonical TrustAttestationV2 with lease
+  if (result.httpStatus === 200 && attestation.sponsorCommitment !== undefined && Number(attestation.leaseSliceUsdcMicros) > 0) {
+    // Check if lease has been revoked
+    const kvCmd = deps?.kvCmd || createUpstashKvCmd();
+    const isRevoked = await isLeaseRevoked(attestation.taskNonce, kvCmd);
+    
+    if (isRevoked) {
+      res.setHeader("X-TandaHBS-Veto-Code", "ERR_LEASE_ALREADY_RELEASED");
+      res.setHeader("X-TandaHBS-Degraded", "false");
+      res.setHeader("X-TandaHBS-Quarantined", "true");
+      res.status(403).json({
+        schema: "tandahbs-verify-receipt/v1",
+        valid: false,
+        approved: false,
+        decision: "QUARANTINED",
+        code: "ERR_LEASE_ALREADY_RELEASED",
+        reasonCode: "ERR_LEASE_ALREADY_RELEASED",
+        recoverable: false,
+        quarantined: true,
+        degraded: false,
+      });
+      return;
+    }
+
+    // Compute capAvMicros from body or floor-derived band cap
+    let capAvMicros;
+    if (Number.isFinite(Number(body.capAvMicros))) {
+      capAvMicros = Number(body.capAvMicros);
+    } else {
+      // Derive from verifiedFloorBp bands
+      const floorBp = result.verifiedFloorBp || 0;
+      if (floorBp < 2400) capAvMicros = 50e6;
+      else if (floorBp < 4500) capAvMicros = 250e6;
+      else if (floorBp < 6500) capAvMicros = 1500e6;
+      else if (floorBp < 8500) capAvMicros = 5000e6;
+      else capAvMicros = 15000e6;
+    }
+
+    // Reserve CTSLP slice
+    const ctslpResult = await reserveCtslpSlice({
+      wallet: attestation.wallet,
+      sponsorCommitment: attestation.sponsorCommitment,
+      requestId: attestation.taskNonce,
+      amountMicros: Number(attestation.leaseSliceUsdcMicros),
+      capAvMicros,
+      nowSec: deps?.nowSec,
+      kvEval: deps?.kvEval || createUpstashKvEval(),
+      kvRequired: Boolean(deps?.kvRequired),
+    });
+
+    if (!ctslpResult.ok) {
+      res.setHeader("X-TandaHBS-Veto-Code", ctslpResult.code);
+      res.setHeader("X-TandaHBS-Degraded", "true");
+      res.setHeader("X-TandaHBS-Quarantined", "false");
+      res.status(409).json({
+        schema: "tandahbs-verify-receipt/v1",
+        valid: false,
+        approved: false,
+        decision: "DEGRADED",
+        code: ctslpResult.code,
+        reasonCode: ctslpResult.code,
+        recoverable: true,
+        degraded: true,
+        quarantined: false,
+      });
+      return;
+    }
+  }
+
   res.setHeader("X-TandaHBS-Degraded", String(Boolean(result.degraded)));
   res.setHeader("X-TandaHBS-Quarantined", String(Boolean(result.quarantined)));
 

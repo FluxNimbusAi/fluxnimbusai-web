@@ -1,4 +1,3 @@
-
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 /**
@@ -224,9 +223,10 @@ export default async function handler(req, res, deps) {
   const issuers = (deps && Array.isArray(deps.issuers) && deps.issuers.length > 0) ? deps.issuers : resolveDefaultIssuers();
 
   if (method === "GET") {
+    res.setHeader("Content-Type", "application/json; charset=utf-8");
     const urlObj = new URL(req.url || "/", "http://localhost");
-    const mode = urlObj.searchParams.get("mode") || "";
-    const tier = urlObj.searchParams.get("tier") || "";
+    const mode = urlObj.searchParams.get("mode") || (req.query && req.query.mode) || "";
+    const tier = urlObj.searchParams.get("tier") || (req.query && req.query.tier) || "";
 
     if (mode === "x402_quote") {
       res.status(200).json(buildDualChainX402Quote(tier || "SUB_LEASE"));
@@ -238,8 +238,8 @@ export default async function handler(req, res, deps) {
       let poller_last_heartbeat_epoch = null;
       let poller_heartbeat_age_sec = null;
       let poller_status = "UNCONFIGURED_PRE_KV";
+      const kvCmd = (deps && deps.kvCmd) || createUpstashKvCmd();
       try {
-        const kvCmd = deps && deps.kvCmd ? deps.kvCmd : createUpstashKvCmd();
         const hbRaw = await kvCmd("GET", "omni:poller:heartbeat_epoch");
         if (hbRaw) {
           poller_last_heartbeat_epoch = parseInt(hbRaw, 10);
@@ -256,6 +256,7 @@ export default async function handler(req, res, deps) {
           poller_last_heartbeat_epoch,
           poller_heartbeat_age_sec,
           poller_status,
+          cloud_kv_buffer_enabled: Boolean(kvCmd),
           pii_bytes: 0
         },
         x402_networks: ["eip155:8453", "eip155:480"]
@@ -263,9 +264,23 @@ export default async function handler(req, res, deps) {
       return;
     }
 
-    // Default GET response with x402 metadata
+    // Default GET response with x402 metadata and original fields restored
     res.status(200).json({
-      status: "ok",
+      schema: "tandahbs-verify-receipt/v1",
+      contract: "packages/trust-guard 7-step verify()",
+      supportedEnvelopes: ["TrustAttestationV2/v4", "tandahbs-eip712-attestation/v3"],
+      x402Headers: ["X-TandaHBS-Attestation", "X-TandaHBS-Receipt"],
+      chainId: CHAIN_ID_WORLD,
+      maxLeaseSeconds: MAX_LEASE_TTL_SECONDS,
+      activeAttester: String(issuers[0]).toLowerCase(),
+      ctslpKvConfigured: Boolean(process.env.KV_REST_API_URL && process.env.KV_REST_API_TOKEN),
+      ctslpFailClosedProduction: isProd,
+      verifier_mcp_url: VERIFIER_MCP_URL,
+      onMissingAttestation: {
+        httpStatus: 401,
+        task_state: "auth-required",
+        recoverable: true,
+      },
       x402SupportedNetworks: ["eip155:8453", "eip155:480"],
       x402CommercialAssets: SUPPORTED_X402_COMMERCIAL_ASSETS,
       sessionChannel: { scheme: "CTSLP_300S_SESSION_LEASE", windowSeconds: 300, orthogonality: "d(PoT)/d(Spend)==0" }

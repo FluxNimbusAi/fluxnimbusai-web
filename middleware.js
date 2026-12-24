@@ -69,7 +69,7 @@ var ROUTES = {
   "/tandabill": [
     "# TandaBill Product Hub · World Chain Mainnet (480)",
     "",
-    "4-Pillar, 5-Tab group bill splits at `$0.00` fee (13 bills indexed, 10 resolved on World Chain 480) with direct `claimSettlement()` pull payouts, permissionless 72h `refundExpired()` self-rescue, TandaSave x Morpho Re7 vaults, and World ID v4 plus TandaHBS v3.1.",
+    "4-Pillar, 5-Tab group bill splits at `$0.00` fee (13 bills indexed, 10 resolved on World Chain 480) with direct `claimSettlement()` pull payouts, permissionless 72h `refundExpired()` self-rescue, TandaSave x Morpho Re7 vaults, and World ID v4 plus TandaHBS v5.4.1.",
     "",
     "- **Agents Playbook (`agents.md`):** https://fluxnimbusai.com/agents.md",
     "- **WhitePaper v1.1:** https://tandabill.world/whitepaper/",
@@ -80,7 +80,7 @@ var ROUTES = {
     "- **Zero-Panic Support:** https://tandabill.world/proofs/",
   ].join("\n"),
   "/tandabill/welcome": [
-    "# Welcome to TandaBill & TandaHBS v3.1 Trust",
+    "# Welcome to TandaBill & TandaHBS v5.4.1 Trust",
     "",
     "Dual-door 4-locale (`EN`, `ES`, `PT`, `ID`) onboarding concierge:",
     "- **Door 1 · TandaBill Group Split Studio:** Rehearse split shares (`0.02` USDC practice, dinner, *tanda*/*vaquinha*/*arisan*, house splits) at `$0.00` protocol fee: https://app.tandabill.world/create",
@@ -99,7 +99,7 @@ var ROUTES = {
     "- **Zero-Key MCP Endpoint:** https://fluxnimbusai.com/mcp",
   ].join("\n"),
   "/tandabill/trust": [
-    "# TandaHBS v3.1 On-Chain Behavioral Analytics Console (6-Chain Zero-Wallet Lookup)",
+    "# TandaHBS v5.4.1 On-Chain Behavioral Analytics Console (6-Chain Zero-Wallet Lookup)",
     "",
     "Read-only behavioral lookup across 6 EVM chains. New wallets begin equally at Band 1 (`50 USDC` Human / `25 USDC` Guest; reset advantage = `0`).",
     "- **UI:** https://tandabill.world/trust/",
@@ -108,11 +108,11 @@ var ROUTES = {
     "- **MCP Tools:** `tandahbs_check_wallet`, `tandahbs_compare_wallets`, `tandahbs_evaluate_circle_readiness` at https://fluxnimbusai.com/mcp",
   ].join("\n"),
   "/tandabill/trust/compare": [
-    "# Circle Compatibility Oracle & Protocol Comparison (TandaBill + TandaHBS v3.1 vs. Trustless Work & Vaultion)",
+    "# Circle Compatibility Oracle & Protocol Comparison (TandaBill + TandaHBS v5.4.1 vs. Trustless Work & Vaultion)",
     "",
     "Check 2 to 8 seat roster comfort fit, verify EIP-712 attestations, and inspect verifiable architecture comparisons: https://tandabill.world/trust/compare/#protocol-comparison",
     "",
-    "| Dimension | TandaBill + TandaHBS v3.1 | Trustless Work | Vaultion |",
+    "| Dimension | TandaBill + TandaHBS v5.4.1 | Trustless Work | Vaultion |",
     "|---|---|---|---|",
     "| Settlement Rail | World Chain 480 (4-Pillar, 5-Tab consumer P2P + Save + Trust) | Soroban (Stellar) API milestone escrow | Smart-contract deal escrow |",
     "| Behavioral Trust Oracle | 6-chain zero-API EVM oracle + 2 to 8 seat Circle Pre-Check | None built-in | None built-in |",

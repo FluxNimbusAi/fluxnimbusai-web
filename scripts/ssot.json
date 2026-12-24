@@ -36,7 +36,7 @@
   "pays itself",
   "streaks",
   "loyalty perks",
-  "12\u00a2",
+  "12¢",
   "flat $5",
   "$5 service fee",
   "the host pulled",
@@ -72,5 +72,10 @@
   "scripts",
   "*.html root files"
  ],
- "support_email": "tandabill-support@agentmail.to"
+ "support_email": "tandabill-support@agentmail.to",
+ "min_asset_bytes": {
+  "index.html": 45000,
+  "llms-full.txt": 40000
+ },
+ "size_shrink_allowlist": []
 }

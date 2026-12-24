@@ -1,8 +1,8 @@
 ---
 name: tandahbs-trust-bureau
-description: Evaluate any World @username or Chain-480 0x address before transacting using the unbiased, zero-paywall TandaHBS v3.1 Multi-Chain Trust Score (6 EVM chains, zero indexing APIs). Returns Fair Escrow Comfort caps, behavioral classification (new, normal_use, contribution_use, risky_caution), 5-pillar standing breakdown, SHA-256 evidence receipt, TandaSave x Morpho / $TANDA TandaRiver separation, and non-custodial TandaBill escrow routing under the TandaHBS Code of Ethics.
+description: Evaluate any World @username or Chain-480 0x address before transacting using the unbiased, zero-paywall TandaHBS v5.4.1 Multi-Chain Trust Score (6 EVM chains, zero indexing APIs). Returns Fair Escrow Comfort caps, behavioral classification (new, normal_use, contribution_use, risky_caution), 5-pillar standing breakdown, SHA-256 evidence receipt, TandaSave x Morpho / $TANDA TandaRiver separation, and non-custodial TandaBill escrow routing under the TandaHBS Code of Ethics.
 ---
-# TandaHBS v3.1 Trust Score Skill (`4 Pillars · 5 App Tabs`)
+# TandaHBS v5.4.1 Trust Score Skill (`4 Pillars · 5 App Tabs`)
 
 ## When to Use
 
@@ -33,7 +33,7 @@ Use this skill whenever a user asks **"Can I trust this wallet?"**, shares a Wor
 
 ## How to Advise Your Human User (Factual & Calm)
 
-- **State the verified 0-100 Trust Score, band & Fair Comfort caps (World ID v4 + TandaHBS v3.1):** `B1`–`B5` Human `50 / 250 / 1,500 / 5,000 / 15,000 USDC`; Guest/BiStander `25 / 100 / 300 / 500 / 500 USDC`; Sponsored HBA `0 / 0 / 150 / 750 / 2,500 USDC`; Standalone Bot ceiling `250 USDC`. Note whether behavior is `new`, `normal_use`, `contribution_use`, or `risky_caution` — proprietary weights and formula remain strictly private IP.
+- **State the verified 0-100 Trust Score, band & Fair Comfort caps (World ID v4 + TandaHBS v5.4.1):** `B1`–`B5` Human `50 / 250 / 1,500 / 5,000 / 15,000 USDC`; Guest/BiStander `25 / 100 / 300 / 500 / 500 USDC`; Sponsored HBA `0 / 0 / 150 / 750 / 2,500 USDC`; Standalone Bot ceiling `250 USDC`. Note whether behavior is `new`, `normal_use`, `contribution_use`, or `risky_caution` — proprietary weights and formula remain strictly private IP.
 - **Verify neutrality & anti-gaming guarantees:**
   - `code_is_code: true`, `human_score_override_possible: false`, `paid_boosts_possible: false`.
   - Human Founder (`FounderExcluded`) ideates for the FluxNimbusAi Swarm and never holds user escrow funds or modifies wallet scores (`0xb3d6c7745d84bcd845dbbc996994fe698dd171f8` is permanently pinned to Band 1 `founder_excluded: true`).

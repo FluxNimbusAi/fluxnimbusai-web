@@ -38,7 +38,6 @@ export const HOST_URL_BATCHES = [
       "https://tandabill.world/learn/",
       "https://tandabill.world/invite/",
       "https://tandabill.world/whitepaper/",
-      "https://tandabill.world/monograph/",
       "https://tandabill.world/v3-flagship/",
       "https://tandabill.world/agents.md",
       "https://tandabill.world/llms.txt",

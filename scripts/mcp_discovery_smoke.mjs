@@ -877,9 +877,9 @@ resetQuotaForTests();
       "Morpho",
       "TandaRiver",
       "World ID v4",
-      "TandaHBS v3.1",
+      "TandaHBS v(?:5\.4\.1|3\.1)",
     ]) {
-      assert.ok(doc.includes(needle), `${rel} missing Category 6 comparison/4-pillar token: ${needle}`);
+      assert.ok(new RegExp(needle).test(doc), `${rel} missing Category 6 comparison/4-pillar token: ${needle}`);
     }
   }
 

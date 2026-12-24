@@ -163,6 +163,22 @@
         "identity": "https://fluxnimbusai.com",
         "identityType": "https"
       }
+    },
+    {
+      "identifier": "urn:air:fluxnimbusai.com:whitepaper:part2",
+      "displayName": "WhitePaper v3.5 Part II - TandaHBS Proof of Trust",
+      "type": "text/html",
+      "url": "https://tandabill.world/whitepaper/#part-2-tandahbs-proof-of-trust",
+      "description": "Unified Monograph & 2027 Edition, Part II: TandaHBS Proof of Trust (46/46 stdlib proofs across T1 to T16).",
+      "tags": [
+        "whitepaper",
+        "proof-of-trust",
+        "part-2"
+      ],
+      "trustManifest": {
+        "identity": "https://fluxnimbusai.com",
+        "identityType": "https"
+      }
     }
   ]
 }

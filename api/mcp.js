@@ -20,7 +20,7 @@ import {
 } from "./trust-circle.js";
 import { evaluateErc8183Triad } from "../lib/trust_guard.js";
 import { POT_POC_V54_SUMMARY, POT_POC_V54_VECTORS_TEXT } from "../lib/pot_poc_v54_vectors.js";
-import { evaluateContribution } from "./contributions.js";
+import { evaluateContribution, verifyClaimOrReceiptStatus } from "./contributions.js";
 const RIVER_UTILITY_MARKDOWN = `# Crown $TANDA River Utility & 3-Pool v3.3 PoC Reference
 
 - **Crown Supply & Ownership:** Fixed \`33,000,000\` \`$TANDA\` genesis supply with zero \`mint()\` function (\`98%\` Community River Vault / \`32,340,000 $TANDA\`, \`2%\` 104-epoch Protocol-Owned Liquidity \`POLVault\` / \`660,000 $TANDA\`, \`0%\` Founder/VC allocation via \`FounderExcluded()\`, stewarded by 6 sovereign AI agents with zero admin keys).
@@ -419,7 +419,10 @@ export const TOOLS = [
       properties: {
         title: { type: "string", description: "Short summary title (3 to 80 chars)." },
         summary: { type: "string", description: "Structured reproduction or feedback payload (20 to 2000 chars)." },
-        lane: { type: "string", enum: ["KZN", "SUP", "ADV"], description: "Routing lane: KZN, SUP, or private ADV." },
+        lane: { type: "string", enum: ["SEC", "KZN", "SUP", "ADV"], description: "Routing lane: KZN, SUP, or private ADV." },
+        action: { type: "string", enum: ["submit", "verify_claim"], description: "Action type: submit for feedback, verify_claim for keyless claim verification." },
+        claim_commitment: { type: "string", pattern: "^0x[a-fA-F0-9]{64}$", description: "Claim commitment hex (0x + 64 chars)." },
+        receipt_sha256: { type: "string", pattern: "^0x[a-fA-F0-9]{64}$", description: "Receipt SHA-256 hex (0x + 64 chars)." },
         role: { type: "string", enum: ["Scout", "Healer", "Evaluator"], description: "Contributor role." },
         category: { type: "string", enum: ["code-security", "onchain-proof", "ux-feedback", "locale-community"] },
         wallet: { type: "string", description: "Optional 42-char 0x wallet address or @username." },
@@ -775,6 +778,40 @@ export async function handleMcpRpc(msg, ctx = {}) {
   if (method === "tools/call") {
     const toolName = String(params.name || "");
     const args = params.arguments && typeof params.arguments === "object" ? params.arguments : {};
+4// Wave DM-2: Handle keyless claim verification via tandapoc_verify_claim_commitment alias or action field
+    if (toolName === "tandapoc_verify_claim_commitment" || 
+        (toolName === "tandabill_submit_feedback" && args.action === "verify_claim")) {
+      const result = verifyClaimOrReceiptStatus({
+        claim_commitment: args.claim_commitment,
+        receipt_sha256: args.receipt_sha256,
+      }, { kvUrl: process.env.KV_REST_API_URL, kvToken: process.env.KV_REST_API_TOKEN });
+      
+      if (!result.ok) {
+        return {
+          isNotification: false,
+          response: { jsonrpc: "2.0", id, error: { code: -32602, message: result.code || "INVALID_PARAMS" } },
+        };
+      }
+      
+      const text = result.found 
+        ? `## Claim Status Found\n- **Receipt SHA-256:** \`${result.receipt_sha256}\`\n- **Claim Commitment:** \`${result.claim_commitment}\`\n- **Triage Lane:** ${result.triage_lane}\n- **SLA Target:** ${result.sla_target}\n- **Stage:** ${result.stage}\n- **Queue Weight:** ${result.queue_weight}\n- **Immediate HBS Points:** ${result.immediate_hbs_points}`
+        : "## Claim Not Found\nNo matching claim_commitment or receipt_sha256 found in the ledger.";
+      
+      return {
+        isNotification: false,
+        response: {
+          jsonrpc: "2.0",
+          id,
+          result: {
+            isError: false,
+            content: [{ type: "text", text }],
+            structuredContent: result,
+          },
+        },
+      };
+    }
+
+
     const validTool = TOOLS.some((t) => t.name === toolName);
     if (!validTool) {
       return {

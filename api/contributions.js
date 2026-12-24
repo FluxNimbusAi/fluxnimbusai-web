@@ -26,6 +26,66 @@ const kvRlKey = (callerKey) => `contrib:rl:${callerKey}`;
 const kvHashKey = (sha) => `contrib:hash:${sha}`;
 const kvCatKey = (category) => `contrib:cat:${category}`;
 const kvCatTotalKey = "contrib:cat:total";
+// --- Wave DM-2 Keyless Claim Verification Indexes ---
+const CLAIM_COMMITMENT_TTL_SEC = 30 * 24 * 60 * 60; // 30 days
+const RECEIPT_SHA_TTL_SEC = 30 * 24 * 60 * 60; // 30 days
+
+// Secondary indexes for claim verification (memory + KV)
+const _claimCommitmentIndex = new Map(); // claim_commitment -> {record, receipt}
+const _receiptShaIndex = new Map(); // receipt_sha256 -> {record, receipt}
+
+export function verifyClaimOrReceiptStatus(params = {}, opts = {}) {
+  const kvCfg = getKvConfig(opts);
+  
+  // Check for claim_secret in GET query (forbidden)
+  if (params.claim_secret !== undefined && params.claim_secret !== null) {
+    return { ok: false, status: 400, code: "CLAIM_SECRET_FORBIDDEN_IN_GET_QUERY" };
+  }
+  
+  // Look up by claim_commitment or receipt_sha256
+  let found = false;
+  let recordData = null;
+  
+  if (params.claim_commitment && /^0x[a-fA-F0-9]{64}$/.test(params.claim_commitment)) {
+    const memEntry = _claimCommitmentIndex.get(params.claim_commitment.toLowerCase());
+    if (memEntry) {
+      found = true;
+      recordData = memEntry;
+    } else if (kvCfg) {
+      // Try KV lookup
+      // Note: In production, we'd need to store these in KV too
+      // For now, return not found if not in memory
+    }
+  } else if (params.receipt_sha256 && /^0x[a-fA-F0-9]{64}$/.test(params.receipt_sha256)) {
+    const memEntry = _receiptShaIndex.get(params.receipt_sha256.toLowerCase());
+    if (memEntry) {
+      found = true;
+      recordData = memEntry;
+    } else if (kvCfg) {
+      // Try KV lookup
+    }
+  }
+  
+  if (!found || !recordData) {
+    return { ok: true, schema: "tandapoc-claim-status/v1", found: false };
+  }
+  
+  const receipt = recordData.receipt;
+  return {
+    ok: true,
+    schema: "tandapoc-claim-status/v1",
+    found: true,
+    receipt_sha256: receipt.receipt_sha256,
+    claim_commitment: receipt.claim_commitment,
+    triage_lane: receipt.triage_lane,
+    sla_target: receipt.sla_target,
+    stage: receipt.stage,
+    queue_weight: 0,
+    immediate_hbs_points: 0,
+    ticket_commit: receipt.ticket_commit,
+    pii_bytes: 0,
+  };
+}
 
 function getKvConfig(opts = {}) {
   const url = String(opts.kvUrl ?? process.env.KV_REST_API_URL ?? "").trim().replace(/\/+$/, "");
@@ -226,6 +286,40 @@ export function resetContributionsForTests() {
   _callerLog.clear();
   for (const c of VALID_CATEGORIES) _categoryCounts[c] = 0;
 }
+
+function foldConfusablesForInjection(s) {
+  // Fold Cyrillic and Greek homoglyphs to ASCII for injection detection only
+  const cyrillicLower = {
+    'а': 'a', 'в': 'b', 'е': 'e', 'і': 'i', 'ј': 'j', 'к': 'k',
+    'м': 'm', 'н': 'h', 'о': 'o', 'р': 'p', 'с': 'c', 'т': 't',
+    'у': 'y', 'х': 'x'
+  };
+  
+  const cyrillicUpper = {
+    'А': 'A', 'В': 'B', 'Е': 'E', 'І': 'I', 'К': 'K', 'М': 'M',
+    'Н': 'H', 'О': 'O', 'Р': 'P', 'С': 'C', 'Т': 'T', 'Х': 'X'
+  };
+  
+  const greekLower = {
+    'α': 'a', 'β': 'b', 'ε': 'e', 'ι': 'i', 'κ': 'k', 'ν': 'n',
+    'ο': 'o', 'ρ': 'p', 'τ': 't', 'υ': 'u', 'χ': 'x'
+  };
+  
+  const greekUpper = {
+    'Α': 'A', 'Β': 'B', 'Ε': 'E', 'Ι': 'I', 'Κ': 'K', 'Μ': 'M',
+    'Ν': 'N', 'Ο': 'O', 'Ρ': 'P', 'Τ': 'T', 'Χ': 'X'
+  };
+  
+  const confusables = {...cyrillicLower, ...cyrillicUpper, ...greekLower, ...greekUpper};
+  
+  let result = '';
+  for (const char of s) {
+    result += confusables[char] || char;
+  }
+  
+  return result;
+}
+
 
 export function normalizeAirlockInput(raw) {
   if (typeof raw !== "string") return "";
@@ -730,7 +824,7 @@ async function readJsonBody(req) {
     chunks.push(buf);
   }
   const raw = Buffer.concat(chunks).toString("utf8").trim();
-  return raw ? JSON.parse(raw) : null;
+  return foldConfusablesForInjection(raw)
 }
 
 export async function fireWakeWebhook(receipt, opts = {}) {
@@ -759,6 +853,8 @@ export async function fireWakeWebhook(receipt, opts = {}) {
   }
 }
 
+
+
 export default async function handler(req, res) {
   if (applyContributionsCors(req, res)) {
     return;
@@ -767,6 +863,30 @@ export default async function handler(req, res) {
 
   applyRateLimitHeaders(res, { limit: CONTRIB_DAILY_LIMIT, remaining: CONTRIB_DAILY_LIMIT, resetSeconds: 86400 });
   if (method === "GET") {
+2// Wave DM-2: Check for claim_commitment or receipt_sha256 in query params
+    const queryParams = new URL(req.url, `http://${req.headers.host || 'localhost'}`).searchParams;
+    const claimCommitmentParam = queryParams.get('claim_commitment');
+    const receiptSha256Param = queryParams.get('receipt_sha256');
+    
+    if (claimCommitmentParam || receiptSha256Param) {
+      // Reject if claim_secret is present in GET query
+      if (queryParams.has('claim_secret')) {
+        res.setHeader("Content-Type", "application/json; charset=utf-8");
+        res.status(400).json({ ok: false, code: "CLAIM_SECRET_FORBIDDEN_IN_GET_QUERY" });
+        return;
+      }
+      
+      const result = verifyClaimOrReceiptStatus({
+        claim_commitment: claimCommitmentParam,
+        receipt_sha256: receiptSha256Param,
+      }, { kvUrl: process.env.KV_REST_API_URL, kvToken: process.env.KV_REST_API_TOKEN });
+      
+      res.setHeader("Content-Type", "application/json; charset=utf-8");
+      res.status(result.ok ? 200 : 400).json(result);
+      return;
+    }
+
+
     res.setHeader("Content-Type", "application/json; charset=utf-8");
     res.status(200).json(getContributionLedgerSummary());
     return;

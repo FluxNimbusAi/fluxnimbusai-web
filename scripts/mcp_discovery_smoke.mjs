@@ -881,6 +881,7 @@ resetQuotaForTests();
     ]) {
       assert.ok(new RegExp(needle).test(doc), `${rel} missing Category 6 comparison/4-pillar token: ${needle}`);
     }
+    assert.ok(doc.includes("TandaHBS v5.4.1") && !doc.includes("TandaHBS v3.1"), "Category-6: must have v5.4.1 and not v3.1");
   }
 
   const headerRules = vercelCfg.headers || [];
@@ -898,7 +899,7 @@ resetQuotaForTests();
   );
   assert.equal(cmpMdRes.status, 200);
   const cmpMdText = await cmpMdRes.text();
-  assert.ok(cmpMdText.includes("Trustless Work") && cmpMdText.includes("Vaultion"));
+      assert.ok(cmpMdText.includes("TandaHBS v5.4.1") && !cmpMdText.includes("TandaHBS v3.1"), "compare page must have v5.4.1 and not v3.1");
 
   // WAVE_UNLEASHED_MASTERY_12 Ora A-grade & WebMCP checks
   const ardJson = JSON.parse(fs.readFileSync(path.join(ROOT, "well-known/ard.json"), "utf8"));

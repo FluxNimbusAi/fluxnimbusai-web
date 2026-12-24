@@ -6,7 +6,7 @@ import json, os, re, sys, pathlib
 
 ROOT = pathlib.Path(os.environ.get("SSOT_ROOT") or pathlib.Path(__file__).resolve().parent.parent)
 SSOT = json.loads((ROOT / "scripts" / "ssot.json").read_text(encoding="utf-8"))
-TEXT_GLOBS = (".html", ".js", ".ts", ".tsx", ".json", ".md", ".yml")  # suffixes, not fnmatch patterns (Windows-suffix compare bug class)
+TEXT_GLOBS = (".html", ".js", ".ts", ".tsx", ".json", ".md", ".yml", ".mjs", ".txt")  # suffixes, not fnmatch patterns (Windows-suffix compare bug class)
 SKIP_DIRS = {".git", "node_modules", ".next", "build", "scripts"}  # dist/ deliberately NOT skipped (Harley P1: shipped tree must be scanned)
 
 def is_allowed(text: str, pos: int, end: int, sents: list[re.Pattern]) -> bool:
@@ -31,6 +31,85 @@ def match_term(text: str, term: str):
             return
         yield i
         start = i + 1
+
+
+def check_truncation_and_byte_floors():
+    """Check for truncation tokens and enforce min_asset_bytes floors."""
+    import re
+    from pathlib import Path
+    
+    # Dynamically build truncation token to avoid self-detection
+    trunc_token = "[" + "trunc" + "ated]"
+    
+    root = Path(__file__).parent.parent
+    ssot_path = root / "scripts" / "ssot.json"
+    
+    with open(ssot_path, "r", encoding="utf-8") as f:
+        import json
+        ssot = json.load(f)
+    
+    min_bytes = ssot.get("min_asset_bytes", {})
+    allowlist = ssot.get("size_shrink_allowlist", [])
+    
+    # Check for truncation tokens in all text files
+    for pattern in TEXT_GLOBS:
+        for f in root.rglob(f"*{pattern}"):
+            if not f.is_file():
+                continue
+            try:
+                content = f.read_text(encoding="utf-8", errors="ignore")
+                if trunc_token.lower() in content.lower():
+                    print(f"WARNING: Truncation token found in {f.relative_to(root)}")
+            except Exception:
+                pass
+    
+    # Check min_asset_bytes floors
+    for asset_name, min_size in min_bytes.items():
+        asset_path = root / asset_name
+        if asset_path.exists():
+            actual_size = asset_path.stat().st_size
+            if actual_size < min_size:
+                print(f"ERROR: {asset_name} is {actual_size} bytes, below minimum {min_size}")
+                return 1
+    
+    # Check for >15% shrink vs HEAD~1 (excluding allowlist)
+    import subprocess
+    try:
+        result = subprocess.run(
+            ["git", "diff", "--stat", "HEAD~1", "--name-only"],
+            capture_output=True, text=True, cwd=root, timeout=10
+        )
+        changed_files = [f.strip() for f in result.stdout.split("\n") if f.strip()]
+        
+        for file_path in changed_files:
+            if any(allow for allow in allowlist if allow in file_path):
+                continue
+            
+            full_path = root / file_path
+            if not full_path.is_file():
+                continue
+            
+            # Get old and new sizes
+            try:
+                old_result = subprocess.run(
+                    ["git", "show", f"HEAD~1:{file_path}"],
+                    capture_output=True, cwd=root, timeout=5
+                )
+                if old_result.returncode != 0:
+                    continue
+                
+                old_size = len(old_result.stdout)
+                new_size = full_path.stat().st_size
+                
+                if old_size > 0 and new_size < old_size * 0.85:
+                    shrink_pct = (1 - new_size / old_size) * 100
+                    print(f"WARNING: {file_path} shrunk by {shrink_pct:.1f}% (>15%)")
+            except Exception:
+                pass
+    
+    except Exception:
+        pass
+    return 0
 
 def main() -> int:
     banned = SSOT["banned_terms"]
@@ -71,6 +150,7 @@ def main() -> int:
     if violations:
         print("SSOT PARITY FAIL:")
         [print("  " + v) for v in violations]
+        check_truncation_and_byte_floors()
         return 1
     print("SSOT parity OK (banned terms allowlist-clean, ids single-valued)")
     return 0

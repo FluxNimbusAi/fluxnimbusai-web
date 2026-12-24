@@ -8,7 +8,7 @@
 - **Pillar 1: TandaBill Split Escrow (`New` tab · `$0.00` / `0 bps` protocol fee):**
   - Router: `0x720febe8D0856AC74f2c191e4a3Ee6130fAea0b6` | Factory: `0x0eb13774aFc2583bb75126a8F7EdbD53B9EB3691` | Implementation: `0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a`
   - Tokens: `USDC` & `WLD` only, 5-min exact Permit2 approvals, 1h hold, `claimSettlement()` pull payouts, and permissionless 72-hour `refundExpired()` self-rescue (0 TandaHBS penalty).
-- **Pillar 2: TandaHBS v5.4.1 & World ID v4:** 6-chain zero-API behavioral standing (`50 / 250 / 1,500 / 5,000 / 15,000 USDC` Verified Human; `25 / 100 / 300 / 500 / 500 USDC` Guest/BiStander; `250 USDC` Bot cap; `reset_advantage = 0`).
+- **Pillar 2: TandaHBS v5.4.1 & World ID v4:** 6-chain zero-API behavioral standing (`50 / 250 / 1,500 / 5,000 / 15,000 USDC` Verified Human; `25 / 100 / 300 / 500 / 500 USDC` Guest; `250 USDC` Bot cap; `reset_advantage = 0`).
 - **Pillar 3: TandaSave x Morpho (`Save` tab):** Non-custodial World Chain `480` Re7 `USDC` & `WLD` vaults with variable protocol APY honesty (rates fluctuate; never guaranteed), `0%` TandaBill principal fee, zero paid boosts, strictly separate from `$0.00` split checkout (`https://app.tandabill.world/save`).
 - **Pillar 4: `$TANDA` TandaRiver (`Profile` tab):** Deflationary Proof-of-Contribution (`PoC`) pull-claims (`33,000,000` fixed cap, zero presale, zero paid boosts, `$0.00` split fee, no streaks).
 
@@ -19,7 +19,7 @@
 
 ## Agent-First Interfaces (`0` API Keys · `$0` Paywall)
 - [Agents Playbook (`agents.md`)](https://fluxnimbusai.com/agents.md): 4-Pillar integration guide, comparison matrix, and MCP quickstart
-- [Streamable HTTP MCP Server](https://fluxnimbusai.com/mcp): Zero-auth MCP with all 9 read-only tools (`tandahbs_check_wallet`, `tandahbs_compare_wallets`, `tandabill_prepare_escrow_split`, `tandabill_code_is_code_facts`, `tandabill_cyoa_quest_invite`, `tandahbs_plan_standing_and_river_utility`, `tandahbs_evaluate_circle_readiness`, `tandahbs_verify_trust_attestation`, `evaluate_erc8183_triad`)
+- [Streamable HTTP MCP Server](https://fluxnimbusai.com/mcp): Zero-auth MCP with all 12 zero-key MCP 1.1.0 tools (`tandahbs_check_wallet`, `tandahbs_compare_wallets`, `tandabill_prepare_escrow_split`, `tandabill_code_is_code_facts`, `tandabill_cyoa_quest_invite`, `tandahbs_plan_standing_and_river_utility`, `tandahbs_evaluate_circle_readiness`, `tandahbs_verify_trust_attestation`, `evaluate_erc8183_triad`, `tandahbs_raise_hand`, `tandabill_submit_feedback`, `kaizen_fetch_next_challenge`)
 - [ARD v0.91 Catalog](https://fluxnimbusai.com/.well-known/ard.json): Agent Resource Discovery catalog with `urn:air` entries and trust manifest
 - [Agent Auth & x402 Guide (`auth.md`)](https://fluxnimbusai.com/auth.md): Keyless MCP 1.1.0, `x402`, and EIP-712 `TrustAttestationV2` (`v4`) verification guide
 - Pricing (`pricing.md`, `$0.00` public tiers): https://fluxnimbusai.com/pricing.md

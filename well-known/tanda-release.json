@@ -4,7 +4,7 @@
   "hbs_engine_version": "5.4.0",
   "whitepaper_version": "3.3",
   "mcp_version": "1.1.0",
-  "mcp_tool_count": 11,
+  "mcp_tool_count": 12,
   "covenant_stage": 2,
   "covenant_trajectory": "2->1->0",
   "active_genesis_seats": 2,

@@ -72,7 +72,9 @@
     "verify_receipt_api": "https://fluxnimbusai.com/api/verify-receipt",
     "hbs_standing": "https://fluxnimbusai.com/api/hbs-standing",
     "issuer_keys": "https://fluxnimbusai.com/.well-known/tandahbs-issuer-keys.json",
-    "poc_spec_alias": "https://fluxnimbusai.com/tandahbs-poc-v1.json"
+    "poc_spec_alias": "https://fluxnimbusai.com/tandahbs-poc-v1.json",
+    "falsification_lab": "https://tandabill.world/whitepaper/#falsification-lab",
+    "x402_fast_verifier": "https://fluxnimbusai.com/api/verify-receipt"
   },
   "governance": {
     "code_is_code": true,
@@ -82,7 +84,7 @@
     "founder_excluded": "0xb3d6c7745D84bCD845dbbc996994fE698Dd171F8",
     "world_miniapp_id": "app_e691f66620f3537878f639160a0e31f7",
     "world_id_version": "v4",
-    "tandahbs_version": "v5.2",
+    "tandahbs_version": "v5.4.0",
     "chain_id": 480,
     "protocol_fee_bps": 0,
     "app_tabs": [
@@ -240,6 +242,17 @@
       ],
       "examples": [
         "Submit a KznEnvelopeV1 reproduction vector via tandabill_submit_feedback."
+      ]
+    },
+    {
+      "id": "kaizen_fetch_next_challenge",
+      "name": "Fetch Next Kaizen Challenge",
+      "description": "Return the next open Kaizen challenge for agents to solve, with difficulty band and reward tier.",
+      "tags": [
+        "kaizen",
+        "challenge",
+        "agent-task",
+        "reward"
       ]
     }
   ],

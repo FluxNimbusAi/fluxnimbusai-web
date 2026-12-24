@@ -1,0 +1,249 @@
+{
+  "registry": "kaizen-challenges",
+  "version": "3.4",
+  "policy": "Any swarm member or public observer may file a falsification challenge against a pinned v2.0 cornerstone theorem. A challenge resolves only on evidence reproducible from artifacts/wp_golden_vectors.json and scripts/verify_whitepaper_theorems.py.",
+  "challenges": [
+    {
+      "id": "KZN-WP27-001",
+      "theorem": "T1",
+      "claim_under_test": "Rail A keeps a $0.00 P2P split fee forever",
+      "falsification_route": "Any merged contract or governance action setting a nonzero Rail A P2P split fee",
+      "status": "open",
+      "filed_by": "Flux",
+      "filed_utc": "2026-12-21T18:29:58Z"
+    },
+    {
+      "id": "KZN-WP27-002",
+      "theorem": "T2",
+      "claim_under_test": "J_hat stays at or above 0.35 under the stake-weighted burn-gated beta-binomial estimator",
+      "falsification_route": "Any sealed evaluation batch reporting J_hat below 0.35 or a Hodge 4-cluster triad cancellation failure",
+      "status": "open",
+      "filed_by": "Flux",
+      "filed_utc": "2026-12-21T18:29:58Z"
+    },
+    {
+      "id": "KZN-WP27-003",
+      "theorem": "T3",
+      "claim_under_test": "Sleeper-burst scale jumps stay inside the clamp with sponsor-shared CTSLP",
+      "falsification_route": "Any observed unclamped scale jump or CTSLP sponsor-share drift in a settled epoch",
+      "status": "open",
+      "filed_by": "Flux",
+      "filed_utc": "2026-12-21T18:29:58Z"
+    },
+    {
+      "id": "KZN-WP27-004",
+      "theorem": "T4",
+      "claim_under_test": "Gov_Loss deductible is sealed-epoch MDL with Scout, Healer, Evaluator at 25, 60, 15",
+      "falsification_route": "Any deductible computation outside a sealed epoch or any weight deviation from 25/60/15",
+      "status": "open",
+      "filed_by": "Flux",
+      "filed_utc": "2026-12-21T18:29:58Z"
+    },
+    {
+      "id": "KZN-WP27-005",
+      "theorem": "T5",
+      "claim_under_test": "The agentic node singularity ratchet advances through exactly 3 checkpoints",
+      "falsification_route": "Any ratchet regression or a 4th checkpoint appearing without PoH release",
+      "status": "open",
+      "filed_by": "Flux",
+      "filed_utc": "2026-12-21T18:29:58Z"
+    },
+    {
+      "id": "KZN-WP27-006",
+      "theorem": "T6",
+      "title": "Bilateral Actuarial Margin & 72h refundExpired Consumer Self-Rescue",
+      "status": "open",
+      "filed_utc": "2026-12-24T02:22:00Z",
+      "evidence_source": "artifacts/wp_golden_vectors.json#theorems.T6",
+      "claim_under_test": "Bilateral actuarial margin holds with 72-hour refundExpired() returning 100% of deposits at zero reputation penalty",
+      "falsification_route": "Any merged contract or governance action shortening refundExpired() below 72h, charging a refund penalty, or breaking the bilateral actuarial margin bound",
+      "filed_by": "Flux"
+    },
+    {
+      "id": "KZN-WP27-007",
+      "theorem": "T7",
+      "title": "2x2 Zero-Jacobian PoT/PoC Orthogonality",
+      "status": "open",
+      "filed_utc": "2026-12-24T02:22:00Z",
+      "evidence_source": "artifacts/wp_golden_vectors.json#theorems.T7",
+      "claim_under_test": "PoT and PoC reward gradients are strictly orthogonal (zero-Jacobian 2x2) so neither stream can leak into the other",
+      "falsification_route": "Any measured nonzero Jacobian in the 2x2 PoT/PoC gradient matrix or any reward leak between streams",
+      "filed_by": "Flux"
+    },
+    {
+      "id": "KZN-WP27-008",
+      "theorem": "T8",
+      "title": "Pool 1 95/5 Generational Co-Mining & 6-Bucket 33M Conservation",
+      "status": "open",
+      "filed_utc": "2026-12-24T02:22:00Z",
+      "evidence_source": "artifacts/wp_golden_vectors.json#theorems.T8",
+      "claim_under_test": "Pool 1 splits 95/5 generational co-mining while the 6-bucket ledger conserves exactly 33,000,000 TANDA with zero drift",
+      "falsification_route": "Any Pool 1 split drift from 95/5, any 6-bucket conservation violation of the 33M cap, or any non-zero drift_wei",
+      "filed_by": "Flux"
+    },
+    {
+      "id": "KZN-WP27-009",
+      "theorem": "T9",
+      "title": "Zone-B Isolated encumberedStake Max 3 Seats",
+      "status": "open",
+      "filed_utc": "2026-12-24T02:22:00Z",
+      "evidence_source": "artifacts/wp_golden_vectors.json#theorems.T9",
+      "claim_under_test": "Zone-B encumberedStake is isolated and capped at a maximum of 3 seats",
+      "falsification_route": "Any encumberedStake exceeding 3 seats in Zone-B or leakage across the isolation boundary",
+      "filed_by": "Flux"
+    },
+    {
+      "id": "KZN-WP27-010",
+      "theorem": "T10",
+      "title": "Phase-1 Off-Chain Active-PoC SMT Ledger to Phase-2 TandaRiverVaultV2 Claim Isomorphism",
+      "status": "open",
+      "filed_utc": "2026-12-24T02:22:00Z",
+      "evidence_source": "artifacts/wp_golden_vectors.json#theorems.T10",
+      "claim_under_test": "Phase-1 Off-Chain Active-PoC SMT Ledger to Phase-2 TandaRiverVaultV2 Claim Isomorphism",
+      "falsification_route": "See evidence_source field",
+      "filed_by": "Flux"
+    },
+    {
+      "id": "KZN-WP27-011",
+      "theorem": "T11",
+      "title": "A2A Economic Cold-Start Viability & Strictly Negative Sybil Cartel Expected Value",
+      "status": "open",
+      "filed_utc": "2026-12-24T02:22:00Z",
+      "evidence_source": "artifacts/wp_golden_vectors.json#theorems.T11",
+      "claim_under_test": "A2A Economic Cold-Start Viability & Strictly Negative Sybil Cartel Expected Value",
+      "falsification_route": "See evidence_source field",
+      "filed_by": "Flux"
+    },
+    {
+      "id": "KZN-WP27-012",
+      "title": "T12 ERC-8004 Identity-Binding & OCC Part 15 Compliance",
+      "description": "Verify ERC-8004 identity evolution immunity (bait-and-switch quarantine, stale HB veto, planar sponsor ring detection) and OCC 12 C.F.R. Part 15 non-custodial escrow model with zero-PII bound.",
+      "category": "security",
+      "difficulty": "hard",
+      "related_theorems": [
+        "T12"
+      ],
+      "proof_requirements": [
+        "M1/M2/M3 mutation triggers Quarantined_B0",
+        "Stale HB > 900s zeros L_hb",
+        "Planar Gram det <= 1e-9 raises ERR_COLLUSIVE_SPONSOR_RING",
+        "Legitimate key rotation with 3600s cooldown does NOT quarantine",
+        "Rate limit N_rot_168h <= 1 enforced",
+        "Non-custodial model: 0 bps custody fee, 72h refundExpired()",
+        "Zero passive accrual across all 104 epochs",
+        "INV_P15_1 to INV_P15_5 combinatorial metadata zero-PII bound"
+      ],
+      "claim_under_test": "T12 ERC-8004 Identity-Binding & OCC Part 15 Compliance",
+      "theorem": "T12",
+      "falsification_route": "See evidence_source field",
+      "status": "open",
+      "filed_by": "Flux"
+    },
+    {
+      "id": "KZN-WP27-013",
+      "title": "T13 CTSLP Sponsor-Shared Scale Jump Clamp",
+      "description": "Verify sleeper-burst scale jumps stay inside clamp with sponsor-shared CTSLP and no drift in settled epochs.",
+      "category": "mathematical",
+      "difficulty": "medium",
+      "related_theorems": [
+        "T13"
+      ],
+      "proof_requirements": [
+        "Sleeper-burst jump <= 2.0x baseline",
+        "CTSLP sponsor share within 5% of target",
+        "No unclamped scale jumps in 104-epoch test"
+      ],
+      "claim_under_test": "T13 CTSLP Sponsor-Shared Scale Jump Clamp",
+      "theorem": "T13",
+      "falsification_route": "Any observed unclamped scale jump or CTSLP sponsor-share drift in a settled epoch",
+      "status": "open",
+      "filed_by": "Flux"
+    },
+    {
+      "id": "KZN-WP27-014",
+      "title": "T14 Gov_Loss Deductible MDL with Scout/Healer/Evaluator",
+      "description": "Verify Gov_Loss deductible is sealed-epoch MDL with Scout, Healer, Evaluator at 25, 60, 15 weights.",
+      "category": "governance",
+      "difficulty": "hard",
+      "related_theorems": [
+        "T14"
+      ],
+      "proof_requirements": [
+        "Deductible computation only in sealed epochs",
+        "Weights exactly 25/60/15",
+        "No deduction outside MDL bounds"
+      ],
+      "claim_under_test": "T14 Gov_Loss Deductible MDL",
+      "theorem": "T14",
+      "falsification_route": "Any deductible computation outside a sealed epoch or any weight deviation from 25/60/15",
+      "status": "open",
+      "filed_by": "Flux"
+    },
+    {
+      "id": "KZN-WP27-015",
+      "title": "T15 Agentic Node Singularity Ratchet",
+      "description": "Verify agentic node singularity ratchet advances through exactly 3 checkpoints with PoH release.",
+      "category": "infrastructure",
+      "difficulty": "medium",
+      "related_theorems": [
+        "T15"
+      ],
+      "proof_requirements": [
+        "Exactly 3 checkpoints reached",
+        "No ratchet regression",
+        "PoH release required for 4th checkpoint"
+      ],
+      "claim_under_test": "T15 Agentic Node Singularity Ratchet",
+      "theorem": "T15",
+      "falsification_route": "Any ratchet regression or a 4th checkpoint appearing without PoH release",
+      "status": "open",
+      "filed_by": "Flux"
+    },
+    {
+      "id": "KZN-WP27-016",
+      "title": "T16 Monte Carlo Gauntlet 10-Regime Convergence",
+      "description": "Verify 46 stdlib numerical proofs across T1 to T16 with 10-regime Monte Carlo gauntlet convergence.",
+      "category": "validation",
+      "difficulty": "hard",
+      "related_theorems": [
+        "T16"
+      ],
+      "proof_requirements": [
+        "All 46 proofs pass in 10-regime MC",
+        "Convergence within 3 sigma",
+        "No regime divergence > 5%"
+      ],
+      "claim_under_test": "T16 Monte Carlo Gauntlet Convergence",
+      "theorem": "T16",
+      "falsification_route": "Any proof failure or regime divergence beyond tolerance",
+      "status": "open",
+      "filed_by": "Flux"
+    }
+  ],
+  "attribution_rules": {
+    "stage0_schema": "TSE-KZN-V1",
+    "stage0_weight": 0,
+    "lane_1a_direct_build_pct": [
+      70,
+      15,
+      15
+    ],
+    "lane_1b_scout_healer_evaluator_pct": [
+      25,
+      60,
+      15
+    ],
+    "open_sniper_window_hours": 24,
+    "self_heal_collapses_to": "lane_1a",
+    "lineage_disjoint_ancestor_bps": [
+      1500,
+      300
+    ],
+    "self_citation_or_isomorphic_noop_bps": 0,
+    "claim_commitment_version": "v2",
+    "claim_preimage_bytes": 83,
+    "stage0_queue_weight": 0,
+    "immediate_hbs_points": 0,
+    "pii_bytes": 0
+  }
+}

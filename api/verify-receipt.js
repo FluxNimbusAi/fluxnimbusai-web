@@ -18,6 +18,9 @@ import {
   MAX_LEASE_TTL_SECONDS,
   NIMBUS_PRIMARY_ISSUER_ADDRESS,
   createTrustGuard,
+  VERIFIER_MCP_URL,
+  ERR_COUNTERPARTY_UNVERIFIED,
+  COUNTERPARTY_RECOVERY_HINT,
 } from "../lib/trust_guard.js";
 import { reserveCtslpSlice, releaseCtslpSlice, isLeaseRevoked, markLeaseRevoked, createUpstashKvEval, createUpstashKvCmd } from "../lib/ctslp_ledger.js";
 
@@ -209,7 +212,11 @@ export default async function handler(req, res, deps) {
 
   // Compute isProd for fail-closed production CTSLP KV default
   const isProd = process.env.VERCEL_ENV === "production" || process.env.NODE_ENV === "production";
-
+  
+  // Dry-run detection: body.dryRun, query.dry_run=1, or header x-tandahbs-dry-run=1
+  const dryRunQuery = req.query?.dry_run === "1" || req.url?.includes("dry_run=1");
+  const dryRunHeader = getHeaderValue(req, "x-tandahbs-dry-run") === "1";
+  
   const issuers = (deps && Array.isArray(deps.issuers) && deps.issuers.length > 0) ? deps.issuers : resolveDefaultIssuers();
   if (method === "GET") {
     res.setHeader("Content-Type", "application/json; charset=utf-8");
@@ -223,6 +230,7 @@ export default async function handler(req, res, deps) {
       activeAttester: String(issuers[0]).toLowerCase(),
       ctslpKvConfigured: Boolean(process.env.KV_REST_API_URL && process.env.KV_REST_API_TOKEN),
       ctslpFailClosedProduction: isProd,
+      verifier_mcp_url: VERIFIER_MCP_URL,
       onMissingAttestation: {
         httpStatus: 401,
         task_state: "auth-required",
@@ -254,6 +262,9 @@ export default async function handler(req, res, deps) {
   }
 
   const body = parsed.value && typeof parsed.value === "object" ? parsed.value : {};
+  const dryRunBody = body.dryRun === true;
+  const isDryRun = dryRunBody || dryRunQuery || dryRunHeader;
+  
   const headerRaw = getHeaderValue(req, "x-tandahbs-attestation") || getHeaderValue(req, "x-tandahbs-receipt");
   const headerDecoded = headerRaw ? decodeAttestationHeader(headerRaw) : null;
 
@@ -280,6 +291,8 @@ export default async function handler(req, res, deps) {
       recoverable: true,
       quarantined: false,
       degraded: false,
+      verifier_mcp_url: VERIFIER_MCP_URL,
+      recovery_hint: COUNTERPARTY_RECOVERY_HINT,
     });
     return;
   }
@@ -323,6 +336,8 @@ export default async function handler(req, res, deps) {
       recoverable: false,
       quarantined: true,
       degraded: false,
+      verifier_mcp_url: VERIFIER_MCP_URL,
+      recovery_hint: COUNTERPARTY_RECOVERY_HINT,
     });
     return;
   }
@@ -458,6 +473,8 @@ export default async function handler(req, res, deps) {
         recoverable: false,
         quarantined: true,
         degraded: false,
+        verifier_mcp_url: VERIFIER_MCP_URL,
+        recovery_hint: COUNTERPARTY_RECOVERY_HINT,
       });
       return;
     }
@@ -474,6 +491,29 @@ export default async function handler(req, res, deps) {
       else if (floorBp < 6500) capAvMicros = 1500e6;
       else if (floorBp < 8500) capAvMicros = 5000e6;
       else capAvMicros = 15000e6;
+    }
+
+    // Dry-run: skip CTSLP mutation, return success with dryRun flag
+    if (isDryRun) {
+      res.setHeader("X-TandaHBS-Degraded", "false");
+      res.setHeader("X-TandaHBS-Quarantined", "false");
+      res.status(200).json({
+        schema: "tandahbs-verify-receipt/v1",
+        valid: true,
+        approved: true,
+        decision: "ALLOW",
+        code: "LEASE_ACTIVE",
+        reasonCode: "OK_STANDING_VERIFIED",
+        reason: "valid TrustAttestationV2 lease (dry-run, CTSLP mutation skipped)",
+        recoverable: false,
+        quarantined: false,
+        degraded: false,
+        dryRun: true,
+        ctslpReservationSkipped: true,
+        ctslpKvConfigured: Boolean(process.env.KV_REST_API_URL && process.env.KV_REST_API_TOKEN),
+        verifier_mcp_url: VERIFIER_MCP_URL,
+      });
+      return;
     }
 
     // Reserve CTSLP slice with fail-closed production KV default
@@ -503,6 +543,7 @@ export default async function handler(req, res, deps) {
         recoverable: true,
         degraded: true,
         quarantined: false,
+        verifier_mcp_url: VERIFIER_MCP_URL,
       });
       return;
     }
@@ -514,5 +555,9 @@ export default async function handler(req, res, deps) {
   const status = result.httpStatus;
   const out = Object.assign({}, result);
   delete out.httpStatus;
+  
+  // Attach verifier_mcp_url to all JSON responses
+  out.verifier_mcp_url = VERIFIER_MCP_URL;
+  
   res.status(status).json(out);
 }

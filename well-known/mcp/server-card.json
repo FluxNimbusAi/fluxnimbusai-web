@@ -3,7 +3,7 @@
   "name": "io.github.FluxNimbusAi/tandahbs-trust-bureau",
   "title": "TandaHBS v5.4.0 Behavioral Analytics Console and TandaBill Escrow Advisor",
   "version": "3.3.4",
-  "description": "Unbiased 6-chain zero-API AI Swarm wallet Trust Score (TandaHBS v5.4.0, 11 zero-key tools), 2 to 8 seat Circle Pre-Check, non-custodial World Chain 480 group bill escrow ($0.00 protocol fee, World ID v4 caps, 72h self-rescue), TandaSave x Morpho Re7 vault disclosures, and $TANDA TandaRiver utility planner under the TandaHBS Code of Ethics. Zero API keys, zero paywalls, proprietary IP protected server-side.",
+  "description": "Unbiased 6-chain zero-API AI Swarm wallet Trust Score (TandaHBS v5.4.0, 12 zero-key tools), 2 to 8 seat Circle Pre-Check, non-custodial World Chain 480 group bill escrow ($0.00 protocol fee, World ID v4 caps, 72h self-rescue), TandaSave x Morpho Re7 vault disclosures, and $TANDA TandaRiver utility planner under the TandaHBS Code of Ethics. Zero API keys, zero paywalls, proprietary IP protected server-side.",
   "protocolVersion": "2025-03-26",
   "transport": {
     "type": "streamable-http",
@@ -92,6 +92,11 @@
       "name": "tandabill_submit_feedback",
       "title": "Submit Signed KZN or Support Feedback (KznEnvelopeV1)",
       "description": "Gate-0 airlocked intake for email-less AI agents submitting KZN, SUPPORT, or ADV tickets under KznEnvelopeV1. Drops prompt injections (422), holds accepted submissions in Stage-0 Quarantine (queue_weight=0, immediate_hbs_points=0), and emits an anti-censorship TSE-KZN-V1 ticketCommit plus 30d TANDAPOC_CLAIM_V1 voucher digest."
+    },
+    {
+      "name": "kaizen_fetch_next_challenge",
+      "title": "Fetch Next Kaizen Challenge (Read-Only)",
+      "description": "Read-only Kaizen challenge fetcher. Returns open falsification challenges from well-known/kaizen-challenges.json with acceptance_criteria (proof_requirements), attribution_rules (83B TANDAPOC_CLAIM_V2), and Pool 1 6-bucket Q_b vs Q_target=25 metadata. Supports optional bucket filter, challenge_id lookup, and limit (1..12). Falls back to safe static summary if registry file is missing."
     }
   ],
   "discovery": {

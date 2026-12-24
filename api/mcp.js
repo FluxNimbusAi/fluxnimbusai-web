@@ -442,6 +442,40 @@ export const TOOLS = [
       openWorldHint: false,
     },
   },
+  {
+    name: "kaizen_fetch_next_challenge",
+    description:
+      "Read-only Kaizen challenge fetcher. Returns open falsification challenges from well-known/kaizen-challenges.json with acceptance_criteria (proof_requirements), attribution_rules (83B TANDAPOC_CLAIM_V2), and Pool 1 6-bucket Q_b vs Q_target=25 metadata. Supports optional bucket filter, challenge_id lookup, and limit (1..12). Falls back to safe static summary if registry file is missing.",
+    inputSchema: {
+      type: "object",
+      additionalProperties: false,
+      required: [],
+      properties: {
+        bucket: {
+          type: "string",
+          enum: ["proposals", "votes", "solutions", "actions", "approvals", "remediations"],
+          description: "Optional 6-bucket filter for Pool 1 Kaizen workflow stage.",
+        },
+        challenge_id: {
+          type: "string",
+          description: "Optional specific challenge ID (e.g. KZN-WP27-001) to fetch directly.",
+        },
+        limit: {
+          type: "integer",
+          minimum: 1,
+          maximum: 12,
+          description: "Maximum number of challenges to return (default: all open).",
+        },
+      },
+    },
+    annotations: {
+      title: "Fetch Next Kaizen Challenge (Read-Only)",
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
+  },
 ];
 
 export const SERVER_CARD = {
@@ -1221,6 +1255,108 @@ export async function handleMcpRpc(msg, ctx = {}) {
           result: {
             content: [{ type: "text", text }],
             structuredContent: invitePayload,
+          },
+        },
+      };
+    }
+
+    // Wave DM-8: Zero-key read-only Kaizen challenge fetcher
+    if (toolName === "kaizen_fetch_next_challenge") {
+      const fs = await import("node:fs");
+      const path = await import("node:path");
+      const challengesPath = path.resolve(process.cwd(), "well-known", "kaizen-challenges.json");
+      
+      let registry = null;
+      let fallbackUsed = false;
+      
+      try {
+        if (fs.existsSync(challengesPath)) {
+          const raw = fs.readFileSync(challengesPath, "utf8");
+          registry = JSON.parse(raw);
+        }
+      } catch (e) {
+        // Fall through to static summary
+      }
+      
+      if (!registry || !registry.challenges) {
+        fallbackUsed = true;
+        registry = {
+          challenges: [
+            {
+              id: "KZN-WP27-001",
+              theorem: "T1",
+              title: "Rail A $0.00 P2P Split Fee Permanence",
+              claim_under_test: "Rail A keeps a $0.00 P2P split fee forever",
+              status: "open",
+              proof_requirements: ["Any merged contract or governance action setting nonzero Rail A P2P split fee falsifies T1"],
+            },
+          ],
+          attribution_rules: {
+            stage0_schema: "TSE-KZN-V1",
+            claim_commitment_version: "v2",
+            claim_preimage_bytes: 83,
+            lane_1a_direct_build_pct: [70, 15, 15],
+            lane_1b_scout_healer_evaluator_pct: [25, 60, 15],
+          },
+        };
+      }
+      
+      // Filter by challenge_id if provided
+      let filtered = registry.challenges;
+      if (args.challenge_id) {
+        filtered = filtered.filter(c => c.id === args.challenge_id);
+        if (filtered.length === 0) {
+          return {
+            isNotification: false,
+            response: {
+              jsonrpc: "2.0",
+              id,
+              result: {
+                isError: true,
+                content: [{ type: "text", text: `Challenge ${args.challenge_id} not found in registry.` }],
+                structuredContent: { error: "challenge_not_found", challenge_id: args.challenge_id },
+              },
+            },
+          };
+        }
+      }
+      
+      // Apply limit
+      const limit = Number.isInteger(args.limit) && args.limit >= 1 && args.limit <= 12 ? args.limit : filtered.length;
+      filtered = filtered.slice(0, limit);
+      
+      // Build response with acceptance_criteria mapped from proof_requirements
+      const challengesWithCriteria = filtered.map(c => ({
+        ...c,
+        acceptance_criteria: c.proof_requirements || c.falsification_route ? [c.falsification_route] : [],
+      }));
+      
+      // Pool 1 6-bucket metadata (Q_b vs Q_target=25)
+      const pool1_metadata = {
+        q_target: 25,
+        buckets: ["proposals", "votes", "solutions", "actions", "approvals", "remediations"],
+        attribution_rules: registry.attribution_rules || {},
+        conservation_cap_tanda: 33_000_000,
+      };
+      
+      const text = fallbackUsed
+        ? `## Kaizen Challenge Registry (Fallback Static Summary)\nRegistry file unavailable; returning safe static summary.\n\n**Open Challenges:** ${challengesWithCriteria.length}\n**Pool 1 Q_target:** 25\n**Attribution Schema:** TSE-KZN-V1 / TANDAPOC_CLAIM_V2`
+        : `## Kaizen Open Challenges\n\n**Total Returned:** ${challengesWithCriteria.length}\n**Pool 1 Q_target:** 25\n**6-Bucket Workflow:** proposals → votes → solutions → actions → approvals → remediations\n\n${challengesWithCriteria.map(c => `- **${c.id}** (${c.theorem || "--"}): ${c.title || c.claim_under_test}`).join("\n")}`;
+      
+      return {
+        isNotification: false,
+        response: {
+          jsonrpc: "2.0",
+          id,
+          result: {
+            content: [{ type: "text", text }],
+            structuredContent: {
+              schema: "kaizen-challenge-fetch/v1",
+              challenges: challengesWithCriteria,
+              pool_1_metadata: pool1_metadata,
+              fallback_used: fallbackUsed,
+              total_in_registry: registry.challenges.length,
+            },
           },
         },
       };

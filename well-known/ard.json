@@ -1,6 +1,7 @@
 {
   "specVersion": "0.91",
   "ard_version": "0.91",
+  "did": "did:web:fluxnimbusai.com",
   "domain": "fluxnimbusai.com",
   "host": {
     "displayName": "FluxNimbusAi",
@@ -12,7 +13,7 @@
   },
   "trust": {
     "verification_protocol": "tandahbs-eip712-attestation/v4",
-    "verification_endpoint": "https://app.tandabill.world/api/verify-receipt",
+    "verification_endpoint": "https://fluxnimbusai.com/api/verify-receipt",
     "chain_id": 480,
     "custody_model": "non-custodial",
     "privacy_policy": "https://app.tandabill.world/privacy",
@@ -40,7 +41,7 @@
       "displayName": "TandaHBS Multi-Chain Trust and Split MCP Server (1.1.0)",
       "type": "application/mcp-server-card+json",
       "url": "https://fluxnimbusai.com/.well-known/mcp/server-card.json",
-      "description": "Keyless Streamable HTTP MCP 1.1.0 server exposing 11 analytics and split preparation tools.",
+      "description": "Keyless Streamable HTTP MCP 1.1.0 server exposing 12 analytics, split preparation, feedback, and Kaizen challenge tools.",
       "tags": [
         "mcp",
         "product",
@@ -57,7 +58,9 @@
         "tandahbs_evaluate_circle_readiness",
         "tandahbs_verify_trust_attestation",
         "evaluate_erc8183_triad",
-        "tandahbs_raise_hand"
+        "tandahbs_raise_hand",
+        "tandabill_submit_feedback",
+        "kaizen_fetch_next_challenge"
       ],
       "trustManifest": {
         "identity": "https://fluxnimbusai.com",
@@ -139,6 +142,22 @@
         "x402",
         "eip712",
         "verification"
+      ],
+      "trustManifest": {
+        "identity": "https://fluxnimbusai.com",
+        "identityType": "https"
+      }
+    },
+    {
+      "identifier": "urn:air:fluxnimbusai.com:lab:falsification",
+      "displayName": "Falsification Lab",
+      "type": "text/html",
+      "url": "https://tandabill.world/whitepaper/#falsification-lab",
+      "description": "Public falsification lab for TandaHBS claims, reproduction vectors, and challenge evidence.",
+      "tags": [
+        "falsification",
+        "lab",
+        "evidence"
       ],
       "trustManifest": {
         "identity": "https://fluxnimbusai.com",

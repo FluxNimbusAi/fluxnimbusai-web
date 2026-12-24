@@ -228,6 +228,18 @@
     {
       "source": "/tanda-release.json",
       "destination": "/well-known/tanda-release.json"
+    },
+    {
+      "source": "/.well-known/agents.json",
+      "destination": "/well-known/agents.json"
+    },
+    {
+      "source": "/.well-known/did.json",
+      "destination": "/well-known/did.json"
+    },
+    {
+      "source": "/.well-known/kaizen-challenges.json",
+      "destination": "/well-known/kaizen-challenges.json"
     }
   ],
   "headers": [
@@ -262,6 +274,15 @@
     },
     {
       "source": "/.well-known/(.*)",
+      "headers": [
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        }
+      ]
+    },
+    {
+      "source": "/well-known/(agents|did|kaizen-challenges).json",
       "headers": [
         {
           "key": "Access-Control-Allow-Origin",

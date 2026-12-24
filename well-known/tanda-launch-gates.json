@@ -19,7 +19,7 @@
     {
       "id": "G3",
       "status": "A2A_LIVE_ZERO_KEY",
-      "mcp_tool_count": 11,
+      "mcp_tool_count": 12,
       "x402_sub_80ms_ready": true,
       "breakeven_wld_calls_per_day_gross": 741,
       "breakeven_wld_calls_per_day_net": 780

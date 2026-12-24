@@ -15,6 +15,7 @@
     "test:trust": "OFFLINE=1 node scripts/wallet_behavior_smoke.mjs",
     "test:door-a": "node scripts/door-a-parity.mjs",
     "test:homepage": "node scripts/vpg_homepage_audit.mjs",
-    "test:trust-guard": "node scripts/verify_receipt_and_hex_smoke.mjs"
+    "test:trust-guard": "node scripts/verify_receipt_and_hex_smoke.mjs",
+    "test:comms1a2-heartbeat": "node scripts/comms1a2_heartbeat_smoke.mjs"
   }
 }

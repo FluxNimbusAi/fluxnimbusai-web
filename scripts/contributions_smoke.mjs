@@ -479,7 +479,9 @@ resetContributionsForTests();
   assert.equal(advBody.receipt.private_lane, true);
   assert.equal(advBody.receipt.public_github_mirror_allowed, false);
   assert.equal(advBody.receipt.reply_email_verified, true);
-  assert.equal(advBody.receipt.reply_email_domain, "acmerisk.example");
+  assert.equal(advBody.receipt.reply_email_domain, undefined);
+  assert.equal(advBody.receipt.reply_email_sha256, undefined);
+  assert.equal(typeof advBody.receipt.sender_domain_hash === "string" && advBody.receipt.sender_domain_hash.length === 16, true);
   assert.equal(JSON.stringify(advBody).toLowerCase().includes("jane.doe@acmerisk.example"), false);
 
   const supRes = makeMockRes();

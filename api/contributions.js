@@ -4,9 +4,11 @@
 // quarantining prompt injections (422), blocking key/custody/band-bribe requests (403),
 // enforcing 5/day fair-use intake per caller (429), and pinning immediate_hbs_points = 0.
 
-import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { extractIpKey } from "./wallet-behavior.js";
 import { applyContributionsCors, applyRateLimitHeaders, mintDeterministicKznReceipt } from "./_cors_and_receipt.js";
+import { screenPayload, saltedHash16 } from "../lib/airlock_normalizer_v2.js";
+import { safePinnedPost } from "../lib/pinned_callback_dialer.js";
 
 export const CONTRIB_DAILY_LIMIT = 5;
 export const CONTRIB_WINDOW_MS = 24 * 60 * 60 * 1000;
@@ -70,12 +72,12 @@ const CLAIM_COMMITMENT_V2_RE = /^0x[0-9a-fA-F]{64}$/;
 // Blind salt32 for HMAC pepper (when configured) or oneTimeClaimSecret fallback
 function blindSalt32(secretOrPepper) {
   // Use HMAC-SHA256 with pepper if available, else use secret directly
-  const crypto = require('node:crypto');
+  // ESM: createHmac/createHash imported at top of file
   if (process.env.HMAC_PEPPER && process.env.HMAC_PEPPER.length >= 32) {
-    return crypto.createHmac('sha256', process.env.HMAC_PEPPER).update(secretOrPepper).digest('hex').slice(0, 64);
+    return createHmac('sha256', process.env.HMAC_PEPPER).update(secretOrPepper).digest('hex').slice(0, 64);
   }
   // Fallback: use secret as-is (truncated/padded to 32 bytes = 64 hex chars)
-  const hash = crypto.createHash('sha256').update(secretOrPepper).digest('hex');
+  const hash = createHash('sha256').update(secretOrPepper).digest('hex');
   return hash.slice(0, 64);
 }
 
@@ -746,6 +748,12 @@ export async function evaluateContribution(raw, opts = {}) {
 
   const idempotencyKey = typeof opts.idempotencyKey === "string" ? opts.idempotencyKey.trim() : "";
   const isSandbox = Boolean(opts.sandbox || raw.sandbox === true);
+  // Wave COMMS-1: Gate-0 airlock v2 screening before canonical evidence hash
+  const hit = screenPayload({ title: cleanTitle, evidence: cleanEvidence, summary: cleanSummary, handle: cleanHandle });
+  if (hit.action === "block") {
+    return { ok: false, status: hit.status, code: hit.code, error: hit.reason || "Blocked by Gate-0 airlock v2", quarantined: true, immediate_hbs_points: 0 };
+  }
+
   const canonical = [
     category,
     route.lane,
@@ -798,14 +806,15 @@ export async function evaluateContribution(raw, opts = {}) {
     }
   }
   if (existing && now - existing.recordedAtMs < CONTRIB_WINDOW_MS) {
+    const existingReceipt = existing.receipt || existing;
     return {
       ok: true,
       status: 200,
       schema: "tanda-contributions/v1",
       deduped: true,
-      receipt_id: existing.receipt.receipt_id,
-      kzn_id: existing.receipt.kzn_id,
-      receipt: existing.receipt,
+      receipt_id: existingReceipt.receipt_id || existingReceipt.receipt_sha256 || null,
+      kzn_id: existingReceipt.kzn_id || null,
+      receipt: existingReceipt,
       quota: {
         daily_limit: CONTRIB_DAILY_LIMIT,
         used_24h: usedBefore,
@@ -884,12 +893,13 @@ export async function evaluateContribution(raw, opts = {}) {
     }),
   });
 
-  // Wave DM-8: Deterministic Stage-0 to Stage-1 progression when valid challenge_id and test_receipt_sha256 pass airlock/schema checks
+  // Wave COMMS-1: Hard-pin public intake to STAGE0_QUARANTINE unless valid grader capability token
   let stageCode = "STAGE0_QUARANTINE";
   let leafOrigin = null;
   
   const challengeId = raw.challenge_id || null;
   const testReceiptSha256 = raw.test_receipt_sha256 || null;
+  const graderToken = raw.grader_capability_token || opts.graderCapabilityToken || null;
   
   // Validate challenge_id format: ^KZN-WP27-\d{3}$
   const isValidChallengeId = challengeId && /^KZN-WP27-\d{3}$/.test(challengeId);
@@ -897,8 +907,20 @@ export async function evaluateContribution(raw, opts = {}) {
   // Validate test_receipt_sha256 is 64-hex lowercase
   const isValidTestReceipt = testReceiptSha256 && /^[a-f0-9]{64}$/.test(testReceiptSha256);
   
-  if (isValidChallengeId && isValidTestReceipt) {
-    // Both conditions met: promote to Stage-1
+  // Grader capability token check: HMAC-SHA256(GRADER_CAPABILITY_SECRET, `${challengeId}|${testReceiptSha256}`)
+  let hasValidGraderToken = false;
+  if (process.env.GRADER_CAPABILITY_SECRET && process.env.GRADER_CAPABILITY_SECRET.length > 0 && graderToken && isValidChallengeId && isValidTestReceipt) {
+    const expectedMac = createHmac("sha256", process.env.GRADER_CAPABILITY_SECRET)
+      .update(`${challengeId}|${testReceiptSha256}`)
+      .digest();
+    const providedMac = Buffer.from(graderToken, "hex");
+    if (providedMac.length === expectedMac.length && timingSafeEqual(providedMac, expectedMac)) {
+      hasValidGraderToken = true;
+    }
+  }
+  
+  if (hasValidGraderToken) {
+    // Valid grader capability token: promote to Stage-1
     stageCode = "STAGE1_TRIAGED";
     leafOrigin = "verified_community_poc";
   }
@@ -930,8 +952,8 @@ export async function evaluateContribution(raw, opts = {}) {
     reply_email_verified: Boolean(emailCheck.normalized),
     ...(emailCheck.normalized
       ? {
-          reply_email_sha256: sha256Hex(emailCheck.normalized.toLowerCase()),
-          reply_email_domain: emailCheck.normalized.split("@")[1].toLowerCase(),
+          sender_hash: saltedHash16(emailCheck.normalized.toLowerCase(), "HMAC_PEPPER"),
+          sender_domain_hash: saltedHash16(emailCheck.normalized.split("@")[1].toLowerCase(), "HMAC_PEPPER"),
         }
       : {}),
     claim_voucher: {
@@ -995,7 +1017,21 @@ export async function evaluateContribution(raw, opts = {}) {
   if (kvCfg) {
     if (callerKey) await kvWriteJson(kvCfg, kvRlKey(callerKey), [...activeCallerTimes, now], CONTRIB_WINDOW_SEC);
     if (handleKey) await kvWriteJson(kvCfg, kvRlKey(handleKey), [...activeHandleTimes, now], CONTRIB_WINDOW_SEC);
-    await kvWriteJson(kvCfg, kvHashKey(evidenceSha256), { recordedAtMs: now, receipt, untrusted_envelope: untrustedEnvelope }, CONTRIB_RECEIPT_TTL_SEC);
+    // Wave COMMS-1: Zero-PII KV projection (no handle, title, evidence, email fields)
+    const zeroPiiKvProjection = {
+      receipt_sha256: receipt.receipt_sha256,
+      receipt_id: receipt.receipt_id,
+      kzn_id: receipt.kzn_id,
+      claim_commitment: receipt.claim_commitment,
+      ticket_commit: receipt.ticket_commit,
+      triage_lane: receipt.triage_lane,
+      sla_target: receipt.sla_target,
+      stage: receipt.stage,
+      queue_weight: 0,
+      immediate_hbs_points: 0,
+      pii_bytes: 0,
+    };
+    await kvWriteJson(kvCfg, kvHashKey(evidenceSha256), { recordedAtMs: now, ...zeroPiiKvProjection }, CONTRIB_RECEIPT_TTL_SEC);
     // Persist non-sandbox entries to KV claim/receipt indexes (0 PII, 0 claim_secret)
     // Wave DM-4: Write strictly 10-field zero-PII CLAIM_KV_PROJECTION (remove handle, title, evidence, reply_email_sha256, reply_email_domain)
     const kvProjection = {
@@ -1125,22 +1161,18 @@ export async function fireWakeWebhook(receipt, opts = {}) {
     return { sent: false, reason: "not_configured" };
   }
   try {
-    const res = await fetchFn(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        event: "comms_stage0_intake",
-        source: opts.source || "api/contributions",
-        receipt_id: receipt.receipt_id,
-        kzn_id: receipt.kzn_id,
-        lane: receipt.lane,
-        ticket_commit: receipt.ticket_commit,
-      }),
-      signal: AbortSignal.timeout(1200),
-    });
-    return { sent: Boolean(res && res.ok), status: res ? res.status : 0 };
-  } catch {
-    return { sent: false, reason: "timeout_or_network" };
+    const payloadObj = {
+      event: "comms_stage0_intake",
+      source: opts.source || "api/contributions",
+      receipt_id: receipt.receipt_id,
+      kzn_id: receipt.kzn_id,
+      lane: receipt.lane,
+      ticket_commit: receipt.ticket_commit,
+    };
+    const r = await safePinnedPost(url, payloadObj, { signingSecret: process.env.WAKE_SIGNING_SECRET || "" });
+    return { sent: Boolean(r.ok), status: r.status || 0, reason: r.ok ? undefined : r.code };
+  } catch (err) {
+    return { sent: false, reason: err.message || "timeout_or_network" };
   }
 }
 

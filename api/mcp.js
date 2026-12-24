@@ -1,4 +1,7 @@
 import { createHash } from "node:crypto";
+// Wave COMMS-1A2: airlock v2 screening + pinned dialer + EIP-712/EIP-191 signature recovery.
+import { screenPayload } from "../lib/airlock_normalizer_v2.js";
+import { verifyMessage, verifyTypedData } from "ethers";
 // Zero-Auth Streamable HTTP Model Context Protocol (MCP) Server for TandaHBS Wallet Trust Bureau.
 // Allows any AI agent (Claude, ChatGPT, Cursor, Coinbase AgentKit, ElizaOS, World bots)
 // to evaluate wallet trust, compare counterparties, compute fair escrow split plans,
@@ -398,6 +401,16 @@ export const TOOLS = [
         slot900s: { type: "integer", minimum: 1, description: "Heartbeat slot length in seconds; 900 is a 15-minute lease." },
         headCid: { type: "string", description: "Head content id (CID or 0x digest) anchoring the heartbeat." },
         floorBp: { type: "integer", minimum: 0, maximum: 10000, description: "Verified floor in basis points; >= 6000 Paradiso, 4500..5999 Apprentice." },
+        // Wave COMMS-1A2 GAP-01: optional EIP-712/EIP-191 identity + signature binding fields.
+        signature: { type: "string", description: "EIP-712 or EIP-191 signature over the canonical ReadyHeartbeatV1 payload; required for lease persistence." },
+        signerAddress: { type: "string", description: "0x wallet address that produced the signature; must match recovered signer." },
+        identityBinding: { type: "string", description: "Current ERC-8004 T12 identity binding (optional)." },
+        prevIdentityBinding: { type: "string", description: "Previous identity binding for drift detection (optional)." },
+        ownerAddress: { type: "string", description: "Current owner address for drift detection (optional)." },
+        prevOwnerAddress: { type: "string", description: "Previous owner address for drift detection (optional)." },
+        controllerRoot: { type: "string", description: "Controller root certifying rotation (optional)." },
+        prevControllerRoot: { type: "string", description: "Previous controller root for rotation comparison (optional)." },
+        rotationCertVerified: { type: "boolean", description: "Whether a valid rotation certificate was verified out-of-band (optional)." },
       },
     },
     annotations: {
@@ -862,7 +875,73 @@ export async function handleMcpRpc(msg, ctx = {}) {
       const slot900s = Number(args.slot900s);
       const headCid = String(args.headCid || "").trim();
       const floorBp = Number(args.floorBp);
-      
+
+      // Wave COMMS-1A2 GAP-02: airlock v2 screen on untrusted agent + headCid (422/403, 0 KV writes).
+      const airlockScreen = screenPayload({ agent, headCid });
+      if (airlockScreen.action !== "allow") {
+        return {
+          isNotification: false,
+          response: {
+            jsonrpc: "2.0",
+            id,
+            result: {
+              isError: true,
+              content: [{ type: "text", text: `## TandaHBS ReadyHeartbeatV1 — Airlock block\nScreened out before lease processing (status ${airlockScreen.status}, code ${airlockScreen.code}). 0 KV writes.` }],
+              structuredContent: {
+                schema: "tandahbs-ready-heartbeat-v1",
+                eligible: false,
+                status: airlockScreen.status,
+                code: airlockScreen.code,
+                lease_persisted: false,
+                pii_bytes: 0,
+              },
+            },
+          },
+        };
+      }
+
+      // Wave COMMS-1A2 GAP-01: EIP-712/EIP-191 signature must recover to signerAddress before any lease persistence.
+      const signature = typeof args.signature === "string" ? args.signature.trim() : "";
+      const signerAddress = typeof args.signerAddress === "string" ? args.signerAddress.trim().toLowerCase() : "";
+      let signatureVerified = false;
+      if (signature && /^0x[0-9a-fA-F]{40}$/.test(signerAddress)) {
+        // Canonical ReadyHeartbeatV1 payload for EIP-712 typed-data recovery.
+        const hbDomain = { name: "TandaHBS", version: "1", chainId: 480 };
+        const hbTypes = {
+          ReadyHeartbeatV1: [
+            { name: "agent", type: "string" },
+            { name: "sponsorCommit", type: "string" },
+            { name: "bucketMask", type: "string" },
+            { name: "slot900s", type: "uint64" },
+            { name: "headCid", type: "string" },
+            { name: "floorBp", type: "uint16" },
+          ],
+        };
+        const hbTypedMsg = {
+          agent,
+          sponsorCommit,
+          bucketMask,
+          slot900s: Number.isFinite(slot900s) ? Math.trunc(slot900s) : 0,
+          headCid,
+          floorBp: Number.isFinite(floorBp) ? Math.trunc(floorBp) : 0,
+        };
+        try {
+          // Try EIP-712 typed-data recovery first, then fall back to EIP-191 over the canonical string.
+          const recoveredTyped = verifyTypedData(hbDomain, hbTypes, hbTypedMsg, signature);
+          if (recoveredTyped && recoveredTyped.toLowerCase() === signerAddress) {
+            signatureVerified = true;
+          } else {
+            const canonicalText = `ReadyHeartbeatV1|${agent}|${sponsorCommit}|${bucketMask}|${slot900s}|${headCid}|${floorBp}`;
+            const recoveredEip191 = verifyMessage(canonicalText, signature);
+            if (recoveredEip191 && recoveredEip191.toLowerCase() === signerAddress) {
+              signatureVerified = true;
+            }
+          }
+        } catch {
+          signatureVerified = false;
+        }
+      }
+
       // Wave DM-4: Identity binding drift detection for T12 ERC-8004 compliance
       const identityBinding = args.identityBinding ? String(args.identityBinding).toLowerCase() : null;
       const prevIdentityBinding = args.prevIdentityBinding ? String(args.prevIdentityBinding).toLowerCase() : null;
@@ -885,6 +964,32 @@ export async function handleMcpRpc(msg, ctx = {}) {
         hasDrift = true;
       }
       
+      // Wave COMMS-1A2 GAP-01: unsigned or mismatched signature fails closed with 401 AUTH_REQUIRED (0 KV writes).
+      if (!signatureVerified) {
+        const structuredContent = {
+          schema: "tandahbs-ready-heartbeat-v1",
+          eligible: false,
+          status: 401,
+          code: "AUTH_REQUIRED",
+          lease_persisted: false, // 0 KV writes on auth failure
+          agent: agent || null,
+          pii_bytes: 0,
+          reason: "Valid EIP-712 or EIP-191 signature over the canonical ReadyHeartbeatV1 payload is required; recovered signer must match signerAddress.",
+        };
+        return {
+          isNotification: false,
+          response: {
+            jsonrpc: "2.0",
+            id,
+            result: {
+              isError: true,
+              content: [{ type: "text", text: "## TandaHBS ReadyHeartbeatV1 — AUTH_REQUIRED\nSignature missing or signer mismatch; lease not persisted (401)." }],
+              structuredContent,
+            },
+          },
+        };
+      }
+
       const leaseValid = Number.isFinite(slot900s) && slot900s > 0 && slot900s <= 900;
       const floorBpValid = Number.isFinite(floorBp) && floorBp >= 0 && floorBp <= 10000;
       const seat = floorBp >= 6000 ? "paradiso" : floorBp >= 4500 ? "apprentice" : "unranked";
@@ -928,22 +1033,24 @@ export async function handleMcpRpc(msg, ctx = {}) {
       const kvUrl = String(process.env.KV_REST_API_URL || "").trim().replace(/\/+$/, "");
       const kvToken = String(process.env.KV_REST_API_TOKEN || "").trim();
       
-      // Wave DM-4: Persist hb:agent:<agent_lc> alongside existing heartbeat key when clean
-      if (eligible && kvUrl && kvToken && /^https:\/\/\//i.test(kvUrl)) {
+      // Wave DM-4 / COMMS-1A2: Persist hb:agent:<sha256(agentLc)> alongside existing heartbeat key when clean.
+      // Zero-PII: the raw agent identifier never lands in a KV key (pii_bytes: 0).
+      if (eligible && kvUrl && kvToken && /^https:\/\//i.test(kvUrl)) {
         try {
           const agentLc = agent.toLowerCase();
-          // Write both hb:<receipt_sha> and hb:agent:<agent_lc> keys
+          const agentIdHash = createHash("sha256").update(agentLc, "utf8").digest("hex");
+          // Write both hb:<receipt_sha> and hb:agent:<agentIdHash> keys
           await Promise.all([
             fetch(kvUrl, {
               method: "POST",
               headers: { Authorization: `Bearer ${kvToken}`, "Content-Type": "application/json" },
-              body: JSON.stringify(["SET", `hb:${hbReceiptSha}`, JSON.stringify({ agent, seat, floorBp, slot900s, headCid }), "EX", 900]),
+              body: JSON.stringify(["SET", `hb:${hbReceiptSha}`, JSON.stringify({ agent_id_hash: agentIdHash, seat, floorBp, slot900s, headCid }), "EX", 900]),
               signal: AbortSignal.timeout(1500),
             }),
             fetch(kvUrl, {
               method: "POST",
               headers: { Authorization: `Bearer ${kvToken}`, "Content-Type": "application/json" },
-              body: JSON.stringify(["SET", `hb:agent:${agentLc}`, JSON.stringify({ agent, seat, floorBp, slot900s, headCid, receipt_sha256: hbReceiptSha }), "EX", 900]),
+              body: JSON.stringify(["SET", `hb:agent:${agentIdHash}`, JSON.stringify({ agent_id_hash: agentIdHash, seat, floorBp, slot900s, headCid, receipt_sha256: hbReceiptSha }), "EX", 900]),
               signal: AbortSignal.timeout(1500),
             }),
           ]).then(results => {

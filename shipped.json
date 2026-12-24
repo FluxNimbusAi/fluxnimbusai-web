@@ -2,6 +2,34 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 165,
+   "title": "feat(comms): Wave DM-3 zero-leak claim_secret HTTP 400 guard and KV commitment lookup",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/165",
+   "mergedAt": "2026-12-24T03:44:09Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 445,
+   "title": "feat(tanda): Wave DM-3 T10/T11 launch math + SMT ledger + A2A cold-start proofs",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/445",
+   "mergedAt": "2026-12-24T03:14:33Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 115,
+   "title": "feat(wp2027+support): Theorems T8/T9, 30/30 proofs, manifest v30, and /support/ keyless verify",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/115",
+   "mergedAt": "2026-12-24T01:37:48Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 444,
+   "title": "feat(math): add Theorems T8/T9, 30/30 proofs, and 7-regime Monte Carlo gauntlet",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/444",
+   "mergedAt": "2026-12-24T01:35:58Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 163,
    "title": "feat(api): add keyless claim verification via claim_commitment and receipt_sha256 indexes",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/163",
@@ -55,35 +83,7 @@
    "title": "feat(trust-bureau): Epoch-1 activeIssuer, x402_fast LRU, and Door-A wash/ortho guards",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/160",
    "mergedAt": "2026-12-23T22:05:42Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 159,
-   "title": "fix(monitoring): preserve runtime DSN and authenticate headerless Sentry envelopes",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/159",
-   "mergedAt": "2026-12-23T22:05:36Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 441,
-   "title": "feat(trust-guard,tandanomics): Epoch-1 issuer, buyer LRU, and Pool 3 Active-PoC default",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/441",
-   "mergedAt": "2026-12-23T22:05:30Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 440,
-   "title": "feat(trust-guard): split ePoST balance firewall and add 7 v5.3/v5.4 + COMMS-3F invariants",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/440",
-   "mergedAt": "2026-12-23T12:49:52Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 110,
-   "title": "feat(homepage,whitepaper): sweep TandaHBS v5.4.0/11 MCP prose and add ePoST firewall + 7 invariants",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/110",
-   "mergedAt": "2026-12-23T12:46:08Z"
   }
  ],
- "generatedAt": "2026-12-24T01:26:43.670155+00:00"
+ "generatedAt": "2026-12-24T03:44:37.963701+00:00"
 }

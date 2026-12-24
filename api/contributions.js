@@ -1049,6 +1049,7 @@ export async function evaluateContribution(raw, opts = {}) {
     };
     await kvWriteJson(kvCfg, `contrib:commit:${receipt.claim_commitment.toLowerCase()}`, kvProjection, CLAIM_COMMITMENT_TTL_SEC);
     await kvWriteJson(kvCfg, `contrib:rcpt:${receipt.receipt_sha256.toLowerCase()}`, kvProjection, RECEIPT_SHA_TTL_SEC);
+  await kvWriteJson(kvCfg, `omni:cloud_buffer:${receipt.receipt_sha256.toLowerCase()}`, { receipt_sha256: receipt.receipt_sha256, triage_lane: receipt.triage_lane, sla_target: receipt.sla_target, created_epoch: Math.floor(now / 1000), pii_bytes: 0 }, 604800);
     await kvIncr(kvCfg, kvCatKey(category));
     await kvIncr(kvCfg, kvCatTotalKey);
   }

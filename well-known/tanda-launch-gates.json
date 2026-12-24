@@ -38,5 +38,17 @@
       "store_freeze_pr": "tanda-miniapp#569",
       "market_value_usd": 0
     }
-  ]
+  ],
+  "x402_networks": [
+    "eip155:8453",
+    "eip155:480"
+  ],
+  "dead_mans_switch": {
+    "cloud_kv_buffer_enabled": false,
+    "poller_last_heartbeat_epoch": null,
+    "poller_sla_threshold_sec": 900,
+    "poller_status": "UNCONFIGURED_PRE_KV",
+    "pii_bytes": 0,
+    "poller_heartbeat_age_sec": null
+  }
 }

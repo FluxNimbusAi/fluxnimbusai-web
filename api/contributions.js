@@ -4,7 +4,7 @@
 // quarantining prompt injections (422), blocking key/custody/band-bribe requests (403),
 // enforcing 5/day fair-use intake per caller (429), and pinning immediate_hbs_points = 0.
 
-import { createHash, randomBytes } from "node:crypto";
+import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { extractIpKey } from "./wallet-behavior.js";
 import { applyContributionsCors, applyRateLimitHeaders, mintDeterministicKznReceipt } from "./_cors_and_receipt.js";
 
@@ -34,11 +34,19 @@ const RECEIPT_SHA_TTL_SEC = 30 * 24 * 60 * 60; // 30 days
 const _claimCommitmentIndex = new Map(); // claim_commitment -> {record, receipt}
 const _receiptShaIndex = new Map(); // receipt_sha256 -> {record, receipt}
 
-export function verifyClaimOrReceiptStatus(params = {}, opts = {}) {
+function constantTimeHexEqual(a, b) {
+  if (!/^0x[a-fA-F0-9]{64}$/.test(a) || !/^0x[a-fA-F0-9]{64}$/.test(b)) return false;
+  const bufA = Buffer.from(a.slice(2), "hex");
+  const bufB = Buffer.from(b.slice(2), "hex");
+  if (bufA.length !== bufB.length) return false;
+  return timingSafeEqual(bufA, bufB);
+}
+
+export async function verifyClaimOrReceiptStatus(params = {}, opts = {}) {
   const kvCfg = getKvConfig(opts);
   
-  // Check for claim_secret in GET query (forbidden)
-  if (params.claim_secret !== undefined && params.claim_secret !== null) {
+  // Check for claim_secret in GET query (forbidden) - only when NOT allowPostSecret
+  if (!opts.allowPostSecret && params.claim_secret !== undefined && params.claim_secret !== null) {
     return { ok: false, status: 400, code: "CLAIM_SECRET_FORBIDDEN_IN_GET_QUERY" };
   }
   
@@ -47,22 +55,63 @@ export function verifyClaimOrReceiptStatus(params = {}, opts = {}) {
   let recordData = null;
   
   if (params.claim_commitment && /^0x[a-fA-F0-9]{64}$/.test(params.claim_commitment)) {
-    const memEntry = _claimCommitmentIndex.get(params.claim_commitment.toLowerCase());
+    const lc = params.claim_commitment.toLowerCase();
+    const memEntry = _claimCommitmentIndex.get(lc);
     if (memEntry) {
       found = true;
       recordData = memEntry;
     } else if (kvCfg) {
       // Try KV lookup
-      // Note: In production, we'd need to store these in KV too
-      // For now, return not found if not in memory
+      const kvKey = `contrib:commit:${lc}`;
+      const r = await kvReadJson(kvCfg, kvKey);
+      if (r.ok && r.value && typeof r.value === "object") {
+        found = true;
+        recordData = { receipt: r.value };
+      }
     }
   } else if (params.receipt_sha256 && /^0x[a-fA-F0-9]{64}$/.test(params.receipt_sha256)) {
-    const memEntry = _receiptShaIndex.get(params.receipt_sha256.toLowerCase());
+    const lc = params.receipt_sha256.toLowerCase();
+    const memEntry = _receiptShaIndex.get(lc);
     if (memEntry) {
       found = true;
       recordData = memEntry;
     } else if (kvCfg) {
       // Try KV lookup
+      const kvKey = `contrib:rcpt:${lc}`;
+      const r = await kvReadJson(kvCfg, kvKey);
+      if (r.ok && r.value && typeof r.value === "object") {
+        found = true;
+        recordData = { receipt: r.value };
+      }
+    }
+  }
+  
+  // allowPostSecret enables POST preimage timingSafeEqual check returning preimage_verified true/false, pii_bytes 0
+  if (opts.allowPostSecret && params.claim_secret) {
+    const secretHex = String(params.claim_secret).trim();
+    if (/^0x[a-fA-F0-9]{64}$/.test(secretHex)) {
+      // Compute commitment from secret and compare with found commitment
+      const computedCommitment = computeClaimCommitment(secretHex);
+      if (recordData && recordData.receipt) {
+        const expectedCommitment = recordData.receipt.claim_commitment;
+        if (constantTimeHexEqual(computedCommitment, expectedCommitment)) {
+          return {
+            ok: true,
+            schema: "tandapoc-claim-status/v1",
+            found: true,
+            preimage_verified: true,
+            pii_bytes: 0,
+          };
+        } else {
+          return {
+            ok: true,
+            schema: "tandapoc-claim-status/v1",
+            found: true,
+            preimage_verified: false,
+            pii_bytes: 0,
+          };
+        }
+      }
     }
   }
   
@@ -284,6 +333,8 @@ export function resetContributionsForTests() {
   _records.length = 0;
   _hashIndex.clear();
   _callerLog.clear();
+  _claimCommitmentIndex.clear();
+  _receiptShaIndex.clear();
   for (const c of VALID_CATEGORIES) _categoryCounts[c] = 0;
 }
 
@@ -457,8 +508,9 @@ export async function evaluateContribution(raw, opts = {}) {
   }
 
   const combinedRaw = `${rawHandle}\n${rawEmailNorm}\n${rawImpactClass}\n${rawTitle}\n${rawEvidence}\n${rawSummary}`;
+  const foldedForInjection = foldConfusablesForInjection(combinedRaw);
   for (const pat of INJECTION_PATTERNS) {
-    if (pat.test(combinedRaw)) {
+    if (pat.test(foldedForInjection)) {
       return {
         ok: false,
         status: 422,
@@ -470,7 +522,7 @@ export async function evaluateContribution(raw, opts = {}) {
   }
 
   for (const pat of CUSTODY_AND_BRIBE_PATTERNS) {
-    if (pat.test(combinedRaw)) {
+    if (pat.test(foldedForInjection)) {
       return {
         ok: false,
         status: 403,
@@ -743,15 +795,26 @@ export async function evaluateContribution(raw, opts = {}) {
     if (callerKey) await kvWriteJson(kvCfg, kvRlKey(callerKey), [...activeCallerTimes, now], CONTRIB_WINDOW_SEC);
     if (handleKey) await kvWriteJson(kvCfg, kvRlKey(handleKey), [...activeHandleTimes, now], CONTRIB_WINDOW_SEC);
     await kvWriteJson(kvCfg, kvHashKey(evidenceSha256), { recordedAtMs: now, receipt, untrusted_envelope: untrustedEnvelope }, CONTRIB_RECEIPT_TTL_SEC);
+    // Persist non-sandbox entries to KV claim/receipt indexes (0 PII, 0 claim_secret)
+    await kvWriteJson(kvCfg, `contrib:commit:${receipt.claim_commitment.toLowerCase()}`, receipt, CLAIM_COMMITMENT_TTL_SEC);
+    await kvWriteJson(kvCfg, `contrib:rcpt:${receipt.receipt_sha256.toLowerCase()}`, receipt, RECEIPT_SHA_TTL_SEC);
     await kvIncr(kvCfg, kvCatKey(category));
     await kvIncr(kvCfg, kvCatTotalKey);
   }
   if (_records.length >= MAX_RECORDS) {
     const oldest = _records.shift();
-    if (oldest) _hashIndex.delete(oldest.receipt.evidence_sha256);
+    if (oldest) {
+      _hashIndex.delete(oldest.receipt.evidence_sha256);
+      // Evict from secondary indexes
+      _claimCommitmentIndex.delete(oldest.receipt.claim_commitment.toLowerCase());
+      _receiptShaIndex.delete(oldest.receipt.receipt_sha256.toLowerCase());
+    }
   }
   _records.push({ recordedAtMs: now, receipt, untrusted_envelope: untrustedEnvelope });
   _hashIndex.set(evidenceSha256, { recordedAtMs: now, receipt, untrusted_envelope: untrustedEnvelope });
+  // Persist to secondary indexes for claim verification (memory)
+  _claimCommitmentIndex.set(receipt.claim_commitment.toLowerCase(), { recordedAtMs: now, receipt, untrusted_envelope: untrustedEnvelope });
+  _receiptShaIndex.set(receipt.receipt_sha256.toLowerCase(), { recordedAtMs: now, receipt, untrusted_envelope: untrustedEnvelope });
   _categoryCounts[category] = (_categoryCounts[category] || 0) + 1;
 
   const recordBucket = (key, prevTimes) => {
@@ -824,7 +887,7 @@ async function readJsonBody(req) {
     chunks.push(buf);
   }
   const raw = Buffer.concat(chunks).toString("utf8").trim();
-  return foldConfusablesForInjection(raw)
+  return raw ? JSON.parse(raw) : null;
 }
 
 export async function fireWakeWebhook(receipt, opts = {}) {
@@ -863,20 +926,31 @@ export default async function handler(req, res) {
 
   applyRateLimitHeaders(res, { limit: CONTRIB_DAILY_LIMIT, remaining: CONTRIB_DAILY_LIMIT, resetSeconds: 86400 });
   if (method === "GET") {
-2// Wave DM-2: Check for claim_commitment or receipt_sha256 in query params
+    // Wave DM-3 Zero-Leak Guard: reject ANY claim[_-]secret query param at the very top of GET handler
     const queryParams = new URL(req.url, `http://${req.headers.host || 'localhost'}`).searchParams;
+    for (const [key] of queryParams) {
+      if (/^claim[_-]?secret$/i.test(key)) {
+        res.setHeader("Cache-Control", "no-store");
+        res.setHeader("Content-Type", "application/json; charset=utf-8");
+        res.status(400).json({
+          ok: false,
+          status: 400,
+          code: "CLAIM_SECRET_FORBIDDEN_IN_GET_QUERY",
+          error: "claim_secret forbidden in GET query; use POST action=verify_claim.",
+          pii_bytes: 0,
+        });
+        return;
+      }
+    }
+
+    // Wave DM-2: Check for claim_commitment or receipt_sha256 in query params
     const claimCommitmentParam = queryParams.get('claim_commitment');
     const receiptSha256Param = queryParams.get('receipt_sha256');
     
     if (claimCommitmentParam || receiptSha256Param) {
-      // Reject if claim_secret is present in GET query
-      if (queryParams.has('claim_secret')) {
-        res.setHeader("Content-Type", "application/json; charset=utf-8");
-        res.status(400).json({ ok: false, code: "CLAIM_SECRET_FORBIDDEN_IN_GET_QUERY" });
-        return;
-      }
+      res.setHeader("Cache-Control", "no-store");
       
-      const result = verifyClaimOrReceiptStatus({
+      const result = await verifyClaimOrReceiptStatus({
         claim_commitment: claimCommitmentParam,
         receipt_sha256: receiptSha256Param,
       }, { kvUrl: process.env.KV_REST_API_URL, kvToken: process.env.KV_REST_API_TOKEN });
@@ -907,6 +981,25 @@ export default async function handler(req, res) {
       ? "Payload exceeds 16 KB safety ceiling."
       : "Malformed JSON payload.";
     res.status(400).json({ ok: false, code: "INVALID_CONTRIBUTION_PAYLOAD", error: msg });
+    return;
+  }
+
+  // Wave DM-3: Handle POST action=verify_claim with Cache-Control: no-store
+  if (body && body.action === "verify_claim") {
+    res.setHeader("Cache-Control", "no-store");
+    
+    const result = await verifyClaimOrReceiptStatus({
+      claim_commitment: body.claim_commitment,
+      receipt_sha256: body.receipt_sha256,
+      claim_secret: body.claim_secret,
+    }, { 
+      kvUrl: process.env.KV_REST_API_URL, 
+      kvToken: process.env.KV_REST_API_TOKEN,
+      allowPostSecret: true  // Enable POST preimage timingSafeEqual check
+    });
+    
+    res.setHeader("Content-Type", "application/json; charset=utf-8");
+    res.status(result.ok ? 200 : 400).json(result);
     return;
   }
 

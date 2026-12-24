@@ -781,7 +781,7 @@ export async function handleMcpRpc(msg, ctx = {}) {
 4// Wave DM-2: Handle keyless claim verification via tandapoc_verify_claim_commitment alias or action field
     if (toolName === "tandapoc_verify_claim_commitment" || 
         (toolName === "tandabill_submit_feedback" && args.action === "verify_claim")) {
-      const result = verifyClaimOrReceiptStatus({
+      const result = await verifyClaimOrReceiptStatus({
         claim_commitment: args.claim_commitment,
         receipt_sha256: args.receipt_sha256,
       }, { kvUrl: process.env.KV_REST_API_URL, kvToken: process.env.KV_REST_API_TOKEN });

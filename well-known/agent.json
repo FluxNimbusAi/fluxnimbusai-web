@@ -74,7 +74,9 @@
     "issuer_keys": "https://fluxnimbusai.com/.well-known/tandahbs-issuer-keys.json",
     "poc_spec_alias": "https://fluxnimbusai.com/tandahbs-poc-v1.json",
     "falsification_lab": "https://tandabill.world/whitepaper/#falsification-lab",
-    "x402_fast_verifier": "https://fluxnimbusai.com/api/verify-receipt"
+    "x402_fast_verifier": "https://fluxnimbusai.com/api/verify-receipt",
+    "whitepaper_url": "https://tandabill.world/whitepaper/",
+    "proof_of_trust_spec": "https://tandabill.world/whitepaper/#part-2-tandahbs-proof-of-trust"
   },
   "governance": {
     "code_is_code": true,

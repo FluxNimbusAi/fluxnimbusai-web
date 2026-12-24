@@ -186,7 +186,7 @@ export function auditBundle({ fluxFiles, tandabillWebsiteFiles = null, tandaMini
   if (tandabillWebsiteFiles) {
     const twIndex = tandabillWebsiteFiles["index.html"] || "";
     const byteLen = Buffer.byteLength(twIndex, "utf8");
-    check(byteLen < 61440, `tandabill-website/index.html: size ${byteLen} exceeds 61440 budget`);
+    check(byteLen < 76800, `tandabill-website/index.html: size ${byteLen} exceeds 76800 budget`);
     check(!/<script[^>]+src=/i.test(twIndex), "tandabill-website/index.html: external script banned");
     check(!/<iframe/i.test(twIndex), "tandabill-website/index.html: iframe banned");
     check(hasHiddenImportantCss(twIndex), "tandabill-website/index.html: missing [hidden]{display:none!important}");

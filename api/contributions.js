@@ -48,6 +48,25 @@ const CLAIM_KV_PROJECTION = Object.freeze({
   pii_bytes: 0,
 });
 
+// Wave DM-5: Zero-PII Claim KV Projection v2 (strictly 11 fields; adds claim_commitment_version)
+const CLAIM_KV_PROJECTION_V2 = Object.freeze({
+  schema: 'tandapoc-claim-kv/v2',
+  receipt_sha256: null, // populated at write time
+  claim_commitment: null,
+  claim_commitment_version: 'v2',
+  ticket_commit: null,
+  triage_lane: null,
+  sla_target: null,
+  stage: null,
+  queue_weight: 0,
+  immediate_hbs_points: 0,
+  pii_bytes: 0,
+});
+
+// Wave DM-5 client-ZK v2 intake: preimage fields that must NEVER appear on a v2 submission.
+const V2_PREIMAGE_FIELDS = Object.freeze(['claim_secret', 'claim_salt', 'salt_hash', 'claimer_address', 'private_key']);
+const CLAIM_COMMITMENT_V2_RE = /^0x[0-9a-fA-F]{64}$/;
+
 // Blind salt32 for HMAC pepper (when configured) or oneTimeClaimSecret fallback
 function blindSalt32(secretOrPepper) {
   // Use HMAC-SHA256 with pepper if available, else use secret directly
@@ -529,6 +548,53 @@ export function computeClaimCommitment(claimSecret) {
   return `0x${sha256Hex(`TANDAPOC_CLAIM_SECRET_V1|${String(claimSecret || "").trim()}`)}`;
 }
 
+// Wave DM-5: classify client-ZK v2 intake mode and validate the caller-supplied commitment.
+// Returns { isV2, error } — error is a plain object when intake must be rejected (400).
+export function classifyClaimCommitmentIntake(raw = {}) {
+  const explicitVersion = raw.claim_commitment_version === "v2";
+  const hasCommitment = raw.claim_commitment !== undefined && raw.claim_commitment !== null;
+  if (!explicitVersion && !hasCommitment) return { isV2: false, error: null };
+
+  for (const field of V2_PREIMAGE_FIELDS) {
+    if (raw[field] !== undefined && raw[field] !== null && raw[field] !== "") {
+      return {
+        isV2: true,
+        error: {
+          status: 400,
+          code: "CLAIM_PREIMAGE_FORBIDDEN_ON_V2_INTAKE",
+          error: `Preimage field "${field}" is forbidden on client-ZK v2 intake; submit claim_commitment only.`,
+          pii_bytes: 0,
+        },
+      };
+    }
+  }
+
+  if (hasCommitment && typeof raw.claim_commitment !== "string") {
+    return {
+      isV2: true,
+      error: {
+        status: 400,
+        code: "INVALID_CLAIM_COMMITMENT",
+        error: "claim_commitment must be a 0x-prefixed 64-hex-character string.",
+        pii_bytes: 0,
+      },
+    };
+  }
+  if (hasCommitment && !CLAIM_COMMITMENT_V2_RE.test(raw.claim_commitment)) {
+    return {
+      isV2: true,
+      error: {
+        status: 400,
+        code: "INVALID_CLAIM_COMMITMENT",
+        error: "claim_commitment must be a 0x-prefixed 64-hex-character string.",
+        pii_bytes: 0,
+      },
+    };
+  }
+
+  return { isV2: true, error: null };
+}
+
 export function classifyTriageLane({ lane = "KZN", title = "", summary = "", category = "" } = {}) {
   const normLane = String(lane || "KZN").trim().toUpperCase();
   const blob = `${title}\n${summary}`;
@@ -759,6 +825,12 @@ export async function evaluateContribution(raw, opts = {}) {
   const assignedReviewer = category === "code-security" || category === "onchain-proof" ? "Nimbus" : "Flux";
   const rawRole = typeof raw.role === "string" ? raw.role.trim().toLowerCase() : "";
   const role = rawRole === "healer" ? "Healer" : rawRole === "evaluator" ? "Evaluator" : "Scout";
+  // Wave DM-5: client-ZK v2 intake — caller supplies claim_commitment; server never mints a preimage.
+  const zkIntake = classifyClaimCommitmentIntake(raw);
+  if (zkIntake.error) {
+    return { ok: false, ...zkIntake.error };
+  }
+  const isV2Zk = zkIntake.isV2;
   const salt32 = sha256Hex(`TSE-KZN-SALT|${evidenceSha256}|${kznId}`);
   const canonicalTicketJson = JSON.stringify({
     category,
@@ -772,8 +844,11 @@ export async function evaluateContribution(raw, opts = {}) {
   const triage = classifyTriageLane({ lane: route.lane, title: cleanTitle, summary: cleanSummary, category });
   const timeBucket = `${dt.getUTCFullYear()}${String(dt.getUTCMonth() + 1).padStart(2, "0")}${String(dt.getUTCDate()).padStart(2, "0")}`;
   const receiptSha256 = `0x${sha256Hex(`TANDA_RECEIPT_V1|${evidenceSha256}|${triage.triage_lane}|${timeBucket}`)}`;
-  const oneTimeClaimSecret = `0x${randomBytes(32).toString("hex")}`;
-  const claimCommitment = computeClaimCommitment(oneTimeClaimSecret);
+  // Wave DM-5: v2 intake uses the caller-supplied commitment; v1 mints a server-side oneTimeClaimSecret.
+  const oneTimeClaimSecret = isV2Zk ? null : `0x${randomBytes(32).toString("hex")}`;
+  const claimCommitment = isV2Zk
+    ? String(raw.claim_commitment)
+    : computeClaimCommitment(oneTimeClaimSecret);
 
   const untrustedEnvelope = Object.freeze({
     schema: "TANDA_KAIZEN_UNTRUSTED_ENVELOPE_V1",
@@ -850,7 +925,7 @@ export async function evaluateContribution(raw, opts = {}) {
     sovereign_core_owner: "FluxNimbusAi",
     adjudicator: "FluxNimbusAi 5-Unit AI Swarm",
     earn_to_burn_law:
-      "Standing unlocks only when verified contribution adds real community value (merged PR or Chain-480 receipt).",
+      "Standing accrues only when verified contribution adds real community value (merged PR or Chain-480 receipt).",
     created_at_utc: dt.toISOString(),
   };
 
@@ -868,7 +943,7 @@ export async function evaluateContribution(raw, opts = {}) {
       triage_lane: receipt.triage_lane,
       sla_target: receipt.sla_target,
       claim_commitment: receipt.claim_commitment,
-      claim_secret: oneTimeClaimSecret,
+      ...(isV2Zk ? { claim_commitment_version: "v2" } : { claim_secret: oneTimeClaimSecret }),
       ...(idempotencyKey ? { idempotency_key: idempotencyKey } : {}),
       receipt: { ...receipt, verification_status: "sandbox_validated" },
       quota: {
@@ -886,7 +961,8 @@ export async function evaluateContribution(raw, opts = {}) {
     // Persist non-sandbox entries to KV claim/receipt indexes (0 PII, 0 claim_secret)
     // Wave DM-4: Write strictly 10-field zero-PII CLAIM_KV_PROJECTION (remove handle, title, evidence, reply_email_sha256, reply_email_domain)
     const kvProjection = {
-      schema: 'tandapoc-claim-kv/v1',
+      schema: isV2Zk ? 'tandapoc-claim-kv/v2' : 'tandapoc-claim-kv/v1',
+      ...(isV2Zk ? { claim_commitment_version: 'v2' } : {}),
       receipt_sha256: receipt.receipt_sha256,
       claim_commitment: receipt.claim_commitment,
       ticket_commit: receipt.ticket_commit,
@@ -943,7 +1019,7 @@ export async function evaluateContribution(raw, opts = {}) {
     triage_lane: receipt.triage_lane,
     sla_target: receipt.sla_target,
     claim_commitment: receipt.claim_commitment,
-    claim_secret: oneTimeClaimSecret,
+    ...(isV2Zk ? { claim_commitment_version: "v2" } : { claim_secret: oneTimeClaimSecret }),
     receipt,
     quota: {
       daily_limit: CONTRIB_DAILY_LIMIT,
@@ -1134,6 +1210,7 @@ export default async function handler(req, res) {
   if (result.status === 429) {
     res.setHeader("Retry-After", String(result.retry_after_seconds || 3600));
   }
+  res.setHeader("Cache-Control", "no-store");
   res.setHeader("Content-Type", "application/json; charset=utf-8");
   res.status(result.status).json(result);
 }

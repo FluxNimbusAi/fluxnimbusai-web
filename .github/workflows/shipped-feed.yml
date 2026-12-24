@@ -14,7 +14,7 @@ jobs:
   feed:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: build shipped.json (authenticated, fail-closed)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

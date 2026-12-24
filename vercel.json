@@ -115,11 +115,11 @@
   "rewrites": [
     {
       "source": "/.well-known/tanda-launch-gates.json",
-      "destination": "/well-known/tanda-launch-gates.json"
+      "destination": "/api/verify-receipt?mode=launch_gates"
     },
     {
       "source": "/tanda-launch-gates.json",
-      "destination": "/well-known/tanda-launch-gates.json"
+      "destination": "/api/verify-receipt?mode=launch_gates"
     },
     {
       "source": "/.well-known/trust-guard-skill.md",
@@ -244,6 +244,9 @@
   ],
   "functions": {
     "api/mcp.js": {
+      "includeFiles": "well-known/**"
+    },
+    "api/verify-receipt.js": {
       "includeFiles": "well-known/**"
     }
   },

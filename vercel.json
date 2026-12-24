@@ -242,6 +242,11 @@
       "destination": "/well-known/kaizen-challenges.json"
     }
   ],
+  "functions": {
+    "api/mcp.js": {
+      "includeFiles": "well-known/**"
+    }
+  },
   "headers": [
     {
       "source": "/(.*)",

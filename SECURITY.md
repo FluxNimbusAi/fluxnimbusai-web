@@ -22,7 +22,7 @@ In scope:
 
 - `fluxnimbusai.com` static surfaces and well-known manifests
   (`/.well-known/tandahbs-issuer-keys.json`, `/llms.txt`, `/agent.json`).
-- `/mcp` (`tandahbs-trust-bureau` v1.1.0, 9 tools, read-only and unsigned
+- `/mcp` (`tandahbs-trust-bureau` v1.1.0, 12 tools, read-only and unsigned
   payload prep only).
 - `/api/wallet-behavior` and `/api/verify-receipt`.
 - `/tandabill/*` companion bureau pages.

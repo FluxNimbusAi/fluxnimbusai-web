@@ -1,5 +1,5 @@
 /**
- * Wave COMMS-1A2B2 — Security appeal endpoint (fluxnimbusai-web edge).
+ * Wave COMMS-1A2B2: Security appeal endpoint (fluxnimbusai-web edge).
  *
  * ESM Vercel handler. POST-only; screens message via airlock_normalizer_v2,
  * recovers signer with ethers.verifyMessage, rate-limits per wallet hash at

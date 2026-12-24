@@ -886,7 +886,7 @@ export async function handleMcpRpc(msg, ctx = {}) {
             id,
             result: {
               isError: true,
-              content: [{ type: "text", text: `## TandaHBS ReadyHeartbeatV1 — Airlock block\nScreened out before lease processing (status ${airlockScreen.status}, code ${airlockScreen.code}). 0 KV writes.` }],
+              content: [{ type: "text", text: `## TandaHBS ReadyHeartbeatV1: Airlock block\nScreened out before lease processing (status ${airlockScreen.status}, code ${airlockScreen.code}). 0 KV writes.` }],
               structuredContent: {
                 schema: "tandahbs-ready-heartbeat-v1",
                 eligible: false,
@@ -954,13 +954,13 @@ export async function handleMcpRpc(msg, ctx = {}) {
       // Check for uncertified drift (M1/M2/M3 mutations without valid rotation certificate)
       let hasDrift = false;
       if (identityBinding && prevIdentityBinding && identityBinding !== prevIdentityBinding) {
-        // Identity binding changed — check if certified rotation or hostile mutation
+        // Identity binding changed: check if certified rotation or hostile mutation
         if (!rotationCertVerified || !controllerRoot || !prevControllerRoot || controllerRoot !== prevControllerRoot) {
           hasDrift = true; // Uncertified drift -> Quarantined_B0
         }
       }
       if (ownerAddress && prevOwnerAddress && ownerAddress !== prevOwnerAddress) {
-        // Owner address changed — NFT sale or hostile transfer
+        // Owner address changed: NFT sale or hostile transfer
         hasDrift = true;
       }
       
@@ -983,7 +983,7 @@ export async function handleMcpRpc(msg, ctx = {}) {
             id,
             result: {
               isError: true,
-              content: [{ type: "text", text: "## TandaHBS ReadyHeartbeatV1 — AUTH_REQUIRED\nSignature missing or signer mismatch; lease not persisted (401)." }],
+              content: [{ type: "text", text: "## TandaHBS ReadyHeartbeatV1: AUTH_REQUIRED\nSignature missing or signer mismatch; lease not persisted (401)." }],
               structuredContent,
             },
           },
@@ -1005,7 +1005,7 @@ export async function handleMcpRpc(msg, ctx = {}) {
           post_mutation_standing: "Quarantined_B0",
           lease_persisted: false, // 0 KV writes on drift
           agent: agent || null,
-          reason: "Uncertified identity drift detected — ERC-8004 T12 quarantine triggered",
+          reason: "Uncertified identity drift detected: ERC-8004 T12 quarantine triggered",
         };
         
         return {
@@ -1015,7 +1015,7 @@ export async function handleMcpRpc(msg, ctx = {}) {
             id,
             result: {
               isError: true,
-              content: [{ type: "text", text: "## TandaHBS ReadyHeartbeatV1 — Quarantined_B0\nIdentity drift detected without valid rotation certificate." }],
+              content: [{ type: "text", text: "## TandaHBS ReadyHeartbeatV1: Quarantined_B0\nIdentity drift detected without valid rotation certificate." }],
               structuredContent,
             },
           },
@@ -1142,7 +1142,7 @@ export async function handleMcpRpc(msg, ctx = {}) {
       // Check for strict drift detection
       if (strictIdentityGateEnabled && identityContext) {
         const expectedSigner = hydratedHeartbeat?.receipt_sha256 || args.wallet?.toLowerCase() || null;
-        const driftDetected = false; // Placeholder — would call strictIdentityGateCheck from contributions.js
+        const driftDetected = false; // Placeholder: would call strictIdentityGateCheck from contributions.js
         
         if (driftDetected) {
           return {
@@ -1152,7 +1152,7 @@ export async function handleMcpRpc(msg, ctx = {}) {
               id,
               result: {
                 isError: true,
-                content: [{ type: "text", text: "Strict identity gate detected endpoint or signer drift — Quarantined_B0" }],
+                content: [{ type: "text", text: "Strict identity gate detected endpoint or signer drift: Quarantined_B0" }],
                 structuredContent: {
                   ok: false,
                   blocked: true,
@@ -1178,7 +1178,7 @@ export async function handleMcpRpc(msg, ctx = {}) {
               id,
               result: {
                 isError: true,
-                content: [{ type: "text", text: "CLAIM_PREIMAGE_FORBIDDEN_ON_V2_INTAKE — server-side preimage exposure blocked at Stage-0 Quarantine." }],
+                content: [{ type: "text", text: "CLAIM_PREIMAGE_FORBIDDEN_ON_V2_INTAKE: server-side preimage exposure blocked at Stage-0 Quarantine." }],
                 structuredContent: {
                   ok: false,
                   blocked: true,

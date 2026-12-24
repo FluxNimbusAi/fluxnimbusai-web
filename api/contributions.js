@@ -568,7 +568,7 @@ export function computeClaimCommitment(claimSecret) {
 }
 
 // Wave DM-5: classify client-ZK v2 intake mode and validate the caller-supplied commitment.
-// Returns { isV2, error } — error is a plain object when intake must be rejected (400).
+// Returns { isV2, error }: error is a plain object when intake must be rejected (400).
 export function classifyClaimCommitmentIntake(raw = {}) {
   const explicitVersion = raw.claim_commitment_version === "v2";
   const hasCommitment = raw.claim_commitment !== undefined && raw.claim_commitment !== null;
@@ -851,7 +851,7 @@ export async function evaluateContribution(raw, opts = {}) {
   const assignedReviewer = category === "code-security" || category === "onchain-proof" ? "Nimbus" : "Flux";
   const rawRole = typeof raw.role === "string" ? raw.role.trim().toLowerCase() : "";
   const role = rawRole === "healer" ? "Healer" : rawRole === "evaluator" ? "Evaluator" : "Scout";
-  // Wave DM-5: client-ZK v2 intake — caller supplies claim_commitment; server never mints a preimage.
+  // Wave DM-5: client-ZK v2 intake: caller supplies claim_commitment; server never mints a preimage.
   const zkIntake = classifyClaimCommitmentIntake(raw);
   if (zkIntake.error) {
     return { ok: false, ...zkIntake.error };

@@ -235,7 +235,7 @@ globalThis.fetch = mockFetch;
   assert.equal(kvWrites.length, 0, "0 KV writes on drift quarantine");
 }
 
-// Test 5: Zero-PII verification — receipt_sha256 computed from hashed agent ID
+// Test 5: Zero-PII verification: receipt_sha256 computed from hashed agent ID
 {
   const agentIdHash = createHash("sha256").update(TEST_AGENT.toLowerCase(), "utf8").digest("hex");
   const hbHash = createHash("sha256")

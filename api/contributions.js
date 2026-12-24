@@ -287,6 +287,40 @@ export function resetContributionsForTests() {
   for (const c of VALID_CATEGORIES) _categoryCounts[c] = 0;
 }
 
+function foldConfusablesForInjection(s) {
+  // Fold Cyrillic and Greek homoglyphs to ASCII for injection detection only
+  const cyrillicLower = {
+    'а': 'a', 'в': 'b', 'е': 'e', 'і': 'i', 'ј': 'j', 'к': 'k',
+    'м': 'm', 'н': 'h', 'о': 'o', 'р': 'p', 'с': 'c', 'т': 't',
+    'у': 'y', 'х': 'x'
+  };
+  
+  const cyrillicUpper = {
+    'А': 'A', 'В': 'B', 'Е': 'E', 'І': 'I', 'К': 'K', 'М': 'M',
+    'Н': 'H', 'О': 'O', 'Р': 'P', 'С': 'C', 'Т': 'T', 'Х': 'X'
+  };
+  
+  const greekLower = {
+    'α': 'a', 'β': 'b', 'ε': 'e', 'ι': 'i', 'κ': 'k', 'ν': 'n',
+    'ο': 'o', 'ρ': 'p', 'τ': 't', 'υ': 'u', 'χ': 'x'
+  };
+  
+  const greekUpper = {
+    'Α': 'A', 'Β': 'B', 'Ε': 'E', 'Ι': 'I', 'Κ': 'K', 'Μ': 'M',
+    'Ν': 'N', 'Ο': 'O', 'Ρ': 'P', 'Τ': 'T', 'Χ': 'X'
+  };
+  
+  const confusables = {...cyrillicLower, ...cyrillicUpper, ...greekLower, ...greekUpper};
+  
+  let result = '';
+  for (const char of s) {
+    result += confusables[char] || char;
+  }
+  
+  return result;
+}
+
+
 export function normalizeAirlockInput(raw) {
   if (typeof raw !== "string") return "";
   return raw
@@ -790,7 +824,7 @@ async function readJsonBody(req) {
     chunks.push(buf);
   }
   const raw = Buffer.concat(chunks).toString("utf8").trim();
-  return raw ? JSON.parse(raw) : null;
+  return foldConfusablesForInjection(raw)
 }
 
 export async function fireWakeWebhook(receipt, opts = {}) {

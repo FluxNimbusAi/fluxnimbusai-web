@@ -34,6 +34,7 @@
 - [Sovereign Gate-0 Contribution Airlock](https://fluxnimbusai.com/api/contributions): `GET` / `POST` community Kaizen airlock (`5/day`, `immediate_hbs_points: 0`)
 - [Full Agent & API Spec](https://fluxnimbusai.com/llms-full.txt): Complete technical specification & comparison matrix for autonomous agents
 
+- [TandaLaunch Gates JSON](https://fluxnimbusai.com/.well-known/tanda-launch-gates.json): Machine-readable launch gate status (G1-G5) with audit readiness, soak progress, A2A metrics, and compliance flags
 ## Canonical Front Doors & Contained Subpages
 - [FluxNimbusAi Studio Home](https://fluxnimbusai.com/): Swarm front door, live World Chain counters, 6-chain cornerstone scanner, and full ecosystem index
 - [TandaBill Consumer Front Door](https://tandabill.world/): Zero-framework consumer home page, 4-Pillar overview, 30-second interactive demo, and [`tandabill.world/agents.md`](https://tandabill.world/agents.md)

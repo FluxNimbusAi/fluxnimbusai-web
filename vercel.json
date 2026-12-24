@@ -114,6 +114,14 @@
   ],
   "rewrites": [
     {
+      "source": "/.well-known/tanda-launch-gates.json",
+      "destination": "/well-known/tanda-launch-gates.json"
+    },
+    {
+      "source": "/tanda-launch-gates.json",
+      "destination": "/well-known/tanda-launch-gates.json"
+    },
+    {
       "source": "/.well-known/trust-guard-skill.md",
       "destination": "/well-known/trust-guard-skill.md"
     },

@@ -452,7 +452,7 @@ async function runTests() {
     assert.ok(html.includes('id="a2a-town-square"'), "index.html missing #a2a-town-square");
     assert.ok(html.includes('id="erc8183-triad-snippet"'), "index.html missing #erc8183-triad-snippet");
     assert.ok(html.includes("Working-CIC Guru v6"), "index.html missing Working-CIC Guru v6");
-    assert.ok(html.includes("Live v5.2 (6 Chains)"), "index.html missing Live v5.2 (6 Chains)");
+    assert.ok(html.includes("Live v5.4.1 (6 Chains)"), "index.html missing Live v5.4.1 (6 Chains)");
     assert.ok(html.includes("0xb3d6c7745D84bCD845dbbc996994fE698Dd171F8"), "index.html missing @d3b0m3n patronage address");
 
     const releaseManifest = JSON.parse(fs.readFileSync(path.join(ROOT, "well-known", "tanda-release.json"), "utf8"));

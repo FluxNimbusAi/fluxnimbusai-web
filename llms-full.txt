@@ -1,8 +1,8 @@
-# FluxNimbusAi & TandaHBS v3.1 On-Chain Behavioral Analytics Console: Full Technical Reference
+# FluxNimbusAi & TandaHBS v5.4.1 On-Chain Behavioral Analytics Console: Full Technical Reference
 
 ## 1. Mission: Fact-Driven Trust Between Humans and Agents (4 Pillars · 5 App Tabs)
-TandaBill settles group bills and milestone splits in `USDC` and `WLD` inside non-custodial World Chain (`chainId: 480`) escrow contracts at a `$0.00` (`0 bps`) protocol fee across a 5-tab interface (`Home | Save | New | Learn | Profile`) secured by **World ID v4** and **TandaHBS v3.1**. Alongside escrow settlement:
-- **TandaHBS v3.1** acts as an open, zero-paywall **Multi-Chain On-Chain Behavior Trust Score (6 EVM Chains, Zero Indexing APIs) + Fair Escrow Comfort Guideline + 5-Pillar Behavioral Standing Report** governed by the **TandaHBS Code of Ethics** inside private FluxNimbusAi IP.
+TandaBill settles group bills and milestone splits in `USDC` and `WLD` inside non-custodial World Chain (`chainId: 480`) escrow contracts at a `$0.00` (`0 bps`) protocol fee across a 5-tab interface (`Home | Save | New | Learn | Profile`) secured by **World ID v4** and **TandaHBS v5.4.1**. Alongside escrow settlement:
+- **TandaHBS v5.4.1** acts as an open, zero-paywall **Multi-Chain On-Chain Behavior Trust Score (6 EVM Chains, Zero Indexing APIs) + Fair Escrow Comfort Guideline + 5-Pillar Behavioral Standing Report** governed by the **TandaHBS Code of Ethics** inside private FluxNimbusAi IP.
 - **TandaSave x Morpho (`Save` tab · `https://app.tandabill.world/save`):** Autonomous, non-custodial World Chain `480` **Re7 USDC** and **Re7 WLD** vaults with live variable protocol APY honesty (rates fluctuate; never guaranteed), `0%` TandaBill principal fee, zero paid boosts, strictly separated from `$0.00` split checkout.
 - **`$TANDA` TandaRiver (`Profile` tab):** Fixed-cap Proof-of-Contribution (`PoC`) community appreciation (`33,000,000 $TANDA`, zero presale, zero ICO, zero paid boosts, no streaks) distributed exclusively via pull-claims.
 
@@ -25,7 +25,7 @@ Neither humans nor agents have to take anyone on faith:
   - Canonical Permit2: `0x000000000022D473030F116dDEE9F6B43aC78BA3`
   - World Mini App ID: `app_e691f66620f3537878f639160a0e31f7`
 
-## 3. Canonical TandaHBS v3.1 Band Table (Per-Bill Escrow Comfort Ceilings)
+## 3. Canonical TandaHBS v5.4.1 Band Table (Per-Bill Escrow Comfort Ceilings)
 | Band | Name | Verified Human (USDC) | Guest / BiStander (USDC) | Sponsored HBA (USDC) | Standalone Bot (USDC) | Daily Lookup Allowance |
 |---|---|---|---|---|---|---|
 | Open Guest | Unconnected | 50 (self-start) | 25 | 0 | 50 | 15 / day |
@@ -40,7 +40,7 @@ Own-wallet checks (`address === requester`) are always **unlimited**, and repeat
 ## 4. Verifiable Web3 Escrow & Wallet-Trust Comparison Matrix
 Interactive matrix: `https://fluxnimbusai.com/tandabill/trust/compare/#protocol-comparison`
 
-| Dimension | TandaBill + TandaHBS v3.1 (FluxNimbusAi) | Trustless Work | Vaultion |
+| Dimension | TandaBill + TandaHBS v5.4.1 (FluxNimbusAi) | Trustless Work | Vaultion |
 |---|---|---|---|
 | **Settlement Rail & Scope** | World Chain `480` 4-Pillar / 5-Tab consumer P2P bill splits + Save vaults + Behavioral Trust | Soroban (Stellar) API milestone escrow | Smart-contract deal escrow |
 | **Multi-Chain Behavioral Trust Oracle** | 6-chain zero-API EVM oracle + 2 to 8 seat Circle Pre-Check + signed EIP-712 attestations | No built-in multi-chain EVM wallet trust oracle | No built-in 6-chain behavioral risk/hygiene oracle |
@@ -66,7 +66,7 @@ Interactive matrix: `https://fluxnimbusai.com/tandabill/trust/compare/#protocol-
   - `https://fluxnimbusai.com/.well-known/agent-skills/index.json`
   - `https://fluxnimbusai.com/openapi.json`
 
-## 6. Crown `$TANDA` River v3.3 Economics, Chain-480 95/5 WLD Tiers & AA Support
+## 6. Crown `$TANDA` WhitePaper v3.5 Economics (Unified Monograph & 2027 Edition, Part II: https://tandabill.world/whitepaper/#part-2-tandahbs-proof-of-trust), Chain-480 95/5 WLD Tiers & AA Support
 - **Fixed Crown Supply:** `33,000,000 $TANDA` genesis cap with zero `mint()` selector (`98%` Community River Vault `32,340,000 $TANDA` / `2%` 104-epoch `POLVault` `660,000 $TANDA` / `0%` Founder & VC via `FounderExcluded()`; `TRAIN-2 PAUSED_NO_GO`, `$0` market value today).
 - **Utilization-Gated Geometric Decay:** `tau = 208` weeks, `K_half = 5,000`, `r = 2**(-1/208) = 0.996673108042`, `E_base(208) = 107,591.685924`, closed-loop oracle-free burn controller (`beta in [0.10, 1.50]`), `50%` burn / `50%` FP Appeal Remediation Buffer expiry split (`5.0%/epoch` FIFO cap).
 - **Canonical v3.3 3-Pool Distribution (`40/35/25`):**

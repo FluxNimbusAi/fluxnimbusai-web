@@ -1,6 +1,6 @@
 # B2A MCP Quickstart and x402 Pack
 
-Suite `3.3.4`, `mcp_version` `1.1.0`, `TandaHBS v5.4.0`, `11` zero-key tools (`60` free calls/hr per RFC-6454 origin).
+Suite `3.3.4`, `mcp_version` `1.1.0`, `TandaHBS v5.4.1`, `12` zero-key tools (`60` free calls/hr per RFC-6454 origin).
 
 Endpoints:
 * Primary: `https://fluxnimbusai.com/mcp`
@@ -148,11 +148,13 @@ curl -sS -X POST https://fluxnimbusai.com/mcp \
 
 * Official MCP Registry: `io.github.FluxNimbusAi/tandahbs-trust-bureau` (`3.3.4`, `status: active`) published via keyless `github-oidc` (`id-token: write`).
 * Pinned Publisher Binary: `mcp-publisher v1.8.41` tarball SHA-256 `19c312e8ca959461cdcd66dd64439a0cbfba0ba0ad546faf9ab2b69d66955821` (fail-closed `sha256sum` verification). Never invoke the unrelated npm or npx `mcp-publisher` collision package.
-* Server Card: `https://fluxnimbusai.com/.well-known/mcp/server-card.json` (`version: "3.3.4"`, `TandaHBS v5.4.0`, `11` tools).
+* Server Card: `https://fluxnimbusai.com/.well-known/mcp/server-card.json` (`version: "3.3.4"`, `TandaHBS v5.4.1`, `12` tools).
 * Glama Manifest: `https://fluxnimbusai.com/glama.json` and `https://fluxnimbusai.com/.well-known/glama.json` (`$0` free claim only).
 * Discovery Text: `https://fluxnimbusai.com/llms-full.txt`, `https://tandabill.world/llms-full.txt`, and `context7.json` (`tandabill/trust-guard`).
 
-## D. Chain-480 WLD x402 `tandabill/trust-guard` v3.4 Pre-Escrow Recipe
+## D. Chain-480 WLD x402 `tandabill/trust-guard` v3.5 Pre-Escrow Recipe
+
+WhitePaper v3.5 Part II (TandaHBS Proof of Trust): [https://tandabill.world/whitepaper/#part-2-tandahbs-proof-of-trust](https://tandabill.world/whitepaper/#part-2-tandahbs-proof-of-trust)
 
 * Free public tier: `60` calls/hr per RFC-6454 origin (`$0.00`).
 * Commercial `RAIL_B_WLD_TIERS` (canonical Chain-480 `WLD` `0x2cFc85d8E48F8EAB294be644d9E25C3030863003` only; `ErrForbiddenNonWldToken()` rejects `USDC` on Rail B):

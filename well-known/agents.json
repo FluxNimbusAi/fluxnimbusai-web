@@ -11,6 +11,7 @@
   "mcp_url": "https://fluxnimbusai.com/mcp",
   "x402_fast_verifier": "https://fluxnimbusai.com/api/verify-receipt",
   "falsification_lab": "https://tandabill.world/whitepaper/#falsification-lab",
+  "whitepaper_part2_url": "https://tandabill.world/whitepaper/#part-2-tandahbs-proof-of-trust",
   "mcp_tool_count": 12,
   "agent_card": "https://fluxnimbusai.com/.well-known/agent-card.json",
   "ard": "https://fluxnimbusai.com/.well-known/ard.json"

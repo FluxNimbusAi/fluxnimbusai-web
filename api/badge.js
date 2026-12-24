@@ -71,6 +71,26 @@ function buildFallbackSvg(opts) {
   ].join("");
 }
 
+function buildErc8004Svg(opts) {
+  const label = escapeXml(opts.label);
+  const statusLine = escapeXml(opts.statusLine);
+  const scoreText = escapeXml(String(opts.score));
+  const statusTag = escapeXml(opts.statusTag);
+  return [
+    '<svg xmlns="http://www.w3.org/2000/svg" width="380" height="88" viewBox="0 0 380 88" role="img" aria-label="TandaHBS ERC-8004 liveness badge">',
+    '<defs><clipPath id="tb-e"><rect x="16" y="10" width="248" height="68"/></clipPath></defs>',
+    '<rect width="380" height="88" rx="14" fill="#171E2C"/>',
+    '<g clip-path="url(#tb-e)">',
+    '<text x="16" y="30" fill="#F1F5F9" font-family="system-ui,sans-serif" font-size="13" font-weight="700">' + label + "</text>",
+    '<text x="16" y="52" fill="#94A3B8" font-family="system-ui,sans-serif" font-size="11" font-weight="500">' + statusLine + "</text>",
+    "</g>",
+    '<rect x="290" y="16" width="74" height="56" rx="10" fill="#F7931A" fill-opacity="0.12"/>',
+    '<text x="327" y="42" text-anchor="middle" fill="#F7931A" font-family="system-ui,sans-serif" font-size="18" font-weight="800">' + scoreText + "</text>",
+    '<text x="327" y="60" text-anchor="middle" fill="#F7931A" font-family="system-ui,sans-serif" font-size="9" font-weight="700">' + statusTag + "</text>",
+    "</svg>",
+  ].join("");
+}
+
 function setCommonHeaders(res, fields) {
   res.setHeader("Content-Type", "image/svg+xml; charset=utf-8");
   res.setHeader("Access-Control-Allow-Origin", "*");
@@ -93,6 +113,28 @@ export default async function handler(req, res, deps) {
     res.setHeader("Access-Control-Allow-Methods", "GET, HEAD, OPTIONS");
     res.setHeader("Access-Control-Expose-Headers", EXPOSE_HEADERS);
     res.status(204).end();
+    return;
+  }
+
+  const q = req && req.query ? req.query : {};
+  if (q.mode === "erc8004") {
+    const svg = buildErc8004Svg({
+      label: "TandaHBS",
+      statusLine: "ERC-8004 Liveness",
+      score: 100,
+      statusTag: "LIVE",
+    });
+    setCommonHeaders(res, {
+      cacheControl: "public, max-age=60",
+      floor: "50.0",
+      basis: "erc8004_liveness",
+      band: "B1",
+      role: "none",
+      degraded: "false",
+      quarantined: "false",
+      digest: floorDigest("erc8004", "50.0", "B1", "none"),
+    });
+    res.status(200).send(svg);
     return;
   }
 

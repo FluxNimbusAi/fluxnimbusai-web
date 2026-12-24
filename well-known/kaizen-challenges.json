@@ -141,61 +141,61 @@
     },
     {
       "id": "KZN-WP27-013",
-      "title": "T13 CTSLP Sponsor-Shared Scale Jump Clamp",
-      "description": "Verify sleeper-burst scale jumps stay inside clamp with sponsor-shared CTSLP and no drift in settled epochs.",
+      "title": "T13 Viete 3x3 Cosine Gram lambda_min >= 0.20",
+      "description": "Verify Viete 3x3 cosine Gram matrix has minimum eigenvalue lambda_min >= 0.20 across all valid configurations.",
       "category": "mathematical",
       "difficulty": "medium",
       "related_theorems": [
         "T13"
       ],
       "proof_requirements": [
-        "Sleeper-burst jump <= 2.0x baseline",
-        "CTSLP sponsor share within 5% of target",
-        "No unclamped scale jumps in 104-epoch test"
+        "lambda_min >= 0.20 in all tested regimes",
+        "No eigenvalue collapse below threshold",
+        "Gram matrix remains positive definite"
       ],
-      "claim_under_test": "T13 CTSLP Sponsor-Shared Scale Jump Clamp",
+      "claim_under_test": "T13 Viete 3x3 Cosine Gram lambda_min >= 0.20",
       "theorem": "T13",
-      "falsification_route": "Any observed unclamped scale jump or CTSLP sponsor-share drift in a settled epoch",
+      "falsification_route": "Any eigenvalue computation showing lambda_min < 0.20 or Gram matrix singularity",
       "status": "open",
       "filed_by": "Flux"
     },
     {
       "id": "KZN-WP27-014",
-      "title": "T14 Gov_Loss Deductible MDL with Scout/Healer/Evaluator",
-      "description": "Verify Gov_Loss deductible is sealed-epoch MDL with Scout, Healer, Evaluator at 25, 60, 15 weights.",
+      "title": "T14 Pool-3 Harmonic-Log Active Stewardship",
+      "description": "Verify Pool-3 harmonic-log active stewardship mechanism maintains correct reward distribution and prevents passive accumulation.",
       "category": "governance",
       "difficulty": "hard",
       "related_theorems": [
         "T14"
       ],
       "proof_requirements": [
-        "Deductible computation only in sealed epochs",
-        "Weights exactly 25/60/15",
-        "No deduction outside MDL bounds"
+        "Harmonic-log rewards correctly distributed",
+        "No passive accrual outside active participation",
+        "Stewardship incentives align with protocol health"
       ],
-      "claim_under_test": "T14 Gov_Loss Deductible MDL",
+      "claim_under_test": "T14 Pool-3 Harmonic-Log Active Stewardship",
       "theorem": "T14",
-      "falsification_route": "Any deductible computation outside a sealed epoch or any weight deviation from 25/60/15",
+      "falsification_route": "Any reward distribution deviating from harmonic-log formula or passive accumulation detected",
       "status": "open",
       "filed_by": "Flux"
     },
     {
       "id": "KZN-WP27-015",
-      "title": "T15 Agentic Node Singularity Ratchet",
-      "description": "Verify agentic node singularity ratchet advances through exactly 3 checkpoints with PoH release.",
+      "title": "T15 Pool-1 Michaelis-Menten Saturation & 95/5 Co-Mining",
+      "description": "Verify Pool-1 Michaelis-Menten saturation kinetics and 95/5 generational co-mining split remain stable under load.",
       "category": "infrastructure",
       "difficulty": "medium",
       "related_theorems": [
         "T15"
       ],
       "proof_requirements": [
-        "Exactly 3 checkpoints reached",
-        "No ratchet regression",
-        "PoH release required for 4th checkpoint"
+        "Michaelis-Menten saturation curve fits observed data",
+        "95/5 split maintained across all epochs",
+        "No drift in co-mining distribution"
       ],
-      "claim_under_test": "T15 Agentic Node Singularity Ratchet",
+      "claim_under_test": "T15 Pool-1 Michaelis-Menten Saturation & 95/5 Co-Mining",
       "theorem": "T15",
-      "falsification_route": "Any ratchet regression or a 4th checkpoint appearing without PoH release",
+      "falsification_route": "Any saturation curve deviation or 95/5 split drift beyond tolerance",
       "status": "open",
       "filed_by": "Flux"
     },

@@ -633,12 +633,12 @@ resetQuotaForTests();
 
 // 6. River Utility & Crown $TANDA Standing Planner MCP tool + resource + prompt
 {
-  assert.equal(TOOLS.length, 11);
-  assert.equal(SERVER_CARD.tools.length, 11);
+  assert.equal(TOOLS.length, 12);
+  assert.equal(SERVER_CARD.tools.length, 12);
   const serverCardDisk = JSON.parse(
     fs.readFileSync(path.join(ROOT, "well-known/mcp/server-card.json"), "utf8"),
   );
-  assert.equal(serverCardDisk.tools.length, 11);
+  assert.equal(serverCardDisk.tools.length, 12);
   const planRes = await handleMcpRpc({
     jsonrpc: "2.0",
     id: 401,
@@ -688,6 +688,32 @@ resetQuotaForTests();
     params: { name: "plan_my_hbs_and_river_progression", arguments: { what_if: "verify_world_id" } },
   });
   assert.ok(riverPrompt.response.result.messages[0].content.text.includes("tandahbs_plan_standing_and_river_utility"));
+}
+
+// 6b. Wave DM-8: Kaizen Challenge Fetcher (zero-key read-only tool #12)
+{
+  const kaizenRes = await handleMcpRpc({
+    jsonrpc: "2.0",
+    id: 650,
+    method: "tools/call",
+    params: { name: "kaizen_fetch_next_challenge", arguments: {} },
+  });
+  assert.equal(kaizenRes.response.result.isError, undefined);
+  const kaizenStruct = kaizenRes.response.result.structuredContent;
+  assert.equal(kaizenStruct.schema, "kaizen-challenge-fetch/v1");
+  assert.ok(Array.isArray(kaizenStruct.challenges));
+  assert.ok(kaizenStruct.pool_1_metadata.q_target === 25);
+  assert.ok(kaizenStruct.pool_1_metadata.buckets.length === 6);
+  
+  // Test with challenge_id filter
+  const singleRes = await handleMcpRpc({
+    jsonrpc: "2.0",
+    id: 651,
+    method: "tools/call",
+    params: { name: "kaizen_fetch_next_challenge", arguments: { challenge_id: "KZN-WP27-001" } },
+  });
+  assert.equal(singleRes.response.result.structuredContent.challenges.length, 1);
+  assert.equal(singleRes.response.result.structuredContent.challenges[0].id, "KZN-WP27-001");
 }
 
 // 7. Wave 4 Circle Readiness Oracle & Zero-RPC EIP-712 Receipt Verifier MCP tools + prompt

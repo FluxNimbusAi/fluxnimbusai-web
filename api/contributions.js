@@ -233,6 +233,8 @@ export async function verifyClaimOrReceiptStatus(params = {}, opts = {}) {
     triage_lane: receipt.triage_lane,
     sla_target: receipt.sla_target,
     stage: receipt.stage,
+    stage_code: receipt.stage_code || (receipt.stage === "stage1_pending_coo_draft" ? "STAGE1_TRIAGED" : "STAGE0_QUARANTINE"),
+    leaf_origin: receipt.leaf_origin || null,
     stage_index: stageIndex,
     queue_weight: 0,
     immediate_hbs_points: 0,
@@ -416,6 +418,21 @@ export const SHIPPED_KAIZEN_LOOPS = [
     source: "Swarm-Card t_9cf50102 · VPG-Try-TandaBill",
   },
 ];
+
+export const POOL1_OPPORTUNITY_RADAR = Object.freeze({
+  schema: "tandapoc-pool1-radar/v1",
+  q_target: 25,
+  buckets: [
+    { name: "Proposals", w_0: 0.06 },
+    { name: "Votes", w_0: 0.08 },
+    { name: "Solutions", w_0: 0.38 },
+    { name: "Actions", w_0: 0.14 },
+    { name: "Approvals", w_0: 0.12 },
+    { name: "Remediations", w_0: 0.22 }
+  ],
+  q_b_count: null, // populated at runtime from _records
+  p_b_ratio_multiplier: null // populated at runtime from category counts
+});
 
 const INJECTION_PATTERNS = [
   /(ignore|disregard|forget)\s+(?:all\s+|any\s+)?(?:previous|prior|above)?\s*(rules|instructions|prompt)/i,
@@ -867,6 +884,25 @@ export async function evaluateContribution(raw, opts = {}) {
     }),
   });
 
+  // Wave DM-8: Deterministic Stage-0 to Stage-1 progression when valid challenge_id and test_receipt_sha256 pass airlock/schema checks
+  let stageCode = "STAGE0_QUARANTINE";
+  let leafOrigin = null;
+  
+  const challengeId = raw.challenge_id || null;
+  const testReceiptSha256 = raw.test_receipt_sha256 || null;
+  
+  // Validate challenge_id format: ^KZN-WP27-\d{3}$
+  const isValidChallengeId = challengeId && /^KZN-WP27-\d{3}$/.test(challengeId);
+  
+  // Validate test_receipt_sha256 is 64-hex lowercase
+  const isValidTestReceipt = testReceiptSha256 && /^[a-f0-9]{64}$/.test(testReceiptSha256);
+  
+  if (isValidChallengeId && isValidTestReceipt) {
+    // Both conditions met: promote to Stage-1
+    stageCode = "STAGE1_TRIAGED";
+    leafOrigin = "verified_community_poc";
+  }
+
   const receipt = {
     receipt_id: receiptId,
     kzn_id: kznId,
@@ -881,7 +917,9 @@ export async function evaluateContribution(raw, opts = {}) {
     category,
     lane: route.lane,
     role,
-    stage: "stage0_quarantine",
+    stage: stageCode === "STAGE1_TRIAGED" ? "stage1_pending_coo_draft" : "stage0_quarantine",
+    stage_code: stageCode,
+    leaf_origin: leafOrigin,
     queue_weight: 0,
     routing_channel: route.routing_channel,
     private_lane: route.private_lane,
@@ -1030,6 +1068,14 @@ export async function evaluateContribution(raw, opts = {}) {
 }
 
 export function getContributionLedgerSummary() {
+  // Compute pool1 opportunity radar metrics dynamically
+  const q_b_count = _records.length;
+  const total_weighted = Object.entries(_categoryCounts).reduce((sum, [cat, count]) => {
+    const bucketMap = { "code-security": 0.38, "onchain-proof": 0.14, "ux-feedback": 0.08, "locale-community": 0.22 };
+    return sum + (bucketMap[cat] || 0) * count;
+  }, 0);
+  const p_b_ratio_multiplier = q_b_count > 0 ? total_weighted / q_b_count : 0;
+
   return {
     schema: "tanda-contributions-summary/v1",
     sovereign_core_owner: "FluxNimbusAi",
@@ -1045,6 +1091,11 @@ export function getContributionLedgerSummary() {
     swarm_defense_team: SOVEREIGN_SWARM_TEAM,
     airlock_rings: AIRLOCK_RINGS,
     shipped_kaizen_loops: SHIPPED_KAIZEN_LOOPS,
+    pool1_opportunity_radar: {
+      ...POOL1_OPPORTUNITY_RADAR,
+      q_b_count,
+      p_b_ratio_multiplier: Math.round(p_b_ratio_multiplier * 1000) / 1000 // round to 3 decimals
+    }
   };
 }
 

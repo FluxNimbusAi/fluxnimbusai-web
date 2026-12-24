@@ -491,7 +491,9 @@
         </div>
         <pre tabindex="0" class="mcp-pre" aria-labelledby="h-triad-snippet"><code id="erc8183-triad-snippet">npx @tandabill/trust-guard selftest
 const triad = await (await fetch("https://fluxnimbusai.com/mcp", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "evaluate_erc8183_triad", arguments: { client, provider, evaluator, job_micros: 1000000, audience_origin: "https://fluxnimbusai.com", raw_nonce: taskNonce } } }) })).json();
-const gate = await fetch("https://fluxnimbusai.com/api/verify-receipt", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ attestation }) });</code></pre>
+const gate = await fetch("https://fluxnimbusai.com/api/verify-receipt", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ attestation }) });
+// Dry-run preview (skips CTSLP mutation, returns 200 with dryRun:true):
+const gateDry = await fetch("https://fluxnimbusai.com/api/verify-receipt", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ attestation, dryRun: true }) });</code></pre>
         <div class="proof-strip" style="margin-top:12px;">
           <a class="obsidian-btn-quiet" style="min-height:44px;font-size:12.5px;" href="/llms-full.txt">/llms-full.txt</a>
           <a class="obsidian-btn-quiet" style="min-height:44px;font-size:12.5px;" href="/.well-known/tandahbs-issuer-keys.json">issuer-keys.json</a>
@@ -555,7 +557,7 @@ const gate = await fetch("https://fluxnimbusai.com/api/verify-receipt", { method
             <tr><td>11</td><td><code>tandabill_submit_feedback</code></td><td>KznEnvelopeV1 / TSE-KZN-V1 Stage-0</td></tr>
           </tbody>
         </table>
-        <p style="font-size:12.5px;color:var(--ob-muted);margin:8px 0 0;"><a href="/.well-known/tanda-release.json">v3.3.4 release stamp</a> · suite 3.3.4 · HBS v5.4.0 · 11 MCP tools.</p>
+        <p style="font-size:12.5px;color:var(--ob-muted);margin:8px 0 0;"><a href="/.well-known/tanda-release.json">v3.3.4 release stamp</a> · suite 3.3.4 · HBS v5.4.0 · 12 MCP tools.</p>
       </div>
 
       <div class="obsidian-card town-square-wrap" id="dyad-comining-ledger" data-testid="dyad-comining-ledger">
@@ -918,7 +920,7 @@ console.log(res.status === 401 ? "auth-required: attach a TrustAttestationV2 lea
         <li><a href="/.well-known/glama.json">Glama Open-Source Proof</a></li>
         <li><a href="/agents.md">Agents Playbook (agents.md)</a></li>
         <li><a href="/tandabuild/">TandaSwarm Live Telemetry</a></li>
-        <li><a href="/.well-known/tanda-release.json">Release v3.3.4 · HBS v5.4 · 11 MCP Tools · Stage 2 (2&rarr;1&rarr;0)</a></li>
+        <li><a href="/.well-known/tanda-release.json">Release v3.3.4 · HBS v5.4 · 12 MCP Tools · Stage 2 (2&rarr;1&rarr;0)</a></li>
       </ul>
     </div>
     <div class="footer-col">

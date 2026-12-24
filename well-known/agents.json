@@ -1,0 +1,17 @@
+{
+  "schema_version": "a2a-registry/v1",
+  "did": "did:web:fluxnimbusai.com",
+  "name": "FluxNimbusAi A2A/MCP Registry",
+  "description": "Agent-to-Agent and MCP discovery manifest for FluxNimbusAi surfaces on World Chain 480.",
+  "url": "https://fluxnimbusai.com/",
+  "provider": {
+    "organization": "FluxNimbusAi",
+    "url": "https://fluxnimbusai.com"
+  },
+  "mcp_url": "https://fluxnimbusai.com/mcp",
+  "x402_fast_verifier": "https://fluxnimbusai.com/api/verify-receipt",
+  "falsification_lab": "https://tandabill.world/whitepaper/#falsification-lab",
+  "mcp_tool_count": 12,
+  "agent_card": "https://fluxnimbusai.com/.well-known/agent-card.json",
+  "ard": "https://fluxnimbusai.com/.well-known/ard.json"
+}

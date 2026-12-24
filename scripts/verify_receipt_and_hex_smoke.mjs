@@ -883,7 +883,124 @@ async function runTests() {
     assert.equal(mcpPreimageRes.response.result.structuredContent.code, "CLAIM_PREIMAGE_FORBIDDEN_ON_V2_INTAKE");
   }
 
-  console.log("VERIFY_RECEIPT_AND_HEX_SMOKE PASS (all 14 checks green)");
+  // 15. Wave DM-6: Fail-closed production CTSLP KV default tests
+  {
+    const origNodeEnv = process.env.NODE_ENV;
+    const origVercelEnv = process.env.VERCEL_ENV;
+    const origKvUrl = process.env.KV_REST_API_URL;
+    const origKvToken = process.env.KV_REST_API_TOKEN;
+
+    try {
+      // (a) NODE_ENV="production" with no KV env vars returns HTTP 409 ERR_CTSLP_LEDGER_UNAVAILABLE
+      process.env.NODE_ENV = "production";
+      delete process.env.VERCEL_ENV;
+      delete process.env.KV_REST_API_URL;
+      delete process.env.KV_REST_API_TOKEN;
+      resetCtslpMemoryLedger();
+
+      const leaseAttA = {
+        wallet: subject.address,
+        sponsorCommitment: "0x" + "b1".repeat(32),
+        agentCardHash: "0x" + "b2".repeat(32),
+        delegationDepth: 1,
+        taskNonce: "0x" + "b3".repeat(32),
+        verifiedFloorBp: 6000,
+        leaseSliceUsdcMicros: 40_000_000,
+        iat: NOW,
+        exp: NOW + 300,
+        policyHash: "0x" + "b4".repeat(32),
+      };
+      const leaseSigA = await issuer.signTypedData(domain, CANONICAL_ATTESTATION_TYPES, leaseAttA);
+      const resA = makeRes();
+      await verifyReceiptHandler(
+        { method: "POST", headers: {}, body: { attestation: leaseAttA, signature: leaseSigA, caller: subject.address, capAvMicros: 50_000_000 } },
+        resA,
+        deps,
+      );
+      assert.equal(resA.statusCode, 409, "production with no KV must return 409");
+      assert.equal(resA.body.code, "ERR_CTSLP_LEDGER_UNAVAILABLE", "must fail-closed with ERR_CTSLP_LEDGER_UNAVAILABLE");
+
+      // (b) NODE_ENV="production" with a mocked kvEval returning "OK" succeeds HTTP 200
+      resetCtslpMemoryLedger();
+      const mockKvEval = async function mockKvEval() {
+        return "OK";
+      };
+      const leaseAttB = {
+        wallet: subject.address,
+        sponsorCommitment: "0x" + "c1".repeat(32),
+        agentCardHash: "0x" + "c2".repeat(32),
+        delegationDepth: 1,
+        taskNonce: "0x" + "c3".repeat(32),
+        verifiedFloorBp: 6000,
+        leaseSliceUsdcMicros: 40_000_000,
+        iat: NOW,
+        exp: NOW + 300,
+        policyHash: "0x" + "c4".repeat(32),
+      };
+      const leaseSigB = await issuer.signTypedData(domain, CANONICAL_ATTESTATION_TYPES, leaseAttB);
+      const resB = makeRes();
+      await verifyReceiptHandler(
+        { method: "POST", headers: {}, body: { attestation: leaseAttB, signature: leaseSigB, caller: subject.address, capAvMicros: 50_000_000 } },
+        resB,
+        { ...deps, kvEval: mockKvEval },
+      );
+      assert.equal(resB.statusCode, 200, "production with mocked kvEval must succeed 200");
+
+      // (c) NODE_ENV="test" (non-prod) still falls back to in-memory ledger when kvRequired is omitted
+      process.env.NODE_ENV = "test";
+      resetCtslpMemoryLedger();
+      const leaseAttC = {
+        wallet: subject.address,
+        sponsorCommitment: "0x" + "d1".repeat(32),
+        agentCardHash: "0x" + "d2".repeat(32),
+        delegationDepth: 1,
+        taskNonce: "0x" + "d3".repeat(32),
+        verifiedFloorBp: 6000,
+        leaseSliceUsdcMicros: 40_000_000,
+        iat: NOW,
+        exp: NOW + 300,
+        policyHash: "0x" + "d4".repeat(32),
+      };
+      const leaseSigC = await issuer.signTypedData(domain, CANONICAL_ATTESTATION_TYPES, leaseAttC);
+      const resC = makeRes();
+      await verifyReceiptHandler(
+        { method: "POST", headers: {}, body: { attestation: leaseAttC, signature: leaseSigC, caller: subject.address, capAvMicros: 50_000_000 } },
+        resC,
+        deps,
+      );
+      assert.equal(resC.statusCode, 200, "non-prod test env must fall back to in-memory ledger");
+
+      // (d) GET /api/verify-receipt returns ctslpKvConfigured and ctslpFailClosedProduction booleans
+      process.env.NODE_ENV = "production";
+      process.env.VERCEL_ENV = "production";
+      const resD = makeRes();
+      await verifyReceiptHandler({ method: "GET", headers: {} }, resD, {});
+      assert.equal(resD.statusCode, 200);
+      assert.equal(typeof resD.body.ctslpKvConfigured, "boolean", "ctslpKvConfigured must be boolean");
+      assert.equal(typeof resD.body.ctslpFailClosedProduction, "boolean", "ctslpFailClosedProduction must be boolean");
+      assert.equal(resD.body.ctslpFailClosedProduction, true, "production env must set ctslpFailClosedProduction=true");
+
+      // Test with KV configured
+      process.env.KV_REST_API_URL = "https://test.upstash.io";
+      process.env.KV_REST_API_TOKEN = "***";
+      const resE = makeRes();
+      await verifyReceiptHandler({ method: "GET", headers: {} }, resE, {});
+      assert.equal(resE.body.ctslpKvConfigured, true, "with KV env vars set, ctslpKvConfigured must be true");
+
+    } finally {
+      // Restore original env vars
+      if (origNodeEnv !== undefined) process.env.NODE_ENV = origNodeEnv;
+      else delete process.env.NODE_ENV;
+      if (origVercelEnv !== undefined) process.env.VERCEL_ENV = origVercelEnv;
+      else delete process.env.VERCEL_ENV;
+      if (origKvUrl !== undefined) process.env.KV_REST_API_URL = origKvUrl;
+      else delete process.env.KV_REST_API_URL;
+      if (origKvToken !== undefined) process.env.KV_REST_API_TOKEN = origKvToken;
+      else delete process.env.KV_REST_API_TOKEN;
+    }
+  }
+
+  console.log("VERIFY_RECEIPT_AND_HEX_SMOKE PASS (all 15 checks green)");
 }
 
 runTests().catch(function onErr(err) {

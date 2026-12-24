@@ -1,0 +1,42 @@
+{
+  "schema": "tanda-launch-gates/v1",
+  "gates": [
+    {
+      "id": "G1",
+      "status": "READY_FOR_EXTERNAL_AUDIT",
+      "audit_dossier": "docs/AUDIT_DOSSIER_V34.md",
+      "runner": "scripts/run_g1_audit_suite.py",
+      "contracts_count": 6
+    },
+    {
+      "id": "G2",
+      "status": "PHASE1_SOAK_ACTIVE",
+      "theorem_count": 16,
+      "proof_count": 46,
+      "soak_epoch_index": 1,
+      "soak_target_epochs": 4
+    },
+    {
+      "id": "G3",
+      "status": "A2A_LIVE_ZERO_KEY",
+      "mcp_tool_count": 11,
+      "x402_sub_80ms_ready": true,
+      "breakeven_wld_calls_per_day_gross": 741,
+      "breakeven_wld_calls_per_day_net": 780
+    },
+    {
+      "id": "G4",
+      "status": "GENIUS_ACT_COMPLIANT_PRE_2027_01_18",
+      "active_poc_share_pct": 100.0,
+      "rail_a_fee_bps": 0,
+      "pii_bytes_onchain": 0
+    },
+    {
+      "id": "G5",
+      "status": "HUMAN_GATE_LOCKED",
+      "train2_status": "PAUSED_NO_GO",
+      "store_freeze_pr": "tanda-miniapp#569",
+      "market_value_usd": 0
+    }
+  ]
+}

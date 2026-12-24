@@ -53,6 +53,7 @@ import {
   computeAudienceTaskNonce,
   computeConcaveAvSbcc,
   computeDecayedCanaryYoudenJ,
+  computeGramSpectrum3x3,
   computeRailBWldSplit,
   computeSlidingStraddleLambda,
   createCanonicalTrustGuard,
@@ -61,6 +62,7 @@ import {
   evaluateErc8183Triad,
   ingestEpochSmtNInfo,
 } from "../lib/trust_guard.js";
+import { resetCtslpMemoryLedger } from "../lib/ctslp_ledger.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, "..");
@@ -718,7 +720,170 @@ async function runTests() {
     assert.equal(wash.token_balance_pot_delta, 0);
   }
 
-  console.log("VERIFY_RECEIPT_AND_HEX_SMOKE PASS (all 13 checks green)");
+  // 14. Wave DM-5: ZK claim v2 intake, CTSLP 300s ledger, Viete Gram spectrum & ERC-8183 collusive ring rejection
+  {
+    // a) computeGramSpectrum3x3(0.3, 0.1, 0.1).lambdaMin is ~0.70 (+/- 1e-6)
+    const gramSpec = computeGramSpectrum3x3(0.3, 0.1, 0.1);
+    assert.ok(Math.abs(gramSpec.lambdaMin - 0.70) < 1e-6, "Viete Gram lambdaMin must be ~0.70 for r=(0.3,0.1,0.1), got " + gramSpec.lambdaMin);
+
+    // b) evaluateErc8183Triad rejects 2% decoy cartel (3 unit vectors with pairwise dot r=0.98)
+    //    returning ERR_COLLUSIVE_SPONSOR_RING and gram_lambda_min < 0.20
+    const decoyVecs = [
+      [1, 0, 0],
+      [0.98, Math.sqrt(1 - 0.98 * 0.98), 0],
+      [0.98, 0, Math.sqrt(1 - 0.98 * 0.98)],
+    ];
+    const triadDecoy = evaluateErc8183Triad({
+      chain_id: 480,
+      job_id: "job-decoy",
+      client: { wallet: "0x1111111111111111111111111111111111111111", sponsorCommitment: "c1", clusterId: "k1", verifiedFloorBp: 7000 },
+      provider: { wallet: "0x2222222222222222222222222222222222222222", sponsorCommitment: "c2", clusterId: "k2", verifiedFloorBp: 7000 },
+      evaluator: { wallet: "0x3333333333333333333333333333333333333333", sponsorCommitment: "c3", clusterId: "k3", verifiedFloorBp: 7000 },
+      job_micros: 1000000,
+      audience_origin: "https://fluxnimbusai.com",
+      raw_nonce: "decoy-nonce",
+      sponsor_vectors: decoyVecs,
+    });
+    assert.equal(triadDecoy.approved, false);
+    assert.ok(triadDecoy.reasons.includes("ERR_COLLUSIVE_SPONSOR_RING"), "must reject collusive sponsor ring");
+    assert.ok(triadDecoy.gram_lambda_min < 0.20, "gram_lambda_min must be < 0.20 for decoy cartel, got " + triadDecoy.gram_lambda_min);
+
+    // c) POST /api/verify-receipt blocks multi-origin 300s burst exceeding capAvMicros with HTTP 409
+    resetCtslpMemoryLedger();
+    const leaseAtt = {
+      wallet: subject.address,
+      sponsorCommitment: "0x" + "a1".repeat(32),
+      agentCardHash: "0x" + "a2".repeat(32),
+      delegationDepth: 1,
+      taskNonce: "0x" + "a3".repeat(32),
+      verifiedFloorBp: 6000,
+      leaseSliceUsdcMicros: 40_000_000,
+      iat: NOW,
+      exp: NOW + 300,
+      policyHash: "0x" + "a4".repeat(32),
+    };
+    const leaseSig = await issuer.signTypedData(domain, CANONICAL_ATTESTATION_TYPES, leaseAtt);
+    
+    // First reserve should succeed (capAvMicros derived from floorBp bands)
+    const res1 = makeRes();
+    await verifyReceiptHandler(
+      { method: "POST", headers: {}, body: { attestation: leaseAtt, signature: leaseSig, caller: subject.address, capAvMicros: 50_000_000 } },
+      res1,
+      deps,
+    );
+    assert.equal(res1.statusCode, 200, "first CTSLP reserve must succeed");
+
+    // Second reserve with distinct taskNonce: 40+40=80 > 50 -> 409 (multi-origin 300s burst cap)
+    const leaseAtt2 = { ...leaseAtt, taskNonce: "0x" + "a5".repeat(32) };
+    const leaseSig2 = await issuer.signTypedData(domain, CANONICAL_ATTESTATION_TYPES, leaseAtt2);
+    const res2 = makeRes();
+    await verifyReceiptHandler(
+      { method: "POST", headers: {}, body: { attestation: leaseAtt2, signature: leaseSig2, caller: subject.address, capAvMicros: 50_000_000 } },
+      res2,
+      deps,
+    );
+    assert.equal(res2.statusCode, 409, "multi-origin 300s burst must reject 409");
+    assert.equal(res2.body.code, "ERR_CTSLP_300S_BUDGET_EXHAUSTED");
+
+    // Post-release reuse: release res1's taskNonce with counterparty proof (200), then replay on revoked nonce -> 403 ERR_LEASE_ALREADY_RELEASED
+    const releaseRes1Body = {
+      attestation: leaseAtt,
+      signature: leaseSig,
+      action: "release_lease",
+      wallet: subject.address,
+      sponsorCommitment: "0x" + "a1".repeat(32),
+      taskNonce: "0x" + "a3".repeat(32),
+      audienceCaller: "0x7777777777777777777777777777777777777777",
+      releaseConfirmed: true,
+    };
+    const resReleaseRes1 = makeRes();
+    await verifyReceiptHandler({ method: "POST", headers: {}, body: releaseRes1Body }, resReleaseRes1, deps);
+    assert.equal(resReleaseRes1.statusCode, 200, "release_lease for res1 taskNonce must succeed");
+
+    // Replay a fresh-signature check on the revoked taskNonce -> 403 ERR_LEASE_ALREADY_RELEASED
+    // (same wallet+commitment; caller must match so guard passes and revoked tombstone fires)
+    // Simulate cold serverless isolate: seenNonces empty, KV tombstone is source of truth
+    const leaseAttReplay = { ...leaseAtt };
+    const leaseSigReplay = await issuer.signTypedData(domain, CANONICAL_ATTESTATION_TYPES, leaseAttReplay);
+    const resReplay = makeRes();
+    await verifyReceiptHandler(
+      { method: "POST", headers: {}, body: { attestation: leaseAttReplay, signature: leaseSigReplay, caller: subject.address } },
+      resReplay,
+      { ...deps, seenNonces: new Map() },
+    );
+    assert.equal(resReplay.statusCode, 403, "replay on released taskNonce must reject 403");
+    assert.equal(resReplay.body.code, "ERR_LEASE_ALREADY_RELEASED");
+
+    // d) release_lease action with counterparty proof (rejects self-release 403 ERR_CALLER_MISMATCH)
+    const releaseBody = {
+      attestation: leaseAtt,
+      signature: leaseSig,
+      action: "release_lease",
+      wallet: subject.address,
+      sponsorCommitment: "0x" + "b1".repeat(32),
+      taskNonce: "0x" + "b2".repeat(32),
+      audienceCaller: "0x4444444444444444444444444444444444444444",
+      releaseConfirmed: true,
+    };
+    const resRelease = makeRes();
+    await verifyReceiptHandler({ method: "POST", headers: {}, body: releaseBody }, resRelease, deps);
+    assert.equal(resRelease.statusCode, 200, "release_lease with counterparty proof must succeed");
+
+    // Self-release (audienceCaller === wallet) must reject 403 ERR_CALLER_MISMATCH
+    const selfReleaseBody = { ...releaseBody, audienceCaller: subject.address };
+    const resSelf = makeRes();
+    await verifyReceiptHandler({ method: "POST", headers: {}, body: selfReleaseBody }, resSelf, deps);
+    assert.equal(resSelf.statusCode, 403, "self-release must reject 403");
+    assert.equal(resSelf.body.code, "ERR_CALLER_MISMATCH");
+
+    // e) api/mcp.js tandabill_submit_feedback forwards claim_commitment_version "v2" without claim_secret echo
+    const { handleMcpRpc } = await import("../api/mcp.js");
+    const mcpV2Res = await handleMcpRpc({
+      jsonrpc: "2.0",
+      id: 900,
+      method: "tools/call",
+      params: {
+        name: "tandabill_submit_feedback",
+        arguments: {
+          title: "DM-5 v2 ZK claim test",
+          summary: "Testing client-ZK v2 intake with claim_commitment_version=v2 and no preimage fields.",
+          lane: "KZN",
+          role: "Scout",
+          wallet: "0x5555555555555555555555555555555555555555",
+          claim_commitment_version: "v2",
+          claim_commitment: "0x" + "c1".repeat(32),
+          sandbox: true,
+        },
+      },
+    });
+    assert.equal(mcpV2Res.response.result.isError, false);
+    assert.equal(mcpV2Res.response.result.structuredContent.claim_commitment_version, "v2");
+    assert.equal(mcpV2Res.response.result.structuredContent.claim_secret, undefined, "v2 intake must NOT echo claim_secret");
+
+    // f) rejects claim_secret on submit with CLAIM_PREIMAGE_FORBIDDEN_ON_V2_INTAKE
+    const mcpPreimageRes = await handleMcpRpc({
+      jsonrpc: "2.0",
+      id: 901,
+      method: "tools/call",
+      params: {
+        name: "tandabill_submit_feedback",
+        arguments: {
+          title: "DM-5 preimage rejection test",
+          summary: "Testing that claim_secret is rejected on v2 intake with CLAIM_PREIMAGE_FORBIDDEN_ON_V2_INTAKE.",
+          lane: "KZN",
+          role: "Scout",
+          wallet: "0x6666666666666666666666666666666666666666",
+          claim_commitment_version: "v2",
+          claim_secret: "0x" + "d1".repeat(32),
+          sandbox: true,
+        },
+      },
+    });
+    assert.equal(mcpPreimageRes.response.result.isError, true);
+    assert.equal(mcpPreimageRes.response.result.structuredContent.code, "CLAIM_PREIMAGE_FORBIDDEN_ON_V2_INTAKE");
+  }
+
+  console.log("VERIFY_RECEIPT_AND_HEX_SMOKE PASS (all 14 checks green)");
 }
 
 runTests().catch(function onErr(err) {

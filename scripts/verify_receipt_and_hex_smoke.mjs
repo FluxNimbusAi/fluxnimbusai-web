@@ -457,7 +457,7 @@ async function runTests() {
 
     const releaseManifest = JSON.parse(fs.readFileSync(path.join(ROOT, "well-known", "tanda-release.json"), "utf8"));
     assert.equal(releaseManifest.suite_version, "3.3.4");
-    assert.equal(releaseManifest.hbs_engine_version, "5.4.0");
+    assert.equal(releaseManifest.hbs_engine_version, "5.4.1");
     assert.equal(releaseManifest.mcp_tool_count, 12);
     assert.equal(releaseManifest.covenant_stage, 2);
 

@@ -1,6 +1,13 @@
 {
  "items": [
   {
+   "repo": "fluxnimbusai-web",
+   "number": 163,
+   "title": "feat(api): add keyless claim verification via claim_commitment and receipt_sha256 indexes",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/163",
+   "mergedAt": "2026-12-24T01:26:30Z"
+  },
+  {
    "repo": "tanda",
    "number": 443,
    "title": "feat(math+comms): 27-proof T6/T7 suite, Monte Carlo gauntlet, and Chain-480 nudge default",
@@ -76,14 +83,7 @@
    "title": "feat(homepage,whitepaper): sweep TandaHBS v5.4.0/11 MCP prose and add ePoST firewall + 7 invariants",
    "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/110",
    "mergedAt": "2026-12-23T12:46:08Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 158,
-   "title": "fix(mcp): sync 3-file org-case namespace, supply-chain guard, and v5.4.1 ePoST vectors",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/158",
-   "mergedAt": "2026-12-23T12:45:55Z"
   }
  ],
- "generatedAt": "2026-12-23T23:50:45.840275+00:00"
+ "generatedAt": "2026-12-24T01:26:43.670155+00:00"
 }

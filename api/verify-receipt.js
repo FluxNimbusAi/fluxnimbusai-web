@@ -229,8 +229,14 @@ export default async function handler(req, res, deps) {
     const mode = urlObj.searchParams.get("mode") || (req.query && req.query.mode) || "";
     const tier = urlObj.searchParams.get("tier") || (req.query && req.query.tier) || "";
 
-    if (mode === "x402_quote") {
-      res.status(200).json(buildDualChainX402Quote(tier || "SUB_LEASE", { chainTier: Number(urlObj.searchParams.get("chain_tier") || 1) }));
+    const isX402QuoteMode = mode === "x402_quote"
+      || urlObj.searchParams.get("action") === "x402_quote"
+      || urlObj.searchParams.get("x402_quote") === "1"
+      || Boolean(req.query && (req.query.action === "x402_quote" || req.query.x402_quote === "1"));
+
+    if (isX402QuoteMode) {
+      const chainTierRaw = urlObj.searchParams.get("chain_tier") || (req.query && req.query.chain_tier);
+      res.status(200).json(buildDualChainX402Quote(tier || "SUB_LEASE", { chainTier: Number(chainTierRaw || 3) }));
       return;
     }
 
@@ -260,7 +266,11 @@ export default async function handler(req, res, deps) {
           cloud_kv_buffer_enabled: Boolean(kvCmd),
           pii_bytes: 0
         },
-        x402_networks: SUPPORTED_CAIP2_NETWORKS
+        x402_networks: SUPPORTED_CAIP2_NETWORKS,
+        x402_quote_url: "https://fluxnimbusai.com/api/verify-receipt?mode=x402_quote&chain_tier=3",
+        x402_quote_alias: "https://fluxnimbusai.com/api/x402_quote",
+        x402_chain_tier_default: 3,
+        x402_commercial_asset_count: SUPPORTED_X402_COMMERCIAL_ASSETS.length
       });
       return;
     }

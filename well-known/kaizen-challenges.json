@@ -1,7 +1,7 @@
 {
   "registry": "kaizen-challenges",
-  "version": "3.4",
-  "policy": "Any swarm member or public observer may file a falsification challenge against a pinned v3.5 cornerstone theorem (T1 to T16). A challenge resolves only on evidence reproducible from artifacts/wp_golden_vectors.json and scripts/verify_whitepaper_theorems.py.",
+  "version": "3.6",
+  "policy": "v3.6 cornerstone theorem (T1 to T17)",
   "challenges": [
     {
       "id": "KZN-WP27-001",
@@ -226,6 +226,29 @@
       ],
       "claim_under_test": "Dual-Window TWAP & Chain-480 SMT Client-ZK",
       "falsification_route": "Any TWAP witness escaping [$0.01, $50.00], any zap split deviating from 9500/500 bps or routing nonzero usdc_to_torch0, any CTSLP window != 300s, any 83B claim_v2 or 97B RFC-6962 leaf/empty_root_z256 hash mismatch against theorems.T16, or any POLVault104 wei drift from 660,000e18",
+      "status": "open",
+      "filed_by": "Flux"
+    },
+    {
+      "id": "KZN-WP27-017",
+      "theorem": "T17",
+      "title": "6-Chain Quotient Hodge Wash Cancellation, Economic Hill Breadth & Multichain x402 Parity",
+      "description": "Verify 6-chain CAIP-10 Disjoint-Set Union quotient contraction and two-pass anti-parallel and cyclic Hodge wash cancellation, gas-normalized economic Hill q=1 breadth ($25 Ethereum L1, $10 L2 floors), 30% B4 sponsor CTSLP mandate subadditivity across 20 HBAs, and 6-chain USDC (usdcToTorch0 == 0) + Chain-480 WLD mulDivUp x402 parity.",
+      "category": "mathematical",
+      "difficulty": "hard",
+      "related_theorems": [
+        "T17"
+      ],
+      "evidence_source": "artifacts/wp_golden_vectors.json#theorems.T17",
+      "filed_utc": "2026-12-25T18:05:00Z",
+      "proof_requirements": [
+        "3-chain CCTP V2 $250 triangle and 2-node anti-parallel cycle cancel to V_acyc == 0.0 USD while honest single edge preserves 250.0 USD",
+        "500x $0.0005 L2 dust spam and $20 Ethereum L1 sub-floor transfer yield N_eff^(econ) == 0.0 while 3x $120 honest chains yield 3.0",
+        "B4 ($5,000) sponsor spawning 20 HBAs at $150 each clamps aggregate admitted exposure to $1,500 (1.0x Sybil gain ratio)",
+        "Chain-480 WLD x402 mulDivUp exceeds floor division by +1 wei at $0.2446 spot within [$0.01, $50.00] clamp and all 6 USDC rails route 0 bps to Torch #0"
+      ],
+      "claim_under_test": "6-chain CAIP-10 quotient Hodge decomposition cancels cross-chain wash cycles to 0.0 USD, gas-normalized economic Hill q=1 zeros sub-floor dust spam, 20-HBA sponsor fanout stays capped at 1.0x shared CTSLP headroom, and 7-asset x402 mulDivUp preserves zero seller underpayment with usdc_to_torch0 == 0",
+      "falsification_route": "Any CAIP-10 quotient graph witness yielding nonzero acyclic USD on a balanced k>=2 wash cycle, nonzero N_eff^(econ) below the $25 L1 / $10 L2 economic floor, >1.0x aggregate HBA sponsor cap expansion, seller wei underpayment under mulDivUp, or nonzero USDC routing to Torch #0",
       "status": "open",
       "filed_by": "Flux"
     }

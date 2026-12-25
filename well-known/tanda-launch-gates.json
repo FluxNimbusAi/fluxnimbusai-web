@@ -11,8 +11,8 @@
     {
       "id": "G2",
       "status": "PHASE1_SOAK_ACTIVE",
-      "theorem_count": 16,
-      "proof_count": 46,
+      "theorem_count": 17,
+      "proof_count": 50,
       "soak_epoch_index": 1,
       "soak_target_epochs": 4
     },

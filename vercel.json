@@ -122,6 +122,18 @@
       "destination": "/api/verify-receipt?mode=launch_gates"
     },
     {
+      "source": "/api/x402_quote",
+      "destination": "/api/verify-receipt?mode=x402_quote"
+    },
+    {
+      "source": "/x402_quote",
+      "destination": "/api/verify-receipt?mode=x402_quote"
+    },
+    {
+      "source": "/x402/quote",
+      "destination": "/api/verify-receipt?mode=x402_quote"
+    },
+    {
       "source": "/.well-known/trust-guard-skill.md",
       "destination": "/well-known/trust-guard-skill.md"
     },

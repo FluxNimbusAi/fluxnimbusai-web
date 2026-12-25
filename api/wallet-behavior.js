@@ -15,6 +15,8 @@ import {
 } from "../lib/cso_hbs_shield.js";
 import { applyNodeFloorContract, FOUNDER_EXCLUDED_ADDRESS } from "../lib/floorHeaders.js";
 import { createBuyerLruCache } from "../lib/trust_guard.js";
+import { parseCaip10Subject, EXIT_TRUST_GATE_EXEMPT, computeCodeClassificationHash } from "../lib/multichain_identity.js";
+export { EXIT_TRUST_GATE_EXEMPT };
 
 const MIN_STANDING_BILL_USDC = 10;
 const X402_BUYER_LRU = createBuyerLruCache({ ttlMs: 60_000, maxEntries: 512 });
@@ -131,7 +133,7 @@ const WTS_AUDITED_DELEGATES = Object.freeze(
     "0x0eb13774afc2583bb75126a8f7edbd53b9eb3691", // TandaBill Factory
     "0x783661cb862b5044ad9f0be8a4afb4e91041d95a", // TandaBill Implementation
     "0x5a7fc11397e9a8ad41bf10bf13f22b0a63f96f6d", // Ambire AmbireAccount7702
-    "0x000000009b1daf20d8c6d0a44e162d11f9b8f00", // Uniswap calibur
+    "0x000000009b1d0af20d8c6d0a44e162d11f9b8f00", // Uniswap calibur
     "0x69007702764179f14f51cdce752f4f775d74e139", // Alchemy modular-account
     "0x63c0c19a282a1b52b07dd5a65b58948a07dae32b", // MetaMask delegation-framework
   ]),
@@ -2816,6 +2818,21 @@ export function hasValidInternalApiKey(req) {
 }
 
 export async function inspectWalletBehavior(rawInput, deps = {}) {
+  // CAIP-10 subject parsing for eip155: namespace
+  let caip10_subject = null;
+  let max_band_for_chain = null;
+  if (typeof rawInput === "string" && rawInput.trim().toLowerCase().startsWith("eip155:")) {
+    const caip = parseCaip10Subject(rawInput);
+    if (!caip) {
+      const err = new Error("Invalid or unsupported CAIP-10 subject");
+      err.statusCode = 400;
+      throw err;
+    }
+    rawInput = caip.address;
+    caip10_subject = caip;
+    max_band_for_chain = caip.chainId === 480 ? "B5" : "B4";
+  }
+
   const parsed = parseWalletOrHandle(rawInput);
   if (!parsed) {
     const err = new Error("Enter a World @username or address (0x + 40 hex)");

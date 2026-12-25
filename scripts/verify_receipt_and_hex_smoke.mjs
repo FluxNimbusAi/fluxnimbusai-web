@@ -785,6 +785,10 @@ async function runTests() {
     assert.equal(res2.statusCode, 409, "multi-origin 300s burst must reject 409");
     assert.equal(res2.body.code, "ERR_CTSLP_300S_BUDGET_EXHAUSTED");
 
+    // Create audience wallets for signing release_lease requests
+    const audW1 = Wallet.createRandom();
+    const audW2 = Wallet.createRandom();
+
     // Post-release reuse: release res1's taskNonce with counterparty proof (200), then replay on revoked nonce -> 403 ERR_LEASE_ALREADY_RELEASED
     const releaseRes1Body = {
       attestation: leaseAtt,
@@ -793,7 +797,8 @@ async function runTests() {
       wallet: subject.address,
       sponsorCommitment: "0x" + "a1".repeat(32),
       taskNonce: "0x" + "a3".repeat(32),
-      audienceCaller: "0x7777777777777777777777777777777777777777",
+      audienceCaller: audW1.address,
+      audienceSignature: await audW1.signMessage("TANDAHBS_RELEASE_LEASE_V1|" + "0x" + "a3".repeat(32) + "|" + subject.address.toLowerCase()),
       releaseConfirmed: true,
     };
     const resReleaseRes1 = makeRes();
@@ -822,7 +827,8 @@ async function runTests() {
       wallet: subject.address,
       sponsorCommitment: "0x" + "b1".repeat(32),
       taskNonce: "0x" + "b2".repeat(32),
-      audienceCaller: "0x4444444444444444444444444444444444444444",
+      audienceCaller: audW2.address,
+      audienceSignature: await audW2.signMessage("TANDAHBS_RELEASE_LEASE_V1|" + "0x" + "b2".repeat(32) + "|" + subject.address.toLowerCase()),
       releaseConfirmed: true,
     };
     const resRelease = makeRes();
@@ -1007,3 +1013,4 @@ runTests().catch(function onErr(err) {
   console.error("VERIFY_RECEIPT_AND_HEX_SMOKE FAIL:", err);
   process.exit(1);
 });
+

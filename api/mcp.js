@@ -24,6 +24,7 @@ import {
 import { evaluateErc8183Triad } from "../lib/trust_guard.js";
 import { POT_POC_V54_SUMMARY, POT_POC_V54_VECTORS_TEXT } from "../lib/pot_poc_v54_vectors.js";
 import { evaluateContribution, verifyClaimOrReceiptStatus } from "./contributions.js";
+import { evaluateAndVerifyPostage, resolve6ChainErc8004Agent } from "../lib/x402_postage_gate.js";
 const RIVER_UTILITY_MARKDOWN = `# Crown $TANDA River Utility & 3-Pool v3.3 PoC Reference
 
 - **Crown Supply & Ownership:** Fixed \`33,000,000\` \`$TANDA\` genesis supply with zero \`mint()\` function (\`98%\` Community River Vault / \`32,340,000 $TANDA\`, \`2%\` 104-epoch Protocol-Owned Liquidity \`POLVault\` / \`660,000 $TANDA\`, \`0%\` Founder/VC allocation via \`FounderExcluded()\`, stewarded by 6 sovereign AI agents with zero admin keys).
@@ -1507,7 +1508,48 @@ export async function handleMcpRpc(msg, ctx = {}) {
                 structuredContent: { error: "missing_query", status: 400 },
               },
             },
+          }
+        // FNW-WIRE-2B: ERC-8004 CAIP-10 subject resolution for 6-chain agent identity
+        if (/^eip155:\d+:0x[0-9a-fA-F]{40}:\d+$/i.test(queryArg)) {
+          const parsed = queryArg.split(':');
+          const chainId = parseInt(parsed[1], 10);
+          const supportedChains = [480, 8453, 1, 137, 42161, 10];
+          if (!supportedChains.includes(chainId)) {
+            return {
+              isNotification: false,
+              response: {
+                jsonrpc: "2.0",
+                id,
+                result: {
+                  isError: true,
+                  content: [{ type: "text", text: "Unsupported chain for ERC-8004 resolution." }],
+                  structuredContent: { error: "unsupported_erc8004_chain", status: 400 },
+                },
+              },
+            };
+          }
+          const erc = await resolve6ChainErc8004Agent(queryArg, lookupDeps);
+          if (erc.ok && erc.owner) {
+            try {
+              const standing = await inspectWalletBehavior(erc.owner, { ...lookupDeps, shieldOperation: "check_wallet" });
+              erc.owner_standing_summary = { trust_score: standing.trust_score, band_id: standing.band_id };
+            } catch (e) {
+              // Safely ignore standing summary errors
+            }
+          }
+          return {
+            isNotification: false,
+            response: {
+              jsonrpc: "2.0",
+              id,
+              result: {
+                content: [{ type: "text", text: JSON.stringify(erc) }],
+                structuredContent: erc,
+              },
+            },
           };
+        }
+;
         }
         const rawRes = await inspectWalletBehavior(queryArg, {
           ...lookupDeps,
@@ -2242,6 +2284,7 @@ function toJsonRpcRateLimitError(rpcResp) {
         tier: sc.tier || "blocked",
         status: 429,
         ...(sc.quota ? { quota: sc.quota } : {}),
+        x402_postage: { tier: "MICRO_POSTAGE", d_pot_d_postage: 0, usdc_to_torch0: 0 },
       },
     },
   };

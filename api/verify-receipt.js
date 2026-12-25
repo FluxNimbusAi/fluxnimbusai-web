@@ -26,6 +26,7 @@ import { CHAIN_ID_WORLD,
   buildDualChainX402Quote
 } from "../lib/trust_guard.js";
 import { reserveCtslpSlice, releaseCtslpSlice, isLeaseRevoked, markLeaseRevoked, createUpstashKvEval, createUpstashKvCmd } from "../lib/ctslp_ledger.js";
+import { SUPPORTED_CAIP2_NETWORKS, handleRevokeMandate, isMandateRevoked, verifyAndReleaseX402Lease } from "../lib/x402_settlement_verifier.js";
 
 export { reserveCtslpSlice, releaseCtslpSlice };
 
@@ -229,7 +230,7 @@ export default async function handler(req, res, deps) {
     const tier = urlObj.searchParams.get("tier") || (req.query && req.query.tier) || "";
 
     if (mode === "x402_quote") {
-      res.status(200).json(buildDualChainX402Quote(tier || "SUB_LEASE"));
+      res.status(200).json(buildDualChainX402Quote(tier || "SUB_LEASE", { chainTier: Number(urlObj.searchParams.get("chain_tier") || 1) }));
       return;
     }
 
@@ -259,7 +260,7 @@ export default async function handler(req, res, deps) {
           cloud_kv_buffer_enabled: Boolean(kvCmd),
           pii_bytes: 0
         },
-        x402_networks: ["eip155:8453", "eip155:480"]
+        x402_networks: SUPPORTED_CAIP2_NETWORKS
       });
       return;
     }
@@ -281,7 +282,7 @@ export default async function handler(req, res, deps) {
         task_state: "auth-required",
         recoverable: true,
       },
-      x402SupportedNetworks: ["eip155:8453", "eip155:480"],
+      x402SupportedNetworks: SUPPORTED_CAIP2_NETWORKS,
       x402CommercialAssets: SUPPORTED_X402_COMMERCIAL_ASSETS,
       sessionChannel: { scheme: "CTSLP_300S_SESSION_LEASE", windowSeconds: 300, orthogonality: "d(PoT)/d(Spend)==0" }
     });
@@ -322,6 +323,12 @@ export default async function handler(req, res, deps) {
   if (rawAtt && typeof rawAtt === "object" && rawAtt.message && typeof rawAtt.message === "object" && signature === undefined) {
     attestation = rawAtt.message;
     signature = rawAtt.signature;
+  }
+
+  if (body.action === "revoke_mandate") {
+    const r = await handleRevokeMandate(body, deps);
+    res.status(r.httpStatus).json(r.payload);
+    return;
   }
 
   if (!attestation) {
@@ -393,97 +400,14 @@ export default async function handler(req, res, deps) {
 
   // Handle release_lease action
   if (body.action === "release_lease") {
-    const wallet = body.wallet;
-    const sponsorCommitment = body.sponsorCommitment;
-    const taskNonce = body.taskNonce;
-    const settlementTxHash = body.settlementTxHash;
-    const audienceCaller = body.audienceCaller;
-    const releaseConfirmed = body.releaseConfirmed;
-
-    // Validate required fields
-    if (!wallet || !/^0x[0-9a-fA-F]{40}$/.test(wallet)) {
-      res.status(400).json({
-        schema: "tandahbs-verify-receipt/v1",
-        valid: false,
-        approved: false,
-        decision: "REJECTED",
-        code: "ERR_INVALID_ADDRESS",
-        reasonCode: "ERR_INVALID_ADDRESS",
-        recoverable: false,
-      });
+    const rel = await verifyAndReleaseX402Lease(body, deps);
+    if (rel.httpStatus !== 200) {
+      res.status(rel.httpStatus).json(rel.payload);
       return;
     }
-
-    if (!sponsorCommitment || !/^0x[0-9a-fA-F]{64}$/.test(sponsorCommitment)) {
-      res.status(400).json({
-        schema: "tandahbs-verify-receipt/v1",
-        valid: false,
-        approved: false,
-        decision: "REJECTED",
-        code: "ERR_MALFORMED_ATTESTATION",
-        reasonCode: "ERR_MALFORMED_ATTESTATION",
-        recoverable: false,
-      });
-      return;
-    }
-
-    if (!taskNonce || !/^0x[0-9a-fA-F]{64}$/.test(taskNonce)) {
-      res.status(400).json({
-        schema: "tandahbs-verify-receipt/v1",
-        valid: false,
-        approved: false,
-        decision: "REJECTED",
-        code: "ERR_INVALID_NONCE",
-        reasonCode: "ERR_INVALID_NONCE",
-        recoverable: false,
-      });
-      return;
-    }
-
-    // Validate counterparty proof: either settlementTxHash OR audienceCaller with releaseConfirmed
-    const hasSettlementProof = settlementTxHash && /^0x[0-9a-fA-F]{64}$/.test(settlementTxHash);
-    const hasAudienceProof = audienceCaller && 
-      /^0x[0-9a-fA-F]{40}$/.test(audienceCaller) &&
-      audienceCaller.toLowerCase() !== wallet.toLowerCase() &&
-      releaseConfirmed === true;
-
-    if (!hasSettlementProof && !hasAudienceProof) {
-      res.status(403).json({
-        schema: "tandahbs-verify-receipt/v1",
-        valid: false,
-        approved: false,
-        decision: "REJECTED",
-        code: "ERR_CALLER_MISMATCH",
-        reasonCode: "ERR_CALLER_MISMATCH",
-        recoverable: false,
-      });
-      return;
-    }
-
-    // Reject self-release (audienceCaller === wallet)
-    if (audienceCaller && audienceCaller.toLowerCase() === wallet.toLowerCase()) {
-      res.status(403).json({
-        schema: "tandahbs-verify-receipt/v1",
-        valid: false,
-        approved: false,
-        decision: "REJECTED",
-        code: "ERR_CALLER_MISMATCH",
-        reasonCode: "ERR_CALLER_MISMATCH",
-        recoverable: false,
-      });
-      return;
-    }
-
-    // Release the slice and mark as revoked
-    await releaseCtslpSlice({ wallet, sponsorCommitment, requestId: taskNonce });
-    await markLeaseRevoked(taskNonce, deps?.kvCmd || createUpstashKvCmd());
-
-    res.status(200).json({
-      schema: "tandahbs-verify-receipt/v1",
-      ok: true,
-      released: true,
-      taskNonce,
-    });
+    await releaseCtslpSlice({ wallet: body.wallet, sponsorCommitment: body.sponsorCommitment, requestId: body.taskNonce });
+    await markLeaseRevoked(body.taskNonce, deps?.kvCmd || createUpstashKvCmd());
+    res.status(200).json(rel.payload);
     return;
   }
 
@@ -505,6 +429,10 @@ export default async function handler(req, res, deps) {
   if (result.httpStatus === 200 && attestation.sponsorCommitment !== undefined && Number(attestation.leaseSliceUsdcMicros) > 0) {
     // Check if lease has been revoked
     const kvCmd = deps?.kvCmd || createUpstashKvCmd();
+    if ((attestation.mandateNonce !== undefined || body.mandateNonce !== undefined) && await isMandateRevoked(attestation.sponsorCommitment, attestation.mandateNonce ?? body.mandateNonce, kvCmd)) {
+      res.status(403).json({ error: "ERR_MANDATE_REVOKED", message: "The sponsorship mandate has been revoked" });
+      return;
+    }
     const isRevoked = await isLeaseRevoked(attestation.taskNonce, kvCmd);
     
     if (isRevoked) {
@@ -609,3 +537,5 @@ export default async function handler(req, res, deps) {
   
   res.status(status).json(out);
 }
+
+

@@ -15,7 +15,7 @@
   "mcp_tool_count": 12,
   "agent_card": "https://fluxnimbusai.com/.well-known/agent-card.json",
   "ard": "https://fluxnimbusai.com/.well-known/ard.json",
-  "whitepaper_version": "3.5",
+  "whitepaper_version": "3.6",
   "whitepaper_url": "https://tandabill.world/whitepaper/",
   "proof_of_trust_url": "https://tandabill.world/whitepaper/#part-2-tandahbs-proof-of-trust"
 }

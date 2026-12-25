@@ -202,7 +202,7 @@
     {
       "id": "tandahbs_plan_standing_and_river_utility",
       "name": "Plan TandaHBS Standing & Crown $TANDA River Utility",
-      "description": "Map 33M fixed Crown $TANDA WhitePaper v3.5 physics (46/46 stdlib proofs across T1 to T16, 12 zero-key MCP tools, Part II at https://tandabill.world/whitepaper/#part-2-tandahbs-proof-of-trust) (40% Kaizen, 35% Diverse Escrow, 25% TandaSave, 0% Founder via FounderExcluded(), unlaunched under human gate), utilization-gated TandaRiverVault pacing, daily lookup allowance, checkout separation ($0.00 fee, 0 $TANDA required), and 0-gain anti-wash simulations.",
+      "description": "Map 33M fixed Crown $TANDA WhitePaper v3.6 physics (50/50 stdlib proofs across T1 to T17, 12 zero-key MCP tools, Part II at https://tandabill.world/whitepaper/#part-2-tandahbs-proof-of-trust) (40% Kaizen, 35% Diverse Escrow, 25% TandaSave, 0% Founder via FounderExcluded(), unlaunched under human gate), utilization-gated TandaRiverVault pacing, daily lookup allowance, checkout separation ($0.00 fee, 0 $TANDA required), and 0-gain anti-wash simulations.",
       "tags": [
         "tanda-river",
         "crown-tanda",

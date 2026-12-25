@@ -2,7 +2,7 @@
   "schema": "tanda-release-manifest/v1",
   "suite_version": "3.3.4",
   "hbs_engine_version": "5.4.1",
-  "whitepaper_version": "3.5",
+  "whitepaper_version": "3.6",
   "whitepaper_part2_url": "https://tandabill.world/whitepaper/#part-2-tandahbs-proof-of-trust",
   "mcp_version": "1.1.0",
   "mcp_tool_count": 12,

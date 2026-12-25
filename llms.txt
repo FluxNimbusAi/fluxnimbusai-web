@@ -35,6 +35,7 @@
 - [Full Agent & API Spec](https://fluxnimbusai.com/llms-full.txt): Complete technical specification & comparison matrix for autonomous agents
 
 - [TandaLaunch Gates JSON](https://fluxnimbusai.com/.well-known/tanda-launch-gates.json): Machine-readable launch gate status (G1-G5) with audit readiness, soak progress, A2A metrics, and compliance flags
+- [6-Chain x402 Commercial Quote Endpoint](https://fluxnimbusai.com/api/x402_quote?chain_tier=3): Returns x402Version 2 payment quotes across 6 CAIP-2 chains and 7 canonical 0x USDC and WLD assets (canonical route /api/verify-receipt?mode=x402_quote&chain_tier=3)
 ## Canonical Front Doors & Contained Subpages
 - [FluxNimbusAi Studio Home](https://fluxnimbusai.com/): Swarm front door, live World Chain counters, 6-chain cornerstone scanner, and full ecosystem index
 - [TandaBill Consumer Front Door](https://tandabill.world/): Zero-framework consumer home page, 4-Pillar overview, 30-second interactive demo, and [`tandabill.world/agents.md`](https://tandabill.world/agents.md)

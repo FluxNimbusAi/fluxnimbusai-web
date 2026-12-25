@@ -40,8 +40,12 @@
     }
   ],
   "x402_networks": [
+    "eip155:480",
     "eip155:8453",
-    "eip155:480"
+    "eip155:1",
+    "eip155:137",
+    "eip155:42161",
+    "eip155:10"
   ],
   "dead_mans_switch": {
     "cloud_kv_buffer_enabled": false,
@@ -50,5 +54,9 @@
     "poller_status": "UNCONFIGURED_PRE_KV",
     "pii_bytes": 0,
     "poller_heartbeat_age_sec": null
-  }
+  },
+  "x402_quote_url": "https://fluxnimbusai.com/api/verify-receipt?mode=x402_quote&chain_tier=3",
+  "x402_quote_alias": "https://fluxnimbusai.com/api/x402_quote",
+  "x402_chain_tier_default": 3,
+  "x402_commercial_asset_count": 7
 }

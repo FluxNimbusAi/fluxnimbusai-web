@@ -12,6 +12,7 @@ import {
 } from "./contributions.js";
 import { applyContributionsCors, applyRateLimitHeaders } from "./_cors_and_receipt.js";
 import { extractIpKey } from "./wallet-behavior.js";
+import { buildPart15Sr117Packet } from "../lib/part15_sr117_packet.js";
 
 const ADDRESS_RE = /^0x[a-fA-F0-9]{40}$/;
 
@@ -70,6 +71,8 @@ export async function evaluateAdvisory(payload, opts = {}) {
     private_lane: true,
     public_github_mirror_allowed: false,
     advisory_sla: receipt.advisory_sla,
+    readiness_packet: buildPart15Sr117Packet({ railProfile: raw.rail_profile || {}, receiptSha256: receipt.receipt_sha256 || null }),
+    cso_review_state: "CSO_COSIG_REQUIRED",
     receipt,
   };
 }

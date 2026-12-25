@@ -9,6 +9,9 @@ import { extractIpKey } from "./wallet-behavior.js";
 import { applyContributionsCors, applyRateLimitHeaders, mintDeterministicKznReceipt } from "./_cors_and_receipt.js";
 import { screenPayload, saltedHash16 } from "../lib/airlock_normalizer_v2.js";
 import { safePinnedPost } from "../lib/pinned_callback_dialer.js";
+import { inspectChain480BillRescue, diagnoseManifestOrHeader } from "../lib/p0_p1_diagnostics.js";
+import { routeA2aTaskJsonRpc } from "../lib/a2a_task_router.js";
+import { verifyAgentIdOidcProof } from "../lib/agentid_oidc.js";
 
 export const CONTRIB_DAILY_LIMIT = 5;
 export const CONTRIB_WINDOW_MS = 24 * 60 * 60 * 1000;
@@ -754,6 +757,23 @@ export async function evaluateContribution(raw, opts = {}) {
     return { ok: false, status: hit.status, code: hit.code, error: hit.reason || "Blocked by Gate-0 airlock v2", quarantined: true, immediate_hbs_points: 0 };
   }
 
+  // Wave COMMS-2 GTM-2B: diagnostics attachments (SEC rescue, SUP doctor, AgentID OIDC)
+  const diagnostics = {};
+  if (raw.lane === "SEC" && typeof raw.bill_address === "string") {
+    diagnostics.p0_rescue_diagnostic = inspectChain480BillRescue({ billAddress: raw.bill_address, rpcCall: opts.rpcCall || null });
+  }
+  if (raw.lane === "SUP" && raw.manifest_kind && raw.manifest_payload) {
+    diagnostics.p1_doctor_report = diagnoseManifestOrHeader(raw.manifest_kind, raw.manifest_payload);
+  }
+  if (raw.agentid_proof && opts.agentidJwk) {
+    const agentidResult = verifyAgentIdOidcProof(raw.agentid_proof, opts.agentidJwk);
+    if (agentidResult.ok) {
+      diagnostics.agentid_verification = { ...agentidResult, pii_bytes: 0, daily_stage0_quota: 20 };
+    } else {
+      diagnostics.agentid_verification = { ok: false, error_code: agentidResult.error_code, pii_bytes: 0 };
+    }
+  }
+
   const canonical = [
     category,
     route.lane,
@@ -1005,6 +1025,7 @@ export async function evaluateContribution(raw, opts = {}) {
       claim_commitment: receipt.claim_commitment,
       ...(isV2Zk ? { claim_commitment_version: "v2" } : { claim_secret: oneTimeClaimSecret }),
       ...(idempotencyKey ? { idempotency_key: idempotencyKey } : {}),
+      ...diagnostics,
       receipt: { ...receipt, verification_status: "sandbox_validated" },
       quota: {
         daily_limit: CONTRIB_DAILY_LIMIT,
@@ -1095,6 +1116,7 @@ export async function evaluateContribution(raw, opts = {}) {
     sla_target: receipt.sla_target,
     claim_commitment: receipt.claim_commitment,
     ...(isV2Zk ? { claim_commitment_version: "v2" } : { claim_secret: oneTimeClaimSecret }),
+    ...diagnostics,
     receipt,
     quota: {
       daily_limit: CONTRIB_DAILY_LIMIT,
@@ -1178,6 +1200,10 @@ export async function fireWakeWebhook(receipt, opts = {}) {
 }
 
 
+
+export function handleA2aTaskRpc(rpcBody, opts = {}) {
+  return routeA2aTaskJsonRpc(rpcBody, opts);
+}
 
 export default async function handler(req, res) {
   if (applyContributionsCors(req, res)) {

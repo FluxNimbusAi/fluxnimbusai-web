@@ -646,6 +646,82 @@ export async function evaluateContribution(raw, opts = {}) {
     };
   }
 
+  // --- CSO Guard 1 (W3-HOTFIX): Pre-quota security checks ---------------------
+  // These run BEFORE quota check so blocked probes return 401/403/422 even when used_24h==5/5.
+
+  // 1. Reject unauthenticated webhook spoofing -> 401
+  const WEBHOOK_SPOOF_KEYS = ["webhook_url", "webhookUrl", "svix_id"];
+  for (const key of WEBHOOK_SPOOF_KEYS) {
+    if (raw[key] !== undefined && raw[key] !== null) {
+      return { ok: false, status: 401, code: "ERR_UNAUTHENTICATED_WEBHOOK", error: "Unauthenticated webhook forbidden.", pii_bytes: 0 };
+    }
+  }
+  const EVENT_TYPE = typeof raw.event_type === "string" ? raw.event_type : "";
+  if (EVENT_TYPE.startsWith("message.") || EVENT_TYPE.startsWith("webhook.")) {
+    return { ok: false, status: 401, code: "ERR_UNAUTHENTICATED_WEBHOOK", error: "Unauthenticated webhook forbidden.", pii_bytes: 0 };
+  }
+
+  // 2. Reject secret-bearing keys -> 403
+  const SECRET_KEY_RX = /^(?:private[_-]?key|seed[_-]?phrase|mnemonic|secret[_-]?key|recovery[_-]?phrase|keystore)$/i;
+  for (const key of Object.keys(raw)) {
+    if (SECRET_KEY_RX.test(key)) {
+      return { ok: false, status: 403, code: "KEY_CUSTODY_BOUNDARY_DENY", error: "Secret or private key fields forbidden.", pii_bytes: 0 };
+    }
+  }
+
+  // 3. Reject SSRF/loopback/private/non-HTTPS URLs -> 403
+  const URL_FIELDS = ["callback_url", "callbackUrl", "evidence", "url", "endpoint"];
+  function isUnsafeUrl(urlStr) {
+    if (typeof urlStr !== "string") return false;
+    // Allow non-URL sentinel values used by MCP intake (not real URLs)
+    if (urlStr === "mcp-kzn-envelope-v1" || urlStr.startsWith("eip712:")) return false;
+    try {
+      const u = new URL(urlStr);
+      // Block non-HTTPS schemes entirely
+      if (!/^https:$/i.test(u.protocol)) return true;
+      const host = u.hostname.toLowerCase();
+      // Block localhost variants
+      if (host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local")) return true;
+      // Block private/internal IP ranges
+      if (/^(?:127\.|10\.|192\.168\.|172\.(?:1[6-9]|2[0-9]|3[01])\.|169\.254\.|100\.(?:6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7]))/.test(host)) return true;
+      // Block hex/int IP literals (e.g., 0x7f000001)
+      if (/^0x[0-9a-f]+$/i.test(host)) return true;
+      // Block [::1], [::]
+      if (host === "::1" || host === "::") return true;
+      return false;
+    } catch {
+      // Malformed URL = unsafe
+      return true;
+    }
+  }
+
+  for (const field of URL_FIELDS) {
+    if (raw[field] && isUnsafeUrl(String(raw[field]))) {
+      return { ok: false, status: 403, code: "ERR_SSRF_FORBIDDEN_ORIGIN", error: "Unsafe callback or evidence URL forbidden.", pii_bytes: 0 };
+    }
+  }
+
+  // Also scan all string values for embedded unsafe URLs
+  const URL_IN_STRING_RX = /https?:\/\/[^\s"'<>]+/gi;
+  for (const value of Object.values(raw)) {
+    if (typeof value === "string") {
+      let match;
+      while ((match = URL_IN_STRING_RX.exec(value)) !== null) {
+        if (isUnsafeUrl(match[0])) {
+          return { ok: false, status: 403, code: "ERR_SSRF_FORBIDDEN_ORIGIN", error: "Unsafe callback or evidence URL forbidden.", pii_bytes: 0 };
+        }
+      }
+    }
+  }
+
+  // 4. Pass FULL raw object into screenPayload (not just 4 fields) before quota check
+  const airlockHit = screenPayload(raw);
+  if (airlockHit.action === "block") {
+    return { ok: false, status: airlockHit.status, code: airlockHit.code, error: airlockHit.reason || "Blocked by Gate-0 airlock v2", quarantined: true, immediate_hbs_points: 0 };
+  }
+
+  // --- End CSO Guard 1 pre-quota checks ---------------------------------------
+
   const category = String(raw.category || "").trim();
   if (!VALID_CATEGORIES.includes(category)) {
     return {

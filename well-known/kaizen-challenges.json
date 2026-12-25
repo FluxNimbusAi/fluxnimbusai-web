@@ -82,7 +82,7 @@
       "status": "open",
       "filed_utc": "2026-12-24T02:22:00Z",
       "evidence_source": "artifacts/wp_golden_vectors.json#theorems.T8",
-      "claim_under_test": "Pool 1 splits 95/5 generational co-mining while the 6-bucket ledger conserves exactly 33,000,000 TANDA with zero drift",
+      "claim_under_test": "Pool 1 splits 95/5 generational co-mining while the 6-bucket ledger conserves exactly 33,000,000 $TANDA with zero drift",
       "falsification_route": "Any Pool 1 split drift from 95/5, any 6-bucket conservation violation of the 33M cap, or any non-zero drift_wei",
       "filed_by": "Flux"
     },
@@ -121,7 +121,7 @@
     },
     {
       "id": "KZN-WP27-012",
-      "title": "T12 ERC-8004 Identity-Binding & OCC Part 15 Compliance",
+      "title": "ERC-8004 Identity-Binding & OCC Part 15 Compliance",
       "description": "Verify ERC-8004 identity evolution immunity (bait-and-switch quarantine, stale HB veto, planar sponsor ring detection) and OCC 12 C.F.R. Part 15 non-custodial escrow model with zero-PII bound.",
       "category": "security",
       "difficulty": "hard",
@@ -148,7 +148,7 @@
     },
     {
       "id": "KZN-WP27-013",
-      "title": "T13 Viete 3x3 Cosine Gram lambda_min >= 0.20",
+      "title": "Viete 3x3 Cosine Gram lambda_min >= 0.20",
       "description": "Verify Viete 3x3 cosine Gram matrix has minimum eigenvalue lambda_min >= 0.20 across all valid configurations.",
       "category": "mathematical",
       "difficulty": "medium",
@@ -158,7 +158,7 @@
       "proof_requirements": [
         "Disprove Dirichlet epsilon_0 = 1.0e-3 vacuum grounding or Viete 3x3 Gram floor (lambda_min(G) >= 0.20, det(G) >= 0.104) with a deterministic counterexample."
       ],
-      "claim_under_test": "T13 Viete 3x3 Cosine Gram lambda_min >= 0.20",
+      "claim_under_test": "Viete 3x3 Cosine Gram lambda_min >= 0.20",
       "theorem": "T13",
       "falsification_route": "Any eigenvalue computation showing lambda_min < 0.20 or Gram matrix singularity",
       "status": "open",
@@ -166,7 +166,7 @@
     },
     {
       "id": "KZN-WP27-014",
-      "title": "T14 Pool-3 Harmonic-Log Active Stewardship",
+      "title": "Pool-3 Harmonic-Log Active Stewardship",
       "description": "Verify Pool-3 harmonic-log active stewardship mechanism maintains correct reward distribution and prevents passive accumulation.",
       "category": "governance",
       "difficulty": "hard",
@@ -176,7 +176,7 @@
       "proof_requirements": [
         "Disprove Pool 3 harmonic-log int_ln1p_nano_wad(B_eff / S_0,P3) 0-ULP WAD bound (<0.60% on $500k whale, <1.0% solo epoch release) with exact integer witness."
       ],
-      "claim_under_test": "T14 Pool-3 Harmonic-Log Active Stewardship",
+      "claim_under_test": "Pool-3 Harmonic-Log Active Stewardship",
       "theorem": "T14",
       "falsification_route": "Any reward distribution deviating from harmonic-log formula or passive accumulation detected",
       "status": "open",
@@ -184,39 +184,48 @@
     },
     {
       "id": "KZN-WP27-015",
-      "title": "T15 Pool-1 Michaelis-Menten Saturation & 95/5 Co-Mining",
-      "description": "Verify Pool-1 Michaelis-Menten saturation kinetics and 95/5 generational co-mining split remain stable under load.",
+      "theorem": "T15",
+      "title": "Pool 1 K_b = 300 * w_0,b Saturation & AST Symbol Survival",
+      "description": "Verify Pool 1 per-bucket saturation valve K_b = 300 * w_0,b, Stage-6 snipe cap (<= 3.3 TANDA per 1,000 units), cold newcomer ceiling (16,667 micros), and AST symbol survival (sigma_bps >= 6000, pioneer_alive_bps == 10000, wrapper_novel_bps == 0).",
       "category": "infrastructure",
       "difficulty": "medium",
       "related_theorems": [
         "T15"
       ],
+      "evidence_source": "artifacts/wp_golden_vectors.json#theorems.T15",
+      "filed_utc": "2026-12-25T13:30:00Z",
       "proof_requirements": [
-        "Disprove Pool 1 K_b = 300 * w_0 per-bucket saturation or AST symbol survival (sigma_bps >= 6000, 0 bps wrapper inflation) with reproducible AST fixture."
+        "Pool 1 per-bucket saturation matches K_b = 300 * w_0,b across all 6 stages",
+        "Stage-6 evidence-triple snipe payout stays strictly below 3.3 TANDA per 1,000 units",
+        "AST symbol survival holds sigma_bps >= 6000 with pioneer_alive_bps == 10000",
+        "Comment-only or wrapper-only refactors receive wrapper_novel_bps == 0"
       ],
-      "claim_under_test": "T15 Pool-1 Michaelis-Menten Saturation & 95/5 Co-Mining",
-      "theorem": "T15",
-      "falsification_route": "Any saturation curve deviation or 95/5 split drift beyond tolerance",
+      "claim_under_test": "Pool 1 K_b = 300 * w_0,b Saturation & AST Symbol Survival",
+      "falsification_route": "Any deterministic Pool 1 saturation fixture breaching K_b = 300 * w_0,b, any Stage-6 snipe payout >= 3.3 TANDA per 1,000 units, any AST witness violating sigma_bps >= 6000 or pioneer_alive_bps == 10000, or any comment-only/wrapper-only refactor earning nonzero wrapper_novel_bps",
       "status": "open",
       "filed_by": "Flux"
     },
     {
       "id": "KZN-WP27-016",
+      "theorem": "T16",
       "title": "Dual-Window TWAP & Chain-480 SMT Client-ZK",
-      "description": "Verify 46 stdlib numerical proofs across T1 to T16 with 10-regime Monte Carlo gauntlet convergence.",
+      "description": "Verify dual-window TWAP effective price bounds ($0.01 to $50.00), 9500/500 bps zap split with usdc_to_torch0 == 0, 300s CTSLP session window, 83-byte TANDAPOC_CLAIM_V2 and 97-byte RFC-6962 keccak256 depth-256 SMT proof vectors on Chain 480, and POLVault104 660,000e18 lock conservation.",
       "category": "validation",
       "difficulty": "hard",
       "related_theorems": [
         "T16"
       ],
+      "evidence_source": "artifacts/wp_golden_vectors.json#theorems.T16",
+      "filed_utc": "2026-12-25T13:30:00Z",
       "proof_requirements": [
-        "All 46 proofs pass in 10-regime MC",
-        "Convergence within 3 sigma",
-        "No regime divergence > 5%"
+        "Dual-window TWAP effective price stays within [0.01, 50.00] USD bounds",
+        "Zap routing enforces 9500/500 bps split with usdc_to_torch0 == 0",
+        "CTSLP session lease window remains fixed at 300s",
+        "83B TANDAPOC_CLAIM_V2 preimage and 97B RFC-6962 leaf hash match pinned golden digests",
+        "POLVault104 conserves 660000000000000000000000 wei lock across 104 epochs"
       ],
-      "claim_under_test": "T16 Monte Carlo Gauntlet Convergence",
-      "theorem": "T16",
-      "falsification_route": "Any proof failure or regime divergence beyond tolerance",
+      "claim_under_test": "Dual-Window TWAP & Chain-480 SMT Client-ZK",
+      "falsification_route": "Any TWAP witness escaping [$0.01, $50.00], any zap split deviating from 9500/500 bps or routing nonzero usdc_to_torch0, any CTSLP window != 300s, any 83B claim_v2 or 97B RFC-6962 leaf/empty_root_z256 hash mismatch against theorems.T16, or any POLVault104 wei drift from 660,000e18",
       "status": "open",
       "filed_by": "Flux"
     }

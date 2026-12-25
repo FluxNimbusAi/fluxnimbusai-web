@@ -104,8 +104,8 @@
       "status": "open",
       "filed_utc": "2026-12-24T02:22:00Z",
       "evidence_source": "artifacts/wp_golden_vectors.json#theorems.T10",
-      "claim_under_test": "Phase-1 Off-Chain Active-PoC SMT Ledger to Phase-2 TandaRiverVaultV2 Claim Isomorphism",
-      "falsification_route": "See evidence_source field",
+      "claim_under_test": "Depth-256 SHA-256 path-compressed 97-byte RFC-6962 Active-PoC SMT leaves map isomorphically to Phase-2 TandaRiverVaultV2.claimWithCommitmentV2 with 0 wei conservation drift, 0 Sovereign Trinity wei, 0 on-chain PII bytes, and deterministic replay lock",
+      "falsification_route": "Any 97-byte TSE-P1-LF / TSE-P1-N0 depth-256 SMT proof or claimWithCommitmentV2 witness accepting a tampered leaf without ERR_INVALID_MERKLE_PROOF, permitting a replay without ERR_ALREADY_CLAIMED, attributing nonzero wei to a Sovereign Trinity exclusion address, or producing nonzero conservation_drift_wei",
       "filed_by": "Flux"
     },
     {
@@ -115,8 +115,8 @@
       "status": "open",
       "filed_utc": "2026-12-24T02:22:00Z",
       "evidence_source": "artifacts/wp_golden_vectors.json#theorems.T11",
-      "claim_under_test": "A2A Economic Cold-Start Viability & Strictly Negative Sybil Cartel Expected Value",
-      "falsification_route": "See evidence_source field",
+      "claim_under_test": "Metered Rail B x402 verification reaches node self-sustainability at 741 gross (780 net after 9500/500 bps split) daily WLD calls at 0.0036 WLD weighted mean while Rail A stays 0 bps and rational Sybil cartels hold strictly negative expected value (-0.002 USD max)",
+      "falsification_route": "Any parameter witness under the 80/20 sub-lease/triad mix (0.002 and 0.010 WLD against 80 WLD monthly node cost, 0.002 USD Chain-480 gas, and 0.25 open-sniper floor) producing nonnegative Sybil cartel expected value, nonzero Sybil wash wei, or breakeven above 741 gross / 780 net calls per day",
       "filed_by": "Flux"
     },
     {
@@ -138,9 +138,11 @@
         "Zero passive accrual across all 104 epochs",
         "INV_P15_1 to INV_P15_5 combinatorial metadata zero-PII bound"
       ],
-      "claim_under_test": "T12 ERC-8004 Identity-Binding & OCC Part 15 Compliance",
+      "evidence_source": "artifacts/wp_golden_vectors.json#theorems.T12",
+      "filed_utc": "2026-12-24T02:22:00Z",
+      "claim_under_test": "7-field ERC-8004 / CAIP-10 / EIP-7702 identity binding quarantines post-registration owner, key, or URI bait-and-switch mutations to Quarantined_B0, zeros stale (>900s) heartbeats, vetoes planar sponsor rings, and preserves OCC 12 C.F.R. Part 15 0 bps non-custodial zero-passive-accrual and INV_P15_1..5 zero-PII bounds",
       "theorem": "T12",
-      "falsification_route": "See evidence_source field",
+      "falsification_route": "Any unquarantined M1/M2/M3 owner, key, or URI mutation without 3600s cooldown (<=1 rotation per 168h), nonzero L_hb past 900s heartbeat age, unvetoed planar sponsor Gram det <= 1e-9, nonzero passive accrual across 104 epochs, or breach of 0 bps 72h refundExpired() and INV_P15_1..5 zero-PII bounds",
       "status": "open",
       "filed_by": "Flux"
     },

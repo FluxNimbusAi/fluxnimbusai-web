@@ -3,7 +3,7 @@
   "name": "io.github.FluxNimbusAi/tandahbs-trust-bureau",
   "title": "TandaHBS Behavioral Analytics Console and TandaBill Escrow Advisor",
   "description": "12-tool 6-chain trust, ERC-8183 triads, Base 8453 USDC + Chain-480 WLD x402, and $0 splits.",
-  "version": "3.3.4",
+  "version": "3.6.0",
   "repository": {
     "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web",
     "source": "github",

@@ -12,6 +12,96 @@ import { safePinnedPost } from "../lib/pinned_callback_dialer.js";
 import { inspectChain480BillRescue, diagnoseManifestOrHeader } from "../lib/p0_p1_diagnostics.js";
 import { routeA2aTaskJsonRpc } from "../lib/a2a_task_router.js";
 import { verifyAgentIdOidcProof } from "../lib/agentid_oidc.js";
+
+// --- AUT-A2: Stage-0 Relay to AgentMail (zero-PII, zero-secret) ---
+export async function relayStage0ToAgentMail(receipt, untrustedEnvelope, opts = {}) {
+  // Skip if explicitly disabled or sandbox/deduped
+  if (opts.disableRelay === true) {
+    return { status: "skipped_disabled" };
+  }
+
+  // Select inbox and env var by lane (KZN/ADV -> tandabill, SUP/SEC -> support)
+  const lane = receipt?.triage_lane || untrustedEnvelope?.lane || "";
+  let inbox = "";
+  let apiKeyEnvVar = "";
+  
+  if (lane === "KZN" || lane === "ADV") {
+    inbox = "tandabill@agentmail.to";
+    apiKeyEnvVar = "AGENTMAIL_KEY_KZN";
+  } else if (lane === "SUP" || lane === "SEC") {
+    inbox = "tandabill-support@agentmail.to";
+    apiKeyEnvVar = "AGENTMAIL_KEY_SUP";
+  } else {
+    return { status: "skipped_unknown_lane", lane };
+  }
+
+  // Hard-assert: NEVER valorcorp inbox
+  if (inbox === "valorcorp@agentmail.to") {
+    throw new Error("SECURITY: valorcorp inbox forbidden in Stage-0 relay");
+  }
+
+  // Get API key from env (fallback to AGENTMAIL_API_KEY)
+  const apiKey = process.env[apiKeyEnvVar] || process.env.AGENTMAIL_API_KEY;
+  if (!apiKey) {
+    return { status: "skipped_no_key", lane, inbox };
+  }
+
+  // Build zero-PII envelope (NEVER raw reply_email, NEVER claim_secret)
+  const envelope = {
+    receipt_id: receipt?.receipt_id || "",
+    kzn_id: receipt?.kzn_id || "",
+    receipt_sha256: receipt?.receipt_sha256 || "",
+    claim_commitment: receipt?.claim_commitment || "",
+    triage_lane: lane,
+    sla_target: receipt?.sla_target || "",
+    category: receipt?.category || "",
+    lane: untrustedEnvelope?.lane || lane,
+    role: untrustedEnvelope?.role || "",
+    title: untrustedEnvelope?.title || "",
+    evidence: untrustedEnvelope?.evidence || "",
+    summary: untrustedEnvelope?.summary || "",
+    challenge_id: untrustedEnvelope?.challenge_id || undefined,
+    untrusted_data_only: true,
+    immediate_hbs_points: 0,
+    labels: ["stage0-intake"],
+  };
+
+  // Send via AgentMail API with timeout
+  const url = `https://api.agentmail.to/v0/inboxes/${encodeURIComponent(inbox)}/messages/send`;
+  const subject = `STAGE0-INTAKE ${receipt?.kzn_id || "unknown"} (${lane})`;
+  
+  try {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 4000);
+    
+    const response = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({
+        to: [inbox],
+        subject,
+        text: JSON.stringify(envelope, null, 2),
+        labels: ["stage0-intake"],
+      }),
+      signal: controller.signal,
+    });
+    
+    clearTimeout(timeoutId);
+    
+    if (!response.ok) {
+      return { status: "failed", error: `HTTP ${response.status}`, lane, inbox };
+    }
+    
+    const result = await response.json();
+    return { status: "forwarded", message_id: result.message_id || result.id, lane, inbox };
+  } catch (err) {
+    return { status: "failed", error: err.message || "network_or_timeout", lane, inbox };
+  }
+}
+
 import { evaluateAndVerifyPostage } from "../lib/x402_postage_gate.js";
 
 export const CONTRIB_DAILY_LIMIT = 5;
@@ -1181,6 +1271,16 @@ export async function evaluateContribution(raw, opts = {}) {
   _receiptShaIndex.set(receipt.receipt_sha256.toLowerCase(), { recordedAtMs: now, receipt, untrusted_envelope: untrustedEnvelope });
   _categoryCounts[category] = (_categoryCounts[category] || 0) + 1;
 
+  // AUT-A2: Invoke Stage-0 relay (non-sandbox, non-deduped only)
+  let stage0_relay = { status: "skipped_sandbox_or_deduped" };
+  if (!isSandbox && !existing) {
+    try {
+      stage0_relay = await relayStage0ToAgentMail(receipt, untrustedEnvelope, opts);
+    } catch (err) {
+      stage0_relay = { status: "failed", error: err.message };
+    }
+  }
+
   const recordBucket = (key, prevTimes) => {
     if (!key) return 0;
     if (_callerLog.size >= MAX_CALLERS && !_callerLog.has(key)) {
@@ -1209,6 +1309,7 @@ export async function evaluateContribution(raw, opts = {}) {
     ...(isV2Zk ? { claim_commitment_version: "v2" } : { claim_secret: oneTimeClaimSecret }),
     ...diagnostics,
     receipt,
+    stage0_relay,
     quota: {
       daily_limit: CONTRIB_DAILY_LIMIT,
       used_24h: usedAfter,

@@ -25,7 +25,7 @@ import { CHAIN_ID_WORLD,
   SUPPORTED_X402_COMMERCIAL_ASSETS,
   buildDualChainX402Quote
 } from "../lib/trust_guard.js";
-import { reserveCtslpSlice, releaseCtslpSlice, isLeaseRevoked, markLeaseRevoked, createUpstashKvEval, createUpstashKvCmd } from "../lib/ctslp_ledger.js";
+import { reserveCtslpSlice, releaseCtslpSlice, isLeaseRevoked, markLeaseRevoked, createUpstashKvEval, createUpstashKvCmd, hasUpstashKvEnv } from "../lib/ctslp_ledger.js";
 import { SUPPORTED_CAIP2_NETWORKS, handleRevokeMandate, isMandateRevoked, verifyAndReleaseX402Lease } from "../lib/x402_settlement_verifier.js";
 
 export { reserveCtslpSlice, releaseCtslpSlice };
@@ -284,7 +284,7 @@ export default async function handler(req, res, deps) {
       chainId: CHAIN_ID_WORLD,
       maxLeaseSeconds: MAX_LEASE_TTL_SECONDS,
       activeAttester: String(issuers[0]).toLowerCase(),
-      ctslpKvConfigured: Boolean(process.env.KV_REST_API_URL && process.env.KV_REST_API_TOKEN),
+      ctslpKvConfigured: hasUpstashKvEnv(),
       ctslpFailClosedProduction: isProd,
       verifier_mcp_url: VERIFIER_MCP_URL,
       onMissingAttestation: {
@@ -512,7 +512,7 @@ export default async function handler(req, res, deps) {
         degraded: false,
         dryRun: true,
         ctslpReservationSkipped: true,
-        ctslpKvConfigured: Boolean(process.env.KV_REST_API_URL && process.env.KV_REST_API_TOKEN),
+        ctslpKvConfigured: hasUpstashKvEnv(),
         verifier_mcp_url: VERIFIER_MCP_URL,
       });
       return;
@@ -563,5 +563,3 @@ export default async function handler(req, res, deps) {
   
   res.status(status).json(out);
 }
-
-

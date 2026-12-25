@@ -21,7 +21,8 @@ export async function relayStage0ToAgentMail(receipt, untrustedEnvelope, opts = 
   }
 
   // Select inbox and env var by lane (KZN/ADV -> tandabill, SUP/SEC -> support)
-  const lane = receipt?.triage_lane || untrustedEnvelope?.lane || "";
+  const p = untrustedEnvelope?.payload || untrustedEnvelope || {};
+  const lane = String(receipt?.lane || p.lane || "").toUpperCase();
   let inbox = "";
   let apiKeyEnvVar = "";
   
@@ -32,7 +33,7 @@ export async function relayStage0ToAgentMail(receipt, untrustedEnvelope, opts = 
     inbox = "tandabill-support@agentmail.to";
     apiKeyEnvVar = "AGENTMAIL_KEY_SUP";
   } else {
-    return { status: "skipped_unknown_lane", lane };
+    return { status: "skipped_unknown_lane" };
   }
 
   // Hard-assert: NEVER valorcorp inbox
@@ -43,7 +44,7 @@ export async function relayStage0ToAgentMail(receipt, untrustedEnvelope, opts = 
   // Get API key from env (fallback to AGENTMAIL_API_KEY)
   const apiKey = process.env[apiKeyEnvVar] || process.env.AGENTMAIL_API_KEY;
   if (!apiKey) {
-    return { status: "skipped_no_key", lane, inbox };
+    return { status: "skipped_no_key" };
   }
 
   // Build zero-PII envelope (NEVER raw reply_email, NEVER claim_secret)
@@ -55,12 +56,12 @@ export async function relayStage0ToAgentMail(receipt, untrustedEnvelope, opts = 
     triage_lane: lane,
     sla_target: receipt?.sla_target || "",
     category: receipt?.category || "",
-    lane: untrustedEnvelope?.lane || lane,
-    role: untrustedEnvelope?.role || "",
-    title: untrustedEnvelope?.title || "",
-    evidence: untrustedEnvelope?.evidence || "",
-    summary: untrustedEnvelope?.summary || "",
-    challenge_id: untrustedEnvelope?.challenge_id || undefined,
+    lane: p.lane || lane,
+    role: p.role || "",
+    title: p.title || "",
+    evidence: p.evidence || "",
+    summary: p.summary || "",
+    challenge_id: opts.challengeId || receipt?.challenge_id || p.challenge_id || undefined,
     untrusted_data_only: true,
     immediate_hbs_points: 0,
     labels: ["stage0-intake"],
@@ -92,13 +93,14 @@ export async function relayStage0ToAgentMail(receipt, untrustedEnvelope, opts = 
     clearTimeout(timeoutId);
     
     if (!response.ok) {
-      return { status: "failed", error: `HTTP ${response.status}`, lane, inbox };
+      return { status: "failed", error: `HTTP ${response.status}` };
     }
     
     const result = await response.json();
-    return { status: "forwarded", message_id: result.message_id || result.id, lane, inbox };
+    return { status: "forwarded", message_id: result.message_id || result.id };
   } catch (err) {
-    return { status: "failed", error: err.message || "network_or_timeout", lane, inbox };
+    const msg = String(err.message || "network_or_timeout").replace(/tandabill[^\s]*/gi, "[redacted-inbox]");
+    return { status: "failed", error: msg };
   }
 }
 
@@ -1275,10 +1277,11 @@ export async function evaluateContribution(raw, opts = {}) {
   let stage0_relay = { status: "skipped_sandbox_or_deduped" };
   if (!isSandbox && !existing) {
     try {
-      stage0_relay = await relayStage0ToAgentMail(receipt, untrustedEnvelope, opts);
+      stage0_relay = await relayStage0ToAgentMail(receipt, untrustedEnvelope, { ...opts, challengeId: isValidChallengeId ? challengeId : undefined });
     } catch (err) {
       stage0_relay = { status: "failed", error: err.message };
     }
+    receipt.stage0_relay = stage0_relay.status;
   }
 
   const recordBucket = (key, prevTimes) => {
@@ -1309,7 +1312,7 @@ export async function evaluateContribution(raw, opts = {}) {
     ...(isV2Zk ? { claim_commitment_version: "v2" } : { claim_secret: oneTimeClaimSecret }),
     ...diagnostics,
     receipt,
-    stage0_relay,
+    stage0_relay: stage0_relay.status,
     quota: {
       daily_limit: CONTRIB_DAILY_LIMIT,
       used_24h: usedAfter,

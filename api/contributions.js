@@ -717,7 +717,14 @@ export async function evaluateContribution(raw, opts = {}) {
   // 4. Pass FULL raw object into screenPayload (not just 4 fields) before quota check
   const airlockHit = screenPayload(raw);
   if (airlockHit.action === "block") {
-    return { ok: false, status: airlockHit.status, code: airlockHit.code, error: airlockHit.reason || "Blocked by Gate-0 airlock v2", quarantined: true, immediate_hbs_points: 0 };
+    // Preserve legacy error codes for backward compatibility with smoke tests
+    let code = airlockHit.code;
+    if (code === "ERR_AIRLOCK_INJECTION") {
+      code = "PROMPT_INJECTION_QUARANTINE";
+    } else if (code === "ERR_AIRLOCK_POLICY_FORBIDDEN") {
+      code = "KEY_CUSTODY_BOUNDARY_DENY";
+    }
+    return { ok: false, status: airlockHit.status, code, error: airlockHit.reason || "Blocked by Gate-0 airlock v2", quarantined: true, immediate_hbs_points: 0 };
   }
 
   // --- End CSO Guard 1 pre-quota checks ---------------------------------------

@@ -152,9 +152,9 @@ curl -sS -X POST https://fluxnimbusai.com/mcp \
 * Glama Manifest: `https://fluxnimbusai.com/glama.json` and `https://fluxnimbusai.com/.well-known/glama.json` (`$0` free claim only).
 * Discovery Text: `https://fluxnimbusai.com/llms-full.txt`, `https://tandabill.world/llms-full.txt`, and `context7.json` (`tandabill/trust-guard`).
 
-## D. Chain-480 WLD x402 `tandabill/trust-guard` v3.5 Pre-Escrow Recipe
+## D. Chain-480 WLD x402 `tandabill/trust-guard` v3.6 Pre-Escrow Recipe
 
-WhitePaper v3.5 Part II (TandaHBS Proof of Trust): [https://tandabill.world/whitepaper/#part-2-tandahbs-proof-of-trust](https://tandabill.world/whitepaper/#part-2-tandahbs-proof-of-trust)
+WhitePaper v3.6 Part II (TandaHBS Proof of Trust): [https://tandabill.world/whitepaper/#part-2-tandahbs-proof-of-trust](https://tandabill.world/whitepaper/#part-2-tandahbs-proof-of-trust)
 
 * Free public tier: `60` calls/hr per RFC-6454 origin (`$0.00`).
 * Commercial `RAIL_B_WLD_TIERS` (canonical Chain-480 `WLD` `0x2cFc85d8E48F8EAB294be644d9E25C3030863003` only; `ErrForbiddenNonWldToken()` rejects `USDC` on Rail B):

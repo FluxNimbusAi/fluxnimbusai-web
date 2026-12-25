@@ -341,6 +341,10 @@ export default async function handler(req, res, deps) {
     return;
   }
 
+  // CSO Guard: ensure effective deps with kvCmd for downstream functions
+  const effDeps = deps || {};
+  const kvCmd = effDeps.kvCmd || createUpstashKvCmd();
+
   if (!attestation) {
     res.setHeader("WWW-Authenticate", AUTH_CHALLENGE);
     res.setHeader("X-TandaHBS-Veto-Code", "ERR_MISSING_ATTESTATION");
@@ -415,8 +419,20 @@ export default async function handler(req, res, deps) {
       res.status(rel.httpStatus).json(rel.payload);
       return;
     }
-    await releaseCtslpSlice({ wallet: body.wallet, sponsorCommitment: body.sponsorCommitment, requestId: body.taskNonce });
-    await markLeaseRevoked(body.taskNonce, deps?.kvCmd || createUpstashKvCmd());
+    
+    // Pass kvRem callback to releaseCtslpSlice matching lib/ctslp_ledger.js signature
+    const kvRem = async (key, requestId) => {
+      if (typeof kvCmd === 'function') {
+        try {
+          await kvCmd('SREM', key, requestId);
+        } catch {
+          // Best effort cleanup
+        }
+      }
+    };
+    
+    await releaseCtslpSlice({ wallet: body.wallet, sponsorCommitment: body.sponsorCommitment, requestId: body.taskNonce, kvRem });
+    await markLeaseRevoked(body.taskNonce, kvCmd);
     res.status(200).json(rel.payload);
     return;
   }

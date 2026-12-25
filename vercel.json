@@ -255,6 +255,9 @@
     }
   ],
   "functions": {
+    "api/*.js": {
+      "maxDuration": 15
+    },
     "api/mcp.js": {
       "includeFiles": "well-known/**"
     },

@@ -16,7 +16,7 @@ Living whitepaper: `https://tandabill.world/whitepaper/`
 
 * **TandaSave x Morpho Re7 Vaults:** `0%` TandaBill principal fee. Write execution remains gated under `NEXT_PUBLIC_SAVE_WRITES_LIVE=false`. Variable vault rates are displayed directly from live reserve feeds with UTC timestamps (rates fluctuate; never fixed or guaranteed).
 
-## Phase 2 Community Token Status (TandaNomics v3.5 / Active-PoC v5.4)
+## Phase 2 Community Token Status (TandaNomics v3.6 / Active-PoC v5.4)
 
 * **`$TANDA` (TandaRiver, TRAIN-2):** `PAUSED_NO_GO`. Proposed `33,000,000` fixed cap remains unlaunched with `$0.00` extractable market value today (`98%` Community River Vault `32,340,000` / `2%` 104-epoch `POLVault` `660,000` / `0%` Founder, Team, or VC). Canonical v3.3 pools: **Pool 1 (`40%`)** Lane 1A Direct Build (`70/15/15`) and Lane 1B Falsification/Healing (`25/60/15`), **Pool 2 (`35%`)** RCR-filtered escrow with CHAR-RCR `26`-epoch `3.00x` relay cap, **Pool 3 (`25%`)** `168h Share-Unit CVaR_0.10` stewardship. Zero paid boosts, zero score overrides, zero pre-mine.
 

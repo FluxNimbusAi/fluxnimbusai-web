@@ -76,7 +76,8 @@
     "falsification_lab": "https://tandabill.world/whitepaper/#falsification-lab",
     "x402_fast_verifier": "https://fluxnimbusai.com/api/verify-receipt",
     "whitepaper_url": "https://tandabill.world/whitepaper/",
-    "proof_of_trust_spec": "https://tandabill.world/whitepaper/#part-2-tandahbs-proof-of-trust"
+    "proof_of_trust_spec": "https://tandabill.world/whitepaper/#part-2-tandahbs-proof-of-trust",
+    "x402_quote_url": "https://fluxnimbusai.com/api/verify-receipt?mode=x402_quote&tier=SUB_LEASE&chain_tier=3"
   },
   "governance": {
     "code_is_code": true,

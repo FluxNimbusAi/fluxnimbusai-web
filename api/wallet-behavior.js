@@ -17,6 +17,9 @@ import { applyNodeFloorContract, FOUNDER_EXCLUDED_ADDRESS } from "../lib/floorHe
 import { createBuyerLruCache } from "../lib/trust_guard.js";
 import { parseCaip10Subject, EXIT_TRUST_GATE_EXEMPT, computeCodeClassificationHash } from "../lib/multichain_identity.js";
 export { EXIT_TRUST_GATE_EXEMPT };
+import { V_FLOOR_USDC_BY_CHAIN, buildQuotientGraph6Chain, decomposeQuotientHodge, computeEconomicHillBreadth, computeRpcPreviewEconomicHill } from "../lib/quotient_hodge_6chain.js";
+export { V_FLOOR_USDC_BY_CHAIN, buildQuotientGraph6Chain, decomposeQuotientHodge, computeEconomicHillBreadth, computeRpcPreviewEconomicHill };
+
 
 const MIN_STANDING_BILL_USDC = 10;
 const X402_BUYER_LRU = createBuyerLruCache({ ttlMs: 60_000, maxEntries: 512 });
@@ -3497,6 +3500,8 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
       chains_reachable: multichain.chainsReachable,
       chains_active: multichain.chainsActive,
       hill_effective_chains: multichain.hillEffectiveChains,
+      economic_hill_preview: computeRpcPreviewEconomicHill(multichain.networks, settled),
+
       total_verified_txs: multichain.totalVerifiedTxs,
       total_usdc_reserve: multichain.totalUsdcReserve,
       world_wld_reserve: multichain.worldWldReserve,

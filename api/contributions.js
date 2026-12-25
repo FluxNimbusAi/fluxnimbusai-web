@@ -928,11 +928,18 @@ export async function evaluateContribution(raw, opts = {}) {
   // Validate test_receipt_sha256 is 64-hex lowercase
   const isValidTestReceipt = testReceiptSha256 && /^[a-f0-9]{64}$/.test(testReceiptSha256);
   
-  // Grader capability token check: HMAC-SHA256(GRADER_CAPABILITY_SECRET, `${challengeId}|${testReceiptSha256}`)
+  // Validate claim_commitment is valid 0x + 64-hex format (required for grader token promotion)
+  const rawClaimCommitment = raw.claim_commitment ? String(raw.claim_commitment) : null;
+  const isValidClaimCommitment = rawClaimCommitment && /^0x[a-f0-9]{64}$/i.test(rawClaimCommitment);
+  
+  // Grader capability token check: Unified preimage TANDA_STAGE1_CAP_V1|{challengeId}|{claimCommitmentLc}|{testReceiptSha256.toLowerCase()}
   let hasValidGraderToken = false;
-  if (process.env.GRADER_CAPABILITY_SECRET && process.env.GRADER_CAPABILITY_SECRET.length > 0 && graderToken && isValidChallengeId && isValidTestReceipt) {
+  if (process.env.GRADER_CAPABILITY_SECRET && process.env.GRADER_CAPABILITY_SECRET.length > 0 && graderToken && isValidChallengeId && isValidTestReceipt && isValidClaimCommitment) {
+    const claimCommitmentLc = rawClaimCommitment.toLowerCase();
+    const testReceiptLower = testReceiptSha256.toLowerCase();
+    const preimage = `TANDA_STAGE1_CAP_V1|${challengeId}|${claimCommitmentLc}|${testReceiptLower}`;
     const expectedMac = createHmac("sha256", process.env.GRADER_CAPABILITY_SECRET)
-      .update(`${challengeId}|${testReceiptSha256}`)
+      .update(preimage)
       .digest();
     const providedMac = Buffer.from(graderToken, "hex");
     if (providedMac.length === expectedMac.length && timingSafeEqual(providedMac, expectedMac)) {

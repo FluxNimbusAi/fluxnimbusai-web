@@ -66,7 +66,7 @@ Interactive matrix: `https://fluxnimbusai.com/tandabill/trust/compare/#protocol-
   - `https://fluxnimbusai.com/.well-known/agent-skills/index.json`
   - `https://fluxnimbusai.com/openapi.json`
 
-## 6. Crown `$TANDA` WhitePaper v3.5 Economics (Unified Monograph & 2027 Edition, Part II: https://tandabill.world/whitepaper/#part-2-tandahbs-proof-of-trust), Chain-480 95/5 WLD Tiers & AA Support
+## 6. Crown `$TANDA` WhitePaper v3.6 Economics (Unified Monograph & 2027 Edition, Part II: https://tandabill.world/whitepaper/#part-2-tandahbs-proof-of-trust), Chain-480 95/5 WLD Tiers & AA Support
 - **Fixed Crown Supply:** `33,000,000 $TANDA` genesis cap with zero `mint()` selector (`98%` Community River Vault `32,340,000 $TANDA` / `2%` 104-epoch `POLVault` `660,000 $TANDA` / `0%` Founder & VC via `FounderExcluded()`; `TRAIN-2 PAUSED_NO_GO`, `$0` market value today).
 - **Utilization-Gated Geometric Decay:** `tau = 208` weeks, `K_half = 5,000`, `r = 2**(-1/208) = 0.996673108042`, `E_base(208) = 107,591.685924`, closed-loop oracle-free burn controller (`beta in [0.10, 1.50]`), `50%` burn / `50%` FP Appeal Remediation Buffer expiry split (`5.0%/epoch` FIFO cap).
 - **[60 / 15 / 25] v5.4 Active-PoC (vs historical [40 / 35 / 25] v3.3 base) 3-Pool Distribution:**

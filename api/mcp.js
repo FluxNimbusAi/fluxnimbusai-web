@@ -445,6 +445,7 @@ export const TOOLS = [
         reply_email: { type: "string", description: "Optional contact email for receipt delivery." },
         eip712_signature: { type: "string", description: "Optional EIP-712 KznEnvelopeV1 signature hex." },
         idempotency_key: { type: "string", description: "Optional idempotency key." },
+        challenge_id: { type: "string", description: "Optional Kaizen challenge ID (e.g. KZN-WP27-017)." },
         sandbox: { type: "boolean", description: "If true, validates without persisting or incrementing quota." },
       },
     },
@@ -477,7 +478,7 @@ export const TOOLS = [
         limit: {
           type: "integer",
           minimum: 1,
-          maximum: 12,
+          maximum: 32,
           description: "Maximum number of challenges to return (default: all open).",
         },
       },
@@ -1211,6 +1212,9 @@ export async function handleMcpRpc(msg, ctx = {}) {
       if (args.claim_commitment_version) {
         payload.claim_commitment_version = String(args.claim_commitment_version);
       }
+      if (args.challenge_id) {
+        payload.challenge_id = String(args.challenge_id);
+      }
       const resEval = await evaluateContribution(payload, {
         allowEmaillessAgent: true,
         idempotencyKey: args.idempotency_key ? String(args.idempotency_key) : "",
@@ -1430,7 +1434,7 @@ export async function handleMcpRpc(msg, ctx = {}) {
       }
       
       // Apply limit
-      const limit = Number.isInteger(args.limit) && args.limit >= 1 && args.limit <= 12 ? args.limit : filtered.length;
+      const limit = Number.isInteger(args.limit) && args.limit >= 1 && args.limit <= 32 ? args.limit : filtered.length;
       filtered = filtered.slice(0, limit);
       
       // Build response with acceptance_criteria mapped from proof_requirements

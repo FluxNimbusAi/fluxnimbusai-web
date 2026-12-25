@@ -12,6 +12,7 @@ import { safePinnedPost } from "../lib/pinned_callback_dialer.js";
 import { inspectChain480BillRescue, diagnoseManifestOrHeader } from "../lib/p0_p1_diagnostics.js";
 import { routeA2aTaskJsonRpc } from "../lib/a2a_task_router.js";
 import { verifyAgentIdOidcProof } from "../lib/agentid_oidc.js";
+import { evaluateAndVerifyPostage } from "../lib/x402_postage_gate.js";
 
 export const CONTRIB_DAILY_LIMIT = 5;
 export const CONTRIB_WINDOW_MS = 24 * 60 * 60 * 1000;
@@ -1307,6 +1308,43 @@ export default async function handler(req, res) {
   const reqUrl = String(req?.url || "");
   const sandboxQuery = req?.query?.sandbox === "1" || /[?&]sandbox=1(?:&|$)/.test(reqUrl);
   const result = await evaluateContribution(body, { callerKey: ipCallerKey, handleKey, idempotencyKey, sandbox: sandboxQuery });
+
+  // X402 postage gate for daily limit exceeded (strictly AFTER airlock inside evaluateContribution)
+  if (result.status === 429 && result.code === "contrib_daily_limit_reached") {
+    const pg = evaluateAndVerifyPostage({
+      req,
+      rawBody: JSON.stringify(body || {}),
+      actor: body?.actor,
+      intent: body?.intent,
+      band: body?.band,
+      dailyCount: 6,
+      hourlyMcpCount: 0,
+      airlockPassed: true,
+    });
+
+    if (!pg.allow && pg.paymentRequiredHeader) {
+      res.setHeader("PAYMENT-REQUIRED", pg.paymentRequiredHeader);
+    }
+
+    // Return HTTP 402 for autonomous agents or when postage header is present
+    if (
+      body?.actor === "AUTONOMOUS_AGENT" ||
+      String(req?.headers?.["x-x402-postage"] || "") === "1" ||
+      Boolean(req?.headers?.["payment-signature"] || req?.headers?.["PAYMENT-SIGNATURE"])
+    ) {
+      const postageResult = {
+        ...result,
+        status: 402,
+        code: "x402_micro_postage_required",
+        payment_required: true,
+        d_pot_d_postage: 0,
+        usdc_to_torch0: 0,
+      };
+      res.status(402).json(postageResult);
+      return;
+    }
+    // Otherwise, fall through to default 429 legacy behavior
+  }
   if (result?.ok && !result.deduped && !sandboxQuery) {
     void fireWakeWebhook(result.receipt, { source: "api/contributions" });
   }

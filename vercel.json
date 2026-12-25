@@ -255,14 +255,16 @@
     }
   ],
   "functions": {
-    "api/*.js": {
-      "maxDuration": 15
-    },
     "api/mcp.js": {
+      "maxDuration": 15,
       "includeFiles": "well-known/**"
     },
     "api/verify-receipt.js": {
+      "maxDuration": 15,
       "includeFiles": "well-known/**"
+    },
+    "api/contributions.js": {
+      "maxDuration": 15
     }
   },
   "headers": [

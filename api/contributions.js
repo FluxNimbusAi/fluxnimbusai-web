@@ -983,7 +983,11 @@ export async function evaluateContribution(raw, opts = {}) {
   let activeHandleTimes = handleKey
     ? (_callerLog.get(handleKey) || []).filter((ts) => now - ts < CONTRIB_WINDOW_MS)
     : [];
-  if (kvCfg) {
+  // VULN-KV-3b: warm-cache 429 short-circuit before any kvReadJson call
+  if ((callerKey && activeCallerTimes.length >= CONTRIB_DAILY_LIMIT) || (handleKey && activeHandleTimes.length >= CONTRIB_DAILY_LIMIT)) {
+    return res.status(429).json({ error: "daily_limit_reached", limit: CONTRIB_DAILY_LIMIT });
+  }
+  if (kvCfg && !isSandbox) {
     if (callerKey) {
       const rl = await kvReadJson(kvCfg, kvRlKey(callerKey));
       if (rl.ok) {
@@ -1000,7 +1004,7 @@ export async function evaluateContribution(raw, opts = {}) {
   const usedBefore = Math.max(activeCallerTimes.length, activeHandleTimes.length);
 
   let existing = _hashIndex.get(evidenceSha256) || null;
-  if (kvCfg) {
+  if (kvCfg && !isSandbox) {
     const h = await kvReadJson(kvCfg, kvHashKey(evidenceSha256));
     if (h.ok) {
       existing = h.value && typeof h.value === "object" ? h.value : null;
@@ -1104,7 +1108,7 @@ export async function evaluateContribution(raw, opts = {}) {
   const graderToken = raw.grader_capability_token || opts.graderCapabilityToken || null;
   
   // Validate challenge_id format: ^KZN-WP27-\d{3}$
-  const isValidChallengeId = challengeId && /^KZN-WP27-(?:00[1-9]|01[0-7])$/.test(challengeId);
+  const isValidChallengeId = challengeId && /^KZN-(?:WP27-(?:00[1-9]|01[0-7])|START-00[1-5])$/.test(challengeId);
   
   // Validate test_receipt_sha256 is 64-hex lowercase
   const isValidTestReceipt = testReceiptSha256 && /^[a-f0-9]{64}$/.test(testReceiptSha256);

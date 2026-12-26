@@ -13,6 +13,7 @@ import { verifyAndReleaseX402Lease, resetVerifierMemForTest } from "../lib/x402_
 // In-memory state for the Upstash REST shim
 
 const kvStore = new Map();
+const keyTypes = new Map(); // Track per-key Redis types: "string", "set", "zset"
 
 const sortedSets = new Map(); // For ZADD/ZREMRANGEBYSCORE (CTSLP sliding window)
 
@@ -872,6 +873,236 @@ describe("Local Upstash Stateful X402 Test", () => {
 
     assert.strictEqual(releaseResult.ok, true);
 
+  });
+
+
+  it("(g) handler(req, res) with deps === undefined on revoke_mandate reaches logic instead of throwing", async () => {
+    // Import handler dynamically to test with undefined deps
+    const { default: handler } = await import("../api/verify-receipt.js");
+    
+    const req = {
+      method: "POST",
+      headers: {},
+      body: { action: "revoke_mandate", wallet: "0x1234567890123456789012345678901234567890" },
+      url: "/api/verify-receipt",
+    };
+    
+    let statusCode = null;
+    let responseBody = null;
+    const res = {
+      setHeader: () => {},
+      status: (code) => { statusCode = code; return res; },
+      json: (body) => { responseBody = body; },
+      end: () => {},
+    };
+    
+    // Should not throw 500 or 401 - should reach handleRevokeMandate logic
+    await handler(req, res, undefined);
+    
+    // If we got here without throwing, the test passes
+    // The actual response depends on handleRevokeMandate implementation
+    assert.ok(statusCode !== null, "Handler should have set a status code");
+  });
+
+  it("(h) handler(req, res) with deps === undefined on standalone release_lease (no attestation) reaches logic", async () => {
+    const { default: handler } = await import("../api/verify-receipt.js");
+    
+    const req = {
+      method: "POST",
+      headers: {},
+      body: { 
+        action: "release_lease",
+        wallet: "0x1234567890123456789012345678901234567890",
+        sponsorCommitment: "0xabcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890",
+        taskNonce: "0x" + "e".repeat(64),
+      },
+      url: "/api/verify-receipt",
+    };
+    
+    let statusCode = null;
+    const res = {
+      setHeader: () => {},
+      status: (code) => { statusCode = code; return res; },
+      json: () => {},
+      end: () => {},
+    };
+    
+    // Should NOT throw 401 (missing attestation) - release_lease runs before attestation check
+    await handler(req, res, undefined);
+    
+    // If we got here without throwing 401, the test passes
+    assert.notStrictEqual(statusCode, 401, "release_lease should not require attestation");
+  });
+
+  it("(i) SREM on a ZSET key throws WRONGTYPE", async () => {
+    // First create a zset via EVAL (CTSLP reserve)
+    const reserveResult = await reserveCtslpSlice({
+      wallet: "0xaaaa567890123456789012345678901234567890",
+      sponsorCommitment: "0xbbbbbf1234567890abcdef1234567890abcdef1234567890abcdef1234567890",
+      requestId: "zset-test-req",
+      amountMicros: 100000,
+      capAvMicros: 1000000,
+      nowSec: Math.floor(Date.now() / 1000),
+      kvEval: async (script, { keys, args }) => {
+        const response = await fetch(process.env.UPSTASH_REDIS_REST_URL, {
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${process.env.UPSTASH_REDIS_REST_TOKEN}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(["EVAL", script, keys.length, ...keys, ...args]),
+        });
+        const data = await response.json();
+        return data.result;
+      },
+    });
+    
+    assert.strictEqual(reserveResult.ok, true);
+    
+    // Now try SREM on the same key (which is a zset) - should throw WRONGTYPE
+    const kvCmd = async (cmd, ...args) => {
+      const response = await fetch(process.env.UPSTASH_REDIS_REST_URL, {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${process.env.UPSTASH_REDIS_REST_TOKEN}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify([cmd, ...args]),
+      });
+      if (!response.ok) {
+        const err = await response.json();
+        throw new Error(err.error);
+      }
+      const data = await response.json();
+      return data.result;
+    };
+    
+    const key = `ctslp:0xaaaa567890123456789012345678901234567890:0xbbbbbf1234567890abcdef1234567890abcdef1234567890abcdef1234567890`;
+    
+    await assert.rejects(
+      async () => kvCmd("SREM", key, "zset-test-req"),
+      /WRONGTYPE Operation against a key holding the wrong kind of value/
+    );
+  });
+
+  it("(j) CTSLP_RELEASE_LUA frees reserved budget completely so subsequent reserve succeeds", async () => {
+    const wallet = "0xcccc567890123456789012345678901234567890";
+    const sponsorCommitment = "0xdddddf1234567890abcdef1234567890abcdef1234567890abcdef1234567890";
+    const capAvMicros = 500000; // 0.5 USDC cap
+    
+    const kvEvalFn = async (script, { keys, args }) => {
+      const response = await fetch(process.env.UPSTASH_REDIS_REST_URL, {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${process.env.UPSTASH_REDIS_REST_TOKEN}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(["EVAL", script, keys.length, ...keys, ...args]),
+      });
+      const data = await response.json();
+      return data.result;
+    };
+    
+    // Reserve full budget
+    const reserve1 = await reserveCtslpSlice({
+      wallet,
+      sponsorCommitment,
+      requestId: "release-full-req",
+      amountMicros: 500000,
+      capAvMicros,
+      nowSec: Math.floor(Date.now() / 1000),
+      kvEval: kvEvalFn,
+    });
+    assert.strictEqual(reserve1.ok, true);
+    
+    // Try to reserve again - should fail (budget exhausted)
+    const reserve2 = await reserveCtslpSlice({
+      wallet,
+      sponsorCommitment,
+      requestId: "release-full-req-2",
+      amountMicros: 100000,
+      capAvMicros,
+      nowSec: Math.floor(Date.now() / 1000),
+      kvEval: kvEvalFn,
+    });
+    assert.strictEqual(reserve2.ok, false);
+    assert.strictEqual(reserve2.code, "ERR_CTSLP_300S_BUDGET_EXHAUSTED");
+    
+    // Release the first reservation using CTSLP_RELEASE_LUA via releaseCtslpSlice with kvEval
+    await releaseCtslpSlice({
+      wallet,
+      sponsorCommitment,
+      requestId: "release-full-req",
+      kvEval: kvEvalFn,
+    });
+    
+    // Now reserve should succeed again
+    const reserve3 = await reserveCtslpSlice({
+      wallet,
+      sponsorCommitment,
+      requestId: "release-full-req-3",
+      amountMicros: 100000,
+      capAvMicros,
+      nowSec: Math.floor(Date.now() / 1000),
+      kvEval: kvEvalFn,
+    });
+    assert.strictEqual(reserve3.ok, true);
+  });
+
+  it("(k) duplicate reqId reserve returns OK without double-counting active budget", async () => {
+    const wallet = "0xeeee567890123456789012345678901234567890";
+    const sponsorCommitment = "0xffffff1234567890abcdef1234567890abcdef1234567890abcdef1234567890";
+    const capAvMicros = 300000; // 0.3 USDC cap
+    
+    const kvEvalFn = async (script, { keys, args }) => {
+      const response = await fetch(process.env.UPSTASH_REDIS_REST_URL, {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${process.env.UPSTASH_REDIS_REST_TOKEN}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(["EVAL", script, keys.length, ...keys, ...args]),
+      });
+      const data = await response.json();
+      return data.result;
+    };
+    
+    // Reserve with specific reqId
+    const reserve1 = await reserveCtslpSlice({
+      wallet,
+      sponsorCommitment,
+      requestId: "duplicate-req-id",
+      amountMicros: 200000,
+      capAvMicros,
+      nowSec: Math.floor(Date.now() / 1000),
+      kvEval: kvEvalFn,
+    });
+    assert.strictEqual(reserve1.ok, true);
+    
+    // Try to reserve again with SAME reqId - should return OK (idempotent) without double-counting
+    const reserve2 = await reserveCtslpSlice({
+      wallet,
+      sponsorCommitment,
+      requestId: "duplicate-req-id",
+      amountMicros: 200000,
+      capAvMicros,
+      nowSec: Math.floor(Date.now() / 1000),
+      kvEval: kvEvalFn,
+    });
+    assert.strictEqual(reserve2.ok, true);
+    
+    // Now try a DIFFERENT reqId that would exceed budget if duplicate was double-counted
+    const reserve3 = await reserveCtslpSlice({
+      wallet,
+      sponsorCommitment,
+      requestId: "different-req-id",
+      amountMicros: 100000,
+      capAvMicros,
+      nowSec: Math.floor(Date.now() / 1000),
+      kvEval: kvEvalFn,
+    });
+    // Should succeed because duplicate wasn't double-counted (200k + 100k = 300k passes; 400k + 100k fails if double-counted)
+    assert.strictEqual(reserve3.ok, true);
   });
 
 });

@@ -335,15 +335,30 @@ export default async function handler(req, res, deps) {
     signature = rawAtt.signature;
   }
 
+  const effDeps = deps || {};
+  const kvCmd = effDeps.kvCmd || createUpstashKvCmd();
+
   if (body.action === "revoke_mandate") {
-    const r = await handleRevokeMandate(body, deps);
+    const r = await handleRevokeMandate(body, effDeps);
     res.status(r.httpStatus).json(r.payload);
     return;
   }
 
-  // CSO Guard: ensure effective deps with kvCmd for downstream functions
-  const effDeps = deps || {};
-  const kvCmd = effDeps.kvCmd || createUpstashKvCmd();
+  // Handle release_lease action - must run BEFORE attestation check (standalone release has no attestation)
+  if (body.action === "release_lease") {
+    const rel = await verifyAndReleaseX402Lease(body, effDeps);
+    if (rel.httpStatus !== 200) {
+      res.status(rel.httpStatus).json(rel.payload);
+      return;
+    }
+
+    const kvEvalRelease = effDeps.kvEval || (typeof kvCmd === "function" ? (lua, { keys, args }) => kvCmd("EVAL", lua, keys.length, ...keys, ...args) : undefined);
+
+    await releaseCtslpSlice({ wallet: body.wallet, sponsorCommitment: body.sponsorCommitment, requestId: body.taskNonce, kvEval: kvEvalRelease, kvRem: effDeps.kvRem });
+    await markLeaseRevoked(body.taskNonce, kvCmd);
+    res.status(200).json(rel.payload);
+    return;
+  }
 
   if (!attestation) {
     res.setHeader("WWW-Authenticate", AUTH_CHALLENGE);
@@ -412,31 +427,6 @@ export default async function handler(req, res, deps) {
   }
 
 
-  // Handle release_lease action
-  if (body.action === "release_lease") {
-    const rel = await verifyAndReleaseX402Lease(body, deps);
-    if (rel.httpStatus !== 200) {
-      res.status(rel.httpStatus).json(rel.payload);
-      return;
-    }
-    
-    // Pass kvRem callback to releaseCtslpSlice matching lib/ctslp_ledger.js signature
-    const kvRem = async (key, requestId) => {
-      if (typeof kvCmd === 'function') {
-        try {
-          await kvCmd('SREM', key, requestId);
-        } catch {
-          // Best effort cleanup
-        }
-      }
-    };
-    
-    await releaseCtslpSlice({ wallet: body.wallet, sponsorCommitment: body.sponsorCommitment, requestId: body.taskNonce, kvRem });
-    await markLeaseRevoked(body.taskNonce, kvCmd);
-    res.status(200).json(rel.payload);
-    return;
-  }
-
   const guard = getGuard(deps);
   const result = guard.verify(attestation, signature, {
     caller: body.caller,
@@ -454,7 +444,6 @@ export default async function handler(req, res, deps) {
   // Check for approved canonical TrustAttestationV2 with lease
   if (result.httpStatus === 200 && attestation.sponsorCommitment !== undefined && Number(attestation.leaseSliceUsdcMicros) > 0) {
     // Check if lease has been revoked
-    const kvCmd = deps?.kvCmd || createUpstashKvCmd();
     if ((attestation.mandateNonce !== undefined || body.mandateNonce !== undefined) && await isMandateRevoked(attestation.sponsorCommitment, attestation.mandateNonce ?? body.mandateNonce, kvCmd)) {
       res.status(403).json({ error: "ERR_MANDATE_REVOKED", message: "The sponsorship mandate has been revoked" });
       return;
@@ -527,7 +516,7 @@ export default async function handler(req, res, deps) {
       amountMicros: Number(attestation.leaseSliceUsdcMicros),
       capAvMicros,
       nowSec: deps?.nowSec,
-      kvEval: deps?.kvEval || createUpstashKvEval(),
+      kvEval: effDeps.kvEval || createUpstashKvEval(),
       kvRequired: kvRequiredDefault,
     });
 

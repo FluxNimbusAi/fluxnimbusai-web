@@ -1034,7 +1034,15 @@ export async function evaluateContribution(raw, opts = {}) {
     : [];
   // VULN-KV-3b: warm-cache 429 short-circuit before any kvReadJson call
   if ((callerKey && activeCallerTimes.length >= CONTRIB_DAILY_LIMIT) || (handleKey && activeHandleTimes.length >= CONTRIB_DAILY_LIMIT)) {
-    return res.status(429).json({ error: "daily_limit_reached", limit: CONTRIB_DAILY_LIMIT });
+    const usedWarm = Math.max(activeCallerTimes.length, activeHandleTimes.length);
+    return {
+      ok: false,
+      status: 429,
+      code: "contrib_daily_limit_reached",
+      retry_after_seconds: 3600,
+      error: `Daily Gate-0 intake limit reached (${CONTRIB_DAILY_LIMIT}/day per caller). Retry tomorrow or link a Worldscan tx or GitHub PR directly.`,
+      quota: { daily_limit: CONTRIB_DAILY_LIMIT, used_24h: Math.max(CONTRIB_DAILY_LIMIT, usedWarm), remaining_24h: 0 }
+    };
   }
   if (kvCfg && !isSandbox) {
     if (callerKey) {

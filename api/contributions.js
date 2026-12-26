@@ -212,11 +212,24 @@ function constantTimeHexEqual(a, b) {
 
 export async function verifyClaimOrReceiptStatus(params = {}, opts = {}) {
   const kvCfg = getKvConfig(opts);
-  
+  const now = Date.now();
+
+  // VULN-KV-3c: per-IP token bucket (20 req / 60s) before any kvReadJson.
+  const ipKey = opts.ipKey || params.ip || null;
+  if (!_statusRateLimitOk(ipKey, now)) {
+    return { ok: false, status: 429, code: "RATE_LIMIT_EXCEEDED", message: "Per-IP status lookup limit exceeded (20 req / 60s)", pii_bytes: 0 };
+  }
+
   // Check for claim_secret in GET query (forbidden) - only when NOT allowPostSecret
   if (!opts.allowPostSecret && params.claim_secret !== undefined && params.claim_secret !== null) {
-    return { ok: false, status: 400, code: "CLAIM_SECRET_FORBIDDEN_IN_GET_QUERY" };
+    return _finish({ ok: false, status: 400, code: "CLAIM_SECRET_FORBIDDEN_IN_GET_QUERY" });
   }
+
+  // VULN-KV-3c: 60s bounded LRU (512 entries) caching both hit and miss verdicts.
+  const _cacheKey = `${params.claim_commitment ? "c:" + String(params.claim_commitment).toLowerCase() : ""}|${params.receipt_sha256 ? "r:" + String(params.receipt_sha256).toLowerCase() : ""}|${opts.allowPostSecret ? "p" : ""}`;
+  const _cached = _statusCacheGet(_cacheKey, now);
+  if (_cached !== undefined) return _cached;
+  const _finish = (verdict) => { _statusCacheSet(_cacheKey, verdict, now); return verdict; };
   
   // Look up by claim_commitment or receipt_sha256
   let found = false;
@@ -263,28 +276,28 @@ export async function verifyClaimOrReceiptStatus(params = {}, opts = {}) {
       if (recordData && recordData.receipt) {
         const expectedCommitment = recordData.receipt.claim_commitment;
         if (constantTimeHexEqual(computedCommitment, expectedCommitment)) {
-          return {
+          return _finish({
             ok: true,
             schema: "tandapoc-claim-status/v1",
             found: true,
             preimage_verified: true,
             pii_bytes: 0,
-          };
+          });
         } else {
-          return {
+          return _finish({
             ok: true,
             schema: "tandapoc-claim-status/v1",
             found: true,
             preimage_verified: false,
             pii_bytes: 0,
-          };
+          });
         }
       }
     }
   }
   
   if (!found || !recordData) {
-    return { ok: true, schema: "tandapoc-claim-status/v1", found: false };
+    return _finish({ ok: true, schema: "tandapoc-claim-status/v1", found: false });
   }
   
   const receipt = recordData.receipt;
@@ -308,13 +321,13 @@ export async function verifyClaimOrReceiptStatus(params = {}, opts = {}) {
     const driftDetected = strictIdentityGateCheck(identityContext, expectedSigner);
     
     if (driftDetected) {
-      return {
+      return _finish({
         ok: false,
         status: 409,
         code: "ENDPOINT_OR_SIGNER_DRIFT",
         message: "Strict identity gate detected endpoint or signer drift",
         pii_bytes: 0,
-      };
+      });
     }
   }
   
@@ -323,7 +336,7 @@ export async function verifyClaimOrReceiptStatus(params = {}, opts = {}) {
                      receipt.stage === 'stage1_pending_coo_draft' ? 1 : 
                      receipt.stage === 'stage2_merged_poc_eligible' ? 2 : 0;
   
-  return {
+  return _finish({
     ok: true,
     schema: "tandapoc-claim-status/v1",
     found: true,
@@ -341,7 +354,43 @@ export async function verifyClaimOrReceiptStatus(params = {}, opts = {}) {
     pii_bytes: 0,
     symbiotic_triage: symbioticTriage,
     wallet_untouched: true, // Rule D1 compliance
-  };
+  });
+}
+
+// --- VULN-KV-3c: in-isolate per-IP token bucket (20 req / 60s) + 60s bounded LRU (512) ---
+const _statusRlBuckets = new Map(); // ipKey -> { times: number[] }
+const _statusVerdictCache = new Map(); // cacheKey -> { exp, verdict }
+const STATUS_RL_MAX = 20;
+const STATUS_RL_WINDOW_MS = 60_000;
+const STATUS_CACHE_MAX = 512;
+const STATUS_CACHE_TTL_MS = 60_000;
+
+function _statusRateLimitOk(ipKey, now) {
+  if (!ipKey) return true;
+  let b = _statusRlBuckets.get(ipKey);
+  if (!b) { b = { times: [] }; _statusRlBuckets.set(ipKey, b); }
+  b.times = b.times.filter((ts) => now - ts < STATUS_RL_WINDOW_MS);
+  if (b.times.length >= STATUS_RL_MAX) return false;
+  b.times.push(now);
+  return true;
+}
+
+function _statusCacheGet(key, now) {
+  const e = _statusVerdictCache.get(key);
+  if (!e) return undefined;
+  if (e.exp <= now) { _statusVerdictCache.delete(key); return undefined; }
+  // refresh LRU recency
+  _statusVerdictCache.delete(key);
+  _statusVerdictCache.set(key, e);
+  return e.verdict;
+}
+
+function _statusCacheSet(key, verdict, now) {
+  _statusVerdictCache.set(key, { exp: now + STATUS_CACHE_TTL_MS, verdict });
+  while (_statusVerdictCache.size > STATUS_CACHE_MAX) {
+    const oldest = _statusVerdictCache.keys().next().value;
+    _statusVerdictCache.delete(oldest);
+  }
 }
 
 function getKvConfig(opts = {}) {

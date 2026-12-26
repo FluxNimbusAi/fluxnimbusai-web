@@ -1,6 +1,6 @@
 {
   "registry": "kaizen-challenges",
-  "version": "3.6",
+  "version": "3.7",
   "policy": "v3.6 cornerstone theorem (T1 to T17)",
   "challenges": [
     {
@@ -277,6 +277,83 @@
     "claim_preimage_bytes": 83,
     "stage0_queue_weight": 0,
     "immediate_hbs_points": 0,
-    "pii_bytes": 0
-  }
+    "pii_bytes": 0,
+    "constructive_starter_subcap_bps": 2000,
+    "starter_per_challenge_cap": 1
+  },
+  "constructive_starter_challenges": [
+    {
+      "id": "KZN-START-001",
+      "title": "Verified Framework x402 Buyer-Guard Adapter Demo",
+      "track": "CONSTRUCTIVE_STARTER_V1",
+      "lane": "1A_STARTER",
+      "timeout_sec": 5.0,
+      "status": "open",
+      "related": [
+        "T1",
+        "T7",
+        "T17"
+      ],
+      "grader": "grade_start_001_adapter",
+      "dedup": "alpha_normalized_ast_sha256"
+    },
+    {
+      "id": "KZN-START-002",
+      "title": "Wild 6-Chain CAIP-10 and ERC-8004 Adversarial Topology Vector",
+      "track": "CONSTRUCTIVE_STARTER_V1",
+      "lane": "1A_STARTER",
+      "timeout_sec": 5.0,
+      "status": "open",
+      "related": [
+        "T12",
+        "T13",
+        "T17"
+      ],
+      "grader": "grade_start_002_topology",
+      "dedup": "wl3_canonical_graph_sha256"
+    },
+    {
+      "id": "KZN-START-003",
+      "title": "4-Locale EN/ES/PT/ID Scientific HCI and Clarity Anchor Catch",
+      "track": "CONSTRUCTIVE_STARTER_V1",
+      "lane": "1A_STARTER",
+      "timeout_sec": 5.0,
+      "status": "open",
+      "related": [
+        "T1",
+        "T12"
+      ],
+      "grader": "grade_start_003_locale",
+      "dedup": "repo_path_pre_snippet_sha256"
+    },
+    {
+      "id": "KZN-START-004",
+      "title": "External Disjoint ReadyHeartbeatV1 and 83B Client-ZK Witness",
+      "track": "CONSTRUCTIVE_STARTER_V1",
+      "lane": "1A_STARTER",
+      "timeout_sec": 5.0,
+      "status": "open",
+      "related": [
+        "T5",
+        "T13",
+        "T16"
+      ],
+      "grader": "grade_start_004_heartbeat",
+      "dedup": "sponsor_commit_and_claimer_signer"
+    },
+    {
+      "id": "KZN-START-005",
+      "title": "Independent Cross-Language 83B and 97B RFC-6962 Verifier Port",
+      "track": "CONSTRUCTIVE_STARTER_V1",
+      "lane": "1A_STARTER",
+      "timeout_sec": 5.0,
+      "status": "open",
+      "related": [
+        "T10",
+        "T16"
+      ],
+      "grader": "grade_start_005_verifier_port",
+      "dedup": "alpha_normalized_ast_sha256"
+    }
+  ]
 }

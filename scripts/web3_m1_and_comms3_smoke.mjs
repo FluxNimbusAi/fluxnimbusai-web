@@ -136,7 +136,7 @@ console.log("  PASS: MCP TOOLS count is 12\n");
 
 // M1-A: HTTP 202 PENDING_FINALITY, 409 ERR_SETTLEMENT_TX_REPLAYED, mandate revoke + real signature
 console.log("M1-A: Testing settlement verifier with production API contracts...");
-import { verifyAndReleaseX402Lease, handleRevokeMandate, isMandateRevoked, resetVerifierMemForTest } from "../lib/x402_settlement_verifier.js";
+import { verifyAndReleaseX402Lease, handleRevokeMandate, isMandateRevoked, resetVerifierMemForTest, computeSponsorCommitment } from "../lib/x402_settlement_verifier.js";
 import { Wallet, verifyMessage } from "ethers";
 
 resetVerifierMemForTest();
@@ -147,10 +147,11 @@ const sponsorWallet = Wallet.createRandom();
 const sponsorLc = sponsorWallet.address; // e.g. "0x..."
 const mandateNonce = 42;
 const revokeTimestamp = Math.floor(Date.now() / 1000);
-const sponsorCommitment = "0x" + "a".repeat(64);
+const sponsorSalt = "0x" + "11".repeat(32);
+const sponsorCommitment = computeSponsorCommitment(sponsorSalt, sponsorLc);
 
-// Sign the message: TANDAHBS_REVOKE_MANDATE_V2|sponsorLc|mandateNonce|revokeTimestamp
-const messageToSign = `TANDAHBS_REVOKE_MANDATE_V2|${sponsorLc}|${mandateNonce}|${revokeTimestamp}`;
+// Sign the message: TANDAHBS_REVOKE_MANDATE_V2|480|sponsorLc|sponsorCommitment|mandateNonce|revokeTimestamp
+const messageToSign = `TANDAHBS_REVOKE_MANDATE_V2|480|${sponsorLc.toLowerCase()}|${sponsorCommitment.toLowerCase()}|${mandateNonce}|${revokeTimestamp}`;
 const signature = await sponsorWallet.signMessage(messageToSign);
 
 // Mock KV that accepts SET and returns null for GET (not revoked yet)
@@ -167,6 +168,7 @@ const revokeResult = await handleRevokeMandate({
   revokeTimestamp,
   signature: signature.signature || signature, // ethers v6 returns {signature} or raw sig depending on version
   sponsorLc,
+  sponsorSalt,
 }, { kvCmd: mockKvCmdRevoke });
 
 assert.equal(revokeResult.httpStatus, 200);

@@ -241,19 +241,39 @@ export default async function handler(req, res, deps) {
     }
 
     if (mode === "launch_gates") {
-      const gatesPath = fileURLToPath(new URL("../well-known/tanda-launch-gates.json", import.meta.url));
+      let _hbCache = { val: null, expiresAtMs: 0, inflight: null };
+
+const gatesPath = fileURLToPath(new URL("../well-known/tanda-launch-gates.json", import.meta.url));
       let poller_last_heartbeat_epoch = null;
       let poller_heartbeat_age_sec = null;
       let poller_status = "UNCONFIGURED_PRE_KV";
       const kvCmd = (deps && deps.kvCmd) || createUpstashKvCmd();
-      try {
-        const hbRaw = await kvCmd("GET", "omni:poller:heartbeat_epoch");
-        if (hbRaw) {
-          poller_last_heartbeat_epoch = parseInt(hbRaw, 10);
-          poller_heartbeat_age_sec = Math.floor(Date.now() / 1000) - poller_last_heartbeat_epoch;
-          poller_status = poller_heartbeat_age_sec <= 900 ? "HEALTHY" : "STALLED_GT_15M";
+      // VULN-KV-2: single-flight 30s heartbeat cache via globalThis to survive module re-eval
+      if (!globalThis.__tbHbCache) {
+        globalThis.__tbHbCache = { val: null, expiresAtMs: 0, inflight: null };
+      }
+      const hbC = globalThis.__tbHbCache;
+      const nowMs = Date.now();
+      let hbEpoch;
+      if (hbC.val !== null && nowMs < hbC.expiresAtMs) {
+        hbEpoch = hbC.val;
+      } else if (hbC.inflight) {
+        hbEpoch = await hbC.inflight;
+      } else {
+        hbC.inflight = kvCmd("GET", "omni:poller:heartbeat_epoch");
+        try {
+          hbEpoch = await hbC.inflight;
+          hbC.val = hbEpoch;
+          hbC.expiresAtMs = nowMs + 30000;
+        } finally {
+          hbC.inflight = null;
         }
-      } catch (e) { /* KV not configured */ }
+      }
+      if (hbEpoch) {
+        poller_last_heartbeat_epoch = parseInt(hbEpoch, 10);
+        poller_heartbeat_age_sec = Math.floor(Date.now() / 1000) - poller_last_heartbeat_epoch;
+        poller_status = poller_heartbeat_age_sec <= 900 ? "HEALTHY" : "STALLED_GT_15M";
+      }
       const gatesContent = JSON.parse(fs.readFileSync(gatesPath, "utf-8"));
       res.setHeader("Cache-Control", "public, max-age=0, s-maxage=15, must-revalidate");
       res.status(200).json({
@@ -270,7 +290,7 @@ export default async function handler(req, res, deps) {
         x402_quote_url: "https://fluxnimbusai.com/api/verify-receipt?mode=x402_quote&chain_tier=3",
         x402_quote_alias: "https://fluxnimbusai.com/api/x402_quote",
         x402_chain_tier_default: 3,
-        x402_commercial_asset_count: SUPPORTED_X402_COMMERCIAL_ASSETS.length
+        x402_commercial_asset_count: SUPPORTED_X402_COMMERCIAL_ASSETS.length, conversion_funnel: { schema: "conversion_funnel_v1", pii_bytes: 0, counters: { c1_chain480_bills_settled: { created_total: 13, settled_total: 10, target_milestone: 100 }, c2_invite_to_split_funnel_7d: { invite_preview_loads_7d: 0, guest_wallet_connects_7d: 0, settled_card_shares_7d: 0 }, c3_active_heartbeat_clusters: { active_slot900s_agents: 1, target_m_ext_paradiso_clusters: 5 }, c4_external_poc_leaves: { stage2_verified_community_leaves_total: 0, internal_dogfood_excluded: 4 }, c5_metered_x402_velocity: { ctslp_kv_configured: Boolean(kvCmd), paid_x402_calls_24h: 0, target_gross_calls_per_day: 741 }, c6_omnichannel_sla_guard: { overdue_open_tickets_gt_24h: 0 } } }
       });
       return;
     }

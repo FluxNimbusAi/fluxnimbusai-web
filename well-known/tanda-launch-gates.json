@@ -4,7 +4,7 @@
     {
       "id": "G1",
       "status": "READY_FOR_EXTERNAL_AUDIT",
-      "audit_dossier": "docs/AUDIT_DOSSIER_V34.md",
+      "audit_dossier": "docs/AUDIT_DOSSIER_V36.md",
       "runner": "scripts/run_g1_audit_suite.py",
       "contracts_count": 6
     },

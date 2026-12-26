@@ -1419,7 +1419,7 @@ export async function handleMcpRpc(msg, ctx = {}) {
       }
       
       // Filter by challenge_id if provided
-      let filtered = registry.challenges;
+      let filtered = [...(registry.challenges || []), ...(registry.constructive_starter_challenges || [])];
       if (args.challenge_id) {
         filtered = filtered.filter(c => c.id === args.challenge_id);
         if (filtered.length === 0) {
@@ -1458,7 +1458,7 @@ export async function handleMcpRpc(msg, ctx = {}) {
       
       const text = fallbackUsed
         ? `## Kaizen Challenge Registry (Fallback Static Summary)\nRegistry file unavailable; returning safe static summary.\n\n**Open Challenges:** ${challengesWithCriteria.length}\n**Pool 1 Q_target:** 25\n**Attribution Schema:** TSE-KZN-V1 / TANDAPOC_CLAIM_V2`
-        : `## Kaizen Open Challenges\n\n**Total Returned:** ${challengesWithCriteria.length}\n**Pool 1 Q_target:** 25\n**6-Bucket Workflow:** proposals → votes → solutions → actions → approvals → remediations\n\n${challengesWithCriteria.map(c => `- **${c.id}** (${c.theorem || "--"}): ${c.title || c.claim_under_test}`).join("\n")}`;
+        : `## Kaizen Open Challenges\n\n**Total Returned:** ${challengesWithCriteria.length}\n**Pool 1 Q_target:** 25\n**6-Bucket Workflow:** proposals → votes → solutions → actions → approvals → remediations\n\n${challengesWithCriteria.map(c => `- **${c.id}** (${c.theorem || (c.related_theorems || []).join(",") || "STARTER"}): ${c.title || c.claim_under_test}`).join("\n")}`;
       
       return {
         isNotification: false,
@@ -1472,7 +1472,7 @@ export async function handleMcpRpc(msg, ctx = {}) {
               challenges: challengesWithCriteria,
               pool_1_metadata: pool1_metadata,
               fallback_used: fallbackUsed,
-              total_in_registry: registry.challenges.length,
+              total_in_registry: [...(registry.challenges || []), ...(registry.constructive_starter_challenges || [])].length,
             },
           },
         },

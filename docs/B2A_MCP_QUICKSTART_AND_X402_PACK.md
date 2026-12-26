@@ -158,12 +158,12 @@ WhitePaper v3.6 Part II (TandaHBS Proof of Trust): [https://tandabill.world/whit
 
 * Free public tier: `60` calls/hr per RFC-6454 origin (`$0.00`).
 
-### Cold Install (GitHub Release v3.6.0 Tarball)
+### Cold Install (GitHub Release v3.6.1 Tarball)
 
 `registry.npmjs.org` returns `404` for `@tandabill/trust-guard`. Install from the pinned GitHub Release tarball:
 
 ```bash
-npm install https://github.com/FluxNimbusAi/tanda/releases/download/trust-guard-v3.6.0/tandabill-trust-guard-3.6.0.tgz
+npm install https://github.com/FluxNimbusAi/tanda/releases/download/trust-guard-v3.6.1/tandabill-trust-guard-3.6.1.tgz
 npx trust-guard selftest
 # Windows PowerShell (if ExecutionPolicy blocks npx.ps1): npx.cmd --no-install trust-guard selftest
 ```
@@ -178,7 +178,7 @@ const res = await trustedFetch("https://fluxnimbusai.com/mcp", { method: "POST" 
 ```
 * Quote vs verify endpoints: GET https://fluxnimbusai.com/api/verify-receipt?mode=x402_quote&tier=SUB_LEASE&chain_tier=3 returns HTTP 200 x402Version 2 six-chain quotes; POST https://fluxnimbusai.com/api/verify-receipt verifies signed TrustAttestationV2 receipts and release_lease settlements (HTTP 401 when TrustAttestationV2 is absent).
 
-* Commercial `RAIL_B_WLD_TIERS` (canonical Chain-480 `WLD` `0x2cFc85d8E48F8EAB294be644d9E25C3030863003` only; `ErrForbiddenNonWldToken()` rejects `USDC` on Rail B):
+* Commercial `RAIL_B_WLD_TIERS` (6 native Circle `USDC` chains (Base 8453, World 480, ETH 1, Polygon 137, Arb 42161, OP 10; `usdcToTorch0 == 0`) plus Chain-480 `WLD` `0x2cFc85d8E48F8EAB294be644d9E25C3030863003` (`9500/500 bps`). 3-call recipe: (1) GET `/api/verify-receipt?mode=x402_quote&tier=SUB_LEASE&chain_tier=3`, (2) POST `/api/verify-receipt` with signed `TrustAttestationV2` (`dryRun: true` pre-KV), (3) POST `/api/verify-receipt` `action: "release_lease"` with on-chain `Transfer` receipt):
   * `SUB_LEASE`: `0.002 WLD`
   * `TRIAD`: `0.010 WLD`
   * `PACK_1K`: `1.80 WLD`

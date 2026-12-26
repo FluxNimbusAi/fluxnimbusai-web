@@ -365,7 +365,7 @@ export const SCAN_CHAINS = [
     poh_root: false,
     scan_erc20_stables: true,
     usdc_address: "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
-    blocks_per_day: 7200, archive_blocks: { y1: 2628000, d90: 648000, d30: 216000 },
+    blocks_per_day: 7200, archive_blocks: { y1: "0x147b000", d90: "0x165d000", d30: "0x16c6000" },
   },
   {
     chain_id: 8453,
@@ -377,7 +377,7 @@ export const SCAN_CHAINS = [
     poh_root: false,
     scan_erc20_stables: true,
     usdc_address: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
-    blocks_per_day: 43200, archive_blocks: { y1: 15768000, d90: 3888000, d30: 1296000 },
+    blocks_per_day: 43200, archive_blocks: { y1: "0x171c000", d90: "0x2270000", d30: "0x24e9000" },
   },
   {
     chain_id: 42161,
@@ -389,7 +389,7 @@ export const SCAN_CHAINS = [
     poh_root: false,
     scan_erc20_stables: true,
     usdc_address: "0xaf88d065e77c8cC2239327C5EDb3A432268e5831",
-    blocks_per_day: 345600, archive_blocks: { y1: 126144000, d90: 31104000, d30: 10368000 },
+    blocks_per_day: 345600, archive_blocks: { y1: "0x10eb0000", d90: "0x16950000", d30: "0x17d10000" },
   },
   {
     chain_id: 10,
@@ -401,7 +401,7 @@ export const SCAN_CHAINS = [
     poh_root: false,
     scan_erc20_stables: true,
     usdc_address: "0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85",
-    blocks_per_day: 43200, archive_blocks: { y1: 15768000, d90: 3888000, d30: 1296000 },
+    blocks_per_day: 43200, archive_blocks: { y1: "0x7b3e000", d90: "0x8692000", d30: "0x890b000" },
   },
   {
     chain_id: 137,
@@ -413,7 +413,7 @@ export const SCAN_CHAINS = [
     poh_root: false,
     scan_erc20_stables: true,
     usdc_address: "0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359",
-    blocks_per_day: 43200, archive_blocks: { y1: 15768000, d90: 3888000, d30: 1296000 },
+    blocks_per_day: 43200, archive_blocks: { y1: "0x3d41000", d90: "0x4896000", d30: "0x4b0e000" },
   },
 ];
 
@@ -1208,12 +1208,12 @@ async function scanSingleChain(chain, lower, fetchImpl, timeoutMs) {
 
     if (chain.archive_blocks) {
       const headBlock = parseHexBigInt(byId.get(10)?.result);
-      if (headBlock !== null && headBlock > 20_000_000n) {
+      const bpd = BigInt(chain.blocks_per_day || 43200); if (headBlock !== null && headBlock > bpd * 365n) {
         _dynamicArchiveCache.set(chain.chain_id, {
           exp: Date.now() + 60_000,
-          y1: `0x${(headBlock - 15_768_000n).toString(16)}`,
-          d90: `0x${(headBlock - 3_888_000n).toString(16)}`,
-          d30: `0x${(headBlock - 1_296_000n).toString(16)}`,
+          y1: `0x${(headBlock - bpd * 365n).toString(16)}`,
+          d90: `0x${(headBlock - bpd * 90n).toString(16)}`,
+          d30: `0x${(headBlock - bpd * 30n).toString(16)}`,
         });
       }
     }

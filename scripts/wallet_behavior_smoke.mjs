@@ -295,7 +295,26 @@ await assert.rejects(
   assert.match(rewardsHtml, /app\.tandabill\.world\/profile/);
   assert.match(rewardsHtml, /app\.tandabill\.world\/try\?track=quick/);
   assert.match(rewardsHtml, /app\.tandabill\.world\/try\?track=epic/);
-  assert.equal(/0000dead|0x0+dead|0000…dead/i.test(rewardsHtml), false);
+  assert.equal(/0000dead|0x0+dead|0000…dead/i.
+// ACEO-1112-A: x402 v3.6 standing cap fields assertions
+console.log("Testing clean unverified EOA...");
+const cleanResult = await walletBehaviorCheck("0x1234567890123456789012345678901234567890", {});
+console.assert(cleanResult.quarantined === false, "clean EOA should not be quarantined");
+console.assert(cleanResult.trust_score.quarantined === false, "trust_score.quarantined should be false");
+console.assert(cleanResult.effective_cap_usdc === 25, "effective_cap_usdc should be 25 for bistander");
+console.assert(cleanResult.band.id === cleanResult.preview_band, "band.id should match preview_band");
+console.assert(cleanResult.band.poh_band === cleanResult.preview_band, "band.poh_band should match preview_band");
+console.assert(cleanResult.band.effective_cap_usdc === 25, "band.effective_cap_usdc should be 25");
+
+console.log("Testing quarantined address...");
+const quarResult = await walletBehaviorCheck("0x098b716b8aaf21512996dc57eb0615e2383e2f96");
+console.assert(quarResult.quarantined === true, "quarantined address should be quarantined");
+console.assert(quarResult.trust_score.quarantined === true, "trust_score.quarantined should be true");
+console.assert(quarResult.effective_cap_usdc === 0, "quarantined effective_cap_usdc should be 0");
+console.assert(quarResult.band.display_tier === "quarantined", "display_tier should be quarantined");
+console.assert(quarResult.band.effective_cap_usdc === 0, "band.effective_cap_usdc should be 0");
+
+test(rewardsHtml), false);
   assert.match(rewardsHtml, /r-pillars/);
   assert.match(rewardsHtml, /r-next-steps/);
   assert.match(rewardsHtml, /Proprietary/i);

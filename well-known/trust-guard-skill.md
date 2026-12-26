@@ -67,3 +67,12 @@ TrustAttestationV2(
 * World App ID: `app_e691f66620f3537878f639160a0e31f7`.
 * Founder wallet is shown at the neutral floor (50.0, B1) and is never boosted.
 * Support: tandabill-support@agentmail.to
+
+## Quick Install (GitHub Release v3.6.0 Tarball)
+
+`registry.npmjs.org` returns `404`. Install from the pinned GitHub Release:
+
+```bash
+npm install https://github.com/FluxNimbusAi/tanda/releases/download/trust-guard-v3.6.0/tandabill-trust-guard-3.6.0.tgz
+npx trust-guard selftest
+```

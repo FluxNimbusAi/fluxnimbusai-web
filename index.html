@@ -489,7 +489,7 @@
             <span class="copy-tip" role="status"></span>
           </span>
         </div>
-        <pre tabindex="0" class="mcp-pre" aria-labelledby="h-triad-snippet"><code id="erc8183-triad-snippet">npx @tandabill/trust-guard selftest
+        <pre tabindex="0" class="mcp-pre" aria-labelledby="h-triad-snippet"><code id="erc8183-triad-snippet">npm install https://github.com/FluxNimbusAi/tanda/releases/download/trust-guard-v3.6.0/tandabill-trust-guard-3.6.0.tgz && npx trust-guard selftest
 const triad = await (await fetch("https://fluxnimbusai.com/mcp", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "evaluate_erc8183_triad", arguments: { client, provider, evaluator, job_micros: 1000000, audience_origin: "https://fluxnimbusai.com", raw_nonce: taskNonce } } }) })).json();
 const gate = await fetch("https://fluxnimbusai.com/api/verify-receipt", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ attestation }) });
 // Dry-run preview (skips CTSLP mutation, returns 200 with dryRun:true):

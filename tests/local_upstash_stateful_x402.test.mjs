@@ -64,6 +64,7 @@ function createUpstashShim() {
         if (payload[0] === "EVAL") {
 
           const script = payload[1];
+          
 
           const numKeys = parseInt(payload[2], 10);
 
@@ -80,6 +81,16 @@ function createUpstashShim() {
           // ARGV[1] = nowSec, ARGV[2] = windowSec, ARGV[3] = capAvMicros, ARGV[4] = reqId, ARGV[5] = reqMicros
 
           const key = keys[0];
+          
+          // Check WRONGTYPE for EVAL - key must not exist or be zset
+          if (keyTypes.has(key) && keyTypes.get(key) !== "zset") {
+            res.writeHead(400, { "Content-Type": "application/json" });
+            res.end(JSON.stringify({ error: "WRONGTYPE Operation against a key holding the wrong kind of value" }));
+            return;
+          }
+          
+          // Track as zset type
+          keyTypes.set(key, "zset");
 
           const nowSec = parseInt(args[0], 10);
 
@@ -110,6 +121,15 @@ function createUpstashShim() {
           const activeMembers = members.filter(m => m.score > nowSec);
 
           sortedSets.set(key, activeMembers);
+          
+          // CTSLP_RESERVE_LUA: check for duplicate reqId and return OK immediately
+          for (const m of activeMembers) {
+            if (m.member.startsWith(reqId + ":")) {
+              res.writeHead(200, { "Content-Type": "application/json" });
+              res.end(JSON.stringify({ result: "OK" }));
+              return;
+            }
+          }
 
           
 
@@ -132,6 +152,19 @@ function createUpstashShim() {
           }
 
           
+
+          // CTSLP_RELEASE_LUA: filter out members starting with reqId + ":"
+          const isReleaseScript = script.includes("ZREM") && !script.includes("ZADD");
+          if (isReleaseScript) {
+            const membersBefore = sortedSets.get(key);
+            const filteredMembers = membersBefore.filter(m => !m.member.startsWith(String(args[0]) + ":"));
+            const removedCount = membersBefore.length - filteredMembers.length;
+            sortedSets.set(key, filteredMembers);
+            
+            res.writeHead(200, { "Content-Type": "application/json" });
+            res.end(JSON.stringify({ result: removedCount }));
+            return;
+          }
 
           // Check budget cap
 
@@ -178,6 +211,16 @@ function createUpstashShim() {
           case "SET": {
 
             const key = payload[1];
+            
+            // Check WRONGTYPE for SET
+            if (keyTypes.has(key) && keyTypes.get(key) !== "string") {
+              res.writeHead(400, { "Content-Type": "application/json" });
+              res.end(JSON.stringify({ error: "WRONGTYPE Operation against a key holding the wrong kind of value" }));
+              return;
+            }
+            
+            // Track as string type
+            keyTypes.set(key, "string");
 
             const value = payload[2];
 
@@ -210,6 +253,13 @@ function createUpstashShim() {
           case "GET": {
 
             const key = payload[1];
+            
+            // Check WRONGTYPE for GET
+            if (keyTypes.has(key) && keyTypes.get(key) !== "string") {
+              res.writeHead(400, { "Content-Type": "application/json" });
+              res.end(JSON.stringify({ error: "WRONGTYPE Operation against a key holding the wrong kind of value" }));
+              return;
+            }
 
             const entry = kvStore.get(key);
 
@@ -233,7 +283,12 @@ function createUpstashShim() {
 
             const key = payload[1];
 
-            result = kvStore.delete(key) ? 1 : 0;
+            // Delete from all stores
+            kvStore.delete(key);
+            keyTypes.delete(key);
+            sortedSets.delete(key);
+
+            result = 1;
 
             break;
 
@@ -244,6 +299,16 @@ function createUpstashShim() {
           case "SADD": {
 
             const key = payload[1];
+            
+            // Check WRONGTYPE for SADD
+            if (keyTypes.has(key) && keyTypes.get(key) !== "set") {
+              res.writeHead(400, { "Content-Type": "application/json" });
+              res.end(JSON.stringify({ error: "WRONGTYPE Operation against a key holding the wrong kind of value" }));
+              return;
+            }
+            
+            // Track as set type
+            keyTypes.set(key, "set");
 
             const member = payload[2];
 
@@ -278,6 +343,13 @@ function createUpstashShim() {
           case "SREM": {
 
             const key = payload[1];
+            
+            // Check WRONGTYPE for SREM
+            if (keyTypes.has(key) && keyTypes.get(key) !== "set") {
+              res.writeHead(400, { "Content-Type": "application/json" });
+              res.end(JSON.stringify({ error: "WRONGTYPE Operation against a key holding the wrong kind of value" }));
+              return;
+            }
 
             const member = payload[2];
 

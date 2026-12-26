@@ -344,7 +344,7 @@ export default async function handler(req, res, deps) {
     return;
   }
 
-  // Handle release_lease action - must run BEFORE attestation check (standalone release has no attestation)
+  // Handle release_lease action: must run BEFORE attestation check (standalone release has no attestation)
   if (body.action === "release_lease") {
     const rel = await verifyAndReleaseX402Lease(body, effDeps);
     if (rel.httpStatus !== 200) {

@@ -62,6 +62,7 @@ export async function relayStage0ToAgentMail(receipt, untrustedEnvelope, opts = 
     evidence: p.evidence || "",
     summary: p.summary || "",
     challenge_id: opts.challengeId || receipt?.challenge_id || p.challenge_id || undefined,
+    leaf_origin: receipt?.leaf_origin || undefined,
     untrusted_data_only: true,
     immediate_hbs_points: 0,
     labels: ["stage0-intake"],
@@ -344,8 +345,8 @@ export async function verifyClaimOrReceiptStatus(params = {}, opts = {}) {
 }
 
 function getKvConfig(opts = {}) {
-  const url = String(opts.kvUrl ?? process.env.KV_REST_API_URL ?? "").trim().replace(/\/+$/, "");
-  const token = String(opts.kvToken ?? process.env.KV_REST_API_TOKEN ?? "").trim();
+  const url = String(opts.kvUrl ?? process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL ?? "").trim().replace(/\/+$/, "");
+  const token = String(opts.kvToken ?? process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN ?? "").trim();
   const fetchFn = opts.kvFetch ?? globalThis.fetch;
   if (!url || !token || typeof fetchFn !== "function" || !/^https:\/\//i.test(url)) {
     return null;
@@ -780,6 +781,10 @@ export async function evaluateContribution(raw, opts = {}) {
       if (/^0x[0-9a-f]+$/i.test(host)) return true;
       // Block [::1], [::]
       if (host === "::1" || host === "::") return true;
+      // Block 0.0.0.0 and 0.* IPs
+      if (host === "0.0.0.0" || /^0\./.test(host)) return true;
+      // Block bracketed IPv6 loopback/mapped/private
+      if (/^\[(?:0*:)*:1\]$/.test(host) || /^\[::\]$/.test(host) || /^\[::ffff:/i.test(host) || /^\[(?:fc|fd|fe80)/i.test(host)) return true;
       return false;
     } catch {
       // Malformed URL = unsafe
@@ -1091,14 +1096,15 @@ export async function evaluateContribution(raw, opts = {}) {
 
   // Wave COMMS-1: Hard-pin public intake to STAGE0_QUARANTINE unless valid grader capability token
   let stageCode = "STAGE0_QUARANTINE";
-  let leafOrigin = null;
+  const isDogfoodOrigin = raw.leaf_origin === "internal_swarm_dogfood";
+  let leafOrigin = isDogfoodOrigin ? "internal_swarm_dogfood" : null;
   
   const challengeId = raw.challenge_id || null;
   const testReceiptSha256 = raw.test_receipt_sha256 || null;
   const graderToken = raw.grader_capability_token || opts.graderCapabilityToken || null;
   
   // Validate challenge_id format: ^KZN-WP27-\d{3}$
-  const isValidChallengeId = challengeId && /^KZN-WP27-\d{3}$/.test(challengeId);
+  const isValidChallengeId = challengeId && /^KZN-WP27-(?:00[1-9]|01[0-7])$/.test(challengeId);
   
   // Validate test_receipt_sha256 is 64-hex lowercase
   const isValidTestReceipt = testReceiptSha256 && /^[a-f0-9]{64}$/.test(testReceiptSha256);
@@ -1125,7 +1131,7 @@ export async function evaluateContribution(raw, opts = {}) {
   if (hasValidGraderToken) {
     // Valid grader capability token: promote to Stage-1
     stageCode = "STAGE1_TRIAGED";
-    leafOrigin = "verified_community_poc";
+    leafOrigin = isDogfoodOrigin ? "internal_swarm_dogfood" : "verified_community_poc";
   }
 
   const receipt = {
@@ -1435,7 +1441,7 @@ export default async function handler(req, res) {
       const result = await verifyClaimOrReceiptStatus({
         claim_commitment: claimCommitmentParam,
         receipt_sha256: receiptSha256Param,
-      }, { kvUrl: process.env.KV_REST_API_URL, kvToken: process.env.KV_REST_API_TOKEN });
+      }, { kvUrl: process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL, kvToken: process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN });
       
       res.setHeader("Content-Type", "application/json; charset=utf-8");
       res.status(result.ok ? 200 : 400).json(result);
@@ -1475,8 +1481,8 @@ export default async function handler(req, res) {
       receipt_sha256: body.receipt_sha256,
       claim_secret: body.claim_secret,
     }, { 
-      kvUrl: process.env.KV_REST_API_URL, 
-      kvToken: process.env.KV_REST_API_TOKEN,
+      kvUrl: process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL, 
+      kvToken: process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN,
       allowPostSecret: true  // Enable POST preimage timingSafeEqual check
     });
     

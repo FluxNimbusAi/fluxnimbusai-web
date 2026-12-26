@@ -446,6 +446,7 @@ export const TOOLS = [
         eip712_signature: { type: "string", description: "Optional EIP-712 KznEnvelopeV1 signature hex." },
         idempotency_key: { type: "string", description: "Optional idempotency key." },
         challenge_id: { type: "string", description: "Optional Kaizen challenge ID (e.g. KZN-WP27-017)." },
+        leaf_origin: { type: "string", enum: ["internal_swarm_dogfood"], description: "Optional privilege-reducing origin tag for zero-claimable internal swarm dogfood." },
         sandbox: { type: "boolean", description: "If true, validates without persisting or incrementing quota." },
       },
     },
@@ -1215,6 +1216,9 @@ export async function handleMcpRpc(msg, ctx = {}) {
       if (args.challenge_id) {
         payload.challenge_id = String(args.challenge_id);
       }
+      if (args.leaf_origin) {
+        payload.leaf_origin = String(args.leaf_origin);
+      }
       const resEval = await evaluateContribution(payload, {
         allowEmaillessAgent: true,
         idempotencyKey: args.idempotency_key ? String(args.idempotency_key) : "",
@@ -1271,6 +1275,7 @@ export async function handleMcpRpc(msg, ctx = {}) {
         ticket_commit_schema: rc.ticket_commit_schema,
         claim_voucher: rc.claim_voucher,
         eip712_signature_present: Boolean(args.eip712_signature),
+        ...(rc.leaf_origin ? { leaf_origin: rc.leaf_origin } : {}),
         symbiotic_triage: {
           rank: 0, // P0_RESCUE_PREEMPT for [RESCUE-72H] standing-blind
           jacobian_2x2_zero: true,

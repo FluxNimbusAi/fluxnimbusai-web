@@ -335,8 +335,10 @@ export default async function handler(req, res, deps) {
     signature = rawAtt.signature;
   }
 
-  const effDeps = deps || {};
-  const kvCmd = effDeps.kvCmd || createUpstashKvCmd();
+  // Hotfix EX2A: compute kvCmd first and attach to effDeps so handleRevokeMandate
+  // and verifyAndReleaseX402Lease receive a working kvCmd even when deps is undefined.
+  const kvCmd = (deps && deps.kvCmd) || createUpstashKvCmd();
+  const effDeps = { ...(deps || {}), kvCmd };
 
   if (body.action === "revoke_mandate") {
     const r = await handleRevokeMandate(body, effDeps);

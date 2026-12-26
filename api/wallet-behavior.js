@@ -17,8 +17,8 @@ import { applyNodeFloorContract, FOUNDER_EXCLUDED_ADDRESS } from "../lib/floorHe
 import { createBuyerLruCache } from "../lib/trust_guard.js";
 import { parseCaip10Subject, EXIT_TRUST_GATE_EXEMPT, computeCodeClassificationHash } from "../lib/multichain_identity.js";
 export { EXIT_TRUST_GATE_EXEMPT };
-import { V_FLOOR_USDC_BY_CHAIN, buildQuotientGraph6Chain, decomposeQuotientHodge, computeEconomicHillBreadth, computeRpcPreviewEconomicHill } from "../lib/quotient_hodge_6chain.js";
-export { V_FLOOR_USDC_BY_CHAIN, buildQuotientGraph6Chain, decomposeQuotientHodge, computeEconomicHillBreadth, computeRpcPreviewEconomicHill };
+import { V_FLOOR_USDC_BY_CHAIN, buildQuotientGraph6Chain, decomposeQuotientHodge, computeEconomicHillBreadth, computeRpcPreviewEconomicHill, evaluateWildX402SellerCalibration } from "../lib/quotient_hodge_6chain.js";
+export { V_FLOOR_USDC_BY_CHAIN, buildQuotientGraph6Chain, decomposeQuotientHodge, computeEconomicHillBreadth, computeRpcPreviewEconomicHill, evaluateWildX402SellerCalibration };
 
 
 const MIN_STANDING_BILL_USDC = 10;
@@ -3172,10 +3172,8 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
     ? { human: 0, bistander: 0, sponsored_hba: 0, standalone_agent: 0 }
     : rawBandCaps;
   const resetDelta = isQuarantined ? 0 : Math.max(0, caps.human - BAND_CAPS.B1.human);
-const effectiveCapUsdc = isQuarantined ? 0 : chain480.has_contract_code ? caps.standalone_agent : deps.verified === true ? caps.human : caps.bistander;
+const isFounder = lower === FOUNDER_EXCLUDED;
   const degraded = !billsRes.ok && multichain.chainsReachable === 0;
-
-  const isFounder = lower === FOUNDER_EXCLUDED;
   const accessFill =
     previewBand === "B5" ? 100 : previewBand === "B4" ? 92 : previewBand === "B3" ? 86 : previewBand === "B2" ? 80 : 60;
 
@@ -3363,6 +3361,13 @@ const effectiveCapUsdc = isQuarantined ? 0 : chain480.has_contract_code ? caps.s
     settled,
     distinctCounterparties,
   });
+const verifiedFloorBp = isQuarantined ? 0 : isFounder ? 5000 : Math.round(Math.max(0, Number(score100 || 0) - Number(ci90Halfwidth || 0)) * 100);
+const hasAnyContract = Boolean(chain480.has_contract_code || multichain.networks.some((n) => n.has_contract_code));
+const explicitVAcyc = typeof deps.vAcycQuot === "number" && Number.isFinite(deps.vAcycQuot) ? Math.max(0, deps.vAcycQuot) : null;
+const vAcycForWild = explicitVAcyc !== null ? explicitVAcyc : (cautionIndicators.length === 0 && multichain.totalVerifiedTxs >= 20 && (multichain.vintage30dActive > 0 || multichain.chainsActive >= 2) ? Math.min(5000, multichain.totalVerifiedTxs * 2.5 * Math.max(1, multichain.chainsActive)) : (chain480.has_contract_code ? 125 : 62.5));
+const wildPstiTier = verifiedFloorBp >= 6800 && (multichain.vintage90dActive > 0 || multichain.chainsActive >= 3) && vAcycForWild >= 1500 ? "B3_ANCHORED_SELLER" : verifiedFloorBp >= 5500 && (multichain.vintage30dActive > 0 || multichain.chainsActive >= 2) && vAcycForWild >= 250 ? "B2_VERIFIED_SELLER" : verifiedFloorBp >= 4500 && multichain.totalVerifiedTxs >= 10 && vAcycForWild >= 100 ? "B1_WARMING_SELLER" : "B1_COLD_UNPROVEN";
+const wildX402Calibration = evaluateWildX402SellerCalibration({ tier: isQuarantined ? "B0_QUARANTINED" : isFounder ? "B1_FOUNDER_NEUTRAL" : (deps.verified === true && previewBand === "B5" ? "B5_POH_CROWN" : wildPstiTier), vAcycQuot: isQuarantined ? 0 : isFounder ? 625 : deps.verified === true ? caps.human / 0.4 : vAcycForWild, isStandaloneAgent: deps.verified !== true && hasAnyContract, chainId: 480, pohVerified: deps.verified === true });
+const effectiveCapUsdc = isQuarantined ? 0 : isFounder ? (deps.verified === true ? caps.human : chain480.has_contract_code ? caps.standalone_agent : caps.bistander) : deps.verified === true ? caps.human : (settled === 0 && (explicitVAcyc !== null || wildPstiTier !== "B1_COLD_UNPROVEN")) ? (hasAnyContract ? Math.min(250, wildX402Calibration.effective_cap_usdc) : Math.min(300, Math.max(caps.bistander, wildX402Calibration.effective_cap_usdc))) : chain480.has_contract_code ? caps.standalone_agent : caps.bistander;
   const permit2Hygiene = analyzePublicPermit2Posture(chain480);
   const circleForensics = auditWashCyclesFromBills(normalizedBills, lower);
   const historicInsights = buildHistoricInsights({
@@ -3458,7 +3463,8 @@ const effectiveCapUsdc = isQuarantined ? 0 : chain480.has_contract_code ? caps.s
     veto_zero: isQuarantined,
     quarantined: Boolean(isQuarantined),
     effective_cap_usdc: effectiveCapUsdc,
-    verified_floor_bp: isQuarantined ? 0 : isFounder ? 5000 : Math.round(Math.max(0, Number(score100 || 0) - Number(ci90Halfwidth || 0)) * 100),
+    verified_floor_bp: verifiedFloorBp,
+    wild_x402_calibration: wildX402Calibration,
     band: { id: previewBand, poh_band: previewBand, display_tier: isQuarantined ? "quarantined" : previewBand.toLowerCase(), lease_slice_usdc_micros: String(Math.round(effectiveCapUsdc * 1e6)), effective_cap_usdc: effectiveCapUsdc },
     canary_zero_tanda: canaryZeroTanda,
     reason_bullets: reasonBullets,

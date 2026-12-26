@@ -415,4 +415,46 @@ describe("EX2A revoke hotfix (DML5-B)", () => {
     });
     assert.strictEqual(b5Agent.effective_cap_usdc, 250);
   });
+
+  it("(h) launch_gates mode without KV env -> UNCONFIGURED_PRE_KV, ctslp_kv_configured false", async () => {
+    // Save original env
+    const origUpstashUrl = process.env.UPSTASH_REDIS_REST_URL;
+    const origUpstashToken = process.env.UPSTASH_REDIS_REST_TOKEN;
+    const origKvUrl = process.env.KV_REST_API_URL;
+    const origKvToken = process.env.KV_REST_API_TOKEN;
+
+    try {
+      // Unset KV env vars to simulate pre-KV state
+      delete process.env.UPSTASH_REDIS_REST_URL;
+      delete process.env.UPSTASH_REDIS_REST_TOKEN;
+      delete process.env.KV_REST_API_URL;
+      delete process.env.KV_REST_API_TOKEN;
+
+      // Clear heartbeat cache
+      globalThis.__tbHbCache = undefined;
+
+      const res = mkRes();
+      await handler(
+        {
+          method: "GET",
+          url: "/api/verify-receipt?mode=launch_gates",
+          query: { mode: "launch_gates" },
+        },
+        res,
+        undefined
+      );
+
+      assert.strictEqual(res.statusCode, 200);
+      assert.strictEqual(res.body.dead_mans_switch.poller_status, "UNCONFIGURED_PRE_KV");
+      assert.strictEqual(res.body.conversion_funnel.schema, "conversion_funnel_v1");
+      assert.strictEqual(res.body.conversion_funnel.counters.c5_metered_x402_velocity.ctslp_kv_configured, false);
+    } finally {
+      // Restore env
+      if (origUpstashUrl !== undefined) process.env.UPSTASH_REDIS_REST_URL = origUpstashUrl;
+      if (origUpstashToken !== undefined) process.env.UPSTASH_REDIS_REST_TOKEN = origUpstashToken;
+      if (origKvUrl !== undefined) process.env.KV_REST_API_URL = origKvUrl;
+      if (origKvToken !== undefined) process.env.KV_REST_API_TOKEN = origKvToken;
+    }
+  });
+
 });

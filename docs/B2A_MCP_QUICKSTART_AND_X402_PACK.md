@@ -165,16 +165,18 @@ WhitePaper v3.6 Part II (TandaHBS Proof of Trust): [https://tandabill.world/whit
 ```bash
 npm install https://github.com/FluxNimbusAi/tanda/releases/download/trust-guard-v3.6.0/tandabill-trust-guard-3.6.0.tgz
 npx trust-guard selftest
+# Windows PowerShell (if ExecutionPolicy blocks npx.ps1): npx.cmd --no-install trust-guard selftest
 ```
 
 x402 V2 integration (5-line `createTrustedX402Fetch` from `@tandabill/trust-guard/x402-v2`):
 
 ```javascript
 import { createTrustedX402Fetch } from "@tandabill/trust-guard/x402-v2";
-const trustedFetch = createTrustedX402Fetch({ chainId: 480 });
+const trustedFetch = createTrustedX402Fetch({ verifierMcpUrl: "https://fluxnimbusai.com/mcp", minScore100: 50, signPaymentPayload: async (accept) => ({ accept }) });
 // Native 6-chain Circle USDC + Chain-480 WLD commercial parity
 const res = await trustedFetch("https://fluxnimbusai.com/mcp", { method: "POST" });
 ```
+* Quote vs verify endpoints: GET https://fluxnimbusai.com/api/verify-receipt?mode=x402_quote&tier=SUB_LEASE&chain_tier=3 returns HTTP 200 x402Version 2 six-chain quotes; POST https://fluxnimbusai.com/api/verify-receipt verifies signed TrustAttestationV2 receipts and release_lease settlements (HTTP 401 when TrustAttestationV2 is absent).
 
 * Commercial `RAIL_B_WLD_TIERS` (canonical Chain-480 `WLD` `0x2cFc85d8E48F8EAB294be644d9E25C3030863003` only; `ErrForbiddenNonWldToken()` rejects `USDC` on Rail B):
   * `SUB_LEASE`: `0.002 WLD`

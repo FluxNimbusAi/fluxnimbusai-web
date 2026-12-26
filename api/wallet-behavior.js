@@ -3167,6 +3167,7 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
     ? { human: 0, bistander: 0, sponsored_hba: 0, standalone_agent: 0 }
     : rawBandCaps;
   const resetDelta = isQuarantined ? 0 : Math.max(0, caps.human - BAND_CAPS.B1.human);
+const effectiveCapUsdc = isQuarantined ? 0 : chain480.has_contract_code ? caps.standalone_agent : deps.verified === true ? caps.human : caps.bistander;
   const degraded = !billsRes.ok && multichain.chainsReachable === 0;
 
   const isFounder = lower === FOUNDER_EXCLUDED;
@@ -3450,6 +3451,9 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
     band_title: bandTitle,
     spend_cap_usdc: caps.human,
     veto_zero: isQuarantined,
+    quarantined: Boolean(isQuarantined),
+    effective_cap_usdc: effectiveCapUsdc,
+    band: { id: previewBand, poh_band: previewBand, display_tier: isQuarantined ? "quarantined" : previewBand.toLowerCase(), effective_cap_usdc: effectiveCapUsdc },
     canary_zero_tanda: canaryZeroTanda,
     reason_bullets: reasonBullets,
     recommended_escrow_url: recommendedEscrowUrl,
@@ -3461,6 +3465,7 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
       ci90_halfwidth: ci90Halfwidth,
       independent_of_tandabill: true,
       band: previewBand,
+      quarantined: Boolean(isQuarantined),
       classification,
       classification_label: classificationLabel,
       poh_anchored_band: previewBand,

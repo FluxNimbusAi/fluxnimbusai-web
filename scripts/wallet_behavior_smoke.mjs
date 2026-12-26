@@ -1756,5 +1756,28 @@ if (process.env.OFFLINE !== "1") {
 
   console.log(`WALLET BEHAVIOR SMOKE GREEN (live B${live.preview_band === "B2" ? "2" : "1"} · @samaltman=${sam.trust_score.score_100}/100 · vitalik=${vitalik.trust_score.score_100}/100)`);
 } else {
+
+  // Standing wire assertions (ACEO-1112-A2)
+  resetQuotaForTests();
+  const cleanAddr = "0x1111111111111111111111111111111111111111";
+  const mockRpcClean = async () => ({ result: "0x" });
+  const mockBillsClean = async () => ({ bills: [] });
+  const cleanResult = await inspectWalletBehavior(cleanAddr, { rpcFetch: mockRpcClean, billsFetch: mockBillsClean });
+  if (cleanResult.quarantined !== false) throw new Error("clean quarantined should be false");
+  if (cleanResult.trust_score.quarantined !== false) throw new Error("clean trust_score.quarantined should be false");
+  if (cleanResult.effective_cap_usdc !== 25) throw new Error(`clean effective_cap_usdc expected 25, got ${cleanResult.effective_cap_usdc}`);
+  if (cleanResult.band.id !== "B1") throw new Error(`clean band.id expected B1, got ${cleanResult.band.id}`);
+  if (cleanResult.band.poh_band !== "B1") throw new Error(`clean band.poh_band expected B1, got ${cleanResult.band.poh_band}`);
+  if (cleanResult.band.effective_cap_usdc !== 25) throw new Error(`clean band.effective_cap_usdc expected 25, got ${cleanResult.band.effective_cap_usdc}`);
+
+  const quarantinedAddr = "0x098b716b8aaf21512996dc57eb0615e2383e2f96";
+  const mockRpcQuarantined = async () => ({ result: "0x" });
+  const mockBillsQuarantined = async () => ({ bills: [] });
+  const quarResult = await inspectWalletBehavior(quarantinedAddr, { rpcFetch: mockRpcQuarantined, billsFetch: mockBillsQuarantined });
+  if (quarResult.quarantined !== true) throw new Error("quarantined quarantined should be true");
+  if (quarResult.trust_score.quarantined !== true) throw new Error("quarantined trust_score.quarantined should be true");
+  if (quarResult.effective_cap_usdc !== 0) throw new Error(`quarantined effective_cap_usdc expected 0, got ${quarResult.effective_cap_usdc}`);
+  if (quarResult.band.display_tier !== "quarantined") throw new Error(`quarantined band.display_tier expected quarantined, got ${quarResult.band.display_tier}`);
+  if (quarResult.band.effective_cap_usdc !== 0) throw new Error(`quarantined band.effective_cap_usdc expected 0, got ${quarResult.band.effective_cap_usdc}`);
   console.log("WALLET BEHAVIOR SMOKE GREEN (offline unit suite + 6-chain classification/risk/zero-leak green)");
 }

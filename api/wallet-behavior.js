@@ -365,6 +365,7 @@ export const SCAN_CHAINS = [
     poh_root: false,
     scan_erc20_stables: true,
     usdc_address: "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+    blocks_per_day: 7200, archive_blocks: { y1: 2628000, d90: 648000, d30: 216000 },
   },
   {
     chain_id: 8453,
@@ -376,6 +377,7 @@ export const SCAN_CHAINS = [
     poh_root: false,
     scan_erc20_stables: true,
     usdc_address: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+    blocks_per_day: 43200, archive_blocks: { y1: 15768000, d90: 3888000, d30: 1296000 },
   },
   {
     chain_id: 42161,
@@ -387,6 +389,7 @@ export const SCAN_CHAINS = [
     poh_root: false,
     scan_erc20_stables: true,
     usdc_address: "0xaf88d065e77c8cC2239327C5EDb3A432268e5831",
+    blocks_per_day: 345600, archive_blocks: { y1: 126144000, d90: 31104000, d30: 10368000 },
   },
   {
     chain_id: 10,
@@ -398,6 +401,7 @@ export const SCAN_CHAINS = [
     poh_root: false,
     scan_erc20_stables: true,
     usdc_address: "0x0b2C639c533813f4Aa9D7837CAf62653d097Ff85",
+    blocks_per_day: 43200, archive_blocks: { y1: 15768000, d90: 3888000, d30: 1296000 },
   },
   {
     chain_id: 137,
@@ -409,6 +413,7 @@ export const SCAN_CHAINS = [
     poh_root: false,
     scan_erc20_stables: true,
     usdc_address: "0x3c499c542cEF5E3811e1192ce70d8cC03d5c3359",
+    blocks_per_day: 43200, archive_blocks: { y1: 15768000, d90: 3888000, d30: 1296000 },
   },
 ];
 
@@ -3453,7 +3458,8 @@ const effectiveCapUsdc = isQuarantined ? 0 : chain480.has_contract_code ? caps.s
     veto_zero: isQuarantined,
     quarantined: Boolean(isQuarantined),
     effective_cap_usdc: effectiveCapUsdc,
-    band: { id: previewBand, poh_band: previewBand, display_tier: isQuarantined ? "quarantined" : previewBand.toLowerCase(), effective_cap_usdc: effectiveCapUsdc },
+    verified_floor_bp: isQuarantined ? 0 : isFounder ? 5000 : Math.round(Math.max(0, Number(score100 || 0) - Number(ci90Halfwidth || 0)) * 100),
+    band: { id: previewBand, poh_band: previewBand, display_tier: isQuarantined ? "quarantined" : previewBand.toLowerCase(), lease_slice_usdc_micros: String(Math.round(effectiveCapUsdc * 1e6)), effective_cap_usdc: effectiveCapUsdc },
     canary_zero_tanda: canaryZeroTanda,
     reason_bullets: reasonBullets,
     recommended_escrow_url: recommendedEscrowUrl,

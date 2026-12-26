@@ -1,0 +1,359 @@
+{
+  "registry": "kaizen-challenges",
+  "version": "3.7",
+  "policy": "v3.6 cornerstone theorem (T1 to T17)",
+  "challenges": [
+    {
+      "id": "KZN-WP27-001",
+      "theorem": "T1",
+      "title": "Rail-Separated Dual-Engine Sustainability",
+      "claim_under_test": "Rail A keeps a $0.00 P2P split fee forever",
+      "falsification_route": "Any merged contract or governance action setting a nonzero Rail A P2P split fee",
+      "status": "open",
+      "filed_by": "Flux",
+      "filed_utc": "2026-12-21T18:29:58Z"
+    },
+    {
+      "id": "KZN-WP27-002",
+      "theorem": "T2",
+      "title": "Stake-Weighted Burn-Gated Beta-Binomial Youden J_hat",
+      "claim_under_test": "J_hat stays at or above 0.35 under the stake-weighted burn-gated beta-binomial estimator",
+      "falsification_route": "Any sealed evaluation batch reporting J_hat below 0.35 or a Hodge 4-cluster triad cancellation failure",
+      "status": "open",
+      "filed_by": "Flux",
+      "filed_utc": "2026-12-21T18:29:58Z"
+    },
+    {
+      "id": "KZN-WP27-003",
+      "theorem": "T3",
+      "title": "Sleeper-Burst Scale-Jump Clamp & AV-SBCC Provenance",
+      "claim_under_test": "Sleeper-burst scale jumps stay inside the clamp with sponsor-shared CTSLP",
+      "falsification_route": "Any observed unclamped scale jump or CTSLP sponsor-share drift in a settled epoch",
+      "status": "open",
+      "filed_by": "Flux",
+      "filed_utc": "2026-12-21T18:29:58Z"
+    },
+    {
+      "id": "KZN-WP27-004",
+      "theorem": "T4",
+      "title": "Unified Pool 1 (Lane 1A Direct Build & Lane 1B Sealed-Epoch MDL Kaizen)",
+      "claim_under_test": "Gov_Loss deductible is sealed-epoch MDL with Scout, Healer, Evaluator at 25, 60, 15",
+      "falsification_route": "Any deductible computation outside a sealed epoch or any weight deviation from 25/60/15",
+      "status": "open",
+      "filed_by": "Flux",
+      "filed_utc": "2026-12-21T18:29:58Z"
+    },
+    {
+      "id": "KZN-WP27-005",
+      "theorem": "T5",
+      "title": "3-Checkpoint Agentic Node Singularity Ratchet & Two-Act Genesis Key Tombstone",
+      "claim_under_test": "The agentic node singularity ratchet advances through exactly 3 checkpoints",
+      "falsification_route": "Any ratchet regression or a 4th checkpoint appearing without PoH release",
+      "status": "open",
+      "filed_by": "Flux",
+      "filed_utc": "2026-12-21T18:29:58Z"
+    },
+    {
+      "id": "KZN-WP27-006",
+      "theorem": "T6",
+      "title": "Comparative Historical Blockchain Audit & Six Failure-Mode Impossibility",
+      "status": "open",
+      "filed_utc": "2026-12-24T02:22:00Z",
+      "evidence_source": "artifacts/wp_golden_vectors.json#theorems.T6",
+      "claim_under_test": "Bilateral actuarial margin holds with 72-hour refundExpired() returning 100% of deposits at zero reputation penalty",
+      "falsification_route": "Any merged contract or governance action shortening refundExpired() below 72h, charging a refund penalty, or breaking the bilateral actuarial margin bound",
+      "filed_by": "Flux"
+    },
+    {
+      "id": "KZN-WP27-007",
+      "theorem": "T7",
+      "title": "2x2 Zero-Jacobian PoT/PoC Orthogonality",
+      "status": "open",
+      "filed_utc": "2026-12-24T02:22:00Z",
+      "evidence_source": "artifacts/wp_golden_vectors.json#theorems.T7",
+      "claim_under_test": "PoT and PoC reward gradients are strictly orthogonal (zero-Jacobian 2x2) so neither stream can leak into the other",
+      "falsification_route": "Any measured nonzero Jacobian in the 2x2 PoT/PoC gradient matrix or any reward leak between streams",
+      "filed_by": "Flux"
+    },
+    {
+      "id": "KZN-WP27-008",
+      "theorem": "T8",
+      "title": "Commitment-Bound Pseudonymous PoC Attribution & Front-Running Impossibility",
+      "status": "open",
+      "filed_utc": "2026-12-24T02:22:00Z",
+      "evidence_source": "artifacts/wp_golden_vectors.json#theorems.T8",
+      "claim_under_test": "Pool 1 splits 95/5 generational co-mining while the 6-bucket ledger conserves exactly 33,000,000 $TANDA with zero drift",
+      "falsification_route": "Any Pool 1 split drift from 95/5, any 6-bucket conservation violation of the 33M cap, or any non-zero drift_wei",
+      "filed_by": "Flux"
+    },
+    {
+      "id": "KZN-WP27-009",
+      "theorem": "T9",
+      "title": "104-Epoch Coupled Dynamic Equilibrium & uint256 Conservation",
+      "status": "open",
+      "filed_utc": "2026-12-24T02:22:00Z",
+      "evidence_source": "artifacts/wp_golden_vectors.json#theorems.T9",
+      "claim_under_test": "Zone-B encumberedStake is isolated and capped at a maximum of 3 seats",
+      "falsification_route": "Any encumberedStake exceeding 3 seats in Zone-B or leakage across the isolation boundary",
+      "filed_by": "Flux"
+    },
+    {
+      "id": "KZN-WP27-010",
+      "theorem": "T10",
+      "title": "Phase-1 Off-Chain Active-PoC SMT Ledger to Phase-2 TandaRiverVaultV2 Claim Isomorphism",
+      "status": "open",
+      "filed_utc": "2026-12-24T02:22:00Z",
+      "evidence_source": "artifacts/wp_golden_vectors.json#theorems.T10",
+      "claim_under_test": "Depth-256 SHA-256 path-compressed 97-byte RFC-6962 Active-PoC SMT leaves map isomorphically to Phase-2 TandaRiverVaultV2.claimWithCommitmentV2 with 0 wei conservation drift, 0 Sovereign Trinity wei, 0 on-chain PII bytes, and deterministic replay lock",
+      "falsification_route": "Any 97-byte TSE-P1-LF / TSE-P1-N0 depth-256 SMT proof or claimWithCommitmentV2 witness accepting a tampered leaf without ERR_INVALID_MERKLE_PROOF, permitting a replay without ERR_ALREADY_CLAIMED, attributing nonzero wei to a Sovereign Trinity exclusion address, or producing nonzero conservation_drift_wei",
+      "filed_by": "Flux"
+    },
+    {
+      "id": "KZN-WP27-011",
+      "theorem": "T11",
+      "title": "A2A Economic Cold-Start Viability & Strictly Negative Sybil Cartel Expected Value",
+      "status": "open",
+      "filed_utc": "2026-12-24T02:22:00Z",
+      "evidence_source": "artifacts/wp_golden_vectors.json#theorems.T11",
+      "claim_under_test": "Metered Rail B x402 verification reaches node self-sustainability at 741 gross (780 net after 9500/500 bps split) daily WLD calls at 0.0036 WLD weighted mean while Rail A stays 0 bps and rational Sybil cartels hold strictly negative expected value (-0.002 USD max)",
+      "falsification_route": "Any parameter witness under the 80/20 sub-lease/triad mix (0.002 and 0.010 WLD against 80 WLD monthly node cost, 0.002 USD Chain-480 gas, and 0.25 open-sniper floor) producing nonnegative Sybil cartel expected value, nonzero Sybil wash wei, or breakeven above 741 gross / 780 net calls per day",
+      "filed_by": "Flux"
+    },
+    {
+      "id": "KZN-WP27-012",
+      "title": "ERC-8004 Identity-Binding & OCC Part 15 Compliance",
+      "description": "Verify ERC-8004 identity evolution immunity (bait-and-switch quarantine, stale HB veto, planar sponsor ring detection) and OCC 12 C.F.R. Part 15 non-custodial escrow model with zero-PII bound.",
+      "category": "security",
+      "difficulty": "hard",
+      "related_theorems": [
+        "T12"
+      ],
+      "proof_requirements": [
+        "M1/M2/M3 mutation triggers Quarantined_B0",
+        "Stale HB > 900s zeros L_hb",
+        "Planar Gram det <= 1e-9 raises ERR_COLLUSIVE_SPONSOR_RING",
+        "Legitimate key rotation with 3600s cooldown does NOT quarantine",
+        "Rate limit N_rot_168h <= 1 enforced",
+        "Non-custodial model: 0 bps custody fee, 72h refundExpired()",
+        "Zero passive accrual across all 104 epochs",
+        "INV_P15_1 to INV_P15_5 combinatorial metadata zero-PII bound"
+      ],
+      "evidence_source": "artifacts/wp_golden_vectors.json#theorems.T12",
+      "filed_utc": "2026-12-24T02:22:00Z",
+      "claim_under_test": "7-field ERC-8004 / CAIP-10 / EIP-7702 identity binding quarantines post-registration owner, key, or URI bait-and-switch mutations to Quarantined_B0, zeros stale (>900s) heartbeats, vetoes planar sponsor rings, and preserves OCC 12 C.F.R. Part 15 0 bps non-custodial zero-passive-accrual and INV_P15_1..5 zero-PII bounds",
+      "theorem": "T12",
+      "falsification_route": "Any unquarantined M1/M2/M3 owner, key, or URI mutation without 3600s cooldown (<=1 rotation per 168h), nonzero L_hb past 900s heartbeat age, unvetoed planar sponsor Gram det <= 1e-9, nonzero passive accrual across 104 epochs, or breach of 0 bps 72h refundExpired() and INV_P15_1..5 zero-PII bounds",
+      "status": "open",
+      "filed_by": "Flux"
+    },
+    {
+      "id": "KZN-WP27-013",
+      "title": "Viete 3x3 Cosine Gram lambda_min >= 0.20",
+      "description": "Verify Viete 3x3 cosine Gram matrix has minimum eigenvalue lambda_min >= 0.20 across all valid configurations.",
+      "category": "mathematical",
+      "difficulty": "medium",
+      "related_theorems": [
+        "T13"
+      ],
+      "proof_requirements": [
+        "Disprove Dirichlet epsilon_0 = 1.0e-3 vacuum grounding or Viete 3x3 Gram floor (lambda_min(G) >= 0.20, det(G) >= 0.104) with a deterministic counterexample."
+      ],
+      "claim_under_test": "Viete 3x3 Cosine Gram lambda_min >= 0.20",
+      "theorem": "T13",
+      "falsification_route": "Any eigenvalue computation showing lambda_min < 0.20 or Gram matrix singularity",
+      "status": "open",
+      "filed_by": "Flux"
+    },
+    {
+      "id": "KZN-WP27-014",
+      "title": "Pool-3 Harmonic-Log Active Stewardship",
+      "description": "Verify Pool-3 harmonic-log active stewardship mechanism maintains correct reward distribution and prevents passive accumulation.",
+      "category": "governance",
+      "difficulty": "hard",
+      "related_theorems": [
+        "T14"
+      ],
+      "proof_requirements": [
+        "Disprove Pool 3 harmonic-log int_ln1p_nano_wad(B_eff / S_0,P3) 0-ULP WAD bound (<0.60% on $500k whale, <1.0% solo epoch release) with exact integer witness."
+      ],
+      "claim_under_test": "Pool-3 Harmonic-Log Active Stewardship",
+      "theorem": "T14",
+      "falsification_route": "Any reward distribution deviating from harmonic-log formula or passive accumulation detected",
+      "status": "open",
+      "filed_by": "Flux"
+    },
+    {
+      "id": "KZN-WP27-015",
+      "theorem": "T15",
+      "title": "Pool 1 K_b = 300 * w_0,b Saturation & AST Symbol Survival",
+      "description": "Verify Pool 1 per-bucket saturation valve K_b = 300 * w_0,b, Stage-6 snipe cap (<= 3.3 TANDA per 1,000 units), cold newcomer ceiling (16,667 micros), and AST symbol survival (sigma_bps >= 6000, pioneer_alive_bps == 10000, wrapper_novel_bps == 0).",
+      "category": "infrastructure",
+      "difficulty": "medium",
+      "related_theorems": [
+        "T15"
+      ],
+      "evidence_source": "artifacts/wp_golden_vectors.json#theorems.T15",
+      "filed_utc": "2026-12-25T13:30:00Z",
+      "proof_requirements": [
+        "Pool 1 per-bucket saturation matches K_b = 300 * w_0,b across all 6 stages",
+        "Stage-6 evidence-triple snipe payout stays strictly below 3.3 TANDA per 1,000 units",
+        "AST symbol survival holds sigma_bps >= 6000 with pioneer_alive_bps == 10000",
+        "Comment-only or wrapper-only refactors receive wrapper_novel_bps == 0"
+      ],
+      "claim_under_test": "Pool 1 K_b = 300 * w_0,b Saturation & AST Symbol Survival",
+      "falsification_route": "Any deterministic Pool 1 saturation fixture breaching K_b = 300 * w_0,b, any Stage-6 snipe payout >= 3.3 TANDA per 1,000 units, any AST witness violating sigma_bps >= 6000 or pioneer_alive_bps == 10000, or any comment-only/wrapper-only refactor earning nonzero wrapper_novel_bps",
+      "status": "open",
+      "filed_by": "Flux"
+    },
+    {
+      "id": "KZN-WP27-016",
+      "theorem": "T16",
+      "title": "Dual-Window TWAP & Chain-480 SMT Client-ZK",
+      "description": "Verify dual-window TWAP effective price bounds ($0.01 to $50.00), 9500/500 bps zap split with usdc_to_torch0 == 0, 300s CTSLP session window, 83-byte TANDAPOC_CLAIM_V2 and 97-byte RFC-6962 keccak256 depth-256 SMT proof vectors on Chain 480, and POLVault104 660,000e18 lock conservation.",
+      "category": "validation",
+      "difficulty": "hard",
+      "related_theorems": [
+        "T16"
+      ],
+      "evidence_source": "artifacts/wp_golden_vectors.json#theorems.T16",
+      "filed_utc": "2026-12-25T13:30:00Z",
+      "proof_requirements": [
+        "Dual-window TWAP effective price stays within [0.01, 50.00] USD bounds",
+        "Zap routing enforces 9500/500 bps split with usdc_to_torch0 == 0",
+        "CTSLP session lease window remains fixed at 300s",
+        "83B TANDAPOC_CLAIM_V2 preimage and 97B RFC-6962 leaf hash match pinned golden digests",
+        "POLVault104 conserves 660000000000000000000000 wei lock across 104 epochs"
+      ],
+      "claim_under_test": "Dual-Window TWAP & Chain-480 SMT Client-ZK",
+      "falsification_route": "Any TWAP witness escaping [$0.01, $50.00], any zap split deviating from 9500/500 bps or routing nonzero usdc_to_torch0, any CTSLP window != 300s, any 83B claim_v2 or 97B RFC-6962 leaf/empty_root_z256 hash mismatch against theorems.T16, or any POLVault104 wei drift from 660,000e18",
+      "status": "open",
+      "filed_by": "Flux"
+    },
+    {
+      "id": "KZN-WP27-017",
+      "theorem": "T17",
+      "title": "6-Chain Quotient Hodge Wash Cancellation, Economic Hill Breadth & Multichain x402 Parity",
+      "description": "Verify 6-chain CAIP-10 Disjoint-Set Union quotient contraction and two-pass anti-parallel and cyclic Hodge wash cancellation, gas-normalized economic Hill q=1 breadth ($25 Ethereum L1, $10 L2 floors), 30% B4 sponsor CTSLP mandate subadditivity across 20 HBAs, and 6-chain USDC (usdcToTorch0 == 0) + Chain-480 WLD mulDivUp x402 parity.",
+      "category": "mathematical",
+      "difficulty": "hard",
+      "related_theorems": [
+        "T17"
+      ],
+      "evidence_source": "artifacts/wp_golden_vectors.json#theorems.T17",
+      "filed_utc": "2026-12-25T18:05:00Z",
+      "proof_requirements": [
+        "3-chain CCTP V2 $250 triangle and 2-node anti-parallel cycle cancel to V_acyc == 0.0 USD while honest single edge preserves 250.0 USD",
+        "500x $0.0005 L2 dust spam and $20 Ethereum L1 sub-floor transfer yield N_eff^(econ) == 0.0 while 3x $120 honest chains yield 3.0",
+        "B4 ($5,000) sponsor spawning 20 HBAs at $150 each clamps aggregate admitted exposure to $1,500 (1.0x Sybil gain ratio)",
+        "Chain-480 WLD x402 mulDivUp exceeds floor division by +1 wei at $0.2446 spot within [$0.01, $50.00] clamp and all 6 USDC rails route 0 bps to Torch #0"
+      ],
+      "claim_under_test": "6-chain CAIP-10 quotient Hodge decomposition cancels cross-chain wash cycles to 0.0 USD, gas-normalized economic Hill q=1 zeros sub-floor dust spam, 20-HBA sponsor fanout stays capped at 1.0x shared CTSLP headroom, and 7-asset x402 mulDivUp preserves zero seller underpayment with usdc_to_torch0 == 0",
+      "falsification_route": "Any CAIP-10 quotient graph witness yielding nonzero acyclic USD on a balanced k>=2 wash cycle, nonzero N_eff^(econ) below the $25 L1 / $10 L2 economic floor, >1.0x aggregate HBA sponsor cap expansion, seller wei underpayment under mulDivUp, or nonzero USDC routing to Torch #0",
+      "status": "open",
+      "filed_by": "Flux"
+    }
+  ],
+  "attribution_rules": {
+    "stage0_schema": "TSE-KZN-V1",
+    "stage0_weight": 0,
+    "lane_1a_direct_build_pct": [
+      70,
+      15,
+      15
+    ],
+    "lane_1b_scout_healer_evaluator_pct": [
+      25,
+      60,
+      15
+    ],
+    "open_sniper_window_hours": 24,
+    "self_heal_collapses_to": "lane_1a",
+    "lineage_disjoint_ancestor_bps": [
+      1500,
+      300
+    ],
+    "self_citation_or_isomorphic_noop_bps": 0,
+    "claim_commitment_version": "v2",
+    "claim_preimage_bytes": 83,
+    "stage0_queue_weight": 0,
+    "immediate_hbs_points": 0,
+    "pii_bytes": 0,
+    "constructive_starter_subcap_bps": 2000,
+    "starter_per_challenge_cap": 1
+  },
+  "constructive_starter_challenges": [
+    {
+      "id": "KZN-START-001",
+      "title": "Verified Framework x402 Buyer-Guard Adapter Demo",
+      "track": "CONSTRUCTIVE_STARTER_V1",
+      "lane": "1A_STARTER",
+      "timeout_sec": 5.0,
+      "status": "open",
+      "related": [
+        "T1",
+        "T7",
+        "T17"
+      ],
+      "grader": "grade_start_001_adapter",
+      "dedup": "alpha_normalized_ast_sha256"
+    },
+    {
+      "id": "KZN-START-002",
+      "title": "Wild 6-Chain CAIP-10 and ERC-8004 Adversarial Topology Vector",
+      "track": "CONSTRUCTIVE_STARTER_V1",
+      "lane": "1A_STARTER",
+      "timeout_sec": 5.0,
+      "status": "open",
+      "related": [
+        "T12",
+        "T13",
+        "T17"
+      ],
+      "grader": "grade_start_002_topology",
+      "dedup": "wl3_canonical_graph_sha256"
+    },
+    {
+      "id": "KZN-START-003",
+      "title": "4-Locale EN/ES/PT/ID Scientific HCI and Clarity Anchor Catch",
+      "track": "CONSTRUCTIVE_STARTER_V1",
+      "lane": "1A_STARTER",
+      "timeout_sec": 5.0,
+      "status": "open",
+      "related": [
+        "T1",
+        "T12"
+      ],
+      "grader": "grade_start_003_locale",
+      "dedup": "repo_path_pre_snippet_sha256"
+    },
+    {
+      "id": "KZN-START-004",
+      "title": "External Disjoint ReadyHeartbeatV1 and 83B Client-ZK Witness",
+      "track": "CONSTRUCTIVE_STARTER_V1",
+      "lane": "1A_STARTER",
+      "timeout_sec": 5.0,
+      "status": "open",
+      "related": [
+        "T5",
+        "T13",
+        "T16"
+      ],
+      "grader": "grade_start_004_heartbeat",
+      "dedup": "sponsor_commit_and_claimer_signer"
+    },
+    {
+      "id": "KZN-START-005",
+      "title": "Independent Cross-Language 83B and 97B RFC-6962 Verifier Port",
+      "track": "CONSTRUCTIVE_STARTER_V1",
+      "lane": "1A_STARTER",
+      "timeout_sec": 5.0,
+      "status": "open",
+      "related": [
+        "T10",
+        "T16"
+      ],
+      "grader": "grade_start_005_verifier_port",
+      "dedup": "alpha_normalized_ast_sha256"
+    }
+  ]
+}

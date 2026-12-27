@@ -61,8 +61,7 @@ describe("dual_driver_state JWS operations", () => {
     
     const jws = dualDriver.signStateJws({ key, val, seq: 1, iat, exp }, TEST_SECRET);
     
-    const result = dualDriver.verifyStateJws(jws, TEST_SECRET, nowSec);
-    assert.equal(result, null); // expired tokens return null, not throw
+    assert.equal(dualDriver.verifyStateJws(jws, TEST_SECRET, nowSec), null); // expired tokens return null, not throw
   });
   
   it("should detect wrong signing secret as tampered", () => {
@@ -291,7 +290,7 @@ describe("dual_driver_state blob list unwrapping and eval parity", () => {
   
   it("should return unquoted string from GET command for string values", async () => {
     const TEST_SECRET = "unquote-test-secret";
-    const key = "test:string:key";
+    const key = "test:key";
     const val = "1798385890";
     const nowSec = Math.floor(Date.now() / 1000);
     
@@ -340,37 +339,48 @@ describe("dual_driver_state blob list unwrapping and eval parity", () => {
     const nowArg = Math.floor(Date.now() / 1000);
     const winSec = 300;
     
-    let storedEntries = {};
+    // Mock storage for immutable lease objects
+    const storedLeases = new Map();
     
     const mockFetch = mock.fn(async (url, opts) => {
+      // Handle PUT requests (writing lease/reservation objects)
       if (opts && opts.method === "PUT") {
-        // Capture written JWS
         const body = opts.body;
-        const parts = body.split(".");
-        const payload = JSON.parse(Buffer.from(parts[1], "base64").toString("utf-8"));
-        storedEntries = payload.val.entries || {};
+        
+        // Extract pathname from URL using dualDriver.BLOB_API
+        const blobApiBase = dualDriver.BLOB_API;
+        const urlParts = url.split(blobApiBase);
+        const pathname = urlParts[1] ? urlParts[1].replace(/^\//, "") : "";
+        
+        storedLeases.set(pathname, body);
         return { ok: true, json: async () => ({ success: true }) };
       }
+      
+      // Handle LIST requests (prefix queries)
       if (url.includes("?prefix=")) {
-        const path = dualDriver.keyToBlobPath(key);
-        if (Object.keys(storedEntries).length > 0) {
-          const jws = dualDriver.signStateJws(
-            { key, val: { entries: storedEntries }, seq: 1, iat: nowArg - 10, exp: nowArg + 360 },
-            TEST_SECRET
-          );
-          return {
-            ok: true,
-            json: async () => ({ blobs: [{ pathname: path, downloadUrl: "https://example.com/lease.jws" }] })
-          };
+        const prefixMatch = url.match(/\?prefix=([^&]+)/);
+        if (!prefixMatch) return { ok: true, json: async () => ({ blobs: [] }) };
+        
+        const prefix = decodeURIComponent(prefixMatch[1]);
+        const matchingBlobs = [];
+        
+        for (const [pathname, jws] of storedLeases.entries()) {
+          if (pathname.startsWith(prefix)) {
+            matchingBlobs.push({ pathname, downloadUrl: "https://example.com/" + pathname });
+          }
         }
-        return { ok: true, json: async () => ({ blobs: [] }) };
+        
+        return { ok: true, json: async () => ({ blobs: matchingBlobs }) };
       }
-      // Download URL — return the JWS we just wrote
-      const jws = dualDriver.signStateJws(
-        { key, val: { entries: storedEntries }, seq: 1, iat: nowArg - 10, exp: nowArg + 360 },
-        TEST_SECRET
-      );
-      return { ok: true, text: async () => jws };
+      
+      // Handle GET requests (downloading JWS objects)
+      for (const [pathname, storedJws] of storedLeases.entries()) {
+        if (url.includes(pathname)) {
+          return { ok: true, text: async () => storedJws };
+        }
+      }
+      
+      return { ok: false };
     });
     
     globalThis.fetch = mockFetch;
@@ -399,6 +409,118 @@ describe("dual_driver_state blob list unwrapping and eval parity", () => {
     // Release: should remove entry
     const result5 = await evalFn("ZREM release slice", { keys: [key], args: [reqId] });
     assert.equal(result5, 1);
+    
+    globalThis.fetch = undefined;
+  });
+  
+    it("should handle concurrent reserve races with exactly one OK and one exhausted", async () => {
+    const TEST_SECRET = "concurrent-race-secret";
+    const key = "ctslp:lease:race-test";
+    const capAvMicros = 1000000;
+    const winSec = 300;
+    const nowArg = Math.floor(Date.now() / 1000);
+    
+    // Mock storage for immutable lease objects
+    const storedLeases = new Map();
+    let putCount = 0;
+    
+    const mockFetch = mock.fn(async (url, opts) => {
+      // Handle PUT requests (writing lease/reservation objects)
+      if (opts && opts.method === "PUT") {
+        putCount++;
+        const body = opts.body;
+        
+        // Extract pathname from URL using dualDriver.BLOB_API
+        const blobApiBase = dualDriver.BLOB_API;
+        const urlParts = url.split(blobApiBase);
+        const pathname = urlParts[1] ? urlParts[1].replace(/^\//, "") : "";
+        
+        console.log("PUT request:", putCount, "pathname:", pathname);
+        
+        // Check for immutable write conflict (simulating 409 if already exists)
+        if (storedLeases.has(pathname)) {
+          console.log("Conflict detected for:", pathname);
+          return { ok: false, status: 409 };
+        }
+        
+        storedLeases.set(pathname, body);
+        console.log("Stored lease at:", pathname);
+        return { ok: true, json: async () => ({ success: true }) };
+      }
+      
+      // Handle LIST requests (prefix queries)
+      if (url.includes("?prefix=")) {
+        const prefixMatch = url.match(/\?prefix=([^&]+)/);
+        if (!prefixMatch) return { ok: true, json: async () => ({ blobs: [] }) };
+        
+        const prefix = decodeURIComponent(prefixMatch[1]);
+        console.log("LIST request with prefix:", prefix);
+        
+        const matchingBlobs = [];
+        
+        for (const [pathname, jws] of storedLeases.entries()) {
+          if (pathname.startsWith(prefix)) {
+            matchingBlobs.push({ pathname, downloadUrl: "https://example.com/" + pathname });
+          }
+        }
+        
+        console.log("Found", matchingBlobs.length, "matching blobs");
+        return { ok: true, json: async () => ({ blobs: matchingBlobs }) };
+      }
+      
+      // Handle GET requests (downloading JWS objects)
+      for (const [pathname, storedJws] of storedLeases.entries()) {
+        if (url.includes(pathname)) {
+          console.log("GET request for:", pathname);
+          return { ok: true, text: async () => storedJws };
+        }
+      }
+      
+      console.log("GET request failed for URL:", url);
+      return { ok: false };
+    });
+    
+    globalThis.fetch = mockFetch;
+    
+    process.env.BLOB_READ_WRITE_TOKEN = "blob_***";
+    process.env.CTSLP_JWS_SIGNING_SECRET = TEST_SECRET;
+    
+    const evalFn = dualDriver.createDualStateEval();
+    
+    // Launch two concurrent reserve operations for 600000 micros each against 1000000 cap
+    console.log("Starting concurrent reserves...");
+    const racePromise1 = evalFn("RESERVE slice", { 
+      keys: [key], 
+      args: [nowArg, winSec, capAvMicros, "race-req-1", 600000] 
+    });
+    
+    const racePromise2 = evalFn("RESERVE slice", { 
+      keys: [key], 
+      args: [nowArg, winSec, capAvMicros, "race-req-2", 600000] 
+    });
+    
+    const results = await Promise.all([racePromise1, racePromise2]);
+    console.log("Results:", results);
+    
+    // Exactly one should succeed, one should fail with budget exhaustion
+    const okCount = results.filter(r => r === "OK").length;
+    const exhaustedCount = results.filter(r => r === "ERR_CTSLP_300S_BUDGET_EXHAUSTED").length;
+    
+    console.log("OK count:", okCount, "Exhausted count:", exhaustedCount);
+    
+    assert.equal(okCount, 1, "Exactly one reserve should succeed");
+    assert.equal(exhaustedCount, 1, "Exactly one reserve should be exhausted");
+    
+    // Verify all lease/revocation PUTs used x-allow-overwrite: "0"
+    const putCalls = mockFetch.mock.calls.filter(call => {
+      const opts = call.arguments[1];
+      return opts && opts.method === "PUT";
+    });
+    
+    for (const call of putCalls) {
+      const headers = call.arguments[1].headers;
+      assert.equal(headers["x-allow-overwrite"], "0", "All lease/revocation PUTs must use x-allow-overwrite: 0");
+    }
     
     globalThis.fetch = undefined;
   });

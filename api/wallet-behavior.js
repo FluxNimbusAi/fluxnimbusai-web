@@ -3492,7 +3492,7 @@ const effectiveCapUsdc = isQuarantined ? 0 : isFounder ? (deps.verified === true
     },
     two_part_score: twoPartScore,
     hbs_v54_parity: computeV54ParityEnvelope({
-      fBp: Math.round(Number(score100 || 0) * 100),
+      fBp: verifiedFloorBp,
       nEff: Math.max(1, Number(multichain.hillEffectiveChains || 1)),
       isQuarantined,
     }),
@@ -3623,7 +3623,11 @@ const effectiveCapUsdc = isQuarantined ? 0 : isFounder ? (deps.verified === true
     writeCache(lower, cacheableResult);
     if (worldUsername) writeCache(`u:${worldUsername.toLowerCase()}`, cacheableResult);
   }
-  return applyGradientMasking({ ...cacheableResult, quota }, shieldDecision);
+  const finalReport = applyGradientMasking({ ...cacheableResult, quota }, shieldDecision);
+    if (x402Fast && deps.useCache !== false && !degraded) {
+      X402_BUYER_LRU.set(buyerCacheKey, finalReport);
+    }
+    return finalReport;
 }
 
 export default async function handler(req, res, deps = {}) {

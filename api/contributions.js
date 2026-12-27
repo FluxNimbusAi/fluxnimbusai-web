@@ -110,7 +110,7 @@ export async function relayStage0ToAgentMail(receipt, untrustedEnvelope, opts = 
   };
 
   // RFC 2606/6761 synthetic sink domain detection
-  const sinkSuppressed = isSyntheticSinkDomain(emailCheck?.normalized || receipt?.reply_email || "");
+  const sinkSuppressed = Boolean(receipt?.reply_email_sink_suppressed || isSyntheticSinkDomain(opts.replyEmail || receipt?.reply_email || ""));
   if (sinkSuppressed) {
     receipt.reply_email_sink_suppressed = true;
     envelope.reply_email_sink_suppressed = true;
@@ -1358,6 +1358,7 @@ export async function evaluateContribution(raw, opts = {}) {
     title: cleanTitle,
     evidence: cleanEvidence,
     reply_email_verified: Boolean(emailCheck.normalized),
+    ...(isSyntheticSinkDomain(emailCheck.normalized) ? { reply_email_sink_suppressed: true } : {}),
     ...(emailCheck.normalized
       ? {
           sender_hash: saltedHash16(emailCheck.normalized.toLowerCase(), "HMAC_PEPPER"),
@@ -1415,6 +1416,7 @@ export async function evaluateContribution(raw, opts = {}) {
       ...(idempotencyKey ? { idempotency_key: idempotencyKey } : {}),
       ...diagnostics,
       receipt: { ...receipt, verification_status: "sandbox_validated" },
+      ...(receipt.reply_email_sink_suppressed ? { reply_email_sink_suppressed: true } : {}),
       quota: {
         daily_limit: CONTRIB_DAILY_LIMIT,
         used_24h: usedBefore,
@@ -1522,6 +1524,7 @@ export async function evaluateContribution(raw, opts = {}) {
     ...(isV2Zk ? { claim_commitment_version: "v2" } : { claim_secret: oneTimeClaimSecret }),
     ...diagnostics,
     receipt,
+    ...(receipt.reply_email_sink_suppressed ? { reply_email_sink_suppressed: true } : {}),
     stage0_relay: stage0_relay.status,
     quota: {
       daily_limit: CONTRIB_DAILY_LIMIT,

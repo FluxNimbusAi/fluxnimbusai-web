@@ -2,6 +2,13 @@
 
 Landing for **fluxnimbusai.com** (ValorCorp Sovereign AI Engineering Studio). Presents multi-agent IHITL governance, Flagship Production Case Study #01 (**TandaBill** and **TandaHBS** on World Chain mainnet 480), Live Streamable HTTP **MCP 1.1.0** (`/mcp` with `$0` open-source `glama.json` manifest), Engineering Field Dispatches signed off as **FluxNimbusAi**, and Executive Advisory Intake. Legacy `/tandabill` and `/tandabill/*` routes issue `308` permanent redirects to `https://tandabill.world/*`, while `/tandabuild/` serves the proof-of-swarm receipt widget.
 
+## Glama MCP Server Listing
+
+The FluxNimbusAi web surface exposes 12 zero-key read-only MCP 1.1.0 tools at `https://fluxnimbusai.com/mcp` (no API keys, no paywall). Browse and verify the listing on Glama:
+
+- Server card: [https://glama.ai/mcp/servers/FluxNimbusAi/fluxnimbusai-web](https://glama.ai/mcp/servers/FluxNimbusAi/fluxnimbusai-web)
+- Inspector: [https://glama.ai/mcp/inspector](https://glama.ai/mcp/inspector)
+
 ## Deployed truth: World Chain mainnet (chain id 480)
 
 The product case study references software live on World Chain mainnet `480`. Canonical contract pins (source-verified on [worldscan.org](https://worldscan.org)), identical to the census in [FluxNimbusAi/tanda](https://github.com/FluxNimbusAi/tanda) and [tandabill-website](https://github.com/FluxNimbusAi/tandabill-website):

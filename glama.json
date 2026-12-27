@@ -1,4 +1,7 @@
 {
-  "$schema": "https://glama.ai/mcp/schemas/server.json",
-  "maintainers": ["FluxNimbusAi"]
+  "maintainers": [
+    "FluxNimbusAi",
+    "d3b0m3n"
+  ],
+  "$schema": "https://glama.ai/mcp/schemas/server.json"
 }

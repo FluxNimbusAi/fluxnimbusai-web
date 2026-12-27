@@ -1012,12 +1012,26 @@ export async function evaluateContribution(raw, opts = {}) {
     };
   }
   if (rawLane && !emailCheck.normalized && !opts.allowEmaillessAgent) {
-    return {
-      ok: false,
-      status: 400,
-      code: "INVALID_CONTRIBUTION_PAYLOAD",
-      error: "Work or reply email (reply_email) is required for KZN, SUP, and ADV intake.",
-    };
+    // CARD-VP-2: KZN v2 client-ZK intake may omit reply_email when claim_commitment is present
+    let kznV2Exempt = false;
+    if (rawLane === 'KZN' && typeof classifyClaimCommitmentIntake === 'function') {
+      try {
+        const clsResult = classifyClaimCommitmentIntake(raw);
+        if (clsResult && clsResult.isV2 === true && !clsResult.error) {
+          kznV2Exempt = true;
+        }
+      } catch (e) {
+        // classification failed, fall through to require email
+      }
+    }
+    if (!kznV2Exempt) {
+      return {
+        ok: false,
+        status: 400,
+        code: "INVALID_CONTRIBUTION_PAYLOAD",
+        error: "Work or reply email (reply_email) is required for KZN, SUP, and ADV intake.",
+      };
+    }
   }
 
   // Wave DML7 KZN-START: raw code payloads keep ASCII < and > (no fullwidth conversion).

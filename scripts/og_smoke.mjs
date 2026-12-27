@@ -121,5 +121,17 @@ const trustPng = await renderTrustOgPng("@harry", {
 assertLayoutSafe("trust:@harry", trustPng);
 console.log(`PASS trust-og @harry 200 PNG ${(trustPng.length / 1024).toFixed(1)} KB`);
 
+// CARD-VP-2: mode=studio resolves STUDIO card (no bill param)
+const studioRes = await new Promise((resolve) => {
+  const res = { code: 200, body: null, status(c) { this.code = c; return this; }, send(b) { this.body = b; resolve(this); }, json(o) { this.body = o; resolve(this); }, setHeader() {} };
+  handler({ query: { mode: "studio" } }, res);
+});
+if (studioRes.code !== 200 || !(studioRes.body && studioRes.body.length > 8 && studioRes.body[0] === 0x89 && studioRes.body[1] === 0x50)) {
+  console.error("FAIL mode=studio status=" + studioRes.code); fail = 1;
+} else {
+  try { assertLayoutSafe("STUDIO", studioRes.body); console.log("PASS mode=studio 200 PNG " + (studioRes.body.length / 1024).toFixed(1) + " KB"); }
+  catch (e) { console.error("FAIL mode=studio layout", e.message); fail = 1; }
+}
+
 if (fail) process.exit(1);
 console.log("OG SMOKE GREEN");

@@ -20,7 +20,7 @@ const BILLS = {
        tx: "0x614b...54f8", block: 38589365, seats: "2 of 2 seats confirmed", when: "settled in full", badge: "SETTLED" },
   D1: { headline: "72h self-rescue proven. 0.10\u00A0USDC returned in full.", sub: "Returned via permissionless refundExpired() on Chain 480. Zero custody.",
        tx: "0xa5f9...d0fc", block: 38666680, seats: "Escrow drained · 0.10 USDC refunded", when: "self-rescued", badge: "REFUNDED" },
-  STUDIO: { headline: "FluxNimbusAi: Sovereign AI Studio & TandaHBS Oracle", sub: "Whitepaper v3.6 (50/50 Proofs) · 12 Zero-Key MCP Tools · $0.00 Split Fee",
+  STUDIO: { headline: "FluxNimbusAi: Sovereign AI Studio & TandaHBS Oracle", sub: "Whitepaper v3.6.1 (50/50 Proofs) · 12 Zero-Key MCP Tools · $0.00 Split Fee",
        tx: "PoH Root", block: "480", seats: "6-Chain 7-Asset x402 Leases", when: "live", badge: "MCP 1.1.0" },
 };
 
@@ -79,14 +79,19 @@ export async function renderCardPng(bill, width = 1200) {
   const svg = await satori(tree(BILLS[key]), { width: 1200, height: 630, fonts: [{ name: "Inter", data: font, weight: 400, style: "normal" }] });
   // Wave-9 QR panel: the card links straight to the on-chain proof page for THIS bill.
   // qrSvg = pure ISO-18004 (byte mode, ECC-L, mask 0), zero deps, jsQR-decode verified.
-  const q = qrSvg("https://worldscan.org/address/" + (ADDR[key] || String(key)), { modulePx: 4 });
+  const q = qrSvg(key === "STUDIO" ? "https://fluxnimbusai.com/mcp" : "https://worldscan.org/address/" + (ADDR[key] || String(key)), { modulePx: 4 });
   const qrX = 1200 - 64 - q.size, qrY = 630 - 48 - q.size;
   const withQr = svg.replace("</svg>", `<g transform="translate(${qrX},${qrY})"><rect x="-10" y="-10" width="${q.size + 20}" height="${q.size + 20}" rx="14" fill="#ffffff"/>${q.svg}</g></svg>`);
   return Buffer.from(new Resvg(withQr, { fitTo: { mode: "width", value: width } }).render().asPng());
 }
 
 export default async function handler(req, res) {
-  const key = resolveBillKey(req.query.bill);
+  let key;
+  if (!String(req.query.bill || "").trim() && String(req.query.mode || "").toLowerCase() === "studio") {
+    key = "STUDIO";
+  } else {
+    key = resolveBillKey(req.query.bill);
+  }
   if (!key) { res.status(404).json({ error: "no settled bill by that id" }); return; }
   try {
     const png = await renderCardPng(key, 1200);

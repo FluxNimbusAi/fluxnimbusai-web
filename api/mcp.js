@@ -29,9 +29,9 @@ import { applyNodeFloorContract } from "../lib/floorHeaders.js";
 const RIVER_UTILITY_MARKDOWN = `# Crown $TANDA River Utility & 3-Pool v3.3 PoC Reference
 
 - **Crown Supply & Ownership:** Fixed \`33,000,000\` \`$TANDA\` genesis supply with zero \`mint()\` function (\`98%\` Community River Vault / \`32,340,000 $TANDA\`, \`2%\` 104-epoch Protocol-Owned Liquidity \`POLVault\` / \`660,000 $TANDA\`, \`0%\` Founder/VC allocation via \`FounderExcluded()\`, stewarded by 6 sovereign AI agents with zero admin keys).
-- **Deflation & v5.4 Emission:** 208-week half-life utilization-gated emission (E_t = E_base * 2^(-t/208) * N_t/(N_t+5000)) + 20% R7 clearing sink routed through \`TandaToken.burn(uint256)\` retires \`3,264,482.70 $TANDA\` (\`9.8924%\`) over 50 years (leaving \`29,735,517.30 $TANDA\` effective supply), while \`TandaRiverVault.recycleExpiredEpoch(uint256)\` uses H_claim = 26 epochs (182d + 90d recovery hold) with utilization-gated emission.
+- **Deflation & v5.4 Emission:** 208-week half-life utilization-gated emission (E_t = E_base * 2^(-t/208) * N_t/(N_t+5000)) + 20% R7 clearing sink routed through \`TandaToken.burn(uint256)\` unemitted utilization slack stays sealed in \`TandaRiverVault\` while the 20% R7 commercial clearing sink retires $TANDA dynamically via \`TandaToken.burn(uint256)\` proportional to Rail B demand, while \`TandaRiverVault.recycleExpiredEpoch(uint256)\` uses H_claim = 26 epochs (182d + 90d recovery hold) with utilization-gated emission.
 - **Checkout Separation:** Every USDC/WLD escrow split settles via \`claimSettlement()\` and 72h \`refundExpired()\` with \`0 $TANDA\` required or staked at checkout.
-- **3-Pool Effort-Fair PoC Distribution (TandaNomics v3.3 40/35/25):** \`40%\` Pool 1 Unified Kaizen (Lane 1A Direct Build \`70%\` Builder / \`15%\` Evaluator / \`15%\` H=4 Antibody Reserve & Lane 1B Falsification/Healing \`25%\` Scout / \`60%\` Healer / \`15%\` Evaluator), \`35%\` Pool 2 Diverse Escrow (\`CHAR-RCR\` 26-epoch rolling high-water mark, \`3.00x\` relay cap), and \`25%\` Pool 3 TandaSave Reserve (\`168h Share-Unit CVaR_0.10\` stewardship; \`0x3C\` tracks B2..B5 \`15/45/120/300\` escrow-ceiling/quota band milestones with zero static \`$TANDA\` rank promises).
+- **3-Pool Effort-Fair PoC Distribution (v5.4 effective 60% / 15% / 25%; v3.3 coalitional base 40% / 35% / 25%):** \`40%\` Pool 1 Unified Kaizen (Lane 1A Direct Build \`70%\` Builder / \`15%\` Evaluator / \`15%\` H=4 Antibody Reserve & Lane 1B Falsification/Healing \`25%\` Scout / \`60%\` Healer / \`15%\` Evaluator), \`35%\` Pool 2 Diverse Escrow (\`CHAR-RCR\` 26-epoch rolling high-water mark, \`3.00x\` relay cap), and \`25%\` Pool 3 TandaSave Reserve (\`168h Share-Unit CVaR_0.10\` stewardship; \`0x3C\` tracks B2..B5 \`15/45/120/300\` escrow-ceiling/quota band milestones with zero static \`$TANDA\` rank promises).
 - **AA & Gasless Parity:** 6-chain scans query Safe \`nonce()\`, ERC-4337 EntryPoint v0.6, and EntryPoint v0.7 with strict uint64 parsing and paymaster gas neutrality.
 - **Anti-Wash & Founder Neutrality:** Circular \`A <-> B\` splits net to \`0\` standing; founder wallet stays permanently pinned at \`B1\` (\`0 $TANDA\`).`;
 import {
@@ -240,7 +240,7 @@ export const TOOLS = [
   {
     name: "tandahbs_plan_standing_and_river_utility",
     description:
-      "Plan customer TandaHBS band progression, Crown $TANDA fixed physics (33M cap, 98% River Vault / 2% 104-wk POL / 0% Founder, 208-week half-life utilization-gated emission (E_t = E_base * 2^(-t/208) * N_t/(N_t+5000)) + 20% R7 clearing sink, H_claim = 26 epochs (182d plus 90d recovery hold)), 3-Pool v3.3 PoC utility (Pool 1 40% Lane 1A 70/15/15 & Lane 1B 25/60/15, Pool 2 35% CHAR-RCR, Pool 3 25% 168h Share-Unit CVaR_0.10; 0x3C B2..B5 Ascent 15/45/120/300), daily lookup quota, sacred checkout separation (0 $TANDA required), and 0-gain anti-wash simulations.",
+      "Plan customer TandaHBS band progression, Crown $TANDA fixed physics (33M cap, 98% River Vault / 2% 104-wk POL / 0% Founder, 208-week half-life utilization-gated emission (E_t = E_base * 2^(-t/208) * N_t/(N_t+5000)) + 20% R7 clearing sink, H_claim = 26 epochs (182d plus 90d recovery hold)), 3-Pool PoC utility (v5.4 effective 60/15/25 alongside v3.3 coalitional base 40/35/25; Pool 1 40% Lane 1A 70/15/15 & Lane 1B 25/60/15, Pool 2 35% CHAR-RCR, Pool 3 25% 168h Share-Unit CVaR_0.10; 0x3C B2..B5 Ascent 15/45/120/300), daily lookup quota, sacred checkout separation (0 $TANDA required), and 0-gain anti-wash simulations.",
     inputSchema: {
       type: "object",
       additionalProperties: false,
@@ -1808,8 +1808,8 @@ export async function handleMcpRpc(msg, ctx = {}) {
         const text = [
           `## Crown $TANDA River & HBS Utility Planner (${walletSummary ? walletSummary.world_handle || walletSummary.address : "Baseline Guide"})`,
           `- **Standing Band:** ${roadmap.band}${roadmap.founder_excluded ? " (founder permanently pinned at B1)" : ""}`,
-          `- **Fixed Crown Supply:** 33,000,000 $TANDA (0 mint(), 98% River Vault / 2% 104-wk POL / 0% Founder, 208-week half-life utilization-gated emission (E_t = E_base * 2^(-t/208) * N_t/(N_t+5000)) + 20% R7 clearing sink, H_claim = 26 epochs (182d plus 90d recovery hold), yielding 29,735,517.30 $TANDA by Year 50)`,
-          `- **3-Pool Effort-Fair PoC (v3.3 40/35/25):** Pool 1 40% (Lane 1A 70/15/15 & Lane 1B 25/60/15) · Pool 2 35% (CHAR-RCR) · Pool 3 25% (168h Share-Unit CVaR_0.10)`,
+          `- **Fixed Crown Supply:** 33,000,000 $TANDA (0 mint(), 98% River Vault / 2% 104-wk POL / 0% Founder, 208-week half-life utilization-gated emission (E_t = E_base * 2^(-t/208) * N_t/(N_t+5000)) + 20% R7 clearing sink, H_claim = 26 epochs (182d plus 90d recovery hold))`,
+          `- **3-Pool Effort-Fair PoC (v5.4 effective 60/15/25; v3.3 coalitional base 40/35/25):** Pool 1 40% (Lane 1A 70/15/15 & Lane 1B 25/60/15) · Pool 2 35% (CHAR-RCR) · Pool 3 25% (168h Share-Unit CVaR_0.10)`,
           `- **v5.4 Co-Mining & Accountability:** Pool-1 95/5 generational split · eta_t = 1.0 across clean B1..B5 (0 wallet clawbacks) · H_claim = 26 epochs (182d, +90d recovery hold)`,
           `- **Daily Bureau Allowance:** ${roadmap.daily_bureau_lookup_allowance} checks/day`,
           `- **Sacred Checkout Guarantee:** ${roadmap.sacred_checkout_tanda_required} $TANDA required at USDC checkout`,

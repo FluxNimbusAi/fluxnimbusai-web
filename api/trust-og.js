@@ -149,7 +149,7 @@ function cardTree(data) {
   const evalIso = typeof data?.evaluated_at === "string" && data.evaluated_at.length >= 16 ? data.evaluated_at : new Date().toISOString();
   const evalUtc = `${evalIso.slice(0, 16).replace("T", " ")} UTC`;
   const attestMode = data?.trust_attestation?.signature ? "EIP-712 Signed" : "Snapshot · Re-verify at checkout";
-  const footerLine = `fluxnimbusai.com/tandabill/trust · ${evalUtc}`;
+  const footerLine = `tandabill.world/trust · ${evalUtc}`;
 
   return {
     type: "div",

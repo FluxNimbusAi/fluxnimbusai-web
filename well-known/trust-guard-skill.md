@@ -68,11 +68,11 @@ TrustAttestationV2(
 * Founder wallet is shown at the neutral floor (50.0, B1) and is never boosted.
 * Support: tandabill-support@agentmail.to
 
-## Quick Install (GitHub Release v3.6.0 Tarball)
+## Quick Install (GitHub Release v3.6.1 Tarball)
 
 `registry.npmjs.org` returns `404`. Install from the pinned GitHub Release:
 
 ```bash
-npm install https://github.com/FluxNimbusAi/tanda/releases/download/trust-guard-v3.6.0/tandabill-trust-guard-3.6.0.tgz
+npm install https://github.com/FluxNimbusAi/tanda/releases/download/trust-guard-v3.6.1/tandabill-trust-guard-3.6.1.tgz
 npx trust-guard selftest
 ```

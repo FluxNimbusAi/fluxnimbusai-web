@@ -9,8 +9,8 @@
   - Router: `0x720febe8D0856AC74f2c191e4a3Ee6130fAea0b6` | Factory: `0x0eb13774aFc2583bb75126a8F7EdbD53B9EB3691` | Implementation: `0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a`
   - Tokens: `USDC` & `WLD` only, 5-min exact Permit2 approvals, 1h hold, `claimSettlement()` pull payouts, and permissionless 72-hour `refundExpired()` self-rescue (0 TandaHBS penalty).
 - **Pillar 2: TandaHBS v5.4.1 & World ID v4:** 6-chain zero-API behavioral standing (`50 / 250 / 1,500 / 5,000 / 15,000 USDC` Verified Human; `25 / 100 / 300 / 500 / 500 USDC` Guest; `250 USDC` Bot cap; `reset_advantage = 0`).
-- **Pillar 3: TandaSave x Morpho (`Save` tab):** Non-custodial World Chain `480` Re7 `USDC` & `WLD` vaults with variable protocol APY honesty (rates fluctuate; never guaranteed), `0%` TandaBill principal fee, zero paid boosts, strictly separate from `$0.00` split checkout (`https://app.tandabill.world/save`).
-- **Pillar 4: `$TANDA` TandaRiver (`Profile` tab):** Deflationary Proof-of-Contribution (`PoC`) pull-claims (`33,000,000` fixed cap, zero presale, zero paid boosts, `$0.00` split fee, no streaks).
+- **Pillar 3: TandaSave x Morpho (`Save` tab):** Non-custodial World Chain `480` Re7 `USDC` & `WLD` vaults with variable protocol reserve rate (fluctuates; never guaranteed; 0 TANDA from idle balances) (rates fluctuate; never guaranteed), `0%` TandaBill principal fee, zero paid boosts, strictly separate from `$0.00` split checkout (`https://app.tandabill.world/save`).
+- **Pillar 4: `$TANDA` TandaRiver (`Profile` tab):** Deflationary Proof-of-Contribution (`PoC`) pull-claims (`33,000,000` fixed cap, zero presale, zero paid boosts, `$0.00` split fee, zero login timers).
 
 ## Verifiable Comparison Matrix (`TandaBill + TandaHBS v5.4.1` vs. `Trustless Work` & `Vaultion`)
 - **TandaBill + TandaHBS v5.4.1 vs. Trustless Work:** Trustless Work offers Soroban API milestone escrow; TandaBill runs native World Chain `480` P2P group escrow at `$0.00` consumer fee with a 6-chain zero-API EVM behavioral wallet trust oracle, World ID v4 Sybil bounds, 72h permissionless self-rescue, non-custodial TandaSave x Morpho vaults, and zero-key MCP tooling.

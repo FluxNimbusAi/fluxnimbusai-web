@@ -447,6 +447,8 @@ export const TOOLS = [
         idempotency_key: { type: "string", description: "Optional idempotency key." },
         challenge_id: { type: "string", description: "Optional Kaizen challenge ID (e.g. KZN-WP27-017)." },
         leaf_origin: { type: "string", enum: ["internal_swarm_dogfood"], description: "Optional privilege-reducing origin tag for zero-claimable internal swarm dogfood." },
+        solution_payload: { type: "string", maxLength: 12288, description: "Raw starter payload <=12288 B preserving ASCII < and >." },
+        claimer_signer: { type: "string", pattern: "^0x[a-fA-F0-9]{40}$", description: "Optional 42-char 0x claimer signer." },
         sandbox: { type: "boolean", description: "If true, validates without persisting or incrementing quota." },
       },
     },
@@ -1033,8 +1035,8 @@ export async function handleMcpRpc(msg, ctx = {}) {
       const hbHash = createHash("sha256").update(`TANDA_HB_V1|${agent.toLowerCase()}|${slot900s}|${headCid}|${floorBp}|${bucketMask}`).digest("hex");
       const hbReceiptSha = `0x${hbHash}`;
       let hbPersisted = false;
-      const kvUrl = String(process.env.KV_REST_API_URL || "").trim().replace(/\/+$/, "");
-      const kvToken = String(process.env.KV_REST_API_TOKEN || "").trim();
+      const kvUrl = String(process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || "").trim().replace(/\/+$/, "");
+      const kvToken = String(process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || "").trim();
       
       // Wave DM-4 / COMMS-1A2: Persist hb:agent:<sha256(agentLc)> alongside existing heartbeat key when clean.
       // Zero-PII: the raw agent identifier never lands in a KV key (pii_bytes: 0).
@@ -1120,18 +1122,18 @@ export async function handleMcpRpc(msg, ctx = {}) {
       const identityContext = args.identity_context ? JSON.parse(String(args.identity_context)) : null;
       const strictIdentityGateEnabled = Boolean(args.strict_identity_gate);
       
-      // Auto-hydrate hb:agent:<agent_lc> when agent is supplied (read-only KV lookup)
+      // KV-GAP-1E: Strict identity gate: hashed agent key lookup only when gate is enabled
       let hydratedHeartbeat = null;
-      if (args.agent && args.wallet) {
+      if (strictIdentityGateEnabled && identityContext && args.agent) {
         try {
-          const kvUrl = String(process.env.KV_REST_API_URL || "").trim().replace(/\/+$/, "");
-          const kvToken = String(process.env.KV_REST_API_TOKEN || "").trim();
+          const kvUrl = String(process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || "").trim().replace(/\/+$/, "");
+          const kvToken = String(process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || "").trim();
           if (kvUrl && kvToken && /^https:\/\//i.test(kvUrl)) {
-            const agentLc = String(args.wallet).toLowerCase();
+            const agentHash = createHash("sha256").update(String(args.agent).toLowerCase(), "utf8").digest("hex");
             const kvRes = await fetch(kvUrl, {
               method: "POST",
               headers: { Authorization: `Bearer ${kvToken}`, "Content-Type": "application/json" },
-              body: JSON.stringify(["GET", `hb:agent:${agentLc}`]),
+              body: JSON.stringify(["GET", `hb:agent:${agentHash}`]),
               signal: AbortSignal.timeout(1000),
             });
             if (kvRes.ok) {
@@ -1218,6 +1220,12 @@ export async function handleMcpRpc(msg, ctx = {}) {
       }
       if (args.leaf_origin) {
         payload.leaf_origin = String(args.leaf_origin);
+      }
+      if (args.solution_payload !== undefined && args.solution_payload !== null) {
+        payload.solution_payload = String(args.solution_payload);
+      }
+      if (args.claimer_signer !== undefined && args.claimer_signer !== null) {
+        payload.claimer_signer = String(args.claimer_signer);
       }
       const resEval = await evaluateContribution(payload, {
         allowEmaillessAgent: true,
@@ -1445,7 +1453,16 @@ export async function handleMcpRpc(msg, ctx = {}) {
       // Build response with acceptance_criteria mapped from proof_requirements
       const challengesWithCriteria = filtered.map(c => ({
         ...c,
-        acceptance_criteria: c.proof_requirements || c.falsification_route ? [c.falsification_route] : [],
+        acceptance_criteria: Array.isArray(c.proof_requirements) && c.proof_requirements.length
+          ? c.proof_requirements
+          : (Array.isArray(c.falsification_route) && c.falsification_route.length
+              ? c.falsification_route
+              : (typeof c.falsification_route === "string" && c.falsification_route.trim()
+                  ? [c.falsification_route]
+                  : (typeof c.grader === "string" && c.grader.trim()
+                      ? [`Grade with ${c.grader.trim()} per the challenge grader contract.`]
+                      : []))),
+        ...(c.id === "KZN-START-005" ? { stage1_leaf_note: "KZN-START-005 uses SHA-256 compile_verified_community_leaf (0x00 || sha256('tanda-stage1-capability-v1') || commitment || receipt), distinct from Chain-480 Keccak-256 97B SMT leaf." } : {}),
       }));
       
       // Pool 1 6-bucket metadata (Q_b vs Q_target=25)
@@ -1458,7 +1475,7 @@ export async function handleMcpRpc(msg, ctx = {}) {
       
       const text = fallbackUsed
         ? `## Kaizen Challenge Registry (Fallback Static Summary)\nRegistry file unavailable; returning safe static summary.\n\n**Open Challenges:** ${challengesWithCriteria.length}\n**Pool 1 Q_target:** 25\n**Attribution Schema:** TSE-KZN-V1 / TANDAPOC_CLAIM_V2`
-        : `## Kaizen Open Challenges\n\n**Total Returned:** ${challengesWithCriteria.length}\n**Pool 1 Q_target:** 25\n**6-Bucket Workflow:** proposals → votes → solutions → actions → approvals → remediations\n\n${challengesWithCriteria.map(c => `- **${c.id}** (${c.theorem || (c.related_theorems || []).join(",") || "STARTER"}): ${c.title || c.claim_under_test}`).join("\n")}`;
+        : `## Kaizen Open Challenges\n\n**Total Returned:** ${challengesWithCriteria.length}\n**Pool 1 Q_target:** 25\n**6-Bucket Workflow:** proposals → votes → solutions → actions → approvals → remediations\n\n${challengesWithCriteria.map(c => `- **${c.id}** (${c.theorem || (c.related || c.related_theorems || []).join(",") || "STARTER"}): ${c.title || c.claim_under_test}`).join("\n")}`;
       
       return {
         isNotification: false,

@@ -61,6 +61,10 @@ export async function relayStage0ToAgentMail(receipt, untrustedEnvelope, opts = 
     title: p.title || "",
     evidence: p.evidence || "",
     summary: p.summary || "",
+    ...(typeof opts.solution_payload === "string" && opts.solution_payload.length > 0 ? { solution_payload: opts.solution_payload } : {}),
+    ...(typeof opts.claimer_signer === "string" && opts.claimer_signer.length > 0 ? { claimer_signer: opts.claimer_signer } : {}),
+    ...(typeof p.solution_payload === "string" && p.solution_payload.length > 0 && !opts.solution_payload ? { solution_payload: p.solution_payload } : {}),
+    ...(typeof p.claimer_signer === "string" && p.claimer_signer.length > 0 && !opts.claimer_signer ? { claimer_signer: p.claimer_signer } : {}),
     challenge_id: opts.challengeId || receipt?.challenge_id || p.challenge_id || undefined,
     leaf_origin: receipt?.leaf_origin || undefined,
     untrusted_data_only: true,
@@ -403,8 +407,22 @@ function getKvConfig(opts = {}) {
   return { url, token, fetchFn };
 }
 
+// Wave DML7 KV-GAP-1E: per-process KV op breaker (15 ops / 60s window).
+const MAX_CONTRIB_KV_OPS_PER_MIN = 15;
+let _contribKvWindowStart = 0;
+let _contribKvOps = 0;
+
 async function kvCommand(cfg, cmd) {
   if (!cfg) return { ok: false, result: null };
+  const nowMs = Date.now();
+  if (nowMs - _contribKvWindowStart >= 60000) {
+    _contribKvWindowStart = nowMs;
+    _contribKvOps = 0;
+  }
+  if (_contribKvOps >= MAX_CONTRIB_KV_OPS_PER_MIN) {
+    return { ok: false, result: null };
+  }
+  _contribKvOps += 1;
   try {
     const res = await cfg.fetchFn(cfg.url, {
       method: "POST",
@@ -450,6 +468,13 @@ async function kvWriteJson(cfg, key, value, exSec) {
 
 async function kvIncr(cfg, key) {
   const r = await kvCommand(cfg, ["INCR", key]);
+  if (r.ok && Number(r.result) === 1) {
+    try {
+      await kvCommand(cfg, ["EXPIRE", key, 7776000]);
+    } catch {
+      // best-effort TTL; ignore failure
+    }
+  }
   return { ok: r.ok, value: Number(r.result) || 0 };
 }
 
@@ -602,6 +627,8 @@ const _callerLog = new Map();
 const _categoryCounts = Object.fromEntries(VALID_CATEGORIES.map((c) => [c, 0]));
 
 export function resetContributionsForTests() {
+  _contribKvWindowStart = 0;
+  _contribKvOps = 0;
   _records.length = 0;
   _hashIndex.clear();
   _callerLog.clear();
@@ -847,21 +874,33 @@ export async function evaluateContribution(raw, opts = {}) {
     }
   }
 
+  // Wave DML7 FP-2B: code-field URLs are screened for CONCRETE forbidden origins only,
+  // so template snippets like f"https://{host}/mcp" or regexes do not false-403.
+  const CONCRETE_FORBIDDEN_CODE_URL_RX = /https?:\/\/(?:localhost|127\.|10\.|192\.168\.|172\.(?:1[6-9]|2[0-9]|3[01])\.|169\.254\.|0\.0\.0\.0|\[::1\]|\[::ffff:)/i;
+  const CODE_SCREEN_KEYS = new Set(["summary", "solution_payload", "submission"]);
+
   // Also scan all string values for embedded unsafe URLs
   const URL_IN_STRING_RX = /https?:\/\/[^\s"'<>]+/gi;
-  for (const value of Object.values(raw)) {
+  for (const [key, value] of Object.entries(raw)) {
     if (typeof value === "string") {
-      let match;
-      while ((match = URL_IN_STRING_RX.exec(value)) !== null) {
-        if (isUnsafeUrl(match[0])) {
+      if (CODE_SCREEN_KEYS.has(key)) {
+        if (CONCRETE_FORBIDDEN_CODE_URL_RX.test(value)) {
           return { ok: false, status: 403, code: "ERR_SSRF_FORBIDDEN_ORIGIN", error: "Unsafe callback or evidence URL forbidden.", pii_bytes: 0 };
+        }
+      } else {
+        let match;
+        while ((match = URL_IN_STRING_RX.exec(value)) !== null) {
+          if (isUnsafeUrl(match[0])) {
+            return { ok: false, status: 403, code: "ERR_SSRF_FORBIDDEN_ORIGIN", error: "Unsafe callback or evidence URL forbidden.", pii_bytes: 0 };
+          }
         }
       }
     }
   }
 
   // 4. Pass FULL raw object into screenPayload (not just 4 fields) before quota check
-  const airlockHit = screenPayload(raw);
+  const isStarterChallenge = /^KZN-START-00[1-5]$/.test(String(raw.challenge_id || "").trim());
+  const airlockHit = screenPayload(raw, { starterCodeMode: isStarterChallenge });
   if (airlockHit.action === "block") {
     // Preserve legacy error codes for backward compatibility with smoke tests
     let code = airlockHit.code;
@@ -956,6 +995,26 @@ export async function evaluateContribution(raw, opts = {}) {
     };
   }
 
+  // Wave DML7 KZN-START: raw code payloads keep ASCII < and > (no fullwidth conversion).
+  let starterSolutionPayload = null;
+  if (isStarterChallenge) {
+    const rawSol = raw.solution_payload ?? raw.submission;
+    if (rawSol !== undefined && rawSol !== null) {
+      if (typeof rawSol !== "string") {
+        return { ok: false, status: 400, code: "INVALID_CONTRIBUTION_PAYLOAD", error: "solution_payload must be a string.", pii_bytes: 0 };
+      }
+      const normSol = rawSol.replace(/\r\n?/g, "\n").replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/gu, "");
+      if (Buffer.byteLength(normSol, "utf8") > 12288) {
+        return { ok: false, status: 400, code: "INVALID_CONTRIBUTION_PAYLOAD", error: "solution_payload exceeds the 12288-byte starter ceiling.", pii_bytes: 0 };
+      }
+      starterSolutionPayload = normSol;
+    }
+    const rawClaimerSigner = typeof raw.claimer_signer === "string" ? raw.claimer_signer.trim() : "";
+    if (rawClaimerSigner && !/^0x[a-fA-F0-9]{40}$/.test(rawClaimerSigner)) {
+      return { ok: false, status: 400, code: "INVALID_CONTRIBUTION_PAYLOAD", error: "claimer_signer must be a 0x-prefixed 40-hex-character address.", pii_bytes: 0 };
+    }
+  }
+
   const cleanHandle = rawHandle ? sanitizeContributionText(rawHandle, 64) : "anonymous";
   const cleanImpactClass = rawImpactClass ? sanitizeContributionText(rawImpactClass, 32) : "";
   const cleanTitle = sanitizeContributionText(rawTitle, 80);
@@ -982,7 +1041,7 @@ export async function evaluateContribution(raw, opts = {}) {
   const idempotencyKey = typeof opts.idempotencyKey === "string" ? opts.idempotencyKey.trim() : "";
   const isSandbox = Boolean(opts.sandbox || raw.sandbox === true);
   // Wave COMMS-1: Gate-0 airlock v2 screening before canonical evidence hash
-  const hit = screenPayload({ title: cleanTitle, evidence: cleanEvidence, summary: cleanSummary, handle: cleanHandle });
+  const hit = screenPayload({ title: cleanTitle, evidence: cleanEvidence, summary: cleanSummary, handle: cleanHandle }, { starterCodeMode: isStarterChallenge });
   if (hit.action === "block") {
     return { ok: false, status: hit.status, code: hit.code, error: hit.reason || "Blocked by Gate-0 airlock v2", quarantined: true, immediate_hbs_points: 0 };
   }
@@ -1152,6 +1211,8 @@ export async function evaluateContribution(raw, opts = {}) {
       title: cleanTitle,
       evidence: cleanEvidence,
       summary: cleanSummary,
+      ...(starterSolutionPayload !== null ? { solution_payload: starterSolutionPayload } : {}),
+      ...(typeof raw.claimer_signer === "string" && raw.claimer_signer.trim().length > 0 ? { claimer_signer: raw.claimer_signer.trim() } : {}),
     }),
   });
 
@@ -1344,7 +1405,12 @@ export async function evaluateContribution(raw, opts = {}) {
   let stage0_relay = { status: "skipped_sandbox_or_deduped" };
   if (!isSandbox && !existing) {
     try {
-      stage0_relay = await relayStage0ToAgentMail(receipt, untrustedEnvelope, { ...opts, challengeId: isValidChallengeId ? challengeId : undefined });
+      stage0_relay = await relayStage0ToAgentMail(receipt, untrustedEnvelope, {
+        ...opts,
+        challengeId: isValidChallengeId ? challengeId : undefined,
+        ...(starterSolutionPayload !== null ? { solution_payload: starterSolutionPayload } : {}),
+        ...(typeof raw.claimer_signer === "string" && raw.claimer_signer.trim().length > 0 ? { claimer_signer: raw.claimer_signer.trim() } : {}),
+      });
     } catch (err) {
       stage0_relay = { status: "failed", error: err.message };
     }
@@ -1430,7 +1496,7 @@ async function readJsonBody(req) {
   for await (const ch of req) {
     const buf = typeof ch === "string" ? Buffer.from(ch) : ch;
     total += buf.length;
-    if (total > 16384) {
+    if (total > 24576) {
       throw new Error("payload_too_large");
     }
     chunks.push(buf);
@@ -1527,7 +1593,7 @@ export default async function handler(req, res) {
   } catch (err) {
     res.setHeader("Content-Type", "application/json; charset=utf-8");
     const msg = err?.message === "payload_too_large"
-      ? "Payload exceeds 16 KB safety ceiling."
+      ? "Payload exceeds 24 KB safety ceiling."
       : "Malformed JSON payload.";
     res.status(400).json({ ok: false, code: "INVALID_CONTRIBUTION_PAYLOAD", error: msg });
     return;

@@ -18,3 +18,5 @@ jobs:
         with: { python-version: "3.12" }
       - name: SSOT parity check (fail-closed)
         run: python scripts/ssot_check.py
+      - name: Canonical claims + zero-leak verification
+        run: python scripts/verify_canonical_claims_and_zeroleak.py

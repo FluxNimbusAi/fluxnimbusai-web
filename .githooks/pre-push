@@ -1,0 +1,17 @@
+#!/bin/sh
+# .githooks/pre-push — Block direct pushes to refs/heads/main.
+# All changes to main must go through a PR with provenance gate checks.
+
+set -e
+
+PROTECTED_REF="refs/heads/main"
+
+while read local_ref local_sha remote_ref remote_sha; do
+  if [ "$remote_ref" = "$PROTECTED_REF" ]; then
+    echo "ERROR: Direct push to $PROTECTED_REF is blocked." >&2
+    echo "All changes to main must go through a pull request with provenance gate checks." >&2
+    exit 1
+  fi
+done
+
+exit 0

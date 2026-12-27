@@ -2442,8 +2442,7 @@ export default async function handler(req, res, deps = {}) {
     const sc = outcome.response?.result?.structuredContent;
     if (sc && sc.address && !outcome.response?.result?.isError) {
       const bp = Number.isInteger(sc.verified_floor_bp) ? sc.verified_floor_bp : Math.round(Number(sc.trust_score?.score_100 || 0) * 100);
-      applyNodeFloorContract(res, { status: 200, address: sc.address, floor: (bp / 100).toFixed(2), basis: sc.degraded ? "degraded_conservative" : "multichain_rpc_v54", band: sc.preview_band || sc.band?.id || "B1", role: "WALLET_SUBJECT", degraded: Boolean(sc.degraded), quarantined: Boolean(sc.quarantined) });
-      return;
+      applyNodeFloorContract(res, { status: 200, address: sc.address, floor: (bp / 100).toFixed(2), basis: sc.degraded ? "unavailable" : "multichain_rpc_v54", band: sc.preview_band || sc.band?.id || "B1", role: "WALLET_SUBJECT", degraded: Boolean(sc.degraded), quarantined: Boolean(sc.quarantined) });
     }
   }
   res.status(200).json(outcome.response);

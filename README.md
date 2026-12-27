@@ -4,7 +4,7 @@ Landing for **fluxnimbusai.com** (ValorCorp Sovereign AI Engineering Studio). Pr
 
 ## Glama MCP Server Listing
 
-The FluxNimbusAi web surface exposes 12 zero-key read-only MCP 1.1.0 tools at `https://fluxnimbusai.com/mcp` (no API keys, no paywall), no paywall). Browse and verify the listing on Glama:
+The FluxNimbusAi web surface exposes 12 zero-key read-only MCP 1.1.0 tools at `https://fluxnimbusai.com/mcp` (no API keys, no paywall). Browse and verify the listing on Glama:
 
 - Server card: [https://glama.ai/mcp/servers/FluxNimbusAi/fluxnimbusai-web](https://glama.ai/mcp/servers/FluxNimbusAi/fluxnimbusai-web)
 - Inspector: [https://glama.ai/mcp/inspector](https://glama.ai/mcp/inspector)

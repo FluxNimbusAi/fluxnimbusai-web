@@ -29,6 +29,7 @@ const ADDR = {
   C: "0xb9004d09003b1be5ee6d0d6d5a9f2781a956283f",
   DF1: "0xc0901cfd785c31dcb7c4f93620f46ead11910222",
   D1: "0xfc584eb1e11f32bd9794ff5cac67486d6e33e7fe",
+  STUDIO: "https://fluxnimbusai.com/mcp",
 };
 
 const ALIASES = {

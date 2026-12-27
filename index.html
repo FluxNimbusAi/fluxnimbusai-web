@@ -315,13 +315,13 @@
   .adv-status { font-size: 13.5px; color: var(--ob-muted); min-height: 20px; }
   .adv-status a { color: var(--ob-cyan); font-weight: 700; }
 
-  footer.studio-footer { background: var(--ob-canvas); border-top: 1px solid var(--ob-line); }
+  footer.studio-footer { background: transparent; border-top: 1px solid rgba(148, 163, 184, 0.14); }
   .footer-shell { max-width: 1080px; margin: 0 auto; padding: 40px 20px 56px; display: grid; grid-template-columns: 1fr; gap: 24px; }
   @media (min-width: 720px) { .footer-shell { grid-template-columns: 1fr 1fr; padding: 48px 32px 64px; } }
   .footer-col h3 { font: 700 12px/1.3 var(--mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--ob-cyan); margin-bottom: 10px; }
   .footer-col ul { list-style: none; display: grid; gap: 4px; }
-  .footer-col a { color: var(--ob-muted); text-decoration: none; font-size: 14px; font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; }
-  .footer-col a:hover { color: var(--ob-cyan); text-decoration: underline; }
+  .footer-col a { color: #94A3B8; text-decoration: none; font-size: 14px; font-weight: 500; min-height: 44px; display: inline-flex; align-items: center; border: 0; background: transparent; border-radius: 0; box-shadow: none; }
+  .footer-col a:hover { color: #F8FAFC; text-decoration: underline; text-underline-offset: 4px; background: transparent; border: 0; }
 
   .thesis-4era { margin: 22px 0 24px; padding: 20px; border-radius: 16px; background: #0F141F; }
   .thesis-4era h3 { margin: 4px 0 12px; font-size: clamp(16px, 2vw, 19px); line-height: 1.3; color: var(--ob-ink); font-weight: 700; }
@@ -918,6 +918,7 @@ console.log(res.status === 401 ? "auth-required: attach a TrustAttestationV2 lea
 </main>
 
 <footer class="studio-footer">
+  <div class="footer-brand" style="max-width:1080px;margin:0 auto;padding:28px 20px 0;color:#94A3B8;font-size:13.5px">Brought to you by FluxNimbusAi</div>
   <div class="footer-shell">
     <div class="footer-col">
       <h3>Studio &amp; Agentic Rails</h3>
@@ -927,7 +928,7 @@ console.log(res.status === 401 ? "auth-required: attach a TrustAttestationV2 lea
         <li><a href="/.well-known/glama.json">Glama Open-Source Proof</a></li>
         <li><a href="/agents.md">Agents Playbook (agents.md)</a></li>
         <li><a href="/tandabuild/">TandaSwarm Live Telemetry</a></li>
-        <li><a href="/.well-known/tanda-release.json">Release v3.3.4 · HBS v5.4 · 12 MCP Tools · Stage 2 (2&rarr;1&rarr;0)</a></li>
+        <li><a href="/.well-known/tanda-release.json">Release v3.6.1 · HBS v5.4.1 · 12 MCP Tools · Stage 2 (2&rarr;1&rarr;0)</a></li>
       </ul>
     </div>
     <div class="footer-col">

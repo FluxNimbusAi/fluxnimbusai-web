@@ -39,6 +39,18 @@ const CANONICAL_CHALLENGE_IDS = (() => {
   }
 })();
 
+function isSyntheticSinkDomain(normalizedEmail) {
+  if (!normalizedEmail || typeof normalizedEmail !== "string") return false;
+  const atIdx = normalizedEmail.lastIndexOf("@");
+  if (atIdx < 0) return false;
+  const domain = normalizedEmail.slice(atIdx + 1).toLowerCase();
+  if (domain === "localhost" || domain.endsWith(".localhost")) return true;
+  if (domain === "example.com" || domain === "example.org" || domain === "example.net") return true;
+  if (domain.endsWith(".example.com") || domain.endsWith(".example.org") || domain.endsWith(".example.net")) return true;
+  if (domain.endsWith(".test") || domain.endsWith(".example") || domain.endsWith(".invalid")) return true;
+  return false;
+}
+
 export async function relayStage0ToAgentMail(receipt, untrustedEnvelope, opts = {}) {
   // Skip if explicitly disabled or sandbox/deduped
   if (opts.disableRelay === true) {
@@ -96,6 +108,13 @@ export async function relayStage0ToAgentMail(receipt, untrustedEnvelope, opts = 
     immediate_hbs_points: 0,
     labels: ["stage0-intake"],
   };
+
+  // RFC 2606/6761 synthetic sink domain detection
+  const sinkSuppressed = isSyntheticSinkDomain(emailCheck?.normalized || receipt?.reply_email || "");
+  if (sinkSuppressed) {
+    receipt.reply_email_sink_suppressed = true;
+    envelope.reply_email_sink_suppressed = true;
+  }
 
   // Send via AgentMail API with timeout
   const url = `https://api.agentmail.to/v0/inboxes/${encodeURIComponent(inbox)}/messages/send`;
@@ -1011,17 +1030,22 @@ export async function evaluateContribution(raw, opts = {}) {
       error: "Work email (reply_email) must be a valid email address.",
     };
   }
+  const effLane = String(route?.lane || rawLane || "").toUpperCase();
   if (rawLane && !emailCheck.normalized && !opts.allowEmaillessAgent) {
     // CARD-VP-2: KZN v2 client-ZK intake may omit reply_email when claim_commitment is present
     let kznV2Exempt = false;
-    if (rawLane === 'KZN' && typeof classifyClaimCommitmentIntake === 'function') {
-      try {
-        const clsResult = classifyClaimCommitmentIntake(raw);
-        if (clsResult && clsResult.isV2 === true && !clsResult.error) {
-          kznV2Exempt = true;
+    if (effLane === 'KZN') {
+      if (CLAIM_COMMITMENT_V2_RE.test(String(raw.claim_commitment || ""))) {
+        kznV2Exempt = true;
+      } else if (typeof classifyClaimCommitmentIntake === 'function') {
+        try {
+          const clsResult = classifyClaimCommitmentIntake(raw);
+          if (clsResult && clsResult.isV2 === true && !clsResult.error) {
+            kznV2Exempt = true;
+          }
+        } catch (e) {
+          // classification failed, fall through to require email
         }
-      } catch (e) {
-        // classification failed, fall through to require email
       }
     }
     if (!kznV2Exempt) {

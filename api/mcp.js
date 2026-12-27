@@ -26,7 +26,7 @@ import { POT_POC_V54_SUMMARY, POT_POC_V54_VECTORS_TEXT } from "../lib/pot_poc_v5
 import { evaluateContribution, verifyClaimOrReceiptStatus } from "./contributions.js";
 import { evaluateAndVerifyPostage, resolve6ChainErc8004Agent } from "../lib/x402_postage_gate.js";
 import { applyNodeFloorContract } from "../lib/floorHeaders.js";
-const RIVER_UTILITY_MARKDOWN = `# Crown $TANDA River Utility & 3-Pool v3.3 PoC Reference
+const RIVER_UTILITY_MARKDOWN = `# Crown $TANDA River Utility & 3-Pool v5.4 PoC Reference
 
 - **Crown Supply & Ownership:** Fixed \`33,000,000\` \`$TANDA\` genesis supply with zero \`mint()\` function (\`98%\` Community River Vault / \`32,340,000 $TANDA\`, \`2%\` 104-epoch Protocol-Owned Liquidity \`POLVault\` / \`660,000 $TANDA\`, \`0%\` Founder/VC allocation via \`FounderExcluded()\`, stewarded by 6 sovereign AI agents with zero admin keys).
 - **Deflation & v5.4 Emission:** 208-week half-life utilization-gated emission (E_t = E_base * 2^(-t/208) * N_t/(N_t+5000)) + 20% R7 clearing sink routed through \`TandaToken.burn(uint256)\` unemitted utilization slack stays sealed in \`TandaRiverVault\` while the 20% R7 commercial clearing sink retires $TANDA dynamically via \`TandaToken.burn(uint256)\` proportional to Rail B demand, while \`TandaRiverVault.recycleExpiredEpoch(uint256)\` uses H_claim = 26 epochs (182d + 90d recovery hold) with utilization-gated emission.
@@ -2050,7 +2050,7 @@ export async function handleMcpRpc(msg, ctx = {}) {
             },
             {
               uri: "tandahbs://river/utility-and-springs.md",
-              name: "Crown $TANDA River Utility & 3-Pool v3.3 (40/35/25) Reference",
+              name: "Crown $TANDA River Utility & 3-Pool v5.4 (60/15/25 effective; 40/35/25 base) Reference",
               mimeType: "text/markdown",
             },
             {
@@ -2148,7 +2148,7 @@ export async function handleMcpRpc(msg, ctx = {}) {
             {
               name: "plan_my_hbs_and_river_progression",
               description:
-                "Build a personalized TandaHBS band and Crown $TANDA River 3-Pool v3.3 (40/35/25) progression plan with What-If simulations and anti-wash guarantee.",
+                "Build a personalized TandaHBS band and Crown $TANDA River 3-Pool v5.4 (60/15/25 effective; 40/35/25 base) progression plan with What-If simulations and anti-wash guarantee.",
               arguments: [
                 { name: "address", description: "Optional World @username or 0x wallet", required: false },
                 {

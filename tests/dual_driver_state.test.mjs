@@ -524,4 +524,118 @@ describe("dual_driver_state blob list unwrapping and eval parity", () => {
     
     globalThis.fetch = undefined;
   });
+
+  it("blobListAll follows hasMore cursor across multiple pages", async () => {
+    let callCount = 0;
+    const mockFetch = mock.fn(async (url, opts) => {
+      callCount++;
+      if (callCount === 1) {
+        assert.ok(url.includes("cursor=") === false, "first page should not have cursor");
+        return {
+          ok: true,
+          json: async () => ({
+            blobs: [{ pathname: "dual-state/leases/p1/a.jws", downloadUrl: "https://example.com/a.jws" }],
+            hasMore: true,
+            cursor: "p2",
+          }),
+        };
+      }
+      assert.ok(url.includes("cursor=p2"), "second page should have cursor=p2");
+      return {
+        ok: true,
+        json: async () => ({
+          blobs: [{ pathname: "dual-state/leases/p1/b.jws", downloadUrl: "https://example.com/b.jws" }],
+          hasMore: false,
+        }),
+      };
+    });
+
+    globalThis.fetch = mockFetch;
+    process.env.BLOB_READ_WRITE_TOKEN = "blob_***";
+
+    const result = await dualDriver.blobListAll("dual-state/leases/p1/", "token", { pageLimit: 1, maxPages: 5 });
+    assert.equal(result.length, 2);
+    assert.equal(result[0].pathname, "dual-state/leases/p1/a.jws");
+    assert.equal(result[1].pathname, "dual-state/leases/p1/b.jws");
+    assert.equal(callCount, 2);
+
+    globalThis.fetch = undefined;
+  });
+
+  it("createDualStateEval triggers POST delete for expired lease JWS", async () => {
+    const TEST_SECRET = "expired-cleanup-secret";
+    const key = "ctslp:lease:expired-test";
+    const nowSec = Math.floor(Date.now() / 1000);
+    const winSec = 300;
+    const capAvMicros = 1000000;
+    const reqId = "req-expired-001";
+    const reqMicros = 100000;
+
+    // Create an expired reserve JWS (exp in the past, well beyond 300s grace)
+    const expiredIat = nowSec - 700;
+    const expiredExp = nowSec - 400;
+    const expiredJws = dualDriver.signStateJws(
+      { key, val: { op: "reserve", reqId, micros: reqMicros, exp: expiredExp, rHash: "abc123" }, seq: 1, iat: expiredIat, exp: expiredExp },
+      TEST_SECRET
+    );
+
+    const storedLeases = new Map();
+    const lineageHash = crypto.createHash("sha256").update(key).digest("hex").slice(0, 32);
+    const prefix = "dual-state/leases/" + lineageHash + "/";
+    storedLeases.set(prefix + "res_expired.jws", expiredJws);
+
+    let deleteCalled = false;
+    let deleteBody = null;
+
+    const mockFetch = mock.fn(async (url, opts) => {
+      if (opts && opts.method === "POST" && url.includes("/delete")) {
+        deleteCalled = true;
+        deleteBody = JSON.parse(opts.body);
+        return { ok: true, json: async () => ({ deleted: 1 }) };
+      }
+      if (opts && opts.method === "PUT") {
+        const urlParts = url.split(dualDriver.BLOB_API);
+        const pathname = urlParts[1] ? urlParts[1].replace(/^\//, "") : "";
+        storedLeases.set(pathname, opts.body);
+        return { ok: true, json: async () => ({ success: true }) };
+      }
+      if (url.includes("?prefix=")) {
+        const prefixMatch = url.match(/\?prefix=([^&]+)/);
+        if (!prefixMatch) return { ok: true, json: async () => ({ blobs: [] }) };
+        const pfx = decodeURIComponent(prefixMatch[1]);
+        const matchingBlobs = [];
+        for (const [pathname, jws] of storedLeases.entries()) {
+          if (pathname.startsWith(pfx)) {
+            matchingBlobs.push({ pathname, downloadUrl: "https://example.com/" + pathname, url: "https://example.com/" + pathname });
+          }
+        }
+        return { ok: true, json: async () => ({ blobs: matchingBlobs }) };
+      }
+      for (const [pathname, storedJws] of storedLeases.entries()) {
+        if (url.includes(pathname)) {
+          return { ok: true, text: async () => storedJws };
+        }
+      }
+      return { ok: false };
+    });
+
+    globalThis.fetch = mockFetch;
+    process.env.BLOB_READ_WRITE_TOKEN = "blob_***";
+    process.env.CTSLP_JWS_SIGNING_SECRET = TEST_SECRET;
+
+    const evalFn = dualDriver.createDualStateEval();
+    // This reserve should succeed (expired blob does not count against budget)
+    const result = await evalFn("RESERVE slice", { keys: [key], args: [nowSec, winSec, capAvMicros, "req-new-001", reqMicros] });
+    assert.equal(result, "OK");
+
+    // Give the non-blocking delete fetch a tick to fire
+    await new Promise((r) => setTimeout(r, 50));
+
+    assert.ok(deleteCalled, "POST /delete should have been called for expired lease");
+    assert.ok(Array.isArray(deleteBody?.urls), "delete body should contain urls array");
+    assert.ok(deleteBody.urls.length >= 1, "delete body should have at least one URL");
+
+    globalThis.fetch = undefined;
+  });
+
 });

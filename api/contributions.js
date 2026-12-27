@@ -5,6 +5,7 @@
 // enforcing 5/day fair-use intake per caller (429), and pinning immediate_hbs_points = 0.
 
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "node:crypto";
+import fs from "fs";
 import { extractIpKey } from "./wallet-behavior.js";
 import { applyContributionsCors, applyRateLimitHeaders, mintDeterministicKznReceipt } from "./_cors_and_receipt.js";
 import { screenPayload, saltedHash16 } from "../lib/airlock_normalizer_v2.js";
@@ -14,6 +15,30 @@ import { routeA2aTaskJsonRpc } from "../lib/a2a_task_router.js";
 import { verifyAgentIdOidcProof } from "../lib/agentid_oidc.js";
 
 // --- AUT-A2: Stage-0 Relay to AgentMail (zero-PII, zero-secret) ---
+
+// Load canonical challenge IDs once at module load
+const CANONICAL_CHALLENGE_IDS = (() => {
+  try {
+    const jsonPath = new URL("../well-known/kaizen-challenges.json", import.meta.url);
+    const data = JSON.parse(fs.readFileSync(jsonPath, "utf-8"));
+    const ids = new Set();
+    // Collect .id from all arrays in the JSON
+    for (const key of Object.keys(data)) {
+      if (Array.isArray(data[key])) {
+        for (const item of data[key]) {
+          if (item && typeof item.id === "string") {
+            ids.add(item.id.trim());
+          }
+        }
+      }
+    }
+    return ids;
+  } catch (e) {
+    // Fallback: empty set if file not found
+    return new Set();
+  }
+})();
+
 export async function relayStage0ToAgentMail(receipt, untrustedEnvelope, opts = {}) {
   // Skip if explicitly disabled or sandbox/deduped
   if (opts.disableRelay === true) {
@@ -1039,6 +1064,20 @@ export async function evaluateContribution(raw, opts = {}) {
   }
 
   const idempotencyKey = typeof opts.idempotencyKey === "string" ? opts.idempotencyKey.trim() : "";
+
+  // CEO Order #1 E3: Validate challenge_id against canonical list
+  if (raw.challenge_id !== undefined && raw.challenge_id !== null && String(raw.challenge_id).trim() !== "") {
+    const cid = typeof raw.challenge_id === "string" ? raw.challenge_id.trim() : "";
+    if (!CANONICAL_CHALLENGE_IDS.has(cid)) {
+      return {
+        ok: false,
+        status: 400,
+        code: "ERR_UNKNOWN_CHALLENGE_ID",
+        error: "Unknown challenge_id. Must match one of the 22 canonical IDs in kaizen-challenges.json."
+      };
+    }
+  }
+
   const isSandbox = Boolean(opts.sandbox || raw.sandbox === true);
   // Wave COMMS-1: Gate-0 airlock v2 screening before canonical evidence hash
   const hit = screenPayload({ title: cleanTitle, evidence: cleanEvidence, summary: cleanSummary, handle: cleanHandle }, { starterCodeMode: isStarterChallenge });

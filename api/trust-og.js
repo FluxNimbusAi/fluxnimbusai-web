@@ -15,7 +15,7 @@ const OG_RATE_WINDOW_MS = 10 * 60 * 1000;
 const OG_RATE_MAX_DISTINCT = 24;
 const MAX_OG_RATE_BUCKETS = 2048;
 const CANONICAL_EXEMPT_HANDLES = new Set(["builder", "harry", "samaltman", "vitalik.eth"]);
-// O1-N1b: founder handle never stored raw — SHA-256 hash-compare only
+// O1-N1b: founder handle never stored raw :  SHA-256 hash-compare only
 // (matches api/wallet-behavior.js createHash("sha256") pattern).
 const EXEMPT_HANDLE_SHA256 = new Set([
   "5ab516b1c511b93567119f56ff8800a2527b9fa09b2b9d5782bd78495095b010", // sha256("@samaltman")
@@ -56,7 +56,7 @@ function enforceTrustOgRateFloor(ipKey, query, now = Date.now()) {
   }
   if (!active.has(normalizedTarget) && active.size >= OG_RATE_MAX_DISTINCT) {
     _ogRateBuckets.set(ipKey, active);
-    const err = new Error("OG badge render rate limit reached — retry in a few minutes.");
+    const err = new Error("OG badge render rate limit reached :  retry in a few minutes.");
     err.statusCode = 429;
     err.code = "trust_og_rate_limited";
     throw err;
@@ -142,18 +142,14 @@ function cardTree(data) {
   const comfortHeadline = hardQuarantined
     ? "Quarantined ($0 Cap) · Escrow Split Disabled"
     : `Fair Escrow Comfort: up to ${data.caps_usdc.human.toLocaleString("en-US")} USDC`;
-  const tandaTag = hardQuarantined
-    ? "$TANDA 0 (Quarantined)"
-    : canaryZero
-      ? "$TANDA 0 (Canary HBA)"
-      : `$TANDA ${irScore}/100 (${irBand})`;
+  const tandaTag = hardQuarantined ? "Quarantined ($0 Cap)" : "12-Tool MCP 1.1.0 · $0.00 Split Fee";
   const subLine = `${clsLabel} · Wallet ${p1}/100 · Coop ${p2}/100 · ${tandaTag}`;
   const metricsLine = `${chainsActive}/${chainsScanned} chains active${assurancePct !== null ? ` · Assurance ${assurancePct}%` : ""}${archetypeLbl ? ` · ${archetypeLbl}` : ""}`;
   const evidenceLine = `${data.metrics.bills_settled} settled · ${data.metrics.distinct_counterparties} peers · Guest ${data.caps_usdc.bistander.toLocaleString("en-US")} USDC · SHA-256 ${data.swarm_evaluation.evidence_sha256.slice(0, 12)}...`;
   const evalIso = typeof data?.evaluated_at === "string" && data.evaluated_at.length >= 16 ? data.evaluated_at : new Date().toISOString();
   const evalUtc = `${evalIso.slice(0, 16).replace("T", " ")} UTC`;
   const attestMode = data?.trust_attestation?.signature ? "EIP-712 Signed" : "Snapshot · Re-verify at checkout";
-  const footerLine = `fluxnimbusai.com/tandabill/trust · ${evalUtc} · ${attestMode}`;
+  const footerLine = `fluxnimbusai.com/tandabill/trust · ${evalUtc}`;
 
   return {
     type: "div",
@@ -163,7 +159,7 @@ function cardTree(data) {
         height: "100%",
         display: "flex",
         flexDirection: "column",
-        background: "linear-gradient(160deg,#0d1117 0%,#101823 60%,#0d1420 100%)",
+        background: "#070A10",
         color: "#e6edf3",
         fontFamily: "Inter",
         padding: "44px 64px 52px 64px",
@@ -182,7 +178,7 @@ function cardTree(data) {
                     width: "54px",
                     height: "54px",
                     borderRadius: "16px",
-                    background: "linear-gradient(135deg,#00AEEF 0%,#FF3E8A 100%)",
+                    background: "#131A28",
                     padding: "3px",
                     display: "flex",
                   },

@@ -12,14 +12,16 @@ const FONT = Promise.resolve(fs.readFileSync(new URL("./fonts/Inter-Regular.ttf"
 
 // ground truth, 2026-12-08, chain 480 (files: proofs/mainnet480_settlement_receipts.json + proofs/mainnet480_d1_refund_receipt.json)
 const BILLS = {
-  B: { headline: "Dinner, split 2 ways. $0.10\u00A0each — settled in USDC.", sub: "Nobody chased anybody. It just settled.",
+  B: { headline: "Dinner, split 2 ways. $0.10\u00A0each :  settled in USDC.", sub: "Nobody chased anybody. It just settled.",
        tx: "0x42a0...adbb", block: 38531701, seats: "2 of 2 seats confirmed", when: "settled in full", badge: "SETTLED" },
-  C: { headline: "The trip tab, squared. $0.04\u00A0each — settled in WLD.", sub: "Held by the bill itself, not by a person.",
+  C: { headline: "The trip tab, squared. $0.04\u00A0each :  settled in WLD.", sub: "Held by the bill itself, not by a person.",
        tx: "0xdd72...a603", block: 38531729, seats: "2 of 2 seats confirmed", when: "settled in full", badge: "SETTLED" },
-  DF1: { headline: "Lunch split 2 ways. $0.25\u00A0each — settled in USDC.", sub: "Claimed per seat via claimSettlement(). Nobody chased anybody.",
+  DF1: { headline: "Lunch split 2 ways. $0.25\u00A0each :  settled in USDC.", sub: "Claimed per seat via claimSettlement(). Nobody chased anybody.",
        tx: "0x614b...54f8", block: 38589365, seats: "2 of 2 seats confirmed", when: "settled in full", badge: "SETTLED" },
   D1: { headline: "72h self-rescue proven. 0.10\u00A0USDC returned in full.", sub: "Returned via permissionless refundExpired() on Chain 480. Zero custody.",
        tx: "0xa5f9...d0fc", block: 38666680, seats: "Escrow drained · 0.10 USDC refunded", when: "self-rescued", badge: "REFUNDED" },
+  STUDIO: { headline: "FluxNimbusAi: Sovereign AI Studio & TandaHBS Oracle", sub: "Whitepaper v3.6 (50/50 Proofs) · 12 Zero-Key MCP Tools · $0.00 Split Fee",
+       tx: "PoH Root", block: "480", seats: "6-Chain 7-Asset x402 Leases", when: "live", badge: "MCP 1.1.0" },
 };
 
 const ADDR = {

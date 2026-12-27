@@ -127,9 +127,9 @@ const studioRes = await new Promise((resolve) => {
   handler({ query: { mode: "studio" } }, res);
 });
 if (studioRes.code !== 200 || !(studioRes.body && studioRes.body.length > 8 && studioRes.body[0] === 0x89 && studioRes.body[1] === 0x50)) {
-  console.error(); fail = 1;
+  console.error("FAIL mode=studio status=" + studioRes.code); fail = 1;
 } else {
-  try { assertLayoutSafe("STUDIO", studioRes.body); console.log(); }
+  try { assertLayoutSafe("STUDIO", studioRes.body); console.log("PASS mode=studio 200 PNG " + (studioRes.body.length / 1024).toFixed(1) + " KB"); }
   catch (e) { console.error("FAIL mode=studio layout", e.message); fail = 1; }
 }
 

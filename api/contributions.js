@@ -1031,7 +1031,7 @@ export async function evaluateContribution(raw, opts = {}) {
     };
   }
   const effLane = String(route?.lane || rawLane || "").toUpperCase();
-  if (effLane && !emailCheck.normalized && !opts.allowEmaillessAgent) {
+  if (rawLane && !emailCheck.normalized && !opts.allowEmaillessAgent) {
     // CARD-VP-2: KZN v2 client-ZK intake may omit reply_email when claim_commitment is present
     let kznV2Exempt = false;
     if (effLane === 'KZN') {

@@ -26,6 +26,7 @@ import { CHAIN_ID_WORLD,
   buildDualChainX402Quote
 } from "../lib/trust_guard.js";
 import { reserveCtslpSlice, releaseCtslpSlice, isLeaseRevoked, markLeaseRevoked, createUpstashKvEval, createUpstashKvCmd, hasUpstashKvEnv } from "../lib/ctslp_ledger.js";
+import { getActiveStateDriver, hasStatefulLedgerEnv, createDualStateCmd, createDualStateEval, listRevocationsJws, signStateJws, resolveSigningSecret } from "../lib/dual_driver_state.js";
 import { SUPPORTED_CAIP2_NETWORKS, handleRevokeMandate, isMandateRevoked, verifyAndReleaseX402Lease } from "../lib/x402_settlement_verifier.js";
 
 export { reserveCtslpSlice, releaseCtslpSlice };
@@ -246,8 +247,8 @@ export default async function handler(req, res, deps) {
 const gatesPath = fileURLToPath(new URL("../well-known/tanda-launch-gates.json", import.meta.url));
       let poller_last_heartbeat_epoch = null;
       let poller_heartbeat_age_sec = null;
-      let poller_status = "UNCONFIGURED_PRE_KV";
-      const kvCmd = (deps && deps.kvCmd) || createUpstashKvCmd();
+      let poller_status = getActiveStateDriver() === "unconfigured" ? "UNCONFIGURED_PRE_KV" : "STALLED_GT_15M";
+      const kvCmd = (deps && deps.kvCmd) || createDualStateCmd();
       // VULN-KV-2: single-flight 30s heartbeat cache via globalThis to survive module re-eval
       if (!globalThis.__tbHbCache) {
         globalThis.__tbHbCache = { val: null, expiresAtMs: 0, inflight: null };
@@ -291,7 +292,9 @@ const gatesPath = fileURLToPath(new URL("../well-known/tanda-launch-gates.json",
           poller_last_heartbeat_epoch,
           poller_heartbeat_age_sec,
           poller_status,
-          cloud_kv_buffer_enabled: Boolean(kvCmd),
+          state_driver: getActiveStateDriver(),
+          revocations_jws_url: "https://fluxnimbusai.com/.well-known/ctslp-revocations.json",
+          cloud_kv_buffer_enabled: hasStatefulLedgerEnv(),
           pii_bytes: 0
         },
         x402_networks: SUPPORTED_CAIP2_NETWORKS,
@@ -299,6 +302,21 @@ const gatesPath = fileURLToPath(new URL("../well-known/tanda-launch-gates.json",
         x402_quote_alias: "https://fluxnimbusai.com/api/x402_quote",
         x402_chain_tier_default: 3,
         x402_commercial_asset_count: SUPPORTED_X402_COMMERCIAL_ASSETS.length, conversion_funnel: { schema: "conversion_funnel_v1", pii_bytes: 0, counters: { c1_chain480_bills_settled: { created_total: 13, settled_total: 10, target_milestone: 100 }, c2_invite_to_split_funnel_7d: { invite_preview_loads_7d: 0, guest_wallet_connects_7d: 0, settled_card_shares_7d: 0 }, c3_active_heartbeat_clusters: { active_slot900s_agents: 1, target_m_ext_paradiso_clusters: 5 }, c4_external_poc_leaves: { stage2_verified_community_leaves_total: 0, internal_dogfood_excluded: 4 }, c5_metered_x402_velocity: { ctslp_kv_configured: hasUpstashKvEnv(), paid_x402_calls_24h: 0, target_gross_calls_per_day: 741 }, c6_omnichannel_sla_guard: { overdue_open_tickets_gt_24h: 0 } } }
+      });
+      return;
+    }
+
+    if (mode === "ctslp_revocations") {
+      const revocations = await listRevocationsJws(100);
+      const now = Math.floor(Date.now() / 1000);
+      const secret = resolveSigningSecret();
+      res.status(200).json({
+        schema: "tandahbs-ctslp-revocations/v1",
+        driver: getActiveStateDriver(),
+        issued_at: now,
+        count: revocations.length,
+        revocations,
+        jws: secret ? signStateJws({ key: "ctslp:revocations:manifest", val: revocations, iat: now, exp: now + 300 }, secret) : null,
       });
       return;
     }
@@ -312,7 +330,8 @@ const gatesPath = fileURLToPath(new URL("../well-known/tanda-launch-gates.json",
       chainId: CHAIN_ID_WORLD,
       maxLeaseSeconds: MAX_LEASE_TTL_SECONDS,
       activeAttester: String(issuers[0]).toLowerCase(),
-      ctslpKvConfigured: hasUpstashKvEnv(),
+      ctslpKvConfigured: hasStatefulLedgerEnv(),
+      ctslpActiveDriver: getActiveStateDriver(),
       ctslpFailClosedProduction: isProd,
       verifier_mcp_url: VERIFIER_MCP_URL,
       onMissingAttestation: {
@@ -365,7 +384,7 @@ const gatesPath = fileURLToPath(new URL("../well-known/tanda-launch-gates.json",
 
   // Hotfix EX2A: compute kvCmd first and attach to effDeps so handleRevokeMandate
   // and verifyAndReleaseX402Lease receive a working kvCmd even when deps is undefined.
-  const kvCmd = (deps && deps.kvCmd) || createUpstashKvCmd();
+  const kvCmd = (deps && deps.kvCmd) || createDualStateCmd();
   const effDeps = { ...(deps || {}), kvCmd };
 
   if (body.action === "revoke_mandate") {
@@ -531,7 +550,8 @@ const gatesPath = fileURLToPath(new URL("../well-known/tanda-launch-gates.json",
         degraded: false,
         dryRun: true,
         ctslpReservationSkipped: true,
-        ctslpKvConfigured: hasUpstashKvEnv(),
+        ctslpKvConfigured: hasStatefulLedgerEnv(),
+        ctslpActiveDriver: getActiveStateDriver(),
         verifier_mcp_url: VERIFIER_MCP_URL,
       });
       return;
@@ -546,7 +566,7 @@ const gatesPath = fileURLToPath(new URL("../well-known/tanda-launch-gates.json",
       amountMicros: Number(attestation.leaseSliceUsdcMicros),
       capAvMicros,
       nowSec: deps?.nowSec,
-      kvEval: effDeps.kvEval || createUpstashKvEval(),
+      kvEval: effDeps.kvEval || createDualStateEval(),
       kvRequired: kvRequiredDefault,
     });
 

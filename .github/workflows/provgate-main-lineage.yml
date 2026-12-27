@@ -1,0 +1,59 @@
+name: Provenance Gate — Main Lineage Check
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  provenance-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check Executed-By != Adjudicated-By
+        run: |
+          # Get the commit message of the latest push
+          COMMIT_MSG=$(git log -1 --pretty=format:%B)
+          
+          # Extract Executed-By and Adjudicated-By trailers
+          EXECUTED_BY=$(echo "$COMMIT_MSG" | grep -i "^Executed-By:" | sed 's/^[^:]*: *//' | tr -d '\r' || echo "")
+          ADJUDICATED_BY=$(echo "$COMMIT_MSG" | grep -i "^Adjudicated-By:" | sed 's/^[^:]*: *//' | tr -d '\r' || echo "")
+          
+          echo "Executed-By: $EXECUTED_BY"
+          echo "Adjudicated-By: $ADJUDICATED_BY"
+          
+          # If both are present, they must differ
+          if [ -n "$EXECUTED_BY" ] && [ -n "$ADJUDICATED_BY" ]; then
+            if [ "$EXECUTED_BY" = "$ADJUDICATED_BY" ]; then
+              echo "ERROR: Executed-By and Adjudicated-By must be different agents." >&2
+              exit 1
+            fi
+          fi
+          
+          # If neither is present, warn but allow (for initial commits or non-agent pushes)
+          if [ -z "$EXECUTED_BY" ] && [ -z "$ADJUDICATED_BY" ]; then
+            echo "WARNING: No provenance trailers found. This may be a non-agent push." >&2
+          fi
+          
+          echo "Provenance gate check passed."
+
+      - name: Verify lineage (no force-push to main)
+        run: |
+          # Check if this is a force-push by comparing with remote
+          git fetch origin main
+          LOCAL_SHA=$(git rev-parse HEAD)
+          REMOTE_SHA=$(git rev-parse origin/main 2>/dev/null || echo "")
+          
+          if [ -n "$REMOTE_SHA" ] && [ "$LOCAL_SHA" != "$REMOTE_SHA" ]; then
+            # Check if local is descendant of remote (normal push) or not (force-push)
+            if ! git merge-base --is-ancestor "$REMOTE_SHA" "$LOCAL_SHA"; then
+              echo "ERROR: Force-push detected on main. This is not allowed." >&2
+              exit 1
+            fi
+          fi
+          
+          echo "Lineage check passed."

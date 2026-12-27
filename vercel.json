@@ -114,6 +114,10 @@
   ],
   "rewrites": [
     {
+      "source": "/.well-known/ctslp-revocations.json",
+      "destination": "/api/verify-receipt?mode=ctslp_revocations"
+    },
+    {
       "source": "/.well-known/tanda-launch-gates.json",
       "destination": "/api/verify-receipt?mode=launch_gates"
     },

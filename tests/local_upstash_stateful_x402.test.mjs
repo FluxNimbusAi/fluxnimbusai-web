@@ -122,12 +122,22 @@ function createUpstashShim() {
 
           sortedSets.set(key, activeMembers);
           
-          // CTSLP_RESERVE_LUA: check for duplicate reqId and return OK immediately
+          // CTSLP_RESERVE_LUA: check for duplicate reqId and enforce exact match
           for (const m of activeMembers) {
             if (m.member.startsWith(reqId + ":")) {
-              res.writeHead(200, { "Content-Type": "application/json" });
-              res.end(JSON.stringify({ result: "OK" }));
-              return;
+              const colonIdx = m.member.indexOf(":");
+              if (colonIdx !== -1) {
+                const memberMicros = parseInt(m.member.substring(colonIdx + 1), 10);
+                if (!isNaN(memberMicros) && memberMicros === reqMicros) {
+                  res.writeHead(200, { "Content-Type": "application/json" });
+                  res.end(JSON.stringify({ result: "OK" }));
+                  return;
+                } else {
+                  res.writeHead(409, { "Content-Type": "application/json" });
+                  res.end(JSON.stringify({ error: "ERR_IDEMPOTENCY_AMOUNT_MISMATCH" }));
+                  return;
+                }
+              }
             }
           }
 

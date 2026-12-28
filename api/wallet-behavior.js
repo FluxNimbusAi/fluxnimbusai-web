@@ -2981,10 +2981,11 @@ export async function buildX402LeaseAttestationV2(leaseArgs, deps = {}) {
   
   // Validate rawMandateNonce if defined
   if (rawMandateNonce !== undefined) {
-    if (typeof rawMandateNonce === 'boolean' || 
-        (typeof rawMandateNonce === 'string' && !/^\d+$/.test(rawMandateNonce)) ||
-        (typeof rawMandateNonce === 'number' && (!Number.isSafeInteger(rawMandateNonce) || rawMandateNonce < 0))) {
-      return { ok: false, statusCode: 400, code: "ERR_INVALID_MANDATE_NONCE", error: "ERR_INVALID_MANDATE_NONCE", message: "Invalid mandateNonce format" };
+    const isValidNumber = typeof rawMandateNonce === 'number' && Number.isSafeInteger(rawMandateNonce) && rawMandateNonce >= 0;
+    const isValidString = typeof rawMandateNonce === 'string' && /^\d+$/.test(rawMandateNonce) && Number.isSafeInteger(Number(rawMandateNonce));
+    
+    if (!isValidNumber && !isValidString) {
+      return { ok: false, statusCode: 400, code: "ERR_INVALID_MANDATE_NONCE", error: "ERR_INVALID_MANDATE_NONCE", reasonCode: "ERR_INVALID_MANDATE_NONCE", message: "Invalid mandateNonce format" };
     }
   }
 

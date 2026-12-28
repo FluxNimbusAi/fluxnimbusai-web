@@ -1642,6 +1642,7 @@ export async function handleMcpRpc(msg, ctx = {}) {
       source: "mcp",
       fetch: ctx.fetch,
       useCache: ctx.useCache,
+    ...(typeof ctx.kvCmd === "function" ? { kvCmd: ctx.kvCmd } : {}),
     };
 
     try {

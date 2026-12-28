@@ -4,6 +4,7 @@
 // Live proprietary weight matrices live exclusively in encrypted runtime env.
 
 import { createHash, createHmac, timingSafeEqual } from "node:crypto";
+import { Wallet } from "ethers";
 import {
   applyGradientMasking,
   createShieldBlockError,
@@ -16,6 +17,16 @@ import {
 import { applyNodeFloorContract, FOUNDER_EXCLUDED_ADDRESS } from "../lib/floorHeaders.js";
 import { createBuyerLruCache } from "../lib/trust_guard.js";
 import { parseCaip10Subject, EXIT_TRUST_GATE_EXEMPT, computeCodeClassificationHash } from "../lib/multichain_identity.js";
+import { 
+  CANONICAL_ATTESTATION_TYPES, 
+  DEFAULT_VERIFYING_CONTRACT, 
+  domainFor, 
+  FORBIDDEN_SIGNERS, 
+  NIMBUS_PRIMARY_ISSUER_ADDRESS, 
+  FLUX_STANDBY_ISSUER_ADDRESS, 
+  BURNED_ATTESTER_PREFIX,
+  validateX402CommercialAsset 
+} from "../lib/trust_guard.js";
 export { EXIT_TRUST_GATE_EXEMPT };
 import { V_FLOOR_USDC_BY_CHAIN, buildQuotientGraph6Chain, decomposeQuotientHodge, computeEconomicHillBreadth, computeRpcPreviewEconomicHill, evaluateWildX402SellerCalibration } from "../lib/quotient_hodge_6chain.js";
 export { V_FLOOR_USDC_BY_CHAIN, buildQuotientGraph6Chain, decomposeQuotientHodge, computeEconomicHillBreadth, computeRpcPreviewEconomicHill, evaluateWildX402SellerCalibration };
@@ -2823,6 +2834,116 @@ export function hasValidInternalApiKey(req) {
   const expectedDigest = createHash("sha256").update(configured, "utf8").digest();
   const candidateDigest = createHash("sha256").update(candidate, "utf8").digest();
   return timingSafeEqual(expectedDigest, candidateDigest);
+}
+
+// Build x402 lease attestation V2 with full validation
+export async function buildX402LeaseAttestationV2(leaseArgs, deps = {}) {
+  const { network, chainId, asset, sponsorCommitment, taskNonce, delegationDepth, ttlSeconds, leaseSliceUsdcMicros, effectiveCapUsdc } = leaseArgs || {};
+  
+  // Validate optional (network || chainId, asset) across all 7 tier-3 x402 commercial assets
+  let validatedNetwork = network;
+  let validatedChainId = chainId;
+  
+  if (!validatedNetwork && !validatedChainId) {
+    return { ok: false, code: "ERR_MISSING_NETWORK_OR_CHAINID", message: "Either network or chainId required" };
+  }
+  
+  if (!asset) {
+    return { ok: false, code: "ERR_MISSING_ASSET", message: "Asset address required" };
+  }
+  
+  const assetValidation = validateX402CommercialAsset(validatedNetwork || validatedChainId, asset);
+  if (!assetValidation.valid) {
+    return { ok: false, code: assetValidation.reasonCode, message: assetValidation.reason };
+  }
+  
+  // Reject quarantined, zero-cap, or FORBIDDEN_SIGNERS wallets
+  const walletAddress = deps.attesterPrivateKey ? null : process.env.TANDAHBS_ATTESTER_PRIVATE_KEY || process.env.TANDAHBS_ATTESTER_PRIVKEY;
+  
+  if (!walletAddress) {
+    return { ok: false, code: "ERR_ATTESTER_KEY_UNCONFIGURED", domain: "x402_lease_attestation", message: "No attester private key configured" };
+  }
+  
+  // Check for Tier-A Torch signers (NIMBUS, FLUX), FORBIDDEN_SIGNERS, self-signing, 0x3da1fe prefix
+  const signerLower = walletAddress.toLowerCase();
+  
+  if (signerLower === NIMBUS_PRIMARY_ISSUER_ADDRESS.toLowerCase() || signerLower === FLUX_STANDBY_ISSUER_ADDRESS.toLowerCase()) {
+    return { ok: false, code: "ERR_FORBIDDEN_ATTESTER_KEY", message: "Tier-A Torch signer forbidden" };
+  }
+  
+  if (FORBIDDEN_SIGNERS.includes(signerLower)) {
+    return { ok: false, code: "ERR_FORBIDDEN_ATTESTER_KEY", message: "Signer in FORBIDDEN_SIGNERS list" };
+  }
+  
+  if (signerLower.startsWith(BURNED_ATTESTER_PREFIX.toLowerCase())) {
+    return { ok: false, code: "ERR_FORBIDDEN_ATTESTER_KEY", message: "Burned attester prefix detected" };
+  }
+  
+  // Validate sponsorCommitment (bytes32)
+  if (!sponsorCommitment || typeof sponsorCommitment !== "string" || sponsorCommitment.length !== 66) {
+    return { ok: false, code: "ERR_INVALID_SPONSOR_COMMITMENT", message: "sponsorCommitment must be bytes32 hex string" };
+  }
+  
+  // Validate taskNonce (bytes32)
+  if (!taskNonce || typeof taskNonce !== "string" || taskNonce.length !== 66) {
+    return { ok: false, code: "ERR_INVALID_TASK_NONCE", message: "taskNonce must be bytes32 hex string" };
+  }
+  
+  // Validate delegationDepth (0..3)
+  if (!Number.isFinite(delegationDepth) || delegationDepth < 0 || delegationDepth > 3) {
+    return { ok: false, code: "ERR_INVALID_DELEGATION_DEPTH", message: "delegationDepth must be integer 0..3" };
+  }
+  
+  // Validate ttlSeconds (1..300)
+  if (!Number.isFinite(ttlSeconds) || ttlSeconds < 1 || ttlSeconds > 300) {
+    return { ok: false, code: "ERR_INVALID_TTL_SECONDS", message: "ttlSeconds must be integer 1..300" };
+  }
+  
+  // Validate slice bounds: 1n <= BigInt(leaseSliceUsdcMicros) <= BigInt(Math.round(effectiveCapUsdc * 1e6))
+  const sliceMicros = BigInt(leaseSliceUsdcMicros);
+  const capMicros = BigInt(Math.round(effectiveCapUsdc * 1e6));
+  
+  if (sliceMicros < 1n || sliceMicros > capMicros) {
+    return { ok: false, code: "ERR_SLICE_EXCEEDED", message: `leaseSliceUsdcMicros ${leaseSliceUsdcMicros} out of bounds [1, ${capMicros}]` };
+  }
+  
+  // Create wallet from private key
+  let wallet;
+  try {
+    wallet = new Wallet(walletAddress);
+  } catch (err) {
+    return { ok: false, code: "ERR_INVALID_PRIVATE_KEY", message: err.message };
+  }
+  
+  // Build typed data message
+  const message = {
+    sponsorCommitment,
+    taskNonce,
+    delegationDepth: Number(delegationDepth),
+    ttlSeconds: Number(ttlSeconds),
+    leaseSliceUsdcMicros: String(sliceMicros),
+    expiresAt: Math.floor(Date.now() / 1000) + Number(ttlSeconds),
+    bandId: "B1", // Default band
+    policyHash: "sha256:" + createHash("sha256").update(JSON.stringify({ sponsorCommitment, taskNonce })).digest("hex"),
+  };
+  
+  // Sign using EIP-712
+  const domain = domainFor({ chainId: validatedChainId || parseInt((validatedNetwork || "").replace(/^eip155:/, ""), 10), verifyingContract: DEFAULT_VERIFYING_CONTRACT });
+  
+  try {
+    const signature = await wallet.signTypedData(domain, CANONICAL_ATTESTATION_TYPES, message);
+    
+    return {
+      ok: true,
+      schema: "TrustAttestationV2/v4",
+      issuer: wallet.address,
+      domain,
+      message,
+      signature,
+    };
+  } catch (err) {
+    return { ok: false, code: "ERR_SIGNATURE_FAILURE", message: err.message };
+  }
 }
 
 export async function inspectWalletBehavior(rawInput, deps = {}) {

@@ -844,3 +844,128 @@ describe("verify-receipt - cloud_heartbeat_tick Handler", () => {
     assert.ok(true);
   });
 });
+
+describe("buildX402LeaseAttestationV2 - Env Alias Precedence", () => {
+  it("should succeed with TANDAHBS_ATTESTER_PRIVKEY only", async () => {
+    const testWallet = Wallet.createRandom();
+    delete process.env.TANDAHBS_ATTESTER_PRIVATE_KEY;
+    process.env.TANDAHBS_ATTESTER_PRIVKEY = testWallet.privateKey;
+
+    const leaseArgs = {
+      wallet: "0x" + "a".repeat(40),
+      network: "eip155:480",
+      asset: "0x79A02482A880bCE3F13e09Da970dC34db4CD24d1",
+      sponsorCommitment: "0x" + "a".repeat(64),
+      taskNonce: "0x" + "b".repeat(64),
+      delegationDepth: 1,
+      ttlSeconds: 60,
+      leaseSliceUsdcMicros: "1000000",
+      effectiveCapUsdc: 10.0,
+    };
+
+    const result = await buildX402LeaseAttestationV2(leaseArgs, {});
+    assert.strictEqual(result.ok, true);
+    
+    delete process.env.TANDAHBS_ATTESTER_PRIVKEY;
+  });
+
+  it("should succeed with TANDAHBS_ATTESTER_PRIVATE_KEY only", async () => {
+    const testWallet = Wallet.createRandom();
+    delete process.env.TANDAHBS_ATTESTER_PRIVKEY;
+    process.env.TANDAHBS_ATTESTER_PRIVATE_KEY = testWallet.privateKey;
+
+    const leaseArgs = {
+      wallet: "0x" + "a".repeat(40),
+      network: "eip155:480",
+      asset: "0x79A02482A880bCE3F13e09Da970dC34db4CD24d1",
+      sponsorCommitment: "0x" + "a".repeat(64),
+      taskNonce: "0x" + "b".repeat(64),
+      delegationDepth: 1,
+      ttlSeconds: 60,
+      leaseSliceUsdcMicros: "1000000",
+      effectiveCapUsdc: 10.0,
+    };
+
+    const result = await buildX402LeaseAttestationV2(leaseArgs, {});
+    assert.strictEqual(result.ok, true);
+    
+    delete process.env.TANDAHBS_ATTESTER_PRIVATE_KEY;
+  });
+});
+
+describe("verify-receipt - cloud_heartbeat_tick Multi-Secret Support", () => {
+  it("should return 200 with CLOUD_HEARTBEAT_BEARER when GRADER_CAPABILITY_SECRET differs", async () => {
+    const { default: handler } = await import("../api/verify-receipt.js");
+    const testBearer = "test_bearer_token_123";
+    
+    process.env.CLOUD_HEARTBEAT_BEARER = testBearer;
+    process.env.GRADER_CAPABILITY_SECRET = "different_secret";
+    
+    let statusCode = null;
+    let responseBody = null;
+    const req = {
+      method: "POST",
+      url: "/api/verify-receipt",
+      query: {},
+      headers: { authorization: `Bearer ${testBearer}` },
+      body: { action: "cloud_heartbeat_tick" },
+    };
+    const res = {
+      _status: null,
+      _headers: {},
+      setHeader(k, v) { this._headers[k] = v; },
+      status(code) { this._status = code; return this; },
+      json(body) { responseBody = body; },
+      end() {},
+    };
+    
+    // Provide a mock kvCmd that returns null (no existing heartbeat)
+    const mockKvCmd = async (op, key, ...args) => {
+      if (op === "GET") return null;
+      if (op === "SET") return "OK";
+      return null;
+    };
+    
+    await handler(req, res, { kvCmd: mockKvCmd });
+    statusCode = res._status;
+    
+    assert.strictEqual(statusCode, 200);
+    assert.strictEqual(responseBody.pii_bytes, 0);
+    assert.strictEqual(responseBody.llm_tokens, 0);
+    
+    delete process.env.CLOUD_HEARTBEAT_BEARER;
+    delete process.env.GRADER_CAPABILITY_SECRET;
+  });
+
+  it("should return 401 on wrong token", async () => {
+    const { default: handler } = await import("../api/verify-receipt.js");
+    
+    process.env.CLOUD_HEARTBEAT_BEARER = "correct_token";
+    
+    let statusCode = null;
+    let responseBody = null;
+    const req = {
+      method: "POST",
+      url: "/api/verify-receipt",
+      query: {},
+      headers: { authorization: "Bearer wrong_token" },
+      body: { action: "cloud_heartbeat_tick" },
+    };
+    const res = {
+      _status: null,
+      _headers: {},
+      setHeader(k, v) { this._headers[k] = v; },
+      status(code) { this._status = code; return this; },
+      json(body) { responseBody = body; },
+      end() {},
+    };
+    
+    await handler(req, res, {});
+    statusCode = res._status;
+    
+    assert.strictEqual(statusCode, 401);
+    assert.strictEqual(responseBody.code, "ERR_UNAUTHORIZED_HEARTBEAT");
+    
+    delete process.env.CLOUD_HEARTBEAT_BEARER;
+  });
+});

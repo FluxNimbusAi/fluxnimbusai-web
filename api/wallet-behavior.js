@@ -2898,7 +2898,7 @@ export async function buildX402LeaseAttestationV2(leaseArgs, deps = {}) {
   }
 
   // Resolve attester private key
-  const rawPk = String(deps.attesterPrivateKey || process.env.TANDAHBS_ATTESTER_PRIVATE_KEY || process.env.TANDAHBS_ATTESTER_PRIVKEY || "").trim();
+  const rawPk = String(deps.attesterPrivateKey || process.env.TANDAHBS_ATTESTER_PRIVKEY || process.env.TANDAHBS_ATTESTER_PRIVATE_KEY || "").trim();
   const domain = domainFor({ chainId: 480, verifyingContract: DEFAULT_VERIFYING_CONTRACT });
 
   if (!rawPk) {

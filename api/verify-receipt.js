@@ -85,7 +85,7 @@ function resolveDefaultIssuers() {
     });
   if (list.length > 0) return list;
   const pk = typeof process !== "undefined" && process.env
-    ? String(process.env.TANDAHBS_ATTESTER_PRIVATE_KEY || process.env.TANDAHBS_ATTESTER_PRIVKEY || "").trim()
+    ? String(process.env.TANDAHBS_ATTESTER_PRIVKEY || process.env.TANDAHBS_ATTESTER_PRIVATE_KEY || "").trim()
     : "";
   if (/^0x[0-9a-fA-F]{64}$/.test(pk)) {
     const derived = new Wallet(pk).address;
@@ -393,18 +393,32 @@ const gatesPath = fileURLToPath(new URL("../well-known/tanda-launch-gates.json",
   if (body.action === "cloud_heartbeat_tick") {
     const authHeader = getHeaderValue(req, "authorization");
     const bearerToken = authHeader && authHeader.startsWith("Bearer ") ? authHeader.slice(7) : null;
-    const expectedSecret = process.env.CRON_SECRET || process.env.GRADER_CAPABILITY_SECRET;
     
-    if (!bearerToken || !expectedSecret) {
+    // Collect all non-empty trimmed candidate secrets
+    const candidates = [
+      process.env.CLOUD_HEARTBEAT_BEARER,
+      process.env.CRON_SECRET,
+      process.env.GRADER_CAPABILITY_SECRET
+    ].filter(s => s && s.trim().length > 0).map(s => s.trim());
+    
+    if (!bearerToken || candidates.length === 0) {
       res.status(401).json({ ok: false, code: "ERR_UNAUTHORIZED_HEARTBEAT", message: "Missing or invalid Authorization header" });
       return;
     }
     
-    // Timing-safe comparison using SHA-256 digest (zero buffer zero-padding)
+    // Timing-safe comparison using SHA-256 digest for each candidate
     const tokenDigest = createHash("sha256").update(bearerToken, "utf8").digest();
-    const secretDigest = createHash("sha256").update(expectedSecret, "utf8").digest();
+    let matched = false;
     
-    if (bearerToken.length !== expectedSecret.length || !timingSafeEqual(tokenDigest, secretDigest)) {
+    for (const secret of candidates) {
+      const secretDigest = createHash("sha256").update(secret, "utf8").digest();
+      if (bearerToken.length === secret.length && timingSafeEqual(tokenDigest, secretDigest)) {
+        matched = true;
+        break;
+      }
+    }
+    
+    if (!matched) {
       res.status(401).json({ ok: false, code: "ERR_UNAUTHORIZED_HEARTBEAT", message: "Invalid bearer token" });
       return;
     }

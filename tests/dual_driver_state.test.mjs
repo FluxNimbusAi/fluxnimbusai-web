@@ -642,6 +642,7 @@ describe("dual_driver_state blob list unwrapping and eval parity", () => {
 // Test suite for CSO x402 Lease Signing Gate, Lua/Blob Bounds & Negative Heartbeat Cache
 import { buildX402LeaseAttestationV2 } from "../api/wallet-behavior.js";
 import { validateX402CommercialAsset, SUPPORTED_X402_COMMERCIAL_ASSETS, FORBIDDEN_SIGNERS, NIMBUS_PRIMARY_ISSUER_ADDRESS, FLUX_STANDBY_ISSUER_ADDRESS, BURNED_ATTESTER_PREFIX } from "../lib/trust_guard.js";
+import { Wallet } from "ethers";
 
 
 describe("buildX402LeaseAttestationV2 - Asset Validation", () => {
@@ -680,39 +681,12 @@ describe("buildX402LeaseAttestationV2 - Asset Validation", () => {
 });
 
 describe("buildX402LeaseAttestationV2 - Signer Rejection", () => {
-  it("should reject Tier-A Torch signers (NIMBUS, FLUX)", async () => {
-    process.env.TANDAHBS_ATTESTER_PRIVATE_KEY = "0x" + "1".repeat(64);
-    
-    // Temporarily override to simulate Torch signer
-    const origNimbus = NIMBUS_PRIMARY_ISSUER_ADDRESS;
-    const origFlux = FLUX_STANDBY_ISSUER_ADDRESS;
-    
-    // This would fail in real scenario due to key mismatch, but we're testing the logic path
-    const leaseArgs = {
-      network: "eip155:480",
-      asset: "0x79A02482A880bCE3F13e09Da970dC34db4CD24d1",
-      sponsorCommitment: "0x" + "a".repeat(64),
-      taskNonce: "0x" + "b".repeat(64),
-      delegationDepth: 1,
-      ttlSeconds: 60,
-      leaseSliceUsdcMicros: "1000000",
-      effectiveCapUsdc: 10.0,
-    };
-
-    // Note: In production this would be caught by actual wallet address check
-    // For unit test purposes, we verify the function exists and handles missing config
-    delete process.env.TANDAHBS_ATTESTER_PRIVATE_KEY;
-    
-    const result = await buildX402LeaseAttestationV2(leaseArgs, {});
-    assert.strictEqual(result.ok, false);
-    assert.strictEqual(result.code, "ERR_ATTESTER_KEY_UNCONFIGURED");
-  });
-
   it("should reject unconfigured attester key fail-closed", async () => {
     delete process.env.TANDAHBS_ATTESTER_PRIVATE_KEY;
     delete process.env.TANDAHBS_ATTESTER_PRIVKEY;
 
     const leaseArgs = {
+      wallet: "0x" + "a".repeat(40),
       network: "eip155:480",
       asset: "0x79A02482A880bCE3F13e09Da970dC34db4CD24d1",
       sponsorCommitment: "0x" + "a".repeat(64),
@@ -726,6 +700,77 @@ describe("buildX402LeaseAttestationV2 - Signer Rejection", () => {
     const result = await buildX402LeaseAttestationV2(leaseArgs, {});
     assert.strictEqual(result.ok, false);
     assert.strictEqual(result.code, "ERR_ATTESTER_KEY_UNCONFIGURED");
+  });
+});
+
+describe("verify-receipt - GET handler returns 200", () => {
+  it("should return HTTP 200 with schema tandahbs-verify-receipt/v1 on plain GET", async () => {
+    const { default: handler } = await import("../api/verify-receipt.js");
+    let statusCode = null;
+    let responseBody = null;
+    const req = { method: "GET", url: "/api/verify-receipt", query: {}, headers: {} };
+    const res = {
+      _status: null,
+      _headers: {},
+      setHeader(k, v) { this._headers[k] = v; },
+      status(code) { this._status = code; return this; },
+      json(body) { responseBody = body; },
+      end() {},
+    };
+    await handler(req, res, {});
+    statusCode = res._status;
+    assert.strictEqual(statusCode, 200);
+    assert.strictEqual(responseBody.schema, "tandahbs-verify-receipt/v1");
+  });
+});
+
+describe("verify-receipt - TrustAttestationV2 round-trip", () => {
+  it("should verify a freshly signed TrustAttestationV2 attestation via POST", async () => {
+    const testWallet = Wallet.createRandom();
+    const subjectWallet = Wallet.createRandom();
+
+    const leaseArgs = {
+      wallet: subjectWallet.address,
+      network: "eip155:480",
+      asset: "0x79A02482A880bCE3F13e09Da970dC34db4CD24d1",
+      sponsorCommitment: "0x" + "c".repeat(64),
+      taskNonce: "0x" + "d".repeat(64),
+      delegationDepth: 1,
+      ttlSeconds: 300,
+      leaseSliceUsdcMicros: "1000000",
+      effectiveCapUsdc: 50.0,
+      verifiedFloorBp: 5000,
+    };
+
+    const attResult = await buildX402LeaseAttestationV2(leaseArgs, { attesterPrivateKey: testWallet.privateKey });
+    assert.strictEqual(attResult.ok, true, "Attestation build failed: " + JSON.stringify(attResult));
+    assert.strictEqual(attResult.schema, "TrustAttestationV2/v4");
+
+    const { default: handler } = await import("../api/verify-receipt.js");
+    let statusCode = null;
+    let responseBody = null;
+    const req = {
+      method: "POST",
+      url: "/api/verify-receipt",
+      query: {},
+      headers: {},
+      body: {
+        attestation: attResult.message,
+        signature: attResult.signature,
+      },
+    };
+    const res = {
+      _status: null,
+      _headers: {},
+      setHeader(k, v) { this._headers[k] = v; },
+      status(code) { this._status = code; return this; },
+      json(body) { responseBody = body; },
+      end() {},
+    };
+    await handler(req, res, { issuers: [testWallet.address], kvRequired: false });
+    statusCode = res._status;
+    assert.strictEqual(statusCode, 200, "Expected 200, got " + statusCode + ": " + JSON.stringify(responseBody));
+    assert.strictEqual(responseBody.approved, true, "Expected approved=true: " + JSON.stringify(responseBody));
   });
 });
 

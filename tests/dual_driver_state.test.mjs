@@ -1350,4 +1350,87 @@ describe("x402 lease cache isolation and Kaizen challenge summary", () => {
     assert.equal(wp27Items.length, 17);
     assert.equal(startItems.length, 5);
   });
+
+  it("should accept snake_case x402 lease aliases and return ok true", async () => {
+    const { inspectWalletBehavior } = await import("../api/wallet-behavior.js");
+
+    const mockFetch = async (url, init) => {
+      const s = String(url);
+      if (s.includes("bills-for")) {
+        return new Response(JSON.stringify({ bills: [] }), { status: 200, headers: { "content-type": "application/json" } });
+      }
+      if (s.includes("usernames.worldcoin.org")) {
+        return new Response(JSON.stringify([]), { status: 200, headers: { "content-type": "application/json" } });
+      }
+      if (init && init.body) {
+        try {
+          const bodyStr = typeof init.body === "string" ? init.body : JSON.stringify(init.body);
+          const rpcRequests = JSON.parse(bodyStr);
+          if (Array.isArray(rpcRequests)) {
+            const results = rpcRequests.map((r) => ({
+              jsonrpc: "2.0",
+              id: r.id,
+              result: r.method === "eth_getCode" ? "0x" : "0x0",
+            }));
+            return new Response(JSON.stringify(results), { status: 200, headers: { "content-type": "application/json" } });
+          }
+        } catch (e) {
+          // Fall through to default response
+        }
+      }
+      return new Response(JSON.stringify({}), { status: 200, headers: { "content-type": "application/json" } });
+    };
+
+    const walletAddress = "0xabcdef1234567890abcdef1234567890abcdef12";
+    const snakeCaseLeaseArgs = {
+      chain_id: 8453,
+      asset: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+      sponsor_commitment: "0x" + "aa".repeat(32),
+      task_nonce: "0x" + "bb".repeat(32),
+      delegation_depth: 1,
+      ttl_seconds: 60,
+      lease_slice_usdc_micros: 1000000,
+    };
+
+    const result = await inspectWalletBehavior(walletAddress, {
+      fetch: mockFetch,
+      x402Lease: snakeCaseLeaseArgs,
+      useCache: false,
+      attesterPrivateKey: "0x" + "77".repeat(32),
+    });
+
+    assert.ok(result.x402_lease_attestation);
+    assert.equal(result.x402_lease_attestation.ok, true);
+  });
+
+  it("should return degraded true with effective_cap_usdc 0 and verified_floor_bp 0 on 0-of-6 RPC outage", async () => {
+    const { inspectWalletBehavior } = await import("../api/wallet-behavior.js");
+
+    const mockFetch = async (url, init) => {
+      const s = String(url);
+      if (s.includes("bills-for")) {
+        return new Response(JSON.stringify({ bills: [] }), { status: 200, headers: { "content-type": "application/json" } });
+      }
+      if (s.includes("usernames.worldcoin.org")) {
+        return new Response(JSON.stringify([]), { status: 200, headers: { "content-type": "application/json" } });
+      }
+      // All RPC POST calls throw network error to simulate 0-of-6 outage
+      if (init && init.body) {
+        throw new Error("network error");
+      }
+      return new Response(JSON.stringify({}), { status: 200, headers: { "content-type": "application/json" } });
+    };
+
+    const walletAddress = "0x1234567890abcdef1234567890abcdef12345678";
+
+    const result = await inspectWalletBehavior(walletAddress, {
+      fetch: mockFetch,
+      useCache: false,
+      attesterPrivateKey: "0x" + "77".repeat(32),
+    });
+
+    assert.equal(result.degraded, true);
+    assert.equal(result.effective_cap_usdc, 0);
+    assert.equal(result.verified_floor_bp, 0);
+  });
 });

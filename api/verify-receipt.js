@@ -250,14 +250,15 @@ const gatesPath = fileURLToPath(new URL("../well-known/tanda-launch-gates.json",
       let poller_status = getActiveStateDriver() === "unconfigured" ? "UNCONFIGURED_PRE_KV" : "STALLED_GT_15M";
       const kvCmd = (deps && deps.kvCmd) || createDualStateCmd();
       // VULN-KV-2: single-flight 30s heartbeat cache via globalThis to survive module re-eval
+      // Close KV-GAP-1A: use undefined instead of null so null reads are negatively cached
       if (!globalThis.__tbHbCache) {
-        globalThis.__tbHbCache = { val: null, expiresAtMs: 0, inflight: null };
+        globalThis.__tbHbCache = { val: undefined, expiresAtMs: 0, inflight: null };
       }
       const hbC = globalThis.__tbHbCache;
       const nowMs = Date.now();
       let hbEpoch = null;
       if (typeof kvCmd === "function") {
-        if (hbC.val !== null && nowMs < hbC.expiresAtMs) {
+        if (hbC.val !== undefined && nowMs < hbC.expiresAtMs) {
           hbEpoch = hbC.val;
         } else if (hbC.inflight) {
           try {
@@ -304,6 +305,54 @@ const gatesPath = fileURLToPath(new URL("../well-known/tanda-launch-gates.json",
         x402_commercial_asset_count: SUPPORTED_X402_COMMERCIAL_ASSETS.length, conversion_funnel: { schema: "conversion_funnel_v1", pii_bytes: 0, counters: { c1_chain480_bills_settled: { created_total: 13, settled_total: 10, target_milestone: 100 }, c2_invite_to_split_funnel_7d: { invite_preview_loads_7d: 0, guest_wallet_connects_7d: 0, settled_card_shares_7d: 0 }, c3_active_heartbeat_clusters: { active_slot900s_agents: 1, target_m_ext_paradiso_clusters: 5 }, c4_external_poc_leaves: { stage2_verified_community_leaves_total: 0, internal_dogfood_excluded: 4 }, c5_metered_x402_velocity: { ctslp_kv_configured: hasStatefulLedgerEnv(), paid_x402_calls_24h: 0, target_gross_calls_per_day: 741 }, c6_omnichannel_sla_guard: { overdue_open_tickets_gt_24h: 0 } } }
       });
       return;
+    }
+
+    // Cloud heartbeat tick backstop: zero-LLM authenticated stamping
+    if (body.action === "cloud_heartbeat_tick" || mode === "cloud_heartbeat_tick") {
+      const authHeader = getHeaderValue(req, "authorization");
+      const bearerToken = authHeader && authHeader.startsWith("Bearer ") ? authHeader.slice(7) : null;
+      const expectedSecret = process.env.CRON_SECRET || process.env.GRADER_CAPABILITY_SECRET;
+      
+      if (!bearerToken || !expectedSecret) {
+        res.status(401).json({ ok: false, code: "ERR_UNAUTHORIZED_HEARTBEAT", message: "Missing or invalid Authorization header" });
+        return;
+      }
+      
+      // Timing-safe comparison using crypto.timingSafeEqual
+      const tokenBuf = Buffer.from(bearerToken, "utf-8");
+      const secretBuf = Buffer.from(expectedSecret, "utf-8");
+      const maxLen = Math.max(tokenBuf.length, secretBuf.length);
+      const paddedToken = Buffer.concat([tokenBuf, Buffer.alloc(maxLen - tokenBuf.length)]);
+      const paddedSecret = Buffer.concat([secretBuf, Buffer.alloc(maxLen - secretBuf.length)]);
+      
+      if (!crypto.timingSafeEqual(paddedToken, paddedSecret)) {
+        res.status(401).json({ ok: false, code: "ERR_UNAUTHORIZED_HEARTBEAT", message: "Invalid bearer token" });
+        return;
+      }
+      
+      const kvCmd = (deps && deps.kvCmd) || createDualStateCmd();
+      const nowSec = Math.floor(Date.now() / 1000);
+      
+      try {
+        const cur = await kvCmd("GET", "omni:poller:heartbeat_epoch");
+        let stamped = false;
+        
+        // Only stamp when missing or age > 360s
+        if (!cur || nowSec - Number(cur) > 360) {
+          await kvCmd("SET", "omni:poller:heartbeat_epoch", String(nowSec), "EX", 1200);
+          stamped = true;
+          
+          // Update cache immediately
+          globalThis.__tbHbCache = { val: String(nowSec), expiresAtMs: Date.now() + 30000, inflight: null };
+        }
+        
+        const age_sec = cur ? nowSec - Number(cur) : null;
+        res.status(200).json({ ok: true, stamped, age_sec, pii_bytes: 0, llm_tokens: 0 });
+        return;
+      } catch (err) {
+        res.status(500).json({ ok: false, code: "ERR_KV_FAILURE", message: err.message });
+        return;
+      }
     }
 
     if (mode === "ctslp_revocations") {

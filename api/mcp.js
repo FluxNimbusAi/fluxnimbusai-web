@@ -1581,10 +1581,14 @@ export async function handleMcpRpc(msg, ctx = {}) {
         }
 ;
         }
+        // Extract optional x402_lease argument
+        const x402Lease = args.x402_lease || null;
+        
         const rawRes = await inspectWalletBehavior(queryArg, {
           ...lookupDeps,
           shieldOperation: "check_wallet",
           x402Fast: args.x402_fast === true,
+          x402Lease,
         });
         const res = sanitizeWalletReportForMcp(rawRes);
         // Lease slice and dollar-bounded admissibility derived strictly from
@@ -1626,6 +1630,7 @@ export async function handleMcpRpc(msg, ctx = {}) {
                 ...res,
                 lease_slice_usdc_micros: leaseSliceUsdcMicros,
                 admissibility,
+                ...(rawRes.x402_lease_attestation ? { x402_lease_attestation: rawRes.x402_lease_attestation } : {}),
               },
             },
           },

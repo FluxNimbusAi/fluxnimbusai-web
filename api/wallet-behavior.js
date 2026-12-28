@@ -15,6 +15,8 @@ import {
   resetCsoHbsShield,
 } from "../lib/cso_hbs_shield.js";
 import { applyNodeFloorContract, FOUNDER_EXCLUDED_ADDRESS } from "../lib/floorHeaders.js";
+import { createDualStateCmd } from "../lib/dual_driver_state.js";
+import { isMandateRevoked } from "../lib/x402_settlement_verifier.js";
 import { createBuyerLruCache } from "../lib/trust_guard.js";
 import { parseCaip10Subject, EXIT_TRUST_GATE_EXEMPT, computeCodeClassificationHash } from "../lib/multichain_identity.js";
 import { 
@@ -2837,6 +2839,82 @@ export function hasValidInternalApiKey(req) {
 }
 
 // Build x402 lease attestation V2 with full validation (10-field TrustAttestationV2)
+export function normalizeAndValidateX402LeaseInput(rawLease, opts = {}) {
+  const allowInternalFields = opts.allowInternalFields === true;
+  if (!rawLease || typeof rawLease !== 'object' || Array.isArray(rawLease)) {
+    return { ok: false, statusCode: 400, code: "ERR_UNKNOWN_X402_LEASE_FIELD", error: "ERR_UNKNOWN_X402_LEASE_FIELD", message: "Invalid lease object" };
+  }
+
+  const externalKeys = ['network', 'chainId', 'chain_id', 'asset', 'sponsorCommitment', 'sponsor_commitment', 
+                        'taskNonce', 'task_nonce', 'delegationDepth', 'delegation_depth', 'ttlSeconds', 'ttl_seconds',
+                        'leaseSliceUsdcMicros', 'lease_slice_usdc_micros', 'agentCardHash', 'agent_card_hash',
+                        'mandateNonce', 'mandate_nonce'];
+  const internalKeys = ['wallet', 'verifiedFloorBp', 'effectiveCapUsdc', 'isQuarantined', 'chainsReachable', 'allChainRpcsUnavailable'];
+
+  const normalized = {};
+  const seenFields = new Set();
+
+  for (const key of Object.keys(rawLease)) {
+    if (!externalKeys.includes(key) && !(allowInternalFields && internalKeys.includes(key))) {
+      return { ok: false, statusCode: 400, code: "ERR_UNKNOWN_X402_LEASE_FIELD", error: "ERR_UNKNOWN_X402_LEASE_FIELD", message: `Unknown field: ${key}` };
+    }
+    seenFields.add(key);
+  }
+
+  // Normalize external fields to camelCase
+  const mappings = {
+    'chainId': ['chainId', 'chain_id'],
+    'asset': ['asset'],
+    'sponsorCommitment': ['sponsorCommitment', 'sponsor_commitment'],
+    'taskNonce': ['taskNonce', 'task_nonce'],
+    'delegationDepth': ['delegationDepth', 'delegation_depth'],
+    'ttlSeconds': ['ttlSeconds', 'ttl_seconds'],
+    'leaseSliceUsdcMicros': ['leaseSliceUsdcMicros', 'lease_slice_usdc_micros'],
+    'agentCardHash': ['agentCardHash', 'agent_card_hash'],
+    'mandateNonce': ['mandateNonce', 'mandate_nonce']
+  };
+
+  for (const [canonical, aliases] of Object.entries(mappings)) {
+    const values = aliases.map(a => rawLease[a]).filter(v => v !== undefined);
+    if (values.length > 1) {
+      // Check for conflicts - case-insensitive hex comparison or numeric/string equality
+      let conflict = false;
+      if (typeof values[0] === 'string' && typeof values[1] === 'string') {
+        conflict = values[0].toLowerCase() !== values[1].toLowerCase();
+      } else if (typeof values[0] === 'number' || typeof values[1] === 'number') {
+        conflict = String(values[0]) !== String(values[1]);
+      } else {
+        conflict = values[0] !== values[1];
+      }
+      if (conflict) {
+        return { ok: false, statusCode: 400, code: "ERR_CONFLICTING_X402_LEASE_FIELD", error: "ERR_CONFLICTING_X402_LEASE_FIELD", message: `Conflicting values for ${canonical}` };
+      }
+    }
+    if (values.length === 1) {
+      normalized[canonical] = values[0];
+    }
+  }
+
+  // Handle network vs chainId consistency
+  if (rawLease.network && rawLease.chainId !== undefined) {
+    const match = String(rawLease.network).match(/^eip155:(\d+)$/);
+    if (match && parseInt(match[1]) !== parseInt(rawLease.chainId)) {
+      return { ok: false, statusCode: 400, code: "ERR_CONFLICTING_X402_LEASE_FIELD", error: "ERR_CONFLICTING_X402_LEASE_FIELD", message: "Network and chainId mismatch" };
+    }
+  }
+
+  // Internal fields pass through if allowed
+  if (allowInternalFields) {
+    for (const key of internalKeys) {
+      if (rawLease[key] !== undefined) {
+        normalized[key] = rawLease[key];
+      }
+    }
+  }
+
+  return { ok: true, normalized };
+}
+
 export async function buildX402LeaseAttestationV2(leaseArgs, deps = {}) {
   const args = leaseArgs || {};
 

@@ -1434,3 +1434,173 @@ describe("x402 lease cache isolation and Kaizen challenge summary", () => {
     assert.equal(result.verified_floor_bp, 0);
   });
 });
+
+test("DML16 (a) snake_case chain_id 8453 Base USDC ok true", async () => {
+  const store = new Map();
+  const kvCmd = {
+    get: async (key) => store.get(key),
+    set: async (key, value) => store.set(key, value)
+  };
+
+  const result = await buildX402LeaseAttestationV2({
+    chain_id: 8453,
+    asset: "USDC",
+    sponsorCommitment: "0x" + "a".repeat(64),
+    taskNonce: "nonce123",
+    delegationDepth: 1,
+    ttlSeconds: 3600,
+    leaseSliceUsdcMicros: "1000000",
+    agentCardHash: "0x" + "b".repeat(64),
+    mandateNonce: 0,
+    effectiveCapUsdc: 50,
+    isQuarantined: false,
+    chainsReachable: 6,
+    allChainRpcsUnavailable: false
+  }, { attesterPrivateKey: "0x" + "77".repeat(32), kvCmd });
+
+  assert.strictEqual(result.ok, true);
+  assert.strictEqual(result.normalized.chainId, 8453);
+});
+
+test("DML16 (b) conflicting chainId/chain_id and sponsorCommitment/sponsor_commitment return 400", async () => {
+  const store = new Map();
+  const kvCmd = {
+    get: async (key) => store.get(key),
+    set: async (key, value) => store.set(key, value)
+  };
+
+  const result = await buildX402LeaseAttestationV2({
+    chainId: 1,
+    chain_id: 8453,
+    sponsorCommitment: "0x" + "a".repeat(64),
+    sponsor_commitment: "0x" + "b".repeat(64),
+    taskNonce: "nonce123",
+    delegationDepth: 1,
+    ttlSeconds: 3600,
+    leaseSliceUsdcMicros: "1000000",
+    agentCardHash: "0x" + "c".repeat(64),
+    mandateNonce: 0,
+    effectiveCapUsdc: 50,
+    isQuarantined: false,
+    chainsReachable: 6,
+    allChainRpcsUnavailable: false
+  }, { attesterPrivateKey: "0x" + "77".repeat(32), kvCmd });
+
+  assert.strictEqual(result.ok, false);
+  assert.strictEqual(result.statusCode, 400);
+  assert.strictEqual(result.code, "ERR_CONFLICTING_X402_LEASE_FIELD");
+});
+
+test("DML16 (c) unknown key returns 400 ERR_UNKNOWN_X402_LEASE_FIELD", async () => {
+  const store = new Map();
+  const kvCmd = {
+    get: async (key) => store.get(key),
+    set: async (key, value) => store.set(key, value)
+  };
+
+  const result = await buildX402LeaseAttestationV2({
+    chainId: 8453,
+    asset: "USDC",
+    sponsorCommitment: "0x" + "a".repeat(64),
+    taskNonce: "nonce123",
+    delegationDepth: 1,
+    ttlSeconds: 3600,
+    leaseSliceUsdcMicros: "1000000",
+    agentCardHash: "0x" + "d".repeat(64),
+    mandateNonce: 0,
+    effectiveCapUsdc: 50,
+    isQuarantined: false,
+    chainsReachable: 6,
+    allChainRpcsUnavailable: false,
+    unknownField: "should fail"
+  }, { attesterPrivateKey: "0x" + "77".repeat(32), kvCmd });
+
+  assert.strictEqual(result.ok, false);
+  assert.strictEqual(result.statusCode, 400);
+  assert.strictEqual(result.code, "ERR_UNKNOWN_X402_LEASE_FIELD");
+});
+
+test("DML16 (d) warm X402_BUYER_LRU with revoked mandate returns 403", async () => {
+  const store = new Map();
+  const kvCmd = {
+    get: async (key) => store.get(key),
+    set: async (key, value) => store.set(key, value)
+  };
+
+  const commitmentLc = "0x" + "e".repeat(64).toLowerCase();
+  
+  // First call - cache the lease
+  const firstResult = await buildX402LeaseAttestationV2({
+    chainId: 8453,
+    asset: "USDC",
+    sponsorCommitment: commitmentLc,
+    taskNonce: "nonce123",
+    delegationDepth: 1,
+    ttlSeconds: 3600,
+    leaseSliceUsdcMicros: "1000000",
+    agentCardHash: "0x" + "f".repeat(64),
+    mandateNonce: 0,
+    effectiveCapUsdc: 50,
+    isQuarantined: false,
+    chainsReachable: 6,
+    allChainRpcsUnavailable: false,
+    x402Fast: true
+  }, { attesterPrivateKey: "0x" + "77".repeat(32), kvCmd });
+
+  assert.strictEqual(firstResult.ok, true);
+
+  // Revoke the mandate
+  await kvCmd.set(`ctslp:mandate_revoked:${commitmentLc}:0`, 1);
+
+  // Second call should fail with revocation
+  const secondResult = await buildX402LeaseAttestationV2({
+    chainId: 8453,
+    asset: "USDC",
+    sponsorCommitment: commitmentLc,
+    taskNonce: "nonce123",
+    delegationDepth: 1,
+    ttlSeconds: 3600,
+    leaseSliceUsdcMicros: "1000000",
+    agentCardHash: "0x" + "f".repeat(64),
+    mandateNonce: 0,
+    effectiveCapUsdc: 50,
+    isQuarantined: false,
+    chainsReachable: 6,
+    allChainRpcsUnavailable: false,
+    x402Fast: true
+  }, { attesterPrivateKey: "0x" + "77".repeat(32), kvCmd });
+
+  assert.strictEqual(secondResult.ok, false);
+  assert.strictEqual(secondResult.statusCode, 403);
+  assert.strictEqual(secondResult.code, "ERR_MANDATE_REVOKED");
+});
+
+test("DML16 (e) 0-of-6 RPC failure with bills-for 200 returns effective_cap_usdc 0", async () => {
+  const store = new Map();
+  const kvCmd = {
+    get: async (key) => store.get(key),
+    set: async (key, value) => store.set(key, value)
+  };
+
+  const result = await buildX402LeaseAttestationV2({
+    chainId: 8453,
+    asset: "USDC",
+    sponsorCommitment: "0x" + "1".repeat(64),
+    taskNonce: "nonce123",
+    delegationDepth: 1,
+    ttlSeconds: 3600,
+    leaseSliceUsdcMicros: "1000000",
+    agentCardHash: "0x" + "2".repeat(64),
+    mandateNonce: 0,
+    effectiveCapUsdc: 50,
+    isQuarantined: false,
+    chainsReachable: 0,
+    allChainRpcsUnavailable: true
+  }, { attesterPrivateKey: "0x" + "77".repeat(32), kvCmd });
+
+  assert.strictEqual(result.ok, false);
+  assert.strictEqual(result.statusCode, 503);
+  assert.strictEqual(result.code, "ERR_ALL_CHAIN_RPCS_UNAVAILABLE");
+  assert.strictEqual(result.effectiveCapUsdc, 0);
+});
+

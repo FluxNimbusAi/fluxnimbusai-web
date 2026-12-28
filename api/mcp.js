@@ -1587,6 +1587,32 @@ export async function handleMcpRpc(msg, ctx = {}) {
         }
         // Extract optional x402_lease argument
         const x402Lease = args.x402_lease || null;
+    
+    // Validate x402_lease if provided
+    if (args.x402_lease !== undefined && args.x402_lease !== null) {
+      const validation = normalizeAndValidateX402LeaseInput(args.x402_lease, { allowInternalFields: false });
+      if (!validation.ok) {
+        return {
+          isNotification: false,
+          httpStatus: 400,
+          response: {
+            jsonrpc: "2.0",
+            id,
+            result: {
+              isError: true,
+              content: [{ type: "text", text: validation.message }],
+              structuredContent: {
+                ok: false,
+                status: 400,
+                code: validation.code,
+                error: validation.code,
+                message: validation.message
+              }
+            }
+          }
+        };
+      }
+    }
         
         const rawRes = await inspectWalletBehavior(queryArg, {
           ...lookupDeps,

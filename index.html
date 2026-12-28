@@ -308,8 +308,10 @@
   .field-error { color: #EC4899; font-size: 12.5px; font-weight: 600; margin-top: 2px; }
   .adv-fieldset { border: 0; display: grid; gap: 6px; }
   .adv-radios { display: grid; gap: 6px; margin-top: 4px; }
-  .adv-radio { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 12px; border-radius: 10px; background: var(--ob-well); font-size: 13.5px; color: var(--ob-ink); cursor: pointer; }
-  .adv-radio input { accent-color: var(--ob-cyan); width: 18px; height: 18px; }
+  .adv-radio { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 12px; border-radius: 10px; background: var(--ob-well); font-size: 13.5px; color: var(--ob-ink); cursor: pointer; }
+  .adv-radio input { accent-color: var(--ob-cyan); width: 22px; height: 22px; cursor: pointer; }
+  input[type="checkbox"] { width: 22px; height: 22px; accent-color: var(--ob-cyan); cursor: pointer; }
+  label:has(input[type="checkbox"]), label:has(input[type="radio"]) { min-height: 48px; display: inline-flex; align-items: center; gap: 10px; cursor: pointer; }
   .advisory-submit { min-height: 48px; padding: 0 20px; border-radius: 999px; border: 0; background: var(--ob-rose); color: #070A10; font: 800 14.5px/1 inherit; cursor: pointer; justify-self: start; }
   .advisory-submit:hover { filter: brightness(1.08); }
   .adv-status { font-size: 13.5px; color: var(--ob-muted); min-height: 20px; }

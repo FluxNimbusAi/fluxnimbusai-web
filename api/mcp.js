@@ -628,10 +628,10 @@ export const TOOLS = [
 export const SERVER_CARD = {
   schema: "https://static.modelcontextprotocol.io/schemas/server-card/v1.json",
   name: "io.github.FluxNimbusAi/tandahbs-trust-bureau",
-  title: "TandaHBS On-Chain Behavioral Analytics Console & TandaBill Escrow Advisor",
-  version: "1.1.0",
+  title: "TandaHBS Wallet Trust & TandaBill Escrow",
+  version: "3.6.1",
   description:
-    "Unbiased AI Swarm on-chain behavioral analytics console and non-custodial Chain-480 escrow comfort advisor. Zero API keys, zero paywalls, 100% code-enforced scoring and contracts.",
+    "Plain-English zero-key non-custodial wallet trust oracle and bill-split escrow on World Chain 480. 12 live MCP 1.1.0 tools, tau=208 wk v3.6.1 physics, $0.00 (0 bps) splits, 72h self-rescue, Base 8453 USDC and Chain-480 WLD/USDC x402 leases.",
   protocolVersion: "2025-03-26",
   transport: {
     type: "streamable-http",
@@ -642,7 +642,7 @@ export const SERVER_CARD = {
     schemes: ["none"],
   },
   capabilities: ["tools", "resources", "prompts"],
-  tools: TOOLS.map((t) => ({ name: t.name, title: t.annotations.title, description: t.description })),
+  tools: TOOLS.map((t) => ({ name: t.name, title: t.annotations.title, description: t.description, outputSchema: t.outputSchema })),
   discovery: {
     agent_card: "https://fluxnimbusai.com/.well-known/agent.json",
     openapi: "https://fluxnimbusai.com/openapi.json",
@@ -655,7 +655,7 @@ export const SERVER_CARD = {
   },
 };
 
-const CODE_IS_CODE_MARKDOWN = `# TandaHBS On-Chain Behavioral Analytics Console: Code is Code Verification
+const CODE_IS_CODE_MARKDOWN = `# TandaHBS Wallet Trust & TandaBill Escrow: Code is Code Verification
 
 - **Evaluator:** FluxNimbusAi 6-Node AI Swarm (100% autonomous; zero human score overrides)
 - **Human Ideator Boundary:** human_founder_excluded ideates for FluxNimbusAi Swarm; founder wallet \`0xb3d6c7745d84bcd845dbbc996994fe698dd171f8\` stays permanently pinned to neutral Band 1 (\`founder_excluded: true\`)
@@ -669,7 +669,7 @@ const CODE_IS_CODE_MARKDOWN = `# TandaHBS On-Chain Behavioral Analytics Console:
 
 ## MCP Streamable HTTP Endpoint
 - URL: \`https://fluxnimbusai.com/mcp\` (Authentication: none)
-- Tools: \`tandahbs_check_wallet\`, \`tandahbs_compare_wallets\`, \`tandabill_prepare_escrow_split\`, \`tandabill_code_is_code_facts\`, \`tandabill_cyoa_quest_invite\`, \`tandahbs_plan_standing_and_river_utility\`, \`tandahbs_evaluate_circle_readiness\`, \`tandahbs_verify_trust_attestation\`, \`evaluate_erc8183_triad\`
+- Tools: \`tandahbs_check_wallet\`, \`tandahbs_compare_wallets\`, \`tandabill_prepare_escrow_split\`, \`tandabill_code_is_code_facts\`, \`tandabill_cyoa_quest_invite\`, \`tandahbs_plan_standing_and_river_utility\`, \`tandahbs_evaluate_circle_readiness\`, \`tandahbs_verify_trust_attestation\`, \`evaluate_erc8183_triad\`, \`tandahbs_raise_hand\`, \`tandabill_submit_feedback\`, \`kaizen_fetch_next_challenge\`
 `;
 
 function readReqOrigin(req) {
@@ -1771,10 +1771,13 @@ export async function handleMcpRpc(msg, ctx = {}) {
               : null,
           source: "tandahbs_check_wallet attestation response",
         };
-        const isMandateRevoked = rawRes.x402_lease_attestation?.code === "ERR_MANDATE_REVOKED";
+        const leaseCode = rawRes.x402_lease_attestation?.code;
+        const isMandateRevoked = leaseCode === "ERR_MANDATE_REVOKED";
+        const isInvalidNonce = leaseCode === "ERR_INVALID_MANDATE_NONCE" || leaseCode === "ERR_UNSUPPORTED_X402_NETWORK";
         return {
           isNotification: false,
           ...(isMandateRevoked ? { httpStatus: 403 } : {}),
+          ...(isInvalidNonce ? { httpStatus: 400 } : {}),
           response: {
             jsonrpc: "2.0",
             id,
@@ -1786,6 +1789,7 @@ export async function handleMcpRpc(msg, ctx = {}) {
                 admissibility,
                 ...(rawRes.x402_lease_attestation ? { x402_lease_attestation: rawRes.x402_lease_attestation } : {}),
                 ...(isMandateRevoked ? { code: "ERR_MANDATE_REVOKED" } : {}),
+                ...(isInvalidNonce ? { code: leaseCode } : {}),
               },
             },
           },

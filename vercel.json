@@ -2,16 +2,6 @@
   "ignoreCommand": "git diff --quiet HEAD^ HEAD -- . ':(exclude)docs' ':(exclude)scripts' ':(exclude).github' ':(exclude)README.md' ':(exclude)SECURITY.md'",
   "redirects": [
     {
-      "source": "/privacy",
-      "destination": "https://app.tandabill.world/privacy",
-      "statusCode": 308
-    },
-    {
-      "source": "/privacy/",
-      "destination": "https://app.tandabill.world/privacy",
-      "statusCode": 308
-    },
-    {
       "source": "/TandaBill/FAQs",
       "destination": "https://tandabill.world/proofs/",
       "statusCode": 308
@@ -266,6 +256,14 @@
     {
       "source": "/.well-known/kaizen-challenges.json",
       "destination": "/well-known/kaizen-challenges.json"
+    },
+    {
+      "source": "/privacy",
+      "destination": "/privacy/index.html"
+    },
+    {
+      "source": "/privacy/",
+      "destination": "/privacy/index.html"
     }
   ],
   "functions": {

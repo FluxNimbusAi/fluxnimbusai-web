@@ -2999,17 +2999,16 @@ export async function buildX402LeaseAttestationV2(leaseArgs, deps = {}) {
     return { ok: false, code: "ERR_INVALID_SPONSOR_COMMITMENT", message: "sponsorCommitment must be bytes32 hex string" };
   }
 
-  // Resolve kvCmd for mandate revocation check
+  // Resolve kvCmd for mandate revocation check (strict direct call)
   let kvCmd = deps.kvCmd;
-  if (typeof kvCmd !== "function" && !deps.fetch) {
-    try { kvCmd = createDualStateCmd(); } catch (_) { /* no kv available */ }
+  if (typeof kvCmd !== "function") {
+    try { kvCmd = createDualStateCmd(); } catch (_) {}
   }
-  if (typeof kvCmd === "function") {
-    const key = "ctslp:mandate_revoked:" + String(sponsorCommitment).toLowerCase() + ":" + (rawMandateNonce !== undefined ? Number(rawMandateNonce) : 0);
-    const revoked = await kvCmd("GET", key);
-    if (revoked) {
-      return { ok: false, statusCode: 403, code: "ERR_MANDATE_REVOKED", error: "ERR_MANDATE_REVOKED", reasonCode: "ERR_MANDATE_REVOKED" };
-    }
+  if (rawMandateNonce === null) {
+    return { ok: false, statusCode: 400, code: "ERR_INVALID_MANDATE_NONCE", error: "ERR_INVALID_MANDATE_NONCE", reasonCode: "ERR_INVALID_MANDATE_NONCE" };
+  }
+  if (typeof kvCmd === "function" && await isMandateRevoked(String(sponsorCommitment).toLowerCase(), rawMandateNonce !== undefined ? Number(rawMandateNonce) : 0, kvCmd)) {
+    return { ok: false, statusCode: 403, code: "ERR_MANDATE_REVOKED", error: "ERR_MANDATE_REVOKED", reasonCode: "ERR_MANDATE_REVOKED" };
   }
 
   // Validate taskNonce (bytes32)

@@ -1520,7 +1520,7 @@ describe("DML16 x402 snake_case, conflict/unknown 400, warm-LRU revocation & 0-o
     }, { attesterPrivateKey: "0x" + "77".repeat(32), kvCmd: kv });
     assert.strictEqual(firstResult.ok, true);
     // Revoke the mandate
-    await kv("SET", "ctslp:mandate_revoked:" + commitmentLc + ":0", 1);
+    await kv("SET", "ctslp:mandate_revoked:" + commitmentLc + ":0", "1");
     // Second call should fail with revocation
     const secondResult = await buildX402LeaseAttestationV2({
       chainId: 8453,

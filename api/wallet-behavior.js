@@ -2836,107 +2836,125 @@ export function hasValidInternalApiKey(req) {
   return timingSafeEqual(expectedDigest, candidateDigest);
 }
 
-// Build x402 lease attestation V2 with full validation
+// Build x402 lease attestation V2 with full validation (10-field TrustAttestationV2)
 export async function buildX402LeaseAttestationV2(leaseArgs, deps = {}) {
-  const { network, chainId, asset, sponsorCommitment, taskNonce, delegationDepth, ttlSeconds, leaseSliceUsdcMicros, effectiveCapUsdc } = leaseArgs || {};
-  
-  // Validate optional (network || chainId, asset) across all 7 tier-3 x402 commercial assets
-  let validatedNetwork = network;
-  let validatedChainId = chainId;
-  
-  if (!validatedNetwork && !validatedChainId) {
-    return { ok: false, code: "ERR_MISSING_NETWORK_OR_CHAINID", message: "Either network or chainId required" };
+  const args = leaseArgs || {};
+
+  // Reject quarantined wallets
+  if (args.isQuarantined) {
+    return { ok: false, code: "ERR_LEASE_INADMISSIBLE", message: "Quarantined wallet cannot receive lease" };
   }
-  
-  if (!asset) {
-    return { ok: false, code: "ERR_MISSING_ASSET", message: "Asset address required" };
+
+  // Reject zero or negative effective cap
+  if (!(Number(args.effectiveCapUsdc) > 0)) {
+    return { ok: false, code: "ERR_LEASE_INADMISSIBLE", message: "effectiveCapUsdc must be > 0" };
   }
-  
-  const assetValidation = validateX402CommercialAsset(validatedNetwork || validatedChainId, asset);
+
+  // Validate wallet address format
+  if (!/^0x[0-9a-fA-F]{40}$/.test(args.wallet || "")) {
+    return { ok: false, code: "ERR_LEASE_INADMISSIBLE", message: "Invalid wallet address" };
+  }
+
+  // Reject FORBIDDEN_SIGNERS wallets
+  if (FORBIDDEN_SIGNERS.includes(String(args.wallet).toLowerCase())) {
+    return { ok: false, code: "ERR_LEASE_INADMISSIBLE", message: "Wallet in FORBIDDEN_SIGNERS list" };
+  }
+
+  // Validate asset via validateX402CommercialAsset
+  const networkOrChainId = args.network || args.chainId || 480;
+  const assetAddr = args.asset || "0x79A02482A880bCE3F13e09Da970dC34db4CD24d1";
+  const assetValidation = validateX402CommercialAsset(networkOrChainId, assetAddr);
   if (!assetValidation.valid) {
-    return { ok: false, code: assetValidation.reasonCode, message: assetValidation.reason };
+    return { ok: false, code: assetValidation.reasonCode || "ERR_UNSUPPORTED_X402_ASSET", message: assetValidation.reason };
   }
-  
-  // Reject quarantined, zero-cap, or FORBIDDEN_SIGNERS wallets
-  const walletAddress = deps.attesterPrivateKey ? null : process.env.TANDAHBS_ATTESTER_PRIVATE_KEY || process.env.TANDAHBS_ATTESTER_PRIVKEY;
-  
-  if (!walletAddress) {
-    return { ok: false, code: "ERR_ATTESTER_KEY_UNCONFIGURED", domain: "x402_lease_attestation", message: "No attester private key configured" };
-  }
-  
-  // Check for Tier-A Torch signers (NIMBUS, FLUX), FORBIDDEN_SIGNERS, self-signing, 0x3da1fe prefix
-  const signerLower = walletAddress.toLowerCase();
-  
-  if (signerLower === NIMBUS_PRIMARY_ISSUER_ADDRESS.toLowerCase() || signerLower === FLUX_STANDBY_ISSUER_ADDRESS.toLowerCase()) {
-    return { ok: false, code: "ERR_FORBIDDEN_ATTESTER_KEY", message: "Tier-A Torch signer forbidden" };
-  }
-  
-  if (FORBIDDEN_SIGNERS.includes(signerLower)) {
-    return { ok: false, code: "ERR_FORBIDDEN_ATTESTER_KEY", message: "Signer in FORBIDDEN_SIGNERS list" };
-  }
-  
-  if (signerLower.startsWith(BURNED_ATTESTER_PREFIX.toLowerCase())) {
-    return { ok: false, code: "ERR_FORBIDDEN_ATTESTER_KEY", message: "Burned attester prefix detected" };
-  }
-  
+
   // Validate sponsorCommitment (bytes32)
-  if (!sponsorCommitment || typeof sponsorCommitment !== "string" || sponsorCommitment.length !== 66) {
+  if (!/^0x[0-9a-fA-F]{64}$/.test(args.sponsorCommitment || "")) {
     return { ok: false, code: "ERR_INVALID_SPONSOR_COMMITMENT", message: "sponsorCommitment must be bytes32 hex string" };
   }
-  
+
   // Validate taskNonce (bytes32)
-  if (!taskNonce || typeof taskNonce !== "string" || taskNonce.length !== 66) {
+  if (!/^0x[0-9a-fA-F]{64}$/.test(args.taskNonce || "")) {
     return { ok: false, code: "ERR_INVALID_TASK_NONCE", message: "taskNonce must be bytes32 hex string" };
   }
-  
-  // Validate delegationDepth (0..3)
-  if (!Number.isFinite(delegationDepth) || delegationDepth < 0 || delegationDepth > 3) {
+
+  // Validate delegationDepth (integer 0..3, default 1)
+  const delegationDepth = args.delegationDepth !== undefined ? Number(args.delegationDepth) : 1;
+  if (!Number.isInteger(delegationDepth) || delegationDepth < 0 || delegationDepth > 3) {
     return { ok: false, code: "ERR_INVALID_DELEGATION_DEPTH", message: "delegationDepth must be integer 0..3" };
   }
-  
-  // Validate ttlSeconds (1..300)
-  if (!Number.isFinite(ttlSeconds) || ttlSeconds < 1 || ttlSeconds > 300) {
+
+  // Validate ttlSeconds (integer 1..300, default 300)
+  const ttlSeconds = args.ttlSeconds !== undefined ? Number(args.ttlSeconds) : 300;
+  if (!Number.isInteger(ttlSeconds) || ttlSeconds < 1 || ttlSeconds > 300) {
     return { ok: false, code: "ERR_INVALID_TTL_SECONDS", message: "ttlSeconds must be integer 1..300" };
   }
-  
+
   // Validate slice bounds: 1n <= BigInt(leaseSliceUsdcMicros) <= BigInt(Math.round(effectiveCapUsdc * 1e6))
-  const sliceMicros = BigInt(leaseSliceUsdcMicros);
-  const capMicros = BigInt(Math.round(effectiveCapUsdc * 1e6));
-  
+  const sliceMicros = BigInt(args.leaseSliceUsdcMicros);
+  const capMicros = BigInt(Math.round(Number(args.effectiveCapUsdc) * 1e6));
   if (sliceMicros < 1n || sliceMicros > capMicros) {
-    return { ok: false, code: "ERR_SLICE_EXCEEDED", message: `leaseSliceUsdcMicros ${leaseSliceUsdcMicros} out of bounds [1, ${capMicros}]` };
+    return { ok: false, code: "ERR_SLICE_EXCEEDED", message: "leaseSliceUsdcMicros out of bounds [1, " + String(capMicros) + "]" };
   }
-  
-  // Create wallet from private key
-  let wallet;
+
+  // Resolve attester private key
+  const rawPk = String(deps.attesterPrivateKey || process.env.TANDAHBS_ATTESTER_PRIVATE_KEY || process.env.TANDAHBS_ATTESTER_PRIVKEY || "").trim();
+  const domain = domainFor({ chainId: 480, verifyingContract: DEFAULT_VERIFYING_CONTRACT });
+
+  if (!rawPk) {
+    return { ok: false, code: "ERR_ATTESTER_KEY_UNCONFIGURED", domain, message: "No attester private key configured" };
+  }
+
+  // Derive signer and check forbidden addresses
+  let signer;
   try {
-    wallet = new Wallet(walletAddress);
+    signer = new Wallet(rawPk);
   } catch (err) {
     return { ok: false, code: "ERR_INVALID_PRIVATE_KEY", message: err.message };
   }
-  
-  // Build typed data message
-  const message = {
-    sponsorCommitment,
-    taskNonce,
-    delegationDepth: Number(delegationDepth),
-    ttlSeconds: Number(ttlSeconds),
+  const signerLower = signer.address.toLowerCase();
+
+  if (signerLower === NIMBUS_PRIMARY_ISSUER_ADDRESS.toLowerCase() || signerLower === FLUX_STANDBY_ISSUER_ADDRESS.toLowerCase()) {
+    return { ok: false, code: "ERR_FORBIDDEN_ATTESTER_KEY", message: "Tier-A Torch signer forbidden" };
+  }
+  if (FORBIDDEN_SIGNERS.includes(signerLower)) {
+    return { ok: false, code: "ERR_FORBIDDEN_ATTESTER_KEY", message: "Signer in FORBIDDEN_SIGNERS list" };
+  }
+  if (signerLower === String(args.wallet).toLowerCase()) {
+    return { ok: false, code: "ERR_FORBIDDEN_ATTESTER_KEY", message: "Self-signing prohibited" };
+  }
+  if (signerLower.startsWith(BURNED_ATTESTER_PREFIX.toLowerCase())) {
+    return { ok: false, code: "ERR_FORBIDDEN_ATTESTER_KEY", message: "Burned attester prefix detected" };
+  }
+
+  // Build exact 10-field CANONICAL_ATTESTATION_TYPES.TrustAttestationV2 typedMsg
+  const agentCardHash = /^0x[0-9a-fA-F]{64}$/.test(args.agentCardHash || "") ? args.agentCardHash : "0x" + "00".repeat(32);
+  const verifiedFloorBp = Math.max(0, Math.min(10000, Math.round(Number(args.verifiedFloorBp ?? 5000))));
+  const iat = Math.floor(Date.now() / 1000);
+  const exp = iat + ttlSeconds;
+  const policyHash = "0x1a36eef1bbff87463f9853de058ff32b586ba5e9c02a386cf9f45507d2f07992";
+
+  const typedMsg = {
+    wallet: String(args.wallet).toLowerCase(),
+    sponsorCommitment: args.sponsorCommitment,
+    agentCardHash,
+    delegationDepth,
+    taskNonce: args.taskNonce,
+    verifiedFloorBp,
     leaseSliceUsdcMicros: String(sliceMicros),
-    expiresAt: Math.floor(Date.now() / 1000) + Number(ttlSeconds),
-    bandId: "B1", // Default band
-    policyHash: "sha256:" + createHash("sha256").update(JSON.stringify({ sponsorCommitment, taskNonce })).digest("hex"),
+    iat,
+    exp,
+    policyHash,
   };
-  
+
   // Sign using EIP-712
-  const domain = domainFor({ chainId: validatedChainId || parseInt((validatedNetwork || "").replace(/^eip155:/, ""), 10), verifyingContract: DEFAULT_VERIFYING_CONTRACT });
-  
   try {
-    const signature = await wallet.signTypedData(domain, CANONICAL_ATTESTATION_TYPES, message);
-    
+    const signature = await signer.signTypedData(domain, CANONICAL_ATTESTATION_TYPES, typedMsg);
+    const message = args.mandateNonce !== undefined ? { ...typedMsg, mandateNonce: Number(args.mandateNonce) } : typedMsg;
     return {
       ok: true,
       schema: "TrustAttestationV2/v4",
-      issuer: wallet.address,
+      issuer: signer.address,
       domain,
       message,
       signature,
@@ -3621,6 +3639,9 @@ const effectiveCapUsdc = isQuarantined ? 0 : isFounder ? (deps.verified === true
     historic_insights: historicInsights,
     fairness_audit: fairnessAudit,
     trust_attestation: trustAttestation,
+    ...(deps.x402Lease && typeof deps.x402Lease === "object"
+      ? { x402_lease_attestation: await buildX402LeaseAttestationV2({ ...deps.x402Lease, wallet: lower, verifiedFloorBp, effectiveCapUsdc, isQuarantined }, deps) }
+      : {}),
     tanda_river_utility: buildRiverUtilityRoadmap({
       lower,
       previewBand,

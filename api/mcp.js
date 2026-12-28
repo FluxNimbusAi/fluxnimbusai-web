@@ -133,6 +133,10 @@ export const TOOLS = [
           type: "string",
           description: "Optional 0x wallet of the requesting user/agent to unlock B1-B5 daily lookup tiers (40-2,500/day) or unlimited self-check.",
         },
+        x402_lease: {
+          type: "object",
+          description: "Optional Epoch-1 TrustAttestationV2 300s session-lease parameters.",
+        },
       },
     },
     annotations: {

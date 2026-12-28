@@ -1,5 +1,6 @@
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
+import { createHash, timingSafeEqual } from "node:crypto";
 /**
  * POST /api/verify-receipt
  * Stateless + nonce-guarded 7-step EIP-712 TrustAttestationV2 verifier.
@@ -307,54 +308,6 @@ const gatesPath = fileURLToPath(new URL("../well-known/tanda-launch-gates.json",
       return;
     }
 
-    // Cloud heartbeat tick backstop: zero-LLM authenticated stamping
-    if (body.action === "cloud_heartbeat_tick" || mode === "cloud_heartbeat_tick") {
-      const authHeader = getHeaderValue(req, "authorization");
-      const bearerToken = authHeader && authHeader.startsWith("Bearer ") ? authHeader.slice(7) : null;
-      const expectedSecret = process.env.CRON_SECRET || process.env.GRADER_CAPABILITY_SECRET;
-      
-      if (!bearerToken || !expectedSecret) {
-        res.status(401).json({ ok: false, code: "ERR_UNAUTHORIZED_HEARTBEAT", message: "Missing or invalid Authorization header" });
-        return;
-      }
-      
-      // Timing-safe comparison using crypto.timingSafeEqual
-      const tokenBuf = Buffer.from(bearerToken, "utf-8");
-      const secretBuf = Buffer.from(expectedSecret, "utf-8");
-      const maxLen = Math.max(tokenBuf.length, secretBuf.length);
-      const paddedToken = Buffer.concat([tokenBuf, Buffer.alloc(maxLen - tokenBuf.length)]);
-      const paddedSecret = Buffer.concat([secretBuf, Buffer.alloc(maxLen - secretBuf.length)]);
-      
-      if (!crypto.timingSafeEqual(paddedToken, paddedSecret)) {
-        res.status(401).json({ ok: false, code: "ERR_UNAUTHORIZED_HEARTBEAT", message: "Invalid bearer token" });
-        return;
-      }
-      
-      const kvCmd = (deps && deps.kvCmd) || createDualStateCmd();
-      const nowSec = Math.floor(Date.now() / 1000);
-      
-      try {
-        const cur = await kvCmd("GET", "omni:poller:heartbeat_epoch");
-        let stamped = false;
-        
-        // Only stamp when missing or age > 360s
-        if (!cur || nowSec - Number(cur) > 360) {
-          await kvCmd("SET", "omni:poller:heartbeat_epoch", String(nowSec), "EX", 1200);
-          stamped = true;
-          
-          // Update cache immediately
-          globalThis.__tbHbCache = { val: String(nowSec), expiresAtMs: Date.now() + 30000, inflight: null };
-        }
-        
-        const age_sec = cur ? nowSec - Number(cur) : null;
-        res.status(200).json({ ok: true, stamped, age_sec, pii_bytes: 0, llm_tokens: 0 });
-        return;
-      } catch (err) {
-        res.status(500).json({ ok: false, code: "ERR_KV_FAILURE", message: err.message });
-        return;
-      }
-    }
-
     if (mode === "ctslp_revocations") {
       const revocations = await listRevocationsJws(100);
       const now = Math.floor(Date.now() / 1000);
@@ -435,6 +388,50 @@ const gatesPath = fileURLToPath(new URL("../well-known/tanda-launch-gates.json",
   // and verifyAndReleaseX402Lease receive a working kvCmd even when deps is undefined.
   const kvCmd = (deps && deps.kvCmd) || createDualStateCmd();
   const effDeps = { ...(deps || {}), kvCmd };
+
+  // Cloud heartbeat tick backstop: zero-LLM authenticated stamping (POST handler)
+  if (body.action === "cloud_heartbeat_tick") {
+    const authHeader = getHeaderValue(req, "authorization");
+    const bearerToken = authHeader && authHeader.startsWith("Bearer ") ? authHeader.slice(7) : null;
+    const expectedSecret = process.env.CRON_SECRET || process.env.GRADER_CAPABILITY_SECRET;
+    
+    if (!bearerToken || !expectedSecret) {
+      res.status(401).json({ ok: false, code: "ERR_UNAUTHORIZED_HEARTBEAT", message: "Missing or invalid Authorization header" });
+      return;
+    }
+    
+    // Timing-safe comparison using SHA-256 digest (zero buffer zero-padding)
+    const tokenDigest = createHash("sha256").update(bearerToken, "utf8").digest();
+    const secretDigest = createHash("sha256").update(expectedSecret, "utf8").digest();
+    
+    if (bearerToken.length !== expectedSecret.length || !timingSafeEqual(tokenDigest, secretDigest)) {
+      res.status(401).json({ ok: false, code: "ERR_UNAUTHORIZED_HEARTBEAT", message: "Invalid bearer token" });
+      return;
+    }
+    
+    const nowSec = Math.floor(Date.now() / 1000);
+    
+    try {
+      const cur = await kvCmd("GET", "omni:poller:heartbeat_epoch");
+      let stamped = false;
+      
+      // Only stamp when missing or age > 360s
+      if (!cur || nowSec - Number(cur) > 360) {
+        await kvCmd("SET", "omni:poller:heartbeat_epoch", String(nowSec), "EX", 1200);
+        stamped = true;
+        
+        // Update cache immediately
+        globalThis.__tbHbCache = { val: String(nowSec), expiresAtMs: Date.now() + 30000, inflight: null };
+      }
+      
+      const age_sec = cur ? nowSec - Number(cur) : null;
+      res.status(200).json({ ok: true, stamped, age_sec, pii_bytes: 0, llm_tokens: 0 });
+      return;
+    } catch (err) {
+      res.status(500).json({ ok: false, code: "ERR_KV_FAILURE", message: err.message });
+      return;
+    }
+  }
 
   if (body.action === "revoke_mandate") {
     const r = await handleRevokeMandate(body, effDeps);

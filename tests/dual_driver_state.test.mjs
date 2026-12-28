@@ -1022,7 +1022,7 @@ describe("x402 lease cache isolation and Kaizen challenge summary", () => {
     assert.ok(firstResult.x402_lease_attestation);
     assert.equal(firstResult.x402_lease_attestation.message.taskNonce, firstLeaseArgs.taskNonce);
 
-    // Second call: same wallet, different taskNonce - should mint fresh signature
+    // Second call: same wallet, different taskNonce, should mint fresh signature
     const secondLeaseArgs = {
       sponsorCommitment: "0x" + "aa".repeat(32),
       taskNonce: "0x" + "cc".repeat(32), // Different nonce
@@ -1098,7 +1098,7 @@ describe("x402 lease cache isolation and Kaizen challenge summary", () => {
     assert.ok(firstResult.x402_lease_attestation);
     assert.equal(firstResult.x402_fast_cache_hit, undefined, "First call should not have fast cache hit");
 
-    // Second call with same wallet but different taskNonce - should mint fresh signature
+    // Second call with same wallet but different taskNonce, should mint fresh signature
     const secondLeaseArgs = {
       ...leaseArgs,
       taskNonce: "0x" + "ff".repeat(32), // Different nonce

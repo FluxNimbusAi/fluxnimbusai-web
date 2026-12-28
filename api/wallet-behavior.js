@@ -2982,7 +2982,7 @@ async function attachFreshX402Lease(report, deps) {
     return { ...cleanReport, x402_lease_attestation: freshAttestation };
   }
 
-  // No lease requested - return clean clone without attestation
+  // No lease requested, return clean clone without attestation
   return cleanReport;
 }
 

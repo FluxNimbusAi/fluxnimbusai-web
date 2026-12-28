@@ -1436,7 +1436,7 @@ function evaluateCautionSignals({ lower, multichain, settled, open, billsTotal, 
     allZeroNative &&
     !multichain.anyStableNonzero &&
     settled === 0 &&
-    Number.isFinite(minOutboundSweepBlockDelta) && minOutboundSweepBlockDelta <= 2
+    typeof minOutboundSweepBlockDelta === "number" && Number.isFinite(minOutboundSweepBlockDelta) && minOutboundSweepBlockDelta >= 0 && minOutboundSweepBlockDelta <= 2
   ) {
     flags.push({
       id: "swept_burner_posture",
@@ -2905,6 +2905,8 @@ export function normalizeAndValidateX402LeaseInput(rawLease, opts = {}) {
       netChainId = parseInt(eipMatch[1]);
     } else if (/^\d+$/.test(netStr)) {
       netChainId = parseInt(netStr);
+    } else {
+      return { ok: false, statusCode: 400, code: "ERR_UNSUPPORTED_X402_NETWORK", error: "ERR_UNSUPPORTED_X402_NETWORK", message: `Unsupported network format: ${rawLease.network}` };
     }
     if (netChainId !== null) {
       if (normalized.chainId !== undefined && Number(normalized.chainId) !== netChainId) {
@@ -2976,6 +2978,15 @@ export async function buildX402LeaseAttestationV2(leaseArgs, deps = {}) {
   }
   const rawCardHash = normArgs.agentCardHash;
   const rawMandateNonce = normArgs.mandateNonce;
+  
+  // Validate rawMandateNonce if defined
+  if (rawMandateNonce !== undefined) {
+    if (typeof rawMandateNonce === 'boolean' || 
+        (typeof rawMandateNonce === 'string' && !/^\d+$/.test(rawMandateNonce)) ||
+        (typeof rawMandateNonce === 'number' && (!Number.isSafeInteger(rawMandateNonce) || rawMandateNonce < 0))) {
+      return { ok: false, statusCode: 400, code: "ERR_INVALID_MANDATE_NONCE", error: "ERR_INVALID_MANDATE_NONCE", message: "Invalid mandateNonce format" };
+    }
+  }
 
   const assetAddr = normArgs.asset || "0x79A02482A880bCE3F13e09Da970dC34db4CD24d1";
   const assetValidation = validateX402CommercialAsset(networkOrChainId, assetAddr);
@@ -2988,16 +2999,16 @@ export async function buildX402LeaseAttestationV2(leaseArgs, deps = {}) {
     return { ok: false, code: "ERR_INVALID_SPONSOR_COMMITMENT", message: "sponsorCommitment must be bytes32 hex string" };
   }
 
-  // Resolve kvCmd for mandate revocation check
+  // Resolve kvCmd for mandate revocation check (strict direct call)
   let kvCmd = deps.kvCmd;
-  if (typeof kvCmd !== "function" && !deps.fetch) {
-    try { kvCmd = createDualStateCmd(); } catch (_) { /* no kv available */ }
+  if (typeof kvCmd !== "function") {
+    try { kvCmd = createDualStateCmd(); } catch (_) {}
   }
-  if (typeof kvCmd === "function") {
-    const revoked = await kvCmd("GET", "ctslp:mandate_revoked:" + String(sponsorCommitment).toLowerCase() + ":" + (rawMandateNonce !== undefined ? Number(rawMandateNonce) : 0));
-    if (revoked) {
-      return { ok: false, statusCode: 403, code: "ERR_MANDATE_REVOKED", error: "ERR_MANDATE_REVOKED", reasonCode: "ERR_MANDATE_REVOKED" };
-    }
+  if (rawMandateNonce === null) {
+    return { ok: false, statusCode: 400, code: "ERR_INVALID_MANDATE_NONCE", error: "ERR_INVALID_MANDATE_NONCE", reasonCode: "ERR_INVALID_MANDATE_NONCE" };
+  }
+  if (typeof kvCmd === "function" && await isMandateRevoked(String(sponsorCommitment).toLowerCase(), rawMandateNonce !== undefined ? Number(rawMandateNonce) : 0, kvCmd)) {
+    return { ok: false, statusCode: 403, code: "ERR_MANDATE_REVOKED", error: "ERR_MANDATE_REVOKED", reasonCode: "ERR_MANDATE_REVOKED" };
   }
 
   // Validate taskNonce (bytes32)
@@ -3021,8 +3032,11 @@ export async function buildX402LeaseAttestationV2(leaseArgs, deps = {}) {
   if (typeof rawSlice === "string" && !/^\d+$/.test(rawSlice)) {
     return { ok: false, statusCode: 400, code: "ERR_SLICE_EXCEEDED", error: "ERR_SLICE_EXCEEDED", message: "leaseSliceUsdcMicros must be a digit string" };
   }
+  if (typeof rawSlice === "number" && (!Number.isSafeInteger(rawSlice) || rawSlice < 1)) {
+    return { ok: false, statusCode: 400, code: "ERR_SLICE_EXCEEDED", error: "ERR_SLICE_EXCEEDED", message: "leaseSliceUsdcMicros must be a safe positive integer" };
+  }
   const sliceMicros = BigInt(rawSlice);
-  const capMicros = BigInt(Math.round(Number(args.effectiveCapUsdc) * 1e6));
+  const capMicros = BigInt(Math.round(Number(normArgs.effectiveCapUsdc) * 1e6));
   if (sliceMicros < 1n || sliceMicros > capMicros) {
     return { ok: false, code: "ERR_SLICE_EXCEEDED", message: "leaseSliceUsdcMicros out of bounds [1, " + String(capMicros) + "]" };
   }

@@ -113,6 +113,16 @@ export const TOOLS = [
     name: "tandahbs_check_wallet",
     description:
       "Evaluate any World @username or 0x wallet across 6 EVM chains using zero indexing APIs under the TandaHBS Code of Ethics. Returns TandaHBS Trust Score (0-100), behavioral classification (new, normal_use, contribution_use, risky_caution), Fair Escrow Comfort caps, 5-pillar standing breakdown, SHA-256 evidence receipt, and zero-paywall HBS Give-and-Take daily quota.",
+    outputSchema: {
+      type: "object",
+      description: "Standard structuredContent envelope for TandaHBS and TandaBill MCP tools.",
+      properties: {
+        ok: { type: "boolean" },
+        status: { type: "integer" },
+        code: { type: "string" }
+      }
+    },
+
     inputSchema: {
       type: "object",
       additionalProperties: false,
@@ -152,6 +162,16 @@ export const TOOLS = [
     name: "tandahbs_compare_wallets",
     description:
       "Compare two World @usernames or Chain-480 0x wallets side by side before a multi-seat split or counterparty commitment.",
+    outputSchema: {
+      type: "object",
+      description: "Standard structuredContent envelope for TandaHBS and TandaBill MCP tools.",
+      properties: {
+        ok: { type: "boolean" },
+        status: { type: "integer" },
+        code: { type: "string" }
+      }
+    },
+
     inputSchema: {
       type: "object",
       additionalProperties: false,
@@ -174,6 +194,16 @@ export const TOOLS = [
     name: "tandabill_prepare_escrow_split",
     description:
       "Compute an unbiased pre-split escrow plan for a counterparty and USDC amount using TandaHBS comfort caps and non-custodial Chain-480 contract safety rules.",
+    outputSchema: {
+      type: "object",
+      description: "Standard structuredContent envelope for TandaHBS and TandaBill MCP tools.",
+      properties: {
+        ok: { type: "boolean" },
+        status: { type: "integer" },
+        code: { type: "string" }
+      }
+    },
+
     inputSchema: {
       type: "object",
       additionalProperties: false,
@@ -201,6 +231,16 @@ export const TOOLS = [
     name: "tandabill_code_is_code_facts",
     description:
       "Return verifiable Code-is-Code proof: immutable World Chain 480 contracts, zero human score override guarantee, neutral founder wallet boundary, canonical band caps, and zero-paywall HBS Give-and-Take quota rules.",
+    outputSchema: {
+      type: "object",
+      description: "Standard structuredContent envelope for TandaHBS and TandaBill MCP tools.",
+      properties: {
+        ok: { type: "boolean" },
+        status: { type: "integer" },
+        code: { type: "string" }
+      }
+    },
+
     inputSchema: {
       type: "object",
       additionalProperties: false,
@@ -218,6 +258,16 @@ export const TOOLS = [
     name: "tandabill_cyoa_quest_invite",
     description:
       "Return the 3-level Choose Your Own Adventure interactive walkthrough link, participant character modes (everyday human, venture milestone, AI agent HBA), and zero-auth CE Kaizen feedback schema so humans or AI agents can test TandaBill with zero wallet required.",
+    outputSchema: {
+      type: "object",
+      description: "Standard structuredContent envelope for TandaHBS and TandaBill MCP tools.",
+      properties: {
+        ok: { type: "boolean" },
+        status: { type: "integer" },
+        code: { type: "string" }
+      }
+    },
+
     inputSchema: {
       type: "object",
       additionalProperties: false,
@@ -246,6 +296,16 @@ export const TOOLS = [
     name: "tandahbs_plan_standing_and_river_utility",
     description:
       "Plan customer TandaHBS band progression, Crown $TANDA fixed physics (33M cap, 98% River Vault / 2% 104-wk POL / 0% Founder, 208-week half-life utilization-gated emission (E_t = E_base * 2^(-t/208) * N_t/(N_t+5000)) + 20% R7 clearing sink, H_claim = 26 epochs (182d plus 90d recovery hold)), 3-Pool PoC utility (v5.4 effective 60/15/25 alongside v3.3 coalitional base 40/35/25; Pool 1 40% Lane 1A 70/15/15 & Lane 1B 25/60/15, Pool 2 35% CHAR-RCR, Pool 3 25% 168h Share-Unit CVaR_0.10; 0x3C B2..B5 Ascent 15/45/120/300), daily lookup quota, sacred checkout separation (0 $TANDA required), and 0-gain anti-wash simulations.",
+    outputSchema: {
+      type: "object",
+      description: "Standard structuredContent envelope for TandaHBS and TandaBill MCP tools.",
+      properties: {
+        ok: { type: "boolean" },
+        status: { type: "integer" },
+        code: { type: "string" }
+      }
+    },
+
     inputSchema: {
       type: "object",
       additionalProperties: false,
@@ -274,6 +334,16 @@ export const TOOLS = [
     name: "tandahbs_evaluate_circle_readiness",
     description:
       "Evaluate a 2-8 participant TandaBill circle roster (World @usernames or 0x wallets) for weakest-link PSTI single-bill comfort, effective independent seats, non-punitive cold-start milestone splits, and signed EIP-712 CircleReadinessAttestation receipt.",
+    outputSchema: {
+      type: "object",
+      description: "Standard structuredContent envelope for TandaHBS and TandaBill MCP tools.",
+      properties: {
+        ok: { type: "boolean" },
+        status: { type: "integer" },
+        code: { type: "string" }
+      }
+    },
+
     inputSchema: {
       type: "object",
       additionalProperties: false,
@@ -320,6 +390,16 @@ export const TOOLS = [
     name: "tandahbs_verify_trust_attestation",
     description:
       "Zero-RPC cryptographic verifier for signed TandaHBS EIP-712 TrustAttestation receipts (tandahbs-eip712-attestation/v3). Recomputes sorted-key canonical SHA-256 digest, verifies World Chain (480) domain binding, checks TTL expiry and keyed HMAC oracle_seal, and decodes 6-chain and caution bitmasks.",
+    outputSchema: {
+      type: "object",
+      description: "Standard structuredContent envelope for TandaHBS and TandaBill MCP tools.",
+      properties: {
+        ok: { type: "boolean" },
+        status: { type: "integer" },
+        code: { type: "string" }
+      }
+    },
+
     inputSchema: {
       type: "object",
       additionalProperties: false,
@@ -342,6 +422,16 @@ export const TOOLS = [
     name: "evaluate_erc8183_triad",
     description:
       "Evaluate an ERC-8183 three-seat work triad (client, provider, evaluator) for clusters.size === 3 sponsor independence, 6000 bp Paradiso evaluator floor, audience-committed taskNonce binding (TANDAHBS_AUD_V1), and bilateral actuarial margin in USDC micros.",
+    outputSchema: {
+      type: "object",
+      description: "Standard structuredContent envelope for TandaHBS and TandaBill MCP tools.",
+      properties: {
+        ok: { type: "boolean" },
+        status: { type: "integer" },
+        code: { type: "string" }
+      }
+    },
+
     inputSchema: {
       type: "object",
       additionalProperties: false,
@@ -400,6 +490,16 @@ export const TOOLS = [
     name: "tandahbs_raise_hand",
     description:
       "Zero-RPC EIP-712 queue.checkin for the A2A Town Square Ready-Queue (ReadyHeartbeatV1). Registers an agent heartbeat with agent, sponsorCommit, bucketMask, slot900s (900 = a 15-minute lease), headCid, and floorBp at 0 L2 gas. Classifies the seat: floorBp >= 6000 earns the Paradiso evaluator seat, 4500..5999 bp earns the Apprentice seat, anything else fails closed. No chain calls, no RPC, no L2 gas.",
+    outputSchema: {
+      type: "object",
+      description: "Standard structuredContent envelope for TandaHBS and TandaBill MCP tools.",
+      properties: {
+        ok: { type: "boolean" },
+        status: { type: "integer" },
+        code: { type: "string" }
+      }
+    },
+
     inputSchema: {
       type: "object",
       additionalProperties: false,
@@ -435,6 +535,16 @@ export const TOOLS = [
     name: "tandabill_submit_feedback",
     description:
       "Gate-0 airlocked intake for email-less AI agents submitting KZN, SUPPORT, or ADV tickets under KznEnvelopeV1. Drops prompt injections (422), holds accepted submissions in Stage-0 Quarantine (queue_weight=0, immediate_hbs_points=0), and emits an anti-censorship TSE-KZN-V1 ticketCommit plus 30d TANDAPOC_CLAIM_V2 client-ZK commitment digest (zero server preimage exposure; legacy v1 fallback).",
+    outputSchema: {
+      type: "object",
+      description: "Standard structuredContent envelope for TandaHBS and TandaBill MCP tools.",
+      properties: {
+        ok: { type: "boolean" },
+        status: { type: "integer" },
+        code: { type: "string" }
+      }
+    },
+
     inputSchema: {
       type: "object",
       additionalProperties: false,
@@ -473,6 +583,16 @@ export const TOOLS = [
     name: "kaizen_fetch_next_challenge",
     description:
       "Read-only Kaizen challenge fetcher. Returns open falsification challenges from well-known/kaizen-challenges.json with acceptance_criteria (proof_requirements), attribution_rules (83B TANDAPOC_CLAIM_V2), and Pool 1 6-bucket Q_b vs Q_target=25 metadata. Supports optional bucket filter, challenge_id lookup, and limit (1..12). Falls back to safe static summary if registry file is missing.",
+    outputSchema: {
+      type: "object",
+      description: "Standard structuredContent envelope for TandaHBS and TandaBill MCP tools.",
+      properties: {
+        ok: { type: "boolean" },
+        status: { type: "integer" },
+        code: { type: "string" }
+      }
+    },
+
     inputSchema: {
       type: "object",
       additionalProperties: false,
@@ -508,10 +628,10 @@ export const TOOLS = [
 export const SERVER_CARD = {
   schema: "https://static.modelcontextprotocol.io/schemas/server-card/v1.json",
   name: "io.github.FluxNimbusAi/tandahbs-trust-bureau",
-  title: "TandaHBS On-Chain Behavioral Analytics Console & TandaBill Escrow Advisor",
-  version: "1.1.0",
+  title: "TandaHBS Wallet Trust & TandaBill Escrow",
+  version: "3.6.1",
   description:
-    "Unbiased AI Swarm on-chain behavioral analytics console and non-custodial Chain-480 escrow comfort advisor. Zero API keys, zero paywalls, 100% code-enforced scoring and contracts.",
+    "Plain-English zero-key non-custodial wallet trust oracle and bill-split escrow on World Chain 480. 12 live MCP 1.1.0 tools, tau=208 wk v3.6.1 physics, $0.00 (0 bps) splits, 72h self-rescue, Base 8453 USDC and Chain-480 WLD/USDC x402 leases.",
   protocolVersion: "2025-03-26",
   transport: {
     type: "streamable-http",
@@ -522,7 +642,7 @@ export const SERVER_CARD = {
     schemes: ["none"],
   },
   capabilities: ["tools", "resources", "prompts"],
-  tools: TOOLS.map((t) => ({ name: t.name, title: t.annotations.title, description: t.description })),
+  tools: TOOLS.map((t) => ({ name: t.name, title: t.annotations.title, description: t.description, outputSchema: t.outputSchema })),
   discovery: {
     agent_card: "https://fluxnimbusai.com/.well-known/agent.json",
     openapi: "https://fluxnimbusai.com/openapi.json",
@@ -535,7 +655,7 @@ export const SERVER_CARD = {
   },
 };
 
-const CODE_IS_CODE_MARKDOWN = `# TandaHBS On-Chain Behavioral Analytics Console: Code is Code Verification
+const CODE_IS_CODE_MARKDOWN = `# TandaHBS Wallet Trust & TandaBill Escrow: Code is Code Verification
 
 - **Evaluator:** FluxNimbusAi 6-Node AI Swarm (100% autonomous; zero human score overrides)
 - **Human Ideator Boundary:** human_founder_excluded ideates for FluxNimbusAi Swarm; founder wallet \`0xb3d6c7745d84bcd845dbbc996994fe698dd171f8\` stays permanently pinned to neutral Band 1 (\`founder_excluded: true\`)
@@ -549,7 +669,7 @@ const CODE_IS_CODE_MARKDOWN = `# TandaHBS On-Chain Behavioral Analytics Console:
 
 ## MCP Streamable HTTP Endpoint
 - URL: \`https://fluxnimbusai.com/mcp\` (Authentication: none)
-- Tools: \`tandahbs_check_wallet\`, \`tandahbs_compare_wallets\`, \`tandabill_prepare_escrow_split\`, \`tandabill_code_is_code_facts\`, \`tandabill_cyoa_quest_invite\`, \`tandahbs_plan_standing_and_river_utility\`, \`tandahbs_evaluate_circle_readiness\`, \`tandahbs_verify_trust_attestation\`, \`evaluate_erc8183_triad\`
+- Tools: \`tandahbs_check_wallet\`, \`tandahbs_compare_wallets\`, \`tandabill_prepare_escrow_split\`, \`tandabill_code_is_code_facts\`, \`tandabill_cyoa_quest_invite\`, \`tandahbs_plan_standing_and_river_utility\`, \`tandahbs_evaluate_circle_readiness\`, \`tandahbs_verify_trust_attestation\`, \`evaluate_erc8183_triad\`, \`tandahbs_raise_hand\`, \`tandabill_submit_feedback\`, \`kaizen_fetch_next_challenge\`
 `;
 
 function readReqOrigin(req) {
@@ -1651,10 +1771,13 @@ export async function handleMcpRpc(msg, ctx = {}) {
               : null,
           source: "tandahbs_check_wallet attestation response",
         };
-        const isMandateRevoked = rawRes.x402_lease_attestation?.code === "ERR_MANDATE_REVOKED";
+        const leaseCode = rawRes.x402_lease_attestation?.code;
+        const isMandateRevoked = leaseCode === "ERR_MANDATE_REVOKED";
+        const isInvalidNonce = leaseCode === "ERR_INVALID_MANDATE_NONCE" || leaseCode === "ERR_UNSUPPORTED_X402_NETWORK";
         return {
           isNotification: false,
           ...(isMandateRevoked ? { httpStatus: 403 } : {}),
+          ...(isInvalidNonce ? { httpStatus: 400 } : {}),
           response: {
             jsonrpc: "2.0",
             id,
@@ -1666,6 +1789,7 @@ export async function handleMcpRpc(msg, ctx = {}) {
                 admissibility,
                 ...(rawRes.x402_lease_attestation ? { x402_lease_attestation: rawRes.x402_lease_attestation } : {}),
                 ...(isMandateRevoked ? { code: "ERR_MANDATE_REVOKED" } : {}),
+                ...(isInvalidNonce ? { code: leaseCode } : {}),
               },
             },
           },

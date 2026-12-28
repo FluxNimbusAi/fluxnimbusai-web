@@ -834,6 +834,9 @@ console.log(res.status === 401 ? "auth-required: attach a TrustAttestationV2 lea
               <tr><th scope="row"><code>tandahbs_verify_trust_attestation</code></th><td data-label="Capability">Zero-dependency attestation digest and TTL verification.</td></tr>
               <tr><th scope="row"><code>evaluate_erc8183_triad</code></th><td data-label="Capability">3-seat independence, 6000 bp evaluator floor, audience binding, and bilateral margin.</td></tr>
             </tbody>
+        <tr><td><code>tandahbs_raise_hand</code></td><td>Raise hand for wallet standing verification</td></tr>
+        <tr><td><code>tandabill_submit_feedback</code></td><td>Submit feedback for TandaBill escrow experience</td></tr>
+        <tr><td><code>kaizen_fetch_next_challenge</code></td><td>Fetch next Kaizen challenge from the 22-challenge sequence</td></tr>
           </table>
         </div>
       </div>
@@ -843,9 +846,16 @@ console.log(res.status === 401 ? "auth-required: attach a TrustAttestationV2 lea
         <h3>A2A &amp; HTTP x402 Developer Quickstart</h3>
         <p style="font-size:13.5px;color:var(--ob-muted);margin-top:8px;line-height:1.5;">
           <strong>@tandabill/trust-guard</strong> delivers sub-80ms pre-settlement verification before PAYMENT-SIGNATURE emission. 
-          Eleven zero-key MCP tools enable autonomous wallet standing checks, circle compatibility evaluation, and offline attestation verification. 
+          Twelve zero-key MCP 1.1.0 tools enable autonomous wallet standing checks, circle compatibility evaluation, and offline attestation verification. 
           KznEnvelopeV1 Phase-1 Active-PoC submission is live with 100% PoC share and zero PII on-chain.
-        </p>
+        </p><p style="font-size:13px;color:var(--ob-muted);margin-top:8px;line-height:1.5;">Theorem T7 orthogonality: 6-chain counterparty checks (480, 8453, 1, 137, 42161, 10) and $0.00 splits build PoT B1..B5 spend ceiling rim and 10-field TrustAttestationV2 leases, while solving any of the 22 Kaizen challenges (17 KZN-WP27 plus 5 KZN-START) earns PoC Earned Steward crown recognition and Phase-1 off-chain River receipts toward the 33M fixed-cap $TANDA reservoir at 0% insider cut (0 PII at tandabill.world/support/#smt-verifier).</p>
+<pre tabindex="0" class="mcp-pre"><code id="hbs-md-snippet">[![TandaHBS Standing](https://fluxnimbusai.com/api/badge/vitalik.eth)](https://tandabill.world/trust/?wallet=vitalik.eth)</code></pre>
+<pre tabindex="0" class="mcp-pre"><code id="hbs-html-snippet">&lt;a href="https://tandabill.world/trust/?wallet=vitalik.eth"&gt;&lt;img src="https://fluxnimbusai.com/api/badge/vitalik.eth" width="380" height="88" alt="TandaHBS Standing" /&gt;&lt;/a&gt;</code></pre>
+<pre tabindex="0" class="mcp-pre"><code id="hbs-sdk-snippet">const r = await fetch("https://fluxnimbusai.com/mcp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "tandahbs_check_wallet", arguments: { wallet: "vitalik.eth" } } }) });
+const { structuredContent: sc } = (await r.json()).result;
+if (sc.quarantined || !(sc.effective_cap_usdc > 0)) throw new Error("Fail-closed hold");
+console.log(sc.preview_band, sc.effective_cap_usdc);
+// Verify x402 lease offline: recoverTrustAttestationV2Signer(sc.x402_lease_attestation)</code></pre>
         <p style="font-size:13px;color:var(--ob-muted);margin-top:8px;">
           Launch gates: <a href="/.well-known/tanda-launch-gates.json" style="color:#38BDF8;text-decoration:none;">/.well-known/tanda-launch-gates.json</a>
         </p>

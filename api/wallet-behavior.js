@@ -2860,8 +2860,19 @@ export async function buildX402LeaseAttestationV2(leaseArgs, deps = {}) {
     return { ok: false, code: "ERR_LEASE_INADMISSIBLE", message: "Wallet in FORBIDDEN_SIGNERS list" };
   }
 
-  // Validate asset via validateX402CommercialAsset
-  const networkOrChainId = args.network || args.chainId || 480;
+  // Validate asset via validateX402CommercialAsset (accept snake_case MCP aliases)
+  const networkOrChainId = args.network ?? args.chainId ?? args.chain_id ?? 480;
+  const sponsorCommitment = args.sponsorCommitment ?? args.sponsor_commitment;
+  const taskNonce = args.taskNonce ?? args.task_nonce;
+  const rawDepth = args.delegationDepth !== undefined ? args.delegationDepth : args.delegation_depth;
+  const rawTtl = args.ttlSeconds !== undefined ? args.ttlSeconds : args.ttl_seconds;
+  const rawSlice = args.leaseSliceUsdcMicros !== undefined ? args.leaseSliceUsdcMicros : args.lease_slice_usdc_micros;
+  if (rawSlice === undefined || rawSlice === null || rawSlice === "") {
+    return { ok: false, code: "ERR_SLICE_EXCEEDED", message: "leaseSliceUsdcMicros required" };
+  }
+  const rawCardHash = args.agentCardHash ?? args.agent_card_hash;
+  const rawMandateNonce = args.mandateNonce !== undefined ? args.mandateNonce : args.mandate_nonce;
+
   const assetAddr = args.asset || "0x79A02482A880bCE3F13e09Da970dC34db4CD24d1";
   const assetValidation = validateX402CommercialAsset(networkOrChainId, assetAddr);
   if (!assetValidation.valid) {
@@ -2869,29 +2880,29 @@ export async function buildX402LeaseAttestationV2(leaseArgs, deps = {}) {
   }
 
   // Validate sponsorCommitment (bytes32)
-  if (!/^0x[0-9a-fA-F]{64}$/.test(args.sponsorCommitment || "")) {
+  if (!/^0x[0-9a-fA-F]{64}$/.test(sponsorCommitment || "")) {
     return { ok: false, code: "ERR_INVALID_SPONSOR_COMMITMENT", message: "sponsorCommitment must be bytes32 hex string" };
   }
 
   // Validate taskNonce (bytes32)
-  if (!/^0x[0-9a-fA-F]{64}$/.test(args.taskNonce || "")) {
+  if (!/^0x[0-9a-fA-F]{64}$/.test(taskNonce || "")) {
     return { ok: false, code: "ERR_INVALID_TASK_NONCE", message: "taskNonce must be bytes32 hex string" };
   }
 
   // Validate delegationDepth (integer 0..3, default 1)
-  const delegationDepth = args.delegationDepth !== undefined ? Number(args.delegationDepth) : 1;
+  const delegationDepth = rawDepth !== undefined ? Number(rawDepth) : 1;
   if (!Number.isInteger(delegationDepth) || delegationDepth < 0 || delegationDepth > 3) {
     return { ok: false, code: "ERR_INVALID_DELEGATION_DEPTH", message: "delegationDepth must be integer 0..3" };
   }
 
   // Validate ttlSeconds (integer 1..300, default 300)
-  const ttlSeconds = args.ttlSeconds !== undefined ? Number(args.ttlSeconds) : 300;
+  const ttlSeconds = rawTtl !== undefined ? Number(rawTtl) : 300;
   if (!Number.isInteger(ttlSeconds) || ttlSeconds < 1 || ttlSeconds > 300) {
     return { ok: false, code: "ERR_INVALID_TTL_SECONDS", message: "ttlSeconds must be integer 1..300" };
   }
 
   // Validate slice bounds: 1n <= BigInt(leaseSliceUsdcMicros) <= BigInt(Math.round(effectiveCapUsdc * 1e6))
-  const sliceMicros = BigInt(args.leaseSliceUsdcMicros);
+  const sliceMicros = BigInt(rawSlice);
   const capMicros = BigInt(Math.round(Number(args.effectiveCapUsdc) * 1e6));
   if (sliceMicros < 1n || sliceMicros > capMicros) {
     return { ok: false, code: "ERR_SLICE_EXCEEDED", message: "leaseSliceUsdcMicros out of bounds [1, " + String(capMicros) + "]" };
@@ -2928,7 +2939,7 @@ export async function buildX402LeaseAttestationV2(leaseArgs, deps = {}) {
   }
 
   // Build exact 10-field CANONICAL_ATTESTATION_TYPES.TrustAttestationV2 typedMsg
-  const agentCardHash = /^0x[0-9a-fA-F]{64}$/.test(args.agentCardHash || "") ? args.agentCardHash : "0x" + "00".repeat(32);
+  const agentCardHash = /^0x[0-9a-fA-F]{64}$/.test(rawCardHash || "") ? rawCardHash : "0x" + "00".repeat(32);
   const verifiedFloorBp = Math.max(0, Math.min(10000, Math.round(Number(args.verifiedFloorBp ?? 5000))));
   const iat = Math.floor(Date.now() / 1000);
   const exp = iat + ttlSeconds;
@@ -2936,10 +2947,10 @@ export async function buildX402LeaseAttestationV2(leaseArgs, deps = {}) {
 
   const typedMsg = {
     wallet: String(args.wallet).toLowerCase(),
-    sponsorCommitment: args.sponsorCommitment,
+    sponsorCommitment,
     agentCardHash,
     delegationDepth,
-    taskNonce: args.taskNonce,
+    taskNonce,
     verifiedFloorBp,
     leaseSliceUsdcMicros: String(sliceMicros),
     iat,
@@ -2950,7 +2961,7 @@ export async function buildX402LeaseAttestationV2(leaseArgs, deps = {}) {
   // Sign using EIP-712
   try {
     const signature = await signer.signTypedData(domain, CANONICAL_ATTESTATION_TYPES, typedMsg);
-    const message = args.mandateNonce !== undefined ? { ...typedMsg, mandateNonce: Number(args.mandateNonce) } : typedMsg;
+    const message = rawMandateNonce !== undefined ? { ...typedMsg, mandateNonce: Number(rawMandateNonce) } : typedMsg;
     return {
       ok: true,
       schema: "TrustAttestationV2/v4",
@@ -3334,7 +3345,7 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
     : rawBandCaps;
   const resetDelta = isQuarantined ? 0 : Math.max(0, caps.human - BAND_CAPS.B1.human);
 const isFounder = lower === FOUNDER_EXCLUDED;
-  const degraded = !billsRes.ok && multichain.chainsReachable === 0;
+  const degraded = multichain.chainsReachable === 0;
   const accessFill =
     previewBand === "B5" ? 100 : previewBand === "B4" ? 92 : previewBand === "B3" ? 86 : previewBand === "B2" ? 80 : 60;
 

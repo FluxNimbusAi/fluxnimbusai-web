@@ -39,6 +39,36 @@ const CANONICAL_CHALLENGE_IDS = (() => {
   }
 })();
 
+// Freeze a summary array of all 22 challenge entries (17 KZN-WP27 + 5 KZN-START)
+const CANONICAL_KAIZEN_CHALLENGES = (() => {
+  try {
+    const jsonPath = new URL("../well-known/kaizen-challenges.json", import.meta.url);
+    const data = JSON.parse(fs.readFileSync(jsonPath, "utf-8"));
+    const allChallenges = [];
+
+    // Collect .id from all arrays in the JSON (matching CANONICAL_CHALLENGE_IDS pattern)
+    for (const key of Object.keys(data)) {
+      if (Array.isArray(data[key])) {
+        for (const item of data[key]) {
+          if (item && typeof item.id === "string") {
+            allChallenges.push({
+              id: item.id.trim(),
+              title: item.title || "",
+              lane: item.lane || item.track || "",
+              category: item.category || "",
+            });
+          }
+        }
+      }
+    }
+
+    return Object.freeze(allChallenges);
+  } catch (e) {
+    // Fallback: empty array if file not found
+    return Object.freeze([]);
+  }
+})();
+
 function isSyntheticSinkDomain(normalizedEmail) {
   if (!normalizedEmail || typeof normalizedEmail !== "string") return false;
   const atIdx = normalizedEmail.lastIndexOf("@");
@@ -1562,7 +1592,9 @@ export function getContributionLedgerSummary() {
       ...POOL1_OPPORTUNITY_RADAR,
       q_b_count,
       p_b_ratio_multiplier: Math.round(p_b_ratio_multiplier * 1000) / 1000 // round to 3 decimals
-    }
+    },
+    open_kaizen_challenges_count: CANONICAL_KAIZEN_CHALLENGES.length,
+    open_kaizen_challenges: CANONICAL_KAIZEN_CHALLENGES
   };
 }
 

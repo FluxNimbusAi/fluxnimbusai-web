@@ -969,3 +969,385 @@ describe("verify-receipt - cloud_heartbeat_tick Multi-Secret Support", () => {
     delete process.env.CLOUD_HEARTBEAT_BEARER;
   });
 });
+
+describe("x402 lease cache isolation and Kaizen challenge summary", () => {
+  it("should mint fresh x402 lease attestation with new taskNonce on cached calls", async () => {
+    const { inspectWalletBehavior } = await import("../api/wallet-behavior.js");
+
+    // Deterministic fetch mock matching scripts/wallet_behavior_smoke.mjs pattern
+    const mockFetch = async (url, init) => {
+      const s = String(url);
+      if (s.includes("bills-for")) {
+        return new Response(JSON.stringify({ bills: [] }), { status: 200, headers: { "content-type": "application/json" } });
+      }
+      if (s.includes("usernames.worldcoin.org")) {
+        return new Response(JSON.stringify([]), { status: 200, headers: { "content-type": "application/json" } });
+      }
+      // JSON-RPC POST requests: parse init.body and map each request item
+      if (init && init.body) {
+        try {
+          const bodyStr = typeof init.body === "string" ? init.body : JSON.stringify(init.body);
+          const rpcRequests = JSON.parse(bodyStr);
+          if (Array.isArray(rpcRequests)) {
+            const results = rpcRequests.map((r) => ({
+              jsonrpc: "2.0",
+              id: r.id,
+              result: r.method === "eth_getCode" ? "0x" : "0x0",
+            }));
+            return new Response(JSON.stringify(results), { status: 200, headers: { "content-type": "application/json" } });
+          }
+        } catch (e) {
+          // Fall through to default response
+        }
+      }
+      return new Response(JSON.stringify({}), { status: 200, headers: { "content-type": "application/json" } });
+    };
+
+    // First call: establish cache with initial taskNonce
+    const walletAddress = "0x1234567890123456789012345678901234567890";
+    const firstLeaseArgs = {
+      sponsorCommitment: "0x" + "aa".repeat(32),
+      taskNonce: "0x" + "bb".repeat(32),
+      leaseSliceUsdcMicros: 1000000,
+      ttlSeconds: 300,
+    };
+
+    const firstResult = await inspectWalletBehavior(walletAddress, {
+      fetch: mockFetch,
+      x402Lease: firstLeaseArgs,
+      useCache: true,
+      attesterPrivateKey: "0x" + "77".repeat(32), // Deterministic test signer key
+    });
+
+    assert.ok(firstResult.x402_lease_attestation);
+    assert.equal(firstResult.x402_lease_attestation.message.taskNonce, firstLeaseArgs.taskNonce);
+
+    // Second call: same wallet, different taskNonce - should mint fresh signature
+    const secondLeaseArgs = {
+      sponsorCommitment: "0x" + "aa".repeat(32),
+      taskNonce: "0x" + "cc".repeat(32), // Different nonce
+      leaseSliceUsdcMicros: 1000000,
+      ttlSeconds: 300,
+    };
+
+    const secondResult = await inspectWalletBehavior(walletAddress, {
+      fetch: mockFetch,
+      x402Lease: secondLeaseArgs,
+      useCache: true,
+      attesterPrivateKey: "0x" + "77".repeat(32),
+    });
+
+    // Verify fresh attestation was minted with new taskNonce, not replayed from cache
+    assert.ok(secondResult.x402_lease_attestation);
+    assert.equal(secondResult.x402_lease_attestation.message.taskNonce, secondLeaseArgs.taskNonce);
+    assert.notEqual(
+      secondResult.x402_lease_attestation.signature,
+      firstResult.x402_lease_attestation.signature,
+      "Signature should differ when taskNonce changes"
+    );
+  });
+
+  it("should mint fresh signature with x402Fast when taskNonce changes instead of replaying from LRU", async () => {
+    const { inspectWalletBehavior } = await import("../api/wallet-behavior.js");
+
+    // Deterministic fetch mock
+    const mockFetch = async (url, init) => {
+      const s = String(url);
+      if (s.includes("bills-for")) {
+        return new Response(JSON.stringify({ bills: [] }), { status: 200, headers: { "content-type": "application/json" } });
+      }
+      if (s.includes("usernames.worldcoin.org")) {
+        return new Response(JSON.stringify([]), { status: 200, headers: { "content-type": "application/json" } });
+      }
+      if (init && init.body) {
+        try {
+          const bodyStr = typeof init.body === "string" ? init.body : JSON.stringify(init.body);
+          const rpcRequests = JSON.parse(bodyStr);
+          if (Array.isArray(rpcRequests)) {
+            const results = rpcRequests.map((r) => ({
+              jsonrpc: "2.0",
+              id: r.id,
+              result: r.method === "eth_getCode" ? "0x" : "0x0",
+            }));
+            return new Response(JSON.stringify(results), { status: 200, headers: { "content-type": "application/json" } });
+          }
+        } catch (e) {
+          // Fall through to default response
+        }
+      }
+      return new Response(JSON.stringify({}), { status: 200, headers: { "content-type": "application/json" } });
+    };
+
+    const walletAddress = "0x5678901234567890123456789012345678901234";
+    const leaseArgs = {
+      sponsorCommitment: "0x" + "dd".repeat(32),
+      taskNonce: "0x" + "ee".repeat(32),
+      leaseSliceUsdcMicros: 1000000,
+      ttlSeconds: 300,
+    };
+
+    // First call with x402Fast=true to populate X402_BUYER_LRU
+    const firstResult = await inspectWalletBehavior(walletAddress, {
+      fetch: mockFetch,
+      x402Lease: leaseArgs,
+      useCache: true,
+      x402Fast: true,
+      attesterPrivateKey: "0x" + "77".repeat(32),
+    });
+
+    assert.ok(firstResult.x402_lease_attestation);
+    assert.equal(firstResult.x402_fast_cache_hit, undefined, "First call should not have fast cache hit");
+
+    // Second call with same wallet but different taskNonce - should mint fresh signature
+    const secondLeaseArgs = {
+      ...leaseArgs,
+      taskNonce: "0x" + "ff".repeat(32), // Different nonce
+    };
+
+    const secondResult = await inspectWalletBehavior(walletAddress, {
+      fetch: mockFetch,
+      x402Lease: secondLeaseArgs,
+      useCache: true,
+      x402Fast: true,
+      attesterPrivateKey: "0x" + "77".repeat(32),
+    });
+
+    // Verify fresh attestation was minted with new taskNonce
+    assert.ok(secondResult.x402_lease_attestation);
+    assert.equal(secondResult.x402_lease_attestation.message.taskNonce, secondLeaseArgs.taskNonce);
+    
+    // Signature should differ when taskNonce changes (not replayed from LRU)
+    assert.notEqual(
+      secondResult.x402_lease_attestation.signature,
+      firstResult.x402_lease_attestation.signature,
+      "Signature should differ when taskNonce changes even with x402Fast"
+    );
+  });
+
+  it("should fail closed on bridged USDC.e and invalid TTL instead of replaying cached lease", async () => {
+    const { inspectWalletBehavior } = await import("../api/wallet-behavior.js");
+
+    // Deterministic fetch mock
+    const mockFetch = async (url, init) => {
+      const s = String(url);
+      if (s.includes("bills-for")) {
+        return new Response(JSON.stringify({ bills: [] }), { status: 200, headers: { "content-type": "application/json" } });
+      }
+      if (s.includes("usernames.worldcoin.org")) {
+        return new Response(JSON.stringify([]), { status: 200, headers: { "content-type": "application/json" } });
+      }
+      if (init && init.body) {
+        try {
+          const bodyStr = typeof init.body === "string" ? init.body : JSON.stringify(init.body);
+          const rpcRequests = JSON.parse(bodyStr);
+          if (Array.isArray(rpcRequests)) {
+            const results = rpcRequests.map((r) => ({
+              jsonrpc: "2.0",
+              id: r.id,
+              result: r.method === "eth_getCode" ? "0x" : "0x0",
+            }));
+            return new Response(JSON.stringify(results), { status: 200, headers: { "content-type": "application/json" } });
+          }
+        } catch (e) {
+          // Fall through to default response
+        }
+      }
+      return new Response(JSON.stringify({}), { status: 200, headers: { "content-type": "application/json" } });
+    };
+
+    const walletAddress = "0x2345678901234567890123456789012345678901";
+    const validLeaseArgs = {
+      sponsorCommitment: "0x" + "dd".repeat(32),
+      taskNonce: "0x" + "ee".repeat(32),
+      leaseSliceUsdcMicros: 1000000,
+      ttlSeconds: 300,
+    };
+
+    // Establish cache with valid lease
+    await inspectWalletBehavior(walletAddress, {
+      fetch: mockFetch,
+      x402Lease: validLeaseArgs,
+      useCache: true,
+      attesterPrivateKey: "0x" + "77".repeat(32),
+    });
+
+    // Attempt cached call with bridged Arbitrum USDC.e (forbidden)
+    const bridgedLeaseArgs = {
+      ...validLeaseArgs,
+      asset: "0xFF970A61A04b1cA14834A43f5dE4533eBDDB5CC8", // Arbitrum USDC.e
+      network: "eip155:42161",
+    };
+
+    const bridgedResult = await inspectWalletBehavior(walletAddress, {
+      fetch: mockFetch,
+      x402Lease: bridgedLeaseArgs,
+      useCache: true,
+      attesterPrivateKey: "0x" + "77".repeat(32),
+    });
+
+    // Should fail closed with ERR_BRIDGED_IOU_USDC_FORBIDDEN, not replay cached valid lease
+    assert.ok(bridgedResult.x402_lease_attestation);
+    assert.equal(bridgedResult.x402_lease_attestation.ok, false);
+    assert.equal(bridgedResult.x402_lease_attestation.code, "ERR_BRIDGED_IOU_USDC_FORBIDDEN");
+
+    // Attempt cached call with invalid TTL (999 seconds)
+    const invalidTtlLeaseArgs = {
+      ...validLeaseArgs,
+      ttlSeconds: 999,
+    };
+
+    const invalidTtlResult = await inspectWalletBehavior(walletAddress, {
+      fetch: mockFetch,
+      x402Lease: invalidTtlLeaseArgs,
+      useCache: true,
+      attesterPrivateKey: "0x" + "77".repeat(32),
+    });
+
+    // Should fail closed with ERR_INVALID_TTL_SECONDS
+    assert.ok(invalidTtlResult.x402_lease_attestation);
+    assert.equal(invalidTtlResult.x402_lease_attestation.ok, false);
+    assert.equal(invalidTtlResult.x402_lease_attestation.code, "ERR_INVALID_TTL_SECONDS");
+  });
+
+  it("should not poison subsequent valid calls after hostile rejections", async () => {
+    const { inspectWalletBehavior } = await import("../api/wallet-behavior.js");
+
+    // Deterministic fetch mock
+    const mockFetch = async (url, init) => {
+      const s = String(url);
+      if (s.includes("bills-for")) {
+        return new Response(JSON.stringify({ bills: [] }), { status: 200, headers: { "content-type": "application/json" } });
+      }
+      if (s.includes("usernames.worldcoin.org")) {
+        return new Response(JSON.stringify([]), { status: 200, headers: { "content-type": "application/json" } });
+      }
+      if (init && init.body) {
+        try {
+          const bodyStr = typeof init.body === "string" ? init.body : JSON.stringify(init.body);
+          const rpcRequests = JSON.parse(bodyStr);
+          if (Array.isArray(rpcRequests)) {
+            const results = rpcRequests.map((r) => ({
+              jsonrpc: "2.0",
+              id: r.id,
+              result: r.method === "eth_getCode" ? "0x" : "0x0",
+            }));
+            return new Response(JSON.stringify(results), { status: 200, headers: { "content-type": "application/json" } });
+          }
+        } catch (e) {
+          // Fall through to default response
+        }
+      }
+      return new Response(JSON.stringify({}), { status: 200, headers: { "content-type": "application/json" } });
+    };
+
+    const walletAddress = "0x3456789012345678901234567890123456789012";
+    const validLeaseArgs = {
+      sponsorCommitment: "0x" + "ff".repeat(32),
+      taskNonce: "0x" + "11".repeat(32),
+      leaseSliceUsdcMicros: 1000000,
+      ttlSeconds: 300,
+    };
+
+    // First: hostile rejection (invalid TTL)
+    const hostileArgs = { ...validLeaseArgs, ttlSeconds: 999 };
+    const hostileResult = await inspectWalletBehavior(walletAddress, {
+      fetch: mockFetch,
+      x402Lease: hostileArgs,
+      useCache: true,
+      attesterPrivateKey: "0x" + "77".repeat(32),
+    });
+
+    assert.equal(hostileResult.x402_lease_attestation.ok, false);
+    assert.equal(hostileResult.x402_lease_attestation.code, "ERR_INVALID_TTL_SECONDS");
+
+    // Second: valid call after hostile rejection should succeed
+    const validResult = await inspectWalletBehavior(walletAddress, {
+      fetch: mockFetch,
+      x402Lease: validLeaseArgs,
+      useCache: true,
+      attesterPrivateKey: "0x" + "77".repeat(32),
+    });
+
+    assert.ok(validResult.x402_lease_attestation);
+    assert.equal(validResult.x402_lease_attestation.ok, true);
+    assert.equal(validResult.x402_lease_attestation.message.taskNonce, validLeaseArgs.taskNonce);
+  });
+
+  it("should not attach x402_lease_attestation when no lease requested", async () => {
+    const { inspectWalletBehavior } = await import("../api/wallet-behavior.js");
+
+    // Deterministic fetch mock
+    const mockFetch = async (url, init) => {
+      const s = String(url);
+      if (s.includes("bills-for")) {
+        return new Response(JSON.stringify({ bills: [] }), { status: 200, headers: { "content-type": "application/json" } });
+      }
+      if (s.includes("usernames.worldcoin.org")) {
+        return new Response(JSON.stringify([]), { status: 200, headers: { "content-type": "application/json" } });
+      }
+      if (init && init.body) {
+        try {
+          const bodyStr = typeof init.body === "string" ? init.body : JSON.stringify(init.body);
+          const rpcRequests = JSON.parse(bodyStr);
+          if (Array.isArray(rpcRequests)) {
+            const results = rpcRequests.map((r) => ({
+              jsonrpc: "2.0",
+              id: r.id,
+              result: r.method === "eth_getCode" ? "0x" : "0x0",
+            }));
+            return new Response(JSON.stringify(results), { status: 200, headers: { "content-type": "application/json" } });
+          }
+        } catch (e) {
+          // Fall through to default response
+        }
+      }
+      return new Response(JSON.stringify({}), { status: 200, headers: { "content-type": "application/json" } });
+    };
+
+    const walletAddress = "0x4567890123456789012345678901234567890123";
+
+    // Call without x402Lease in deps
+    const result = await inspectWalletBehavior(walletAddress, {
+      fetch: mockFetch,
+      useCache: true,
+      attesterPrivateKey: "0x" + "77".repeat(32),
+    });
+
+    // Should not have x402_lease_attestation property
+    assert.equal(result.x402_lease_attestation, undefined);
+
+    // Second cached call should also not have attestation
+    const cachedResult = await inspectWalletBehavior(walletAddress, {
+      fetch: mockFetch,
+      useCache: true,
+      attesterPrivateKey: "0x" + "77".repeat(32),
+    });
+
+    assert.equal(cachedResult.x402_lease_attestation, undefined);
+  });
+
+  it("should expose 22 open_kaizen_challenges in getContributionLedgerSummary", async () => {
+    const { getContributionLedgerSummary } = await import("../api/contributions.js");
+
+    const summary = getContributionLedgerSummary();
+
+    assert.ok(summary.open_kaizen_challenges_count);
+    assert.equal(summary.open_kaizen_challenges_count, 22);
+    assert.ok(Array.isArray(summary.open_kaizen_challenges));
+    assert.equal(summary.open_kaizen_challenges.length, 22);
+
+    // Verify structure of challenge entries
+    const firstChallenge = summary.open_kaizen_challenges[0];
+    assert.ok(firstChallenge.id);
+    assert.ok(firstChallenge.title);
+    assert.ok("lane" in firstChallenge);
+    assert.ok("category" in firstChallenge);
+
+    // Verify KZN-WP27 and KZN-START items are present
+    const wp27Items = summary.open_kaizen_challenges.filter(c => c.id.startsWith("KZN-WP27"));
+    const startItems = summary.open_kaizen_challenges.filter(c => c.id.startsWith("KZN-START"));
+
+    assert.equal(wp27Items.length, 17);
+    assert.equal(startItems.length, 5);
+  });
+});

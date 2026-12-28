@@ -2964,6 +2964,28 @@ export async function buildX402LeaseAttestationV2(leaseArgs, deps = {}) {
   }
 }
 
+// Internal helper: clone report without residual x402_lease_attestation, then attach fresh lease if deps.x402Lease is present
+async function attachFreshX402Lease(report, deps) {
+  // Clone the report and remove any residual x402_lease_attestation property
+  const { x402_lease_attestation: _removed, ...cleanReport } = report;
+
+  // If deps.x402Lease is a non-null object, build a fresh lease attestation
+  if (deps.x402Lease && typeof deps.x402Lease === "object") {
+    const leaseArgs = {
+      ...deps.x402Lease,
+      wallet: cleanReport.address,
+      verifiedFloorBp: cleanReport.verified_floor_bp,
+      effectiveCapUsdc: cleanReport.effective_cap_usdc,
+      isQuarantined: Boolean(cleanReport.quarantined),
+    };
+    const freshAttestation = await buildX402LeaseAttestationV2(leaseArgs, deps);
+    return { ...cleanReport, x402_lease_attestation: freshAttestation };
+  }
+
+  // No lease requested - return clean clone without attestation
+  return cleanReport;
+}
+
 export async function inspectWalletBehavior(rawInput, deps = {}) {
   // CAIP-10 subject parsing for eip155: namespace
   let caip10_subject = null;
@@ -3022,7 +3044,7 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
   if (x402Fast && deps.useCache !== false) {
     const fastHit = X402_BUYER_LRU.get(buyerCacheKey);
     if (fastHit) {
-      return { ...fastHit, x402_fast_cache_hit: true };
+      return await attachFreshX402Lease({ ...fastHit, x402_fast_cache_hit: true }, deps);
     }
   }
   if (useCache) {
@@ -3063,7 +3085,7 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
           throw createShieldBlockError(cachedShield);
         }
       }
-      return applyGradientMasking({ ...cached, cached: true, quota }, cachedShield);
+      return await attachFreshX402Lease(applyGradientMasking({ ...cached, cached: true, quota }, cachedShield), deps);
     }
   }
 
@@ -3639,9 +3661,6 @@ const effectiveCapUsdc = isQuarantined ? 0 : isFounder ? (deps.verified === true
     historic_insights: historicInsights,
     fairness_audit: fairnessAudit,
     trust_attestation: trustAttestation,
-    ...(deps.x402Lease && typeof deps.x402Lease === "object"
-      ? { x402_lease_attestation: await buildX402LeaseAttestationV2({ ...deps.x402Lease, wallet: lower, verifiedFloorBp, effectiveCapUsdc, isQuarantined }, deps) }
-      : {}),
     tanda_river_utility: buildRiverUtilityRoadmap({
       lower,
       previewBand,
@@ -3769,7 +3788,7 @@ const effectiveCapUsdc = isQuarantined ? 0 : isFounder ? (deps.verified === true
     if (x402Fast && deps.useCache !== false && !degraded) {
       X402_BUYER_LRU.set(buyerCacheKey, finalReport);
     }
-    return finalReport;
+    return await attachFreshX402Lease(finalReport, deps);
 }
 
 export default async function handler(req, res, deps = {}) {

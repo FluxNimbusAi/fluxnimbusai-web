@@ -14,6 +14,7 @@ import {
   extractIpKey,
   hasValidInternalApiKey,
   inspectWalletBehavior,
+  normalizeAndValidateX402LeaseInput,
   parseWalletOrHandle,
   sanitizeHandleToken,
 } from "./wallet-behavior.js";
@@ -1586,7 +1587,7 @@ export async function handleMcpRpc(msg, ctx = {}) {
 ;
         }
         // Extract optional x402_lease argument
-        const x402Lease = args.x402_lease || null;
+        let x402Lease = args.x402_lease || null;
     
     // Validate x402_lease if provided
     if (args.x402_lease !== undefined && args.x402_lease !== null) {
@@ -1612,6 +1613,7 @@ export async function handleMcpRpc(msg, ctx = {}) {
           }
         };
       }
+      x402Lease = validation.normalized;
     }
         
         const rawRes = await inspectWalletBehavior(queryArg, {
@@ -1649,8 +1651,10 @@ export async function handleMcpRpc(msg, ctx = {}) {
               : null,
           source: "tandahbs_check_wallet attestation response",
         };
+        const isMandateRevoked = rawRes.x402_lease_attestation?.code === "ERR_MANDATE_REVOKED";
         return {
           isNotification: false,
+          ...(isMandateRevoked ? { httpStatus: 403 } : {}),
           response: {
             jsonrpc: "2.0",
             id,
@@ -1661,6 +1665,7 @@ export async function handleMcpRpc(msg, ctx = {}) {
                 lease_slice_usdc_micros: leaseSliceUsdcMicros,
                 admissibility,
                 ...(rawRes.x402_lease_attestation ? { x402_lease_attestation: rawRes.x402_lease_attestation } : {}),
+                ...(isMandateRevoked ? { code: "ERR_MANDATE_REVOKED" } : {}),
               },
             },
           },
@@ -2480,5 +2485,5 @@ export default async function handler(req, res, deps = {}) {
       applyNodeFloorContract(res, { status: 200, address: sc.address, floor: (bp / 100).toFixed(2), basis: sc.degraded ? "unavailable" : "multichain_rpc_v54", band: sc.preview_band || sc.band?.id || "B1", role: "WALLET_SUBJECT", degraded: Boolean(sc.degraded), quarantined: Boolean(sc.quarantined) });
     }
   }
-  res.status(200).json(outcome.response);
+  res.status(outcome.httpStatus || 200).json(outcome.response);
 }

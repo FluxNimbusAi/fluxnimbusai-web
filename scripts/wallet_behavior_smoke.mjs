@@ -405,6 +405,7 @@ await assert.rejects(
   assert.equal(eip7702Res.caution_indicators.some((c) => c.id === "eip7702_delegation_caution"), true);
 
   const burnerRes = await inspectWalletBehavior("0x6666666666666666666666666666666666666666", {
+    minOutboundSweepBlockDelta: 1,
     fetch: async (url) => {
       if (String(url).includes("usernames.worldcoin.org")) return jsonResp([]);
       if (String(url).includes("bills-for")) return jsonResp({ bills: [] });
@@ -419,6 +420,24 @@ await assert.rejects(
   });
   assert.equal(burnerRes.trust_score.classification, "risky_caution");
   assert.equal(burnerRes.caution_indicators.some((c) => c.id === "swept_burner_posture"), true);
+
+  const paymasterNeutralZeroBalRes = await inspectWalletBehavior("0x6666666666666666666666666666666666666667", {
+    minOutboundSweepBlockDelta: null,
+    fetch: async (url) => {
+      if (String(url).includes("usernames.worldcoin.org")) return jsonResp([]);
+      if (String(url).includes("bills-for")) return jsonResp({ bills: [] });
+      return jsonResp([
+        { jsonrpc: "2.0", id: 1, result: "0x40" },
+        { jsonrpc: "2.0", id: 2, result: "0x0" },
+        { jsonrpc: "2.0", id: 3, result: "0x0" },
+        { jsonrpc: "2.0", id: 4, result: "0x0" },
+        { jsonrpc: "2.0", id: 5, result: "0x0" },
+      ]);
+    },
+  });
+  assert.equal(paymasterNeutralZeroBalRes.caution_indicators.some((c) => c.id === "swept_burner_posture"), false);
+  assert.equal(paymasterNeutralZeroBalRes.trust_score.classification, "normal_use");
+  assert.ok(paymasterNeutralZeroBalRes.trust_score.score_100 >= 75);
 
   assert.equal(normalRes.two_part_score.independent_of_tandabill, true);
   assert.equal(normalRes.two_part_score.part1_wallet_usage.subcategories.length, 4);
@@ -1760,9 +1779,15 @@ if (process.env.OFFLINE !== "1") {
   // Standing wire assertions (ACEO-1112-A2)
   resetQuotaForTests();
   const cleanAddr = "0x1111111111111111111111111111111111111111";
-  const mockRpcClean = async () => ({ result: "0x" });
-  const mockBillsClean = async () => ({ bills: [] });
-  const cleanResult = await inspectWalletBehavior(cleanAddr, { rpcFetch: mockRpcClean, billsFetch: mockBillsClean });
+  const mockFetchClean = async (url) => {
+    if (String(url).includes("usernames.worldcoin.org")) return jsonResp([]);
+    if (String(url).includes("bills-for")) return jsonResp({ bills: [] });
+    return jsonResp([
+      { jsonrpc: "2.0", id: 1, result: "0x1" },
+      { jsonrpc: "2.0", id: 2, result: "0x" },
+    ]);
+  };
+  const cleanResult = await inspectWalletBehavior(cleanAddr, { fetch: mockFetchClean });
   if (cleanResult.quarantined !== false) throw new Error("clean quarantined should be false");
   if (cleanResult.trust_score.quarantined !== false) throw new Error("clean trust_score.quarantined should be false");
   if (cleanResult.effective_cap_usdc !== 25) throw new Error(`clean effective_cap_usdc expected 25, got ${cleanResult.effective_cap_usdc}`);
@@ -1771,13 +1796,45 @@ if (process.env.OFFLINE !== "1") {
   if (cleanResult.band.effective_cap_usdc !== 25) throw new Error(`clean band.effective_cap_usdc expected 25, got ${cleanResult.band.effective_cap_usdc}`);
 
   const quarantinedAddr = "0x098b716b8aaf21512996dc57eb0615e2383e2f96";
-  const mockRpcQuarantined = async () => ({ result: "0x" });
-  const mockBillsQuarantined = async () => ({ bills: [] });
-  const quarResult = await inspectWalletBehavior(quarantinedAddr, { rpcFetch: mockRpcQuarantined, billsFetch: mockBillsQuarantined });
+  const mockFetchQuarantined = async (url) => {
+    if (String(url).includes("usernames.worldcoin.org")) return jsonResp([]);
+    if (String(url).includes("bills-for")) return jsonResp({ bills: [] });
+    return jsonResp([
+      { jsonrpc: "2.0", id: 1, result: "0x1" },
+      { jsonrpc: "2.0", id: 2, result: "0x" },
+    ]);
+  };
+  const quarResult = await inspectWalletBehavior(quarantinedAddr, { fetch: mockFetchQuarantined });
   if (quarResult.quarantined !== true) throw new Error("quarantined quarantined should be true");
   if (quarResult.trust_score.quarantined !== true) throw new Error("quarantined trust_score.quarantined should be true");
   if (quarResult.effective_cap_usdc !== 0) throw new Error(`quarantined effective_cap_usdc expected 0, got ${quarResult.effective_cap_usdc}`);
   if (quarResult.band.display_tier !== "quarantined") throw new Error(`quarantined band.display_tier expected quarantined, got ${quarResult.band.display_tier}`);
   if (quarResult.band.effective_cap_usdc !== 0) throw new Error(`quarantined band.effective_cap_usdc expected 0, got ${quarResult.band.effective_cap_usdc}`);
+
+  // 0-of-6 RPC outage test
+  const outageAddr = "0x2222222222222222222222222222222222222222";
+  const mockFetchOutage = async (url) => {
+    if (String(url).includes("usernames.worldcoin.org")) return jsonResp([]);
+    if (String(url).includes("bills-for")) return jsonResp({ bills: [] });
+    throw new Error("RPC unavailable");
+  };
+  const outageResult = await inspectWalletBehavior(outageAddr, {
+    fetch: mockFetchOutage,
+    x402Lease: {
+      chainId: 8453,
+      asset: "USDC",
+      sponsorCommitment: "0x" + "a".repeat(64),
+      taskNonce: "0x" + "b".repeat(64),
+      delegationDepth: 1,
+      ttlSeconds: 120,
+      leaseSliceUsdcMicros: "1000000",
+      agentCardHash: "0x" + "c".repeat(64),
+      mandateNonce: 0,
+    },
+  });
+  if (outageResult.degraded !== true) throw new Error(`outage degraded expected true, got ${outageResult.degraded}`);
+  if (outageResult.effective_cap_usdc !== 0) throw new Error(`outage effective_cap_usdc expected 0, got ${outageResult.effective_cap_usdc}`);
+  if (outageResult.x402_lease_attestation?.code !== "ERR_ALL_CHAIN_RPCS_UNAVAILABLE") throw new Error(`outage x402_lease_attestation.code expected ERR_ALL_CHAIN_RPCS_UNAVAILABLE, got ${outageResult.x402_lease_attestation?.code}`);
+
   console.log("WALLET BEHAVIOR SMOKE GREEN (offline unit suite + 6-chain classification/risk/zero-leak green)");
 }

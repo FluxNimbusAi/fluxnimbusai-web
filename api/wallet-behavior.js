@@ -1383,7 +1383,7 @@ function normalizeBillStatus(bill) {
   return rawStatus;
 }
 
-function evaluateCautionSignals({ lower, multichain, settled, open, billsTotal, distinctCounterparties, profile }) {
+function evaluateCautionSignals({ lower, multichain, settled, open, billsTotal, distinctCounterparties, profile, minOutboundSweepBlockDelta = null }) {
   const quarantinedSet = new Set(profile.quarantined_addresses || [QUARANTINED_DUST]);
   const isHardQuarantined = isQuarantinedAddress(lower, profile);
   const thresholds = profile.thresholds;
@@ -1435,7 +1435,8 @@ function evaluateCautionSignals({ lower, multichain, settled, open, billsTotal, 
     multichain.totalVerifiedTxs >= thresholds.swept_burner_min_tx &&
     allZeroNative &&
     !multichain.anyStableNonzero &&
-    settled === 0
+    settled === 0 &&
+    Number.isFinite(minOutboundSweepBlockDelta) && minOutboundSweepBlockDelta <= 2
   ) {
     flags.push({
       id: "swept_burner_posture",
@@ -2849,7 +2850,7 @@ export function normalizeAndValidateX402LeaseInput(rawLease, opts = {}) {
                         'taskNonce', 'task_nonce', 'delegationDepth', 'delegation_depth', 'ttlSeconds', 'ttl_seconds',
                         'leaseSliceUsdcMicros', 'lease_slice_usdc_micros', 'agentCardHash', 'agent_card_hash',
                         'mandateNonce', 'mandate_nonce'];
-  const internalKeys = ['wallet', 'verifiedFloorBp', 'effectiveCapUsdc', 'isQuarantined', 'chainsReachable', 'allChainRpcsUnavailable'];
+  const internalKeys = ['wallet', 'verifiedFloorBp', 'effectiveCapUsdc', 'isQuarantined', 'chainsReachable', 'allChainRpcsUnavailable', 'x402Fast'];
 
   const normalized = {};
   const seenFields = new Set();
@@ -2877,7 +2878,7 @@ export function normalizeAndValidateX402LeaseInput(rawLease, opts = {}) {
   for (const [canonical, aliases] of Object.entries(mappings)) {
     const values = aliases.map(a => rawLease[a]).filter(v => v !== undefined);
     if (values.length > 1) {
-      // Check for conflicts - case-insensitive hex comparison or numeric/string equality
+      // Check for conflicts: case-insensitive hex comparison or numeric/string equality
       let conflict = false;
       if (typeof values[0] === 'string' && typeof values[1] === 'string') {
         conflict = values[0].toLowerCase() !== values[1].toLowerCase();
@@ -2890,16 +2891,29 @@ export function normalizeAndValidateX402LeaseInput(rawLease, opts = {}) {
         return { ok: false, statusCode: 400, code: "ERR_CONFLICTING_X402_LEASE_FIELD", error: "ERR_CONFLICTING_X402_LEASE_FIELD", message: `Conflicting values for ${canonical}` };
       }
     }
-    if (values.length === 1) {
+    if (values.length >= 1) {
       normalized[canonical] = values[0];
     }
   }
 
   // Handle network vs chainId consistency
-  if (rawLease.network && rawLease.chainId !== undefined) {
-    const match = String(rawLease.network).match(/^eip155:(\d+)$/);
-    if (match && parseInt(match[1]) !== parseInt(rawLease.chainId)) {
-      return { ok: false, statusCode: 400, code: "ERR_CONFLICTING_X402_LEASE_FIELD", error: "ERR_CONFLICTING_X402_LEASE_FIELD", message: "Network and chainId mismatch" };
+  if (rawLease.network !== undefined && rawLease.network !== null) {
+    let netChainId = null;
+    const netStr = String(rawLease.network);
+    const eipMatch = netStr.match(/^eip155:(\d+)$/);
+    if (eipMatch) {
+      netChainId = parseInt(eipMatch[1]);
+    } else if (/^\d+$/.test(netStr)) {
+      netChainId = parseInt(netStr);
+    }
+    if (netChainId !== null) {
+      if (normalized.chainId !== undefined && Number(normalized.chainId) !== netChainId) {
+        return { ok: false, statusCode: 400, code: "ERR_CONFLICTING_X402_LEASE_FIELD", error: "ERR_CONFLICTING_X402_LEASE_FIELD", message: "Network and chainId mismatch" };
+      }
+      if (normalized.chainId === undefined) {
+        normalized.chainId = netChainId;
+      }
+      normalized.network = rawLease.network;
     }
   }
 
@@ -2918,40 +2932,52 @@ export function normalizeAndValidateX402LeaseInput(rawLease, opts = {}) {
 export async function buildX402LeaseAttestationV2(leaseArgs, deps = {}) {
   const args = leaseArgs || {};
 
+  // 0-of-6 RPC fail-closed floor
+  if (args.allChainRpcsUnavailable === true || args.chainsReachable === 0) {
+    return { ok: false, statusCode: 503, code: "ERR_ALL_CHAIN_RPCS_UNAVAILABLE", error: "ERR_ALL_CHAIN_RPCS_UNAVAILABLE", reasonCode: "ERR_ALL_CHAIN_RPCS_UNAVAILABLE", effectiveCapUsdc: 0 };
+  }
+
+  // Validate and normalize lease input
+  const normResult = normalizeAndValidateX402LeaseInput(args, { allowInternalFields: true });
+  if (!normResult.ok) {
+    return normResult;
+  }
+  const normArgs = normResult.normalized;
+
   // Reject quarantined wallets
-  if (args.isQuarantined) {
+  if (normArgs.isQuarantined) {
     return { ok: false, code: "ERR_LEASE_INADMISSIBLE", message: "Quarantined wallet cannot receive lease" };
   }
 
   // Reject zero or negative effective cap
-  if (!(Number(args.effectiveCapUsdc) > 0)) {
+  if (!(Number(normArgs.effectiveCapUsdc) > 0)) {
     return { ok: false, code: "ERR_LEASE_INADMISSIBLE", message: "effectiveCapUsdc must be > 0" };
   }
 
   // Validate wallet address format
-  if (!/^0x[0-9a-fA-F]{40}$/.test(args.wallet || "")) {
+  if (!/^0x[0-9a-fA-F]{40}$/.test(normArgs.wallet || "")) {
     return { ok: false, code: "ERR_LEASE_INADMISSIBLE", message: "Invalid wallet address" };
   }
 
   // Reject FORBIDDEN_SIGNERS wallets
-  if (FORBIDDEN_SIGNERS.includes(String(args.wallet).toLowerCase())) {
+  if (FORBIDDEN_SIGNERS.includes(String(normArgs.wallet).toLowerCase())) {
     return { ok: false, code: "ERR_LEASE_INADMISSIBLE", message: "Wallet in FORBIDDEN_SIGNERS list" };
   }
 
   // Validate asset via validateX402CommercialAsset (accept snake_case MCP aliases)
-  const networkOrChainId = args.network ?? args.chainId ?? args.chain_id ?? 480;
-  const sponsorCommitment = args.sponsorCommitment ?? args.sponsor_commitment;
-  const taskNonce = args.taskNonce ?? args.task_nonce;
-  const rawDepth = args.delegationDepth !== undefined ? args.delegationDepth : args.delegation_depth;
-  const rawTtl = args.ttlSeconds !== undefined ? args.ttlSeconds : args.ttl_seconds;
-  const rawSlice = args.leaseSliceUsdcMicros !== undefined ? args.leaseSliceUsdcMicros : args.lease_slice_usdc_micros;
+  const networkOrChainId = normArgs.network ?? normArgs.chainId ?? 480;
+  const sponsorCommitment = normArgs.sponsorCommitment;
+  const taskNonce = normArgs.taskNonce;
+  const rawDepth = normArgs.delegationDepth;
+  const rawTtl = normArgs.ttlSeconds;
+  const rawSlice = normArgs.leaseSliceUsdcMicros;
   if (rawSlice === undefined || rawSlice === null || rawSlice === "") {
     return { ok: false, code: "ERR_SLICE_EXCEEDED", message: "leaseSliceUsdcMicros required" };
   }
-  const rawCardHash = args.agentCardHash ?? args.agent_card_hash;
-  const rawMandateNonce = args.mandateNonce !== undefined ? args.mandateNonce : args.mandate_nonce;
+  const rawCardHash = normArgs.agentCardHash;
+  const rawMandateNonce = normArgs.mandateNonce;
 
-  const assetAddr = args.asset || "0x79A02482A880bCE3F13e09Da970dC34db4CD24d1";
+  const assetAddr = normArgs.asset || "0x79A02482A880bCE3F13e09Da970dC34db4CD24d1";
   const assetValidation = validateX402CommercialAsset(networkOrChainId, assetAddr);
   if (!assetValidation.valid) {
     return { ok: false, code: assetValidation.reasonCode || "ERR_UNSUPPORTED_X402_ASSET", message: assetValidation.reason };
@@ -2960,6 +2986,18 @@ export async function buildX402LeaseAttestationV2(leaseArgs, deps = {}) {
   // Validate sponsorCommitment (bytes32)
   if (!/^0x[0-9a-fA-F]{64}$/.test(sponsorCommitment || "")) {
     return { ok: false, code: "ERR_INVALID_SPONSOR_COMMITMENT", message: "sponsorCommitment must be bytes32 hex string" };
+  }
+
+  // Resolve kvCmd for mandate revocation check
+  let kvCmd = deps.kvCmd;
+  if (typeof kvCmd !== "function" && !deps.fetch) {
+    try { kvCmd = createDualStateCmd(); } catch (_) { /* no kv available */ }
+  }
+  if (typeof kvCmd === "function") {
+    const revoked = await kvCmd("GET", "ctslp:mandate_revoked:" + String(sponsorCommitment).toLowerCase() + ":" + (rawMandateNonce !== undefined ? Number(rawMandateNonce) : 0));
+    if (revoked) {
+      return { ok: false, statusCode: 403, code: "ERR_MANDATE_REVOKED", error: "ERR_MANDATE_REVOKED", reasonCode: "ERR_MANDATE_REVOKED" };
+    }
   }
 
   // Validate taskNonce (bytes32)
@@ -2980,6 +3018,9 @@ export async function buildX402LeaseAttestationV2(leaseArgs, deps = {}) {
   }
 
   // Validate slice bounds: 1n <= BigInt(leaseSliceUsdcMicros) <= BigInt(Math.round(effectiveCapUsdc * 1e6))
+  if (typeof rawSlice === "string" && !/^\d+$/.test(rawSlice)) {
+    return { ok: false, statusCode: 400, code: "ERR_SLICE_EXCEEDED", error: "ERR_SLICE_EXCEEDED", message: "leaseSliceUsdcMicros must be a digit string" };
+  }
   const sliceMicros = BigInt(rawSlice);
   const capMicros = BigInt(Math.round(Number(args.effectiveCapUsdc) * 1e6));
   if (sliceMicros < 1n || sliceMicros > capMicros) {
@@ -3009,7 +3050,7 @@ export async function buildX402LeaseAttestationV2(leaseArgs, deps = {}) {
   if (FORBIDDEN_SIGNERS.includes(signerLower)) {
     return { ok: false, code: "ERR_FORBIDDEN_ATTESTER_KEY", message: "Signer in FORBIDDEN_SIGNERS list" };
   }
-  if (signerLower === String(args.wallet).toLowerCase()) {
+  if (signerLower === String(normArgs.wallet).toLowerCase()) {
     return { ok: false, code: "ERR_FORBIDDEN_ATTESTER_KEY", message: "Self-signing prohibited" };
   }
   if (signerLower.startsWith(BURNED_ATTESTER_PREFIX.toLowerCase())) {
@@ -3024,7 +3065,7 @@ export async function buildX402LeaseAttestationV2(leaseArgs, deps = {}) {
   const policyHash = "0x1a36eef1bbff87463f9853de058ff32b586ba5e9c02a386cf9f45507d2f07992";
 
   const typedMsg = {
-    wallet: String(args.wallet).toLowerCase(),
+    wallet: String(normArgs.wallet).toLowerCase(),
     sponsorCommitment,
     agentCardHash,
     delegationDepth,
@@ -3059,13 +3100,19 @@ async function attachFreshX402Lease(report, deps) {
   const { x402_lease_attestation: _removed, ...cleanReport } = report;
 
   // If deps.x402Lease is a non-null object, build a fresh lease attestation
-  if (deps.x402Lease && typeof deps.x402Lease === "object") {
+  if (deps.x402Lease != null) {
+    const norm = normalizeAndValidateX402LeaseInput(deps.x402Lease, { allowInternalFields: false });
+    if (!norm.ok) {
+      return { ...cleanReport, x402_lease_attestation: norm };
+    }
     const leaseArgs = {
-      ...deps.x402Lease,
+      ...norm.normalized,
       wallet: cleanReport.address,
       verifiedFloorBp: cleanReport.verified_floor_bp,
       effectiveCapUsdc: cleanReport.effective_cap_usdc,
       isQuarantined: Boolean(cleanReport.quarantined),
+      chainsReachable: cleanReport.multichain_scan?.chains_reachable,
+      allChainRpcsUnavailable: Boolean(cleanReport.degraded && cleanReport.multichain_scan?.chains_reachable === 0),
     };
     const freshAttestation = await buildX402LeaseAttestationV2(leaseArgs, deps);
     return { ...cleanReport, x402_lease_attestation: freshAttestation };
@@ -3351,6 +3398,7 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
     billsTotal,
     distinctCounterparties,
     profile,
+    minOutboundSweepBlockDelta: deps.minOutboundSweepBlockDelta ?? deps.outboundSweepBlockDelta ?? multichain.minOutboundSweepBlockDelta ?? null,
   });
 
   const {
@@ -3611,13 +3659,13 @@ const isFounder = lower === FOUNDER_EXCLUDED;
     settled,
     distinctCounterparties,
   });
-const verifiedFloorBp = isQuarantined ? 0 : isFounder ? 5000 : degraded ? 0 : Math.round(Math.max(0, Number(score100 || 0) - Number(ci90Halfwidth || 0)) * 100);
+const verifiedFloorBp = (isQuarantined || degraded) ? 0 : isFounder ? 5000 : Math.round(Math.max(0, Number(score100 || 0) - Number(ci90Halfwidth || 0)) * 100);
 const hasAnyContract = Boolean(chain480.has_contract_code || multichain.networks.some((n) => n.has_contract_code));
 const explicitVAcyc = typeof deps.vAcycQuot === "number" && Number.isFinite(deps.vAcycQuot) ? Math.max(0, deps.vAcycQuot) : null;
 const vAcycForWild = explicitVAcyc !== null ? explicitVAcyc : (cautionIndicators.length === 0 && multichain.totalVerifiedTxs >= 20 && (multichain.vintage30dActive > 0 || multichain.chainsActive >= 2) ? Math.min(5000, multichain.totalVerifiedTxs * 2.5 * Math.max(1, multichain.chainsActive)) : (chain480.has_contract_code ? 125 : 62.5));
 const wildPstiTier = verifiedFloorBp >= 6800 && (multichain.vintage90dActive > 0 || multichain.chainsActive >= 3) && vAcycForWild >= 1500 ? "B3_ANCHORED_SELLER" : verifiedFloorBp >= 5500 && (multichain.vintage30dActive > 0 || multichain.chainsActive >= 2) && vAcycForWild >= 250 ? "B2_VERIFIED_SELLER" : verifiedFloorBp >= 4500 && multichain.totalVerifiedTxs >= 10 && vAcycForWild >= 100 ? "B1_WARMING_SELLER" : "B1_COLD_UNPROVEN";
 const wildX402Calibration = evaluateWildX402SellerCalibration({ tier: isQuarantined ? "B0_QUARANTINED" : isFounder ? "B1_FOUNDER_NEUTRAL" : (deps.verified === true && previewBand === "B5" ? "B5_POH_CROWN" : wildPstiTier), vAcycQuot: isQuarantined ? 0 : isFounder ? 625 : deps.verified === true ? caps.human / 0.4 : vAcycForWild, isStandaloneAgent: deps.verified !== true && hasAnyContract, chainId: 480, pohVerified: deps.verified === true });
-const effectiveCapUsdc = isQuarantined ? 0 : isFounder ? (deps.verified === true ? caps.human : chain480.has_contract_code ? caps.standalone_agent : caps.bistander) : degraded ? 0 : deps.verified === true ? caps.human : (settled === 0 && (explicitVAcyc !== null || wildPstiTier !== "B1_COLD_UNPROVEN")) ? (hasAnyContract ? Math.min(250, wildX402Calibration.effective_cap_usdc) : Math.min(300, Math.max(caps.bistander, wildX402Calibration.effective_cap_usdc))) : chain480.has_contract_code ? caps.standalone_agent : caps.bistander;
+const effectiveCapUsdc = (isQuarantined || degraded) ? 0 : isFounder ? (deps.verified === true ? caps.human : chain480.has_contract_code ? caps.standalone_agent : caps.bistander) : deps.verified === true ? caps.human : (settled === 0 && (explicitVAcyc !== null || wildPstiTier !== "B1_COLD_UNPROVEN")) ? (hasAnyContract ? Math.min(250, wildX402Calibration.effective_cap_usdc) : Math.min(300, Math.max(caps.bistander, wildX402Calibration.effective_cap_usdc))) : chain480.has_contract_code ? caps.standalone_agent : caps.bistander;
   const permit2Hygiene = analyzePublicPermit2Posture(chain480);
   const circleForensics = auditWashCyclesFromBills(normalizedBills, lower);
   const historicInsights = buildHistoricInsights({

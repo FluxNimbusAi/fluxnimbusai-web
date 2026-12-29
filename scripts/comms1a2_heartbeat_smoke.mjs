@@ -13,6 +13,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { Wallet, verifyTypedData, verifyMessage } from "ethers";
 import mcpHandler, { handleMcpRpc } from "../api/mcp.js";
+import { keyToBlobPath } from "../lib/dual_driver_state.js";
 
 const TEST_AGENT = "comms1a2-test-agent";
 const TEST_SPONSOR_COMMIT = "0x1234567890abcdef1234567890abcdef12345678";
@@ -323,6 +324,9 @@ globalThis.fetch = mockFetch;
   const agentIdHash = createHash("sha256").update(TEST_AGENT.toLowerCase(), "utf8").digest("hex");
   assert.ok(mockKvWrites.some(w => w.key === `hb:${res.response.result.structuredContent.receipt_sha256}`), "Receipt key written via fallback");
   assert.ok(mockKvWrites.some(w => w.key === `hb:agent:${agentIdHash}`), "Agent key written via fallback");
+
+  // Verify blob path mapping for hb:agent keys
+  assert.ok(keyToBlobPath("hb:agent:test123").startsWith("dual-state/hb-agent/"), "keyToBlobPath maps hb:agent to dual-state/hb-agent prefix");
 
   // Assert launch_gates c6_omnichannel_sla_guard.overdue_open_tickets_gt_24h === 0
   // Note: This would require calling verify-receipt.js endpoint, but for smoke test we check structured content if available

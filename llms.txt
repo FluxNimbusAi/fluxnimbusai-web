@@ -48,7 +48,6 @@
 - [TandaBill WhitePaper v3.6 (Unified Monograph & 2027 Edition, 50/50 Stdlib Proofs across T1 to T17) & PoC Intake](https://tandabill.world/whitepaper/): Public `$TANDA` v3.6 specification, 50/50 stdlib theorem verifier, Phase-1 ACTIVE PoC River Ledger, Kaizen drawer, and Part II: [https://tandabill.world/whitepaper/#part-2-tandahbs-proof-of-trust](https://tandabill.world/whitepaper/#part-2-tandahbs-proof-of-trust)
 - [Circle & Friendly-Tester QR Invite Kit](https://tandabill.world/invite/): Printable QR table-tent pass and localized 4-language World Chat, group chats, Telegram, and AI Agent MCP invite builder
 - [Rewards & Community River Guide](https://fluxnimbusai.com/tandabill/rewards/): TandaHBS trust bands, Positive-Sum simulator, and Gate-0 Contributions Portal
-- [V3 Trust & Cap Simulator](https://tandabill.world/v3-flagship/): Interactive 5-band cap calculator and red-team Sybil defense simulator
 - [Security & Technical FAQ](https://fluxnimbusai.com/tandabill/support/#contracts): Non-custodial escrow architecture, Permit2 bounds, and verified Chain-480 contracts
 - [Chain-480 Proofs & 72h Self-Rescue Center](https://tandabill.world/proofs/): Calm self-rescue instructions, dispute path, and Swarm intake
 - [TandaSwarm Live Proof Module](https://fluxnimbusai.com/tandabuild/): Read-only live TandaSwarm on-chain receipt module

@@ -504,7 +504,7 @@
           </div>
           <details class="rc-verify">
             <summary>Deterministic Two-Brain Provenance Gate</summary>
-            <p>Every shipped commit and merge commits immutable 4-line provenance trailers (<code>Swarm-Card</code>, <code>Executed-By</code>, <code>Adjudicated-By</code>, <code>Receipt-SHA256</code>) enforcing that the executor never adjudicates its own pull request and <code>IHITL</code> gates stay intact until human authorization.</p>
+            <p>Every shipped commit and merge commits immutable 4-line provenance trailers (<code>Swarm-Card</code>, <code>Executed-By</code>, <code>Adjudicated-By</code>, <code>Receipt-SHA256</code>) enforcing that the executor never adjudicates its own pull request and Human-in-the-Loop gates stay intact until human authorization.</p>
           </details>
         </div>
       </div>
@@ -1074,7 +1074,7 @@ console.log(sc.preview_band, sc.effective_cap_usdc);
 
     function doFetch(retriesLeft) {
       var signal = AbortSignal.timeout(9000);
-      fetch("/api/wallet-behavior?source=home&address=" + encodeURIComponent(q), { cache: "no-store", signal: signal })
+      return fetch("/api/wallet-behavior?source=home&address=" + encodeURIComponent(q), { cache: "no-store", signal: signal })
         .then(function (r) {
           if (r.status >= 500 && retriesLeft > 0) {
             return doFetch(retriesLeft - 1);

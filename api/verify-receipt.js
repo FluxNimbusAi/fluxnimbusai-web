@@ -333,11 +333,11 @@ const gatesPath = fileURLToPath(new URL("../well-known/tanda-launch-gates.json",
       
       // Validate epoch parameter (integer >= 1, default 1)
       const rawEpochStr = urlObj.searchParams.get("epoch");
-      const rawEpoch = rawEpochStr !== null ? parseInt(rawEpochStr, 10) : 1;
-      if (!Number.isInteger(rawEpoch) || rawEpoch < 1) {
+      if (rawEpochStr !== null && !/^[1-9]\d*$/.test(rawEpochStr)) {
         res.status(400).json({ error: "ERR_INVALID_EPOCH", message: "epoch must be an integer >= 1" });
         return;
       }
+      const rawEpoch = rawEpochStr !== null ? parseInt(rawEpochStr, 10) : 1;
       
       const result = await sumOgZapDueWei({ epoch: rawEpoch, recipient: rawRecipient }, deps || {});
       res.status(200).json(result);

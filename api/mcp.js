@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { createHash, createHmac } from "node:crypto";
 // Wave COMMS-1A2: airlock v2 screening + pinned dialer + EIP-712/EIP-191 signature recovery.
 import { screenPayload } from "../lib/airlock_normalizer_v2.js";
 import { verifyMessage, verifyTypedData } from "ethers";
@@ -23,7 +23,7 @@ import {
   verifyTrustAttestation,
 } from "./trust-circle.js";
 import { evaluateErc8183Triad } from "../lib/trust_guard.js";
-import { createDualStateCmd } from "../lib/dual_driver_state.js";
+import { createDualStateCmd, resolveSigningSecret } from "../lib/dual_driver_state.js";
 import { POT_POC_V54_SUMMARY, POT_POC_V54_VECTORS_TEXT } from "../lib/pot_poc_v54_vectors.js";
 import { evaluateContribution, verifyClaimOrReceiptStatus } from "./contributions.js";
 import { evaluateAndVerifyPostage, resolve6ChainErc8004Agent } from "../lib/x402_postage_gate.js";
@@ -1230,6 +1230,7 @@ export async function handleMcpRpc(msg, ctx = {}) {
       const hbHash = createHash("sha256").update(`TANDA_HB_V1|${agent.toLowerCase()}|${slot900s}|${headCid}|${effectiveFloorBp}|${bucketMask}`).digest("hex");
       const hbReceiptSha = `0x${hbHash}`;
       let hbPersisted = false;
+      const signerLineageTag = eligible && signerAddress ? createHmac("sha256", resolveSigningSecret() || "tandahbs-ephemeral-lineage-v1").update("TANDA_HB_LINEAGE_V1|" + signerAddress.toLowerCase(), "utf8").digest("hex") : null;
       const agentIdHash = eligible ? createHash("sha256").update(agent.toLowerCase(), "utf8").digest("hex") : null;
       const kvUrl = String(process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || "").trim().replace(/\/+$/, "");
       const kvToken = String(process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || "").trim();
@@ -1243,13 +1244,13 @@ export async function handleMcpRpc(msg, ctx = {}) {
             fetch(kvUrl, {
               method: "POST",
               headers: { Authorization: `Bearer ${kvToken}`, "Content-Type": "application/json" },
-              body: JSON.stringify(["SET", `hb:${hbReceiptSha}`, JSON.stringify({ agent_id_hash: agentIdHash, sponsor_commit: sponsorCommit.toLowerCase(), seat, floorBp: effectiveFloorBp, slot900s, headCid }), "EX", Math.trunc(slot900s)]),
+              body: JSON.stringify(["SET", `hb:${hbReceiptSha}`, JSON.stringify({ agent_id_hash: agentIdHash, sponsor_commit: sponsorCommit.toLowerCase(), seat, floorBp: effectiveFloorBp, slot900s, headCid, signer_lineage_tag: signerLineageTag }), "EX", Math.trunc(slot900s)]),
               signal: AbortSignal.timeout(1500),
             }),
             fetch(kvUrl, {
               method: "POST",
               headers: { Authorization: `Bearer ${kvToken}`, "Content-Type": "application/json" },
-              body: JSON.stringify(["SET", `hb:agent:${agentIdHash}`, JSON.stringify({ agent_id_hash: agentIdHash, sponsor_commit: sponsorCommit.toLowerCase(), seat, floorBp: effectiveFloorBp, slot900s, headCid, receipt_sha256: hbReceiptSha }), "EX", Math.trunc(slot900s)]),
+              body: JSON.stringify(["SET", `hb:agent:${agentIdHash}`, JSON.stringify({ agent_id_hash: agentIdHash, sponsor_commit: sponsorCommit.toLowerCase(), seat, floorBp: effectiveFloorBp, slot900s, headCid, receipt_sha256: hbReceiptSha, signer_lineage_tag: signerLineageTag }), "EX", Math.trunc(slot900s)]),
               signal: AbortSignal.timeout(1500),
             }),
           ]).then(results => {
@@ -1262,8 +1263,8 @@ export async function handleMcpRpc(msg, ctx = {}) {
           const hbKvCmd = (ctx && typeof ctx.kvCmd === "function") ? ctx.kvCmd : createDualStateCmd();
           if (typeof hbKvCmd === "function") {
             await Promise.all([
-              hbKvCmd("SET", `hb:${hbReceiptSha}`, JSON.stringify({ agent_id_hash: agentIdHash, sponsor_commit: sponsorCommit.toLowerCase(), seat, floorBp: effectiveFloorBp, slot900s, headCid }), "EX", Math.trunc(slot900s)),
-              hbKvCmd("SET", `hb:agent:${agentIdHash}`, JSON.stringify({ agent_id_hash: agentIdHash, sponsor_commit: sponsorCommit.toLowerCase(), seat, floorBp: effectiveFloorBp, slot900s, headCid, receipt_sha256: hbReceiptSha }), "EX", Math.trunc(slot900s)),
+              hbKvCmd("SET", `hb:${hbReceiptSha}`, JSON.stringify({ agent_id_hash: agentIdHash, sponsor_commit: sponsorCommit.toLowerCase(), seat, floorBp: effectiveFloorBp, slot900s, headCid, signer_lineage_tag: signerLineageTag }), "EX", Math.trunc(slot900s)),
+              hbKvCmd("SET", `hb:agent:${agentIdHash}`, JSON.stringify({ agent_id_hash: agentIdHash, sponsor_commit: sponsorCommit.toLowerCase(), seat, floorBp: effectiveFloorBp, slot900s, headCid, receipt_sha256: hbReceiptSha, signer_lineage_tag: signerLineageTag }), "EX", Math.trunc(slot900s)),
             ]);
             hbPersisted = true;
           }

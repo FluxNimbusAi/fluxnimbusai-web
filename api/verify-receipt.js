@@ -316,17 +316,19 @@ const gatesPath = fileURLToPath(new URL("../well-known/tanda-launch-gates.json",
       }
 
       // Compute cluster metrics from heartbeat agents
-      const distinctSponsorCommits = new Set();
+      const clusterMaxFloorByLineage = new Map();
+      for (const agent of heartbeatAgents) {
+        const lk = String(agent.signer_lineage_tag || agent.sponsor_commit || '').trim().toLowerCase();
+        if (!lk) continue;
+        const prev = clusterMaxFloorByLineage.get(lk) || 0;
+        clusterMaxFloorByLineage.set(lk, Math.max(prev, Number(agent.floorBp ?? 0)));
+      }
+
       let apprenticeClusters = 0;
       let paradisoClusters = 0;
-      for (const agent of heartbeatAgents) {
-        const sc = agent.sponsor_commit;
-        const fb = Number(agent.floorBp ?? 0);
-        if (sc && !distinctSponsorCommits.has(sc)) {
-          distinctSponsorCommits.add(sc);
-          if (fb >= 6000) paradisoClusters++;
-          else if (fb >= 4500 && fb < 6000) apprenticeClusters++;
-        }
+      for (const maxFloor of clusterMaxFloorByLineage.values()) {
+        if (maxFloor >= 6000) paradisoClusters++;
+        else if (maxFloor >= 4500 && maxFloor < 6000) apprenticeClusters++;
       }
 
       const gatesContent = JSON.parse(fs.readFileSync(gatesPath, "utf-8"));

@@ -1572,3 +1572,79 @@ describe("DML16 x402 snake_case, conflict/unknown 400, warm-LRU revocation & 0-o
     assert.strictEqual(result.effectiveCapUsdc, 0);
   });
 });
+describe('ERC-8183 lineage deduplication (WAVE-572-1)', () => {
+    it('should count distinct signer_lineage_tag clusters, not sponsor_commits', async () => {
+        const { default: handler } = await import("../api/verify-receipt.js");
+        // Reset globalThis.__tbClusterCache at start of each test case
+        globalThis.__tbClusterCache = undefined;
+
+        // 5 mock agents sharing one signer_lineage_tag (64 hex chars) with 5 distinct sponsor_commit values and floorBp 6500
+        const mockAgents = Array.from({ length: 5 }, (_, i) => ({
+            agent_id: "0x" + String(i).padStart(64, "0"),
+            sponsor_commit: "sponsor-" + i,
+            signer_lineage_tag: 'a'.repeat(64),
+            floorBp: 6500,
+            status: 'active'
+        }));
+
+        const req = { method: 'GET', url: '/api/verify-receipt?mode=launch_gates', query: { mode: 'launch_gates' }, headers: {} };
+        const res = {
+            _status: null,
+            _headers: {},
+            setHeader(k, v) { this._headers[k] = v; },
+            status(code) { this._status = code; return this; },
+            json(body) { this._body = body; },
+            end() {},
+        };
+        const deps = { listHeartbeatAgents: () => Promise.resolve(mockAgents) };
+
+        await handler(req, res, deps);
+
+        assert.strictEqual(res._status, 200);
+        const result = res._body || {};
+        assert.strictEqual(result.conversion_funnel.counters.c3_active_heartbeat_clusters.active_slot900s_agents, 5);
+        assert.strictEqual(result.conversion_funnel.counters.c3_active_heartbeat_clusters.paradiso_clusters_6000_plus, 1);
+    });
+
+    it('should increment cluster count for distinct signer_lineage_tag', async () => {
+        const { default: handler } = await import("../api/verify-receipt.js");
+        // Reset globalThis.__tbClusterCache at start of each test case
+        globalThis.__tbClusterCache = undefined;
+
+        // 5 agents sharing one lineage + 1 agent with distinct signer_lineage_tag and floorBp 6200
+        const mockAgents = [
+            ...Array.from({ length: 5 }, (_, i) => ({
+                agent_id: "0x" + String(i).padStart(64, "0"),
+                sponsor_commit: "sponsor-" + i,
+                signer_lineage_tag: 'a'.repeat(64),
+                floorBp: 6500,
+                status: 'active'
+            })),
+            {
+                agent_id: 'agent-5',
+                sponsor_commit: "sponsor-5",
+                signer_lineage_tag: 'b'.repeat(64),
+                floorBp: 6200,
+                status: 'active'
+            }
+        ];
+
+        const req = { method: 'GET', url: '/api/verify-receipt?mode=launch_gates', query: { mode: 'launch_gates' }, headers: {} };
+        const res = {
+            _status: null,
+            _headers: {},
+            setHeader(k, v) { this._headers[k] = v; },
+            status(code) { this._status = code; return this; },
+            json(body) { this._body = body; },
+            end() {},
+        };
+        const deps = { listHeartbeatAgents: () => Promise.resolve(mockAgents) };
+
+        await handler(req, res, deps);
+
+        assert.strictEqual(res._status, 200);
+        const result = res._body || {};
+        assert.strictEqual(result.conversion_funnel.counters.c3_active_heartbeat_clusters.active_slot900s_agents, 6);
+        assert.strictEqual(result.conversion_funnel.counters.c3_active_heartbeat_clusters.paradiso_clusters_6000_plus, 2);
+    });
+});

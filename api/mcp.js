@@ -60,6 +60,15 @@ const CANONICAL_CONTRACTS = {
   world_miniapp_id: "app_e691f66620f3537878f639160a0e31f7",
 };
 
+
+// Module-level commercial x402 daily trial map for postage enforcement
+const _commercialX402DailyMap = new Map();
+
+export function resetMcpPostageTrialForTests() {
+  _commercialX402DailyMap.clear();
+}
+
+
 const CANONICAL_BAND_CAPS_USDC = {
   B1: { label: "Starter", human: 50, bistander: 25, sponsored_hba: 0, standalone_agent: 50 },
   B2: { label: "Regular", human: 250, bistander: 100, sponsored_hba: 0, standalone_agent: 250 },
@@ -699,7 +708,7 @@ function setCorsHeaders(req, res) {
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, DELETE, OPTIONS");
   res.setHeader(
     "Access-Control-Allow-Headers",
-    "Content-Type, Accept, Authorization, MCP-Protocol-Version, Mcp-Session-Id",
+    "Content-Type, Accept, Authorization, MCP-Protocol-Version, Mcp-Session-Id, PAYMENT-SIGNATURE, Content-Digest",
   );
 }
 
@@ -1736,7 +1745,55 @@ export async function handleMcpRpc(msg, ctx = {}) {
       }
       x402Lease = validation.normalized;
     }
-        
+
+    // Commercial x402 lease postage trial enforcement (only when x402Lease is truthy)
+    if (x402Lease) {
+      const dayKey = Math.floor((ctx.nowSec ?? Math.floor(Date.now() / 1000)) / 86400);
+      const ipKey = ctx.ipKey || "unknown";
+      const sponsorOrWallet = String(x402Lease.sponsorCommitment || x402Lease.wallet || queryArg).toLowerCase();
+      const trialKey = dayKey + "|" + ipKey + "|" + sponsorOrWallet;
+      
+      const dailyCount = (_commercialX402DailyMap.get(trialKey) || 0) + 1;
+      _commercialX402DailyMap.set(trialKey, dailyCount);
+      
+      const postage = evaluateAndVerifyPostage({
+        req: ctx.req,
+        rawBody: ctx.rawBody,
+        actor: "AGENT_COMMERCIAL",
+        intent: "COMMERCIAL_X402_LEASE",
+        band: "B1",
+        dailyCount,
+        hourlyMcpCount: 1,
+        airlockPassed: true,
+        challengeSha256: ctx.challengeSha256,
+        nowSec: ctx.nowSec,
+        publicKey: ctx.postagePublicKey,
+      });
+      
+      if (!postage.allow) {
+        return {
+          isNotification: false,
+          httpStatus: postage.status || 402,
+          headers: postage.paymentRequiredHeader ? { "PAYMENT-REQUIRED": postage.paymentRequiredHeader } : {},
+          response: {
+            jsonrpc: "2.0",
+            id,
+            result: {
+              isError: true,
+              content: [{ type: "text", text: "HTTP 402 Payment Required: commercial x402_lease trial limit (5/day) exceeded." }],
+              structuredContent: {
+                ok: false,
+                status: postage.status || 402,
+                code: "ERR_X402_PAYMENT_REQUIRED",
+                error: "ERR_X402_PAYMENT_REQUIRED",
+                d_pot_d_postage: 0,
+                usdc_to_torch0: 0,
+              },
+            },
+          },
+        };
+      }
+    }
         const rawRes = await inspectWalletBehavior(queryArg, {
           ...lookupDeps,
           shieldOperation: "check_wallet",
@@ -2546,6 +2603,11 @@ export default async function handler(req, res, deps = {}) {
     protocolHeader: req?.headers?.["mcp-protocol-version"],
     fetch: deps.fetch,
     useCache: deps.useCache,
+    req,
+    rawBody: typeof req?.rawBody === "string" ? req.rawBody : JSON.stringify(body),
+    postagePublicKey: deps?.postagePublicKey || process.env.TANDAHBS_POSTAGE_ED25519_PUBKEY || null,
+    challengeSha256: deps?.challengeSha256,
+    nowSec: deps?.nowSec,
   };
 
   if (Array.isArray(body)) {
@@ -2610,5 +2672,18 @@ export default async function handler(req, res, deps = {}) {
       applyNodeFloorContract(res, { status: 200, address: sc.address, floor: (bp / 100).toFixed(2), basis: sc.degraded ? "unavailable" : "multichain_rpc_v54", band: sc.preview_band || sc.band?.id || "B1", role: "WALLET_SUBJECT", degraded: Boolean(sc.degraded), quarantined: Boolean(sc.quarantined) });
     }
   }
+  // Apply any outcome.headers onto res
+  if (outcome.headers && typeof outcome.headers === "object") {
+    for (const [key, value] of Object.entries(outcome.headers)) {
+      res.setHeader(key, value);
+    }
+  }
+  
+  // If httpStatus is 402, set Access-Control-Expose-Headers for PAYMENT-REQUIRED
+  if (outcome.httpStatus === 402) {
+    res.setHeader("Access-Control-Expose-Headers", "PAYMENT-REQUIRED");
+  }
+  
+
   res.status(outcome.httpStatus || 200).json(outcome.response);
 }

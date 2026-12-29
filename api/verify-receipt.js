@@ -325,14 +325,15 @@ const gatesPath = fileURLToPath(new URL("../well-known/tanda-launch-gates.json",
 
     if (mode === "og_zap_due") {
       // Validate recipient parameter
-      const rawRecipient = query.recipient || EPOCH1_ATTESTER_ADDRESS;
+      const rawRecipient = urlObj.searchParams.get("recipient") || EPOCH1_ATTESTER_ADDRESS;
       if (!/^0x[0-9a-fA-F]{40}$/.test(rawRecipient)) {
         res.status(400).json({ error: "ERR_INVALID_RECIPIENT", message: "recipient must be a valid Ethereum address" });
         return;
       }
       
       // Validate epoch parameter (integer >= 1, default 1)
-      const rawEpoch = query.epoch !== undefined ? parseInt(query.epoch, 10) : 1;
+      const rawEpochStr = urlObj.searchParams.get("epoch");
+      const rawEpoch = rawEpochStr !== null ? parseInt(rawEpochStr, 10) : 1;
       if (!Number.isInteger(rawEpoch) || rawEpoch < 1) {
         res.status(400).json({ error: "ERR_INVALID_EPOCH", message: "epoch must be an integer >= 1" });
         return;

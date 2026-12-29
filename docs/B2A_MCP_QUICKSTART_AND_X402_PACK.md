@@ -1,6 +1,6 @@
 # B2A MCP Quickstart and x402 Pack
 
-Suite `3.3.4`, `mcp_version` `1.1.0`, `TandaHBS v5.4.1`, `12` zero-key tools (`60` free calls/hr per RFC-6454 origin).
+Suite `3.6.1`, `mcp_version` `1.1.0`, `TandaHBS v5.4.1`, `12` zero-key tools (`60` free calls/hr per RFC-6454 origin).
 
 Endpoints:
 * Primary: `https://fluxnimbusai.com/mcp`
@@ -152,7 +152,7 @@ curl -sS -X POST https://fluxnimbusai.com/mcp \
 * Glama Manifest: `https://fluxnimbusai.com/glama.json` and `https://fluxnimbusai.com/.well-known/glama.json` (`$0` free claim only).
 * Discovery Text: `https://fluxnimbusai.com/llms-full.txt`, `https://tandabill.world/llms-full.txt`, and `context7.json` (`tandabill/trust-guard`).
 
-## D. Chain-480 WLD x402 `tandabill/trust-guard` v3.6 Pre-Escrow Recipe
+## D. Chain-480 WLD x402 `tandabill/trust-guard` v3.6 Pre-Escrow Recipe (Live `signed_jws_blob_ledger`)
 
 WhitePaper v3.6 Part II (TandaHBS Proof of Trust): [https://tandabill.world/whitepaper/#part-2-tandahbs-proof-of-trust](https://tandabill.world/whitepaper/#part-2-tandahbs-proof-of-trust)
 
@@ -166,6 +166,20 @@ WhitePaper v3.6 Part II (TandaHBS Proof of Trust): [https://tandabill.world/whit
 npm install https://github.com/FluxNimbusAi/tanda/releases/download/trust-guard-v3.6.1/tandabill-trust-guard-3.6.1.tgz
 npx trust-guard selftest
 # Windows PowerShell (if ExecutionPolicy blocks npx.ps1): npx.cmd --no-install trust-guard selftest
+```
+
+### Standalone v3.6.3 HTTPS Tarball Install
+
+Pin to immutable release tarballs with SHA-256 verification:
+
+```bash
+# Langgraph trust guard (17,862 bytes)
+curl -sSLO https://github.com/FluxNimbusAi/tanda/releases/download/trust-guard-v3.6.3/tandabill-langgraph-tandahbs-trust-guard-3.6.3.tgz
+echo "deedafe4b6e1eb1b76dd167f70d929160c675a3a13935dee53c5ea538bb51836  tandabill-langgraph-tandahbs-trust-guard-3.6.3.tgz" | sha256sum -c
+
+# Plugin trust guard (21,548 bytes)
+curl -sSLO https://github.com/FluxNimbusAi/tanda/releases/download/trust-guard-v3.6.3/tandabill-plugin-tandahbs-trust-guard-3.6.3.tgz
+echo "9afc51858c2fd7ebe4607548f6b8dfa9388f71ca91cf3cfdb405b4d707d4453d  tandabill-plugin-tandahbs-trust-guard-3.6.3.tgz" | sha256sum -c
 ```
 
 x402 V2 integration (5-line `createTrustedX402Fetch` from `@tandabill/trust-guard/x402-v2`):
@@ -191,3 +205,31 @@ const res = await trustedFetch("https://fluxnimbusai.com/mcp", { method: "POST" 
 * Strict orthogonality: `d(PoT)/d(Balance) == 0`, `d(HBS)/d(Tip) == 0`, `d(TANDA)/d(Tip) == 0`, `d(PoC)/d(Band) == 0`.
 * Sole `WLD` covenant beneficiary (`9500/500 bps` pull-split, `500 bps` Origin Ideator share): Founder PoH OG `0xb3d6c7745D84bCD845dbbc996994fE698Dd171F8` (`0 $TANDA` forever, `50.0 B1` neutral standing baseline with `0` financial stake, excluded from operational signing).
 * Ratified Epoch-1 hot attester: `0x9a59fD7274084429fA11EA5575C509a7682062B3` (`0 $TANDA`).
+
+## E. M_ext >= 5 Independent Evaluator Cluster Onboarding
+
+Target: onboard at least 5 independent evaluator clusters to achieve M_ext >= 5 Paradiso seat coverage.
+
+### Seat Tiers
+
+* **Apprentice:** `floorBp` 4500..5999 (B1..B3 standing bands)
+* **Paradiso:** `floorBp` >= 6000 (B4..B5 standing bands)
+
+### Lease Physics
+
+* `ReadyHeartbeatV1` slot900s = 900 seconds (15 minutes)
+* Renew interval: 12 minutes (720 seconds) to maintain continuous liveness
+* Revoke mandate: `POST /api/verify-receipt` with `action: "revoke_mandate"` and signed EIP-712 attestation
+
+### Cluster Independence Requirements
+
+* Each cluster must have a distinct `sponsor_commit` (EIP-712 sponsor commitment hash)
+* Minimum pairwise Gram lambda: 0.2 (ensures evaluator independence)
+* Target: 5 Paradiso clusters (M_ext >= 5) for ERC-8183 triad evaluation floor
+
+### Onboarding Flow
+
+1. Agent registers via `tandahbs_raise_hand` with valid EIP-712 or EIP-191 signature
+2. Heartbeat persisted to `hb:agent:<sha256(agent)>` key with 900s TTL
+3. Cluster metrics computed in `launch_gates` mode: `apprentice_clusters_4500_5999` and `paradiso_clusters_6000_plus`
+4. Verify M_ext >= 5 via `conversion_funnel.counters.c3_active_heartbeat_clusters`

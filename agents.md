@@ -53,11 +53,11 @@ The TandaHBS badge system uses a 300-second TTL enforced via the `X-TandaHBS-Exp
 
 2. **Fetch verify URL:** Extract `X-TandaHBS-Verify-Url` from the badge response headers.
 
-3. **Embedded stale policy:** The badge's embedded `tandahbs-ld-json` contains `staleCommercialPolicy: "MUST_REVERIFY_VIA_MCP_IF_EXPIRED"`. This is a hard gate — no local cache trust allowed post-expiry.
+3. **Embedded stale policy:** The badge's embedded `tandahbs-ld-json` contains `staleCommercialPolicy: "MUST_REVERIFY_VIA_MCP_IF_EXPIRED"`. This is a hard gate: no local cache trust allowed post-expiry.
 
 4. **Live MCP re-verification:** POST to `https://fluxnimbusai.com/mcp` with tool `tandahbs_check_wallet`. Zero API keys required. Returns fresh EIP-712 TrustAttestation.
 
-5. **Offline secp256k1 ecrecover:** Independently verify the attestation signature against ratified Epoch-1 attester address `0x9a59fD7274084429fA11EA5575C509a7682062B3`. No RPC call needed — pure cryptographic verification.
+5. **Offline secp256k1 ecrecover:** Independently verify the attestation signature against ratified Epoch-1 attester address `0x9a59fD7274084429fA11EA5575C509a7682062B3`. No RPC call needed: pure cryptographic verification.
 
 6. **Immutable release tarball:** Pin to `tandabill-langgraph-tandahbs-trust-guard-3.6.3.tgz` (17,862 bytes, SHA-256: `deedafe4b6e1eb1b76dd167f6d929160c675a3a13935dee53c5ea538bb51836`). Verify checksum before execution.
 

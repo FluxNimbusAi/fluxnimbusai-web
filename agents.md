@@ -37,5 +37,28 @@ Canonical interactive page: https://fluxnimbusai.com/tandabill/trust/compare/#pr
   7. `tandahbs_evaluate_circle_readiness`: 2 to 8 seat weakest-link comfort, independent seat count, & micro-USDC shares
   8. `tandahbs_verify_trust_attestation`: Offline/zero-RPC EIP-712 + SHA-256 TrustAttestation verification
   9. `evaluate_erc8183_triad`: ERC-8183 3-seat independence (clusters.size === 3), 6000 bp evaluator floor, audience-committed taskNonce, and bilateral actuarial margin
+  10. `tandabill_submit_feedback`: Submit structured Stage-0 Kaizen/support/security feedback into the airlocked intake pipeline (zero-PII receipt and optional claim commitment)
+  11. `tandahbs_raise_hand`: Register an agent liveness/capability check-in and receive a deterministic receipt hash
+  12. `kaizen_fetch_next_challenge`: Fetch open KZN-WP27 and KZN-START falsification challenges with proof requirements
 - **Sibling Playbook:** `https://tandabill.world/agents.md`
 - **Support (24h Builder SLA):** `https://tandabill.world/proofs/` (`tandabill-support@agentmail.to`) · Executive Advisory: `https://fluxnimbusai.com/#executive-advisory`
+
+## 4. Re-Verifying an Expired 300s ERC-8004 Badge SVG on Base 8453 (@tandabill/langgraph-tandahbs-trust-guard v3.6.3)
+
+The TandaHBS badge system uses a 300-second TTL enforced via the `X-TandaHBS-Expires-At` header. When a badge expires, clients must re-verify via MCP before trusting cached data.
+
+**Verification Flow:**
+
+1. **Check expiry:** Inspect `X-TandaHBS-Expires-At` (epoch seconds). If expired, proceed to re-verification.
+
+2. **Fetch verify URL:** Extract `X-TandaHBS-Verify-Url` from the badge response headers.
+
+3. **Embedded stale policy:** The badge's embedded `tandahbs-ld-json` contains `staleCommercialPolicy: "MUST_REVERIFY_VIA_MCP_IF_EXPIRED"`. This is a hard gate — no local cache trust allowed post-expiry.
+
+4. **Live MCP re-verification:** POST to `https://fluxnimbusai.com/mcp` with tool `tandahbs_check_wallet`. Zero API keys required. Returns fresh EIP-712 TrustAttestation.
+
+5. **Offline secp256k1 ecrecover:** Independently verify the attestation signature against ratified Epoch-1 attester address `0x9a59fD7274084429fA11EA5575C509a7682062B3`. No RPC call needed — pure cryptographic verification.
+
+6. **Immutable release tarball:** Pin to `tandabill-langgraph-tandahbs-trust-guard-3.6.3.tgz` (17,862 bytes, SHA-256: `deedafe4b6e1eb1b76dd167f6d929160c675a3a13935dee53c5ea538bb51836`). Verify checksum before execution.
+
+**Law S0 compliance:** All re-verification paths are non-custodial, zero-key, and auditable via public MCP endpoint. No trusted intermediaries.

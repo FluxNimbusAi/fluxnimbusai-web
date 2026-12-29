@@ -1673,7 +1673,9 @@ export async function handleMcpRpc(msg, ctx = {}) {
                 structuredContent: { error: "missing_query", status: 400 },
               },
             },
-          }
+          };
+        }
+
         // FNW-WIRE-2B: ERC-8004 CAIP-10 subject resolution for 6-chain agent identity
         if (/^eip155:\d+:0x[0-9a-fA-F]{40}:\d+$/i.test(queryArg)) {
           const parsed = queryArg.split(':');
@@ -1714,8 +1716,7 @@ export async function handleMcpRpc(msg, ctx = {}) {
             },
           };
         }
-;
-        }
+
         // Extract optional x402_lease argument
         let x402Lease = args.x402_lease || null;
     

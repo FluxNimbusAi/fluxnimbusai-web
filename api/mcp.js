@@ -1695,7 +1695,41 @@ export async function handleMcpRpc(msg, ctx = {}) {
               },
             };
           }
-          const erc = await resolve6ChainErc8004Agent(queryArg, lookupDeps);
+          // FNW-VC1-B1: bounded 6-chain eth_call rpcCall adapter with failover
+          const ERC8004_CHAIN_RPCS = {
+            480: ["https://worldchain-mainnet.g.alchemy.com/public", "https://480.rpc.thirdweb.com", "https://worldchain.drpc.org"],
+            1: ["https://ethereum-rpc.publicnode.com", "https://eth.drpc.org", "https://cloudflare-eth.com"],
+            8453: ["https://base-rpc.publicnode.com", "https://mainnet.base.org", "https://base.drpc.org"],
+            42161: ["https://arbitrum-one-rpc.publicnode.com", "https://arb1.arbitrum.io/rpc", "https://arbitrum.drpc.org"],
+            10: ["https://optimism-rpc.publicnode.com", "https://mainnet.optimism.io", "https://1rpc.io/op"],
+            137: ["https://polygon-bor-rpc.publicnode.com", "https://1rpc.io/matic", "https://polygon.drpc.org"]
+          };
+          const ercChainId = parseInt(queryArg.split(":")[1], 10);
+          const ercEndpoints = ERC8004_CHAIN_RPCS[ercChainId] || [];
+          const ercFetch = lookupDeps.fetch || globalThis.fetch;
+          const ercRpcCall = async (method, params, opts) => {
+            for (const url of ercEndpoints) {
+              try {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 2200);
+                const resp = await ercFetch(url, {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ jsonrpc: "2.0", id: Date.now(), method, params }),
+                  signal: opts?.signal || controller.signal
+                });
+                clearTimeout(timeoutId);
+                if (!resp.ok) continue;
+                const json = await resp.json();
+                if (json.error) continue;
+                return json.result;
+              } catch (_e) {
+                continue;
+              }
+            }
+            throw new Error("All ERC-8004 RPC endpoints failed for chain " + ercChainId);
+          };
+          const erc = await resolve6ChainErc8004Agent(queryArg, { ...lookupDeps, rpcCall: typeof lookupDeps.rpcCall === "function" ? lookupDeps.rpcCall : ercRpcCall });
           if (erc.ok && erc.owner) {
             try {
               const standing = await inspectWalletBehavior(erc.owner, { ...lookupDeps, shieldOperation: "check_wallet" });

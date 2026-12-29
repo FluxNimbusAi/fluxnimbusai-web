@@ -3777,7 +3777,7 @@ const effectiveCapUsdc = (isQuarantined || degraded) ? 0 : isFounder ? (deps.ver
     address: lower,
     queried_as: parsed.kind,
     world_username: worldUsername || null,
-    world_handle: worldUsername ? `@${worldUsername}` : null,
+    world_handle: worldUsername ? (worldUsername.includes(".") || worldUsername.startsWith("@") ? worldUsername : `@${worldUsername}`) : null,
     world_avatar_url: profilePictureUrl || null,
     chain_id: 480,
     is_contract: chain480.has_contract_code,

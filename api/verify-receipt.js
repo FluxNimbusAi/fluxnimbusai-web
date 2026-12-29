@@ -287,7 +287,7 @@ const gatesPath = fileURLToPath(new URL("../well-known/tanda-launch-gates.json",
       }
 
       // Single-flight 30s cluster cache for heartbeat agent listing
-      if (globalThis.__tbHbCache === undefined) {
+      if (!globalThis.__tbClusterCache) {
         globalThis.__tbClusterCache = { val: undefined, expiresAtMs: 0, inflight: null };
       }
       const clusterC = globalThis.__tbClusterCache || (globalThis.__tbClusterCache = { val: undefined, expiresAtMs: 0, inflight: null });
@@ -321,7 +321,7 @@ const gatesPath = fileURLToPath(new URL("../well-known/tanda-launch-gates.json",
       let paradisoClusters = 0;
       for (const agent of heartbeatAgents) {
         const sc = agent.sponsor_commit;
-        const fb = agent.floorBp;
+        const fb = Number(agent.floorBp ?? 0);
         if (sc && !distinctSponsorCommits.has(sc)) {
           distinctSponsorCommits.add(sc);
           if (fb >= 6000) paradisoClusters++;

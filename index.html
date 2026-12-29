@@ -135,11 +135,20 @@
   nav.doors a { flex: none; white-space: nowrap; color: var(--ob-muted); text-decoration: none; padding: 0 12px; min-height: 44px; display: inline-flex; align-items: center; border-radius: 999px; border: 1px solid var(--ob-line); background: var(--ob-surface); transition: border-color 0.16s ease, color 0.16s ease; }
   nav.doors a:hover { color: var(--ob-cyan); border-color: var(--ob-cyan); }
   nav.doors a[aria-current="page"] { color: var(--ob-ink); font-weight: 700; border-color: var(--ob-cyan); background: rgba(56, 189, 248, 0.12); }
+  @media (max-width: 767px) {
+    .head-inner { min-height: 56px; max-height: 56px; padding: 6px 16px; flex-wrap: nowrap; }
+    .studio-menu-btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--ob-line); background: var(--ob-surface); color: var(--ob-ink); font-weight: 700; cursor: pointer; }
+    #studio-primary-nav { display: none; position: absolute; top: 56px; left: 0; right: 0; flex-direction: column; padding: 12px 16px 16px; background: rgba(7,10,16,0.98); border-bottom: 1px solid var(--ob-line); z-index: 30; }
+    header.site-head[data-menu-open="true"] #studio-primary-nav { display: flex; }
+  }
+  .studio-menu-btn { display: none; }
+
   @media (min-width: 960px) {
     .head-inner { padding: 12px 32px; flex-wrap: nowrap; }
     nav.doors { flex-wrap: wrap; width: auto; gap: 4px 16px; padding: 0; font-size: 14px; }
     nav.doors a { padding: 6px 2px; border: 0; border-radius: 0; background: transparent; border-bottom: 2px solid transparent; }
     nav.doors a[aria-current="page"] { color: var(--ob-cyan); background: transparent; border-bottom-color: var(--ob-cyan); }
+  section[id], h2[id], h3[id], div[id] { scroll-margin-top: 72px; }
   }
 
   main { width: 100%; }
@@ -220,7 +229,7 @@
   .counter b { display: block; font: 700 clamp(16px, 3vw, 24px)/1.2 var(--mono); font-variant-numeric: tabular-nums; color: var(--ob-ink); white-space: nowrap; }
   .counter span { display: block; font-size: 12px; color: var(--ob-muted); margin-top: 3px; }
 
-  .table-wrapper { margin-top: 20px; overflow: auto; max-inline-size: 100%; container-type: inline-size; border: 1px solid var(--ob-line); border-radius: 16px; background: var(--ob-surface); }
+  .table-wrapper { margin-top: 20px; overflow: auto; overflow-x: auto; -webkit-overflow-scrolling: touch; max-inline-size: 100%; container-type: inline-size; border: 1px solid var(--ob-line); border-radius: 16px; background: var(--ob-surface); }
   .table-wrapper table { width: 100%; border-collapse: separate; border-spacing: 0; text-align: left; font-size: 14px; }
   .table-wrapper caption { font: 700 12px/1.4 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ob-muted); text-align: left; padding: 14px 16px 8px; }
   .table-wrapper thead { position: sticky; inset-block-start: 0; z-index: 1; background: var(--ob-surface); }
@@ -229,7 +238,7 @@
   .table-wrapper tbody th { font-weight: 700; color: var(--ob-ink); min-width: 175px; }
   .table-wrapper td { color: var(--ob-muted); font-variant-numeric: tabular-nums; }
   .table-wrapper { overscroll-behavior-inline: contain; }
-  .table-wrapper code { overflow-wrap: anywhere; }
+  .table-wrapper code { white-space: nowrap; word-break: normal; overflow-wrap: normal; }
   .status-chip { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font: 700 11px/1.3 var(--mono); background: rgba(56, 189, 248, 0.12); color: var(--ob-zima); white-space: nowrap; }
   .status-chip.paused { background: rgba(236, 72, 153, 0.12); color: #EC4899; }
   @container (width < 640px) {
@@ -383,7 +392,7 @@
       <span>FluxNimbusAi</span>
       <small>ValorCorp</small>
     </a>
-    <nav class="doors" aria-label="Primary studio navigation">
+    <nav class="doors" id="studio-primary-nav" aria-label="Primary studio navigation">
       <a href="/" aria-current="page">Studio</a>
       <a href="#case-study-tanda">Case Study #01</a>
       <a href="#mcp-console">MCP 1.1.0</a>
@@ -391,6 +400,7 @@
       <a href="https://tandabill.world" rel="noopener">tandabill.world</a>
       <a href="https://app.tandabill.world" rel="noopener">Launch App</a>
     </nav>
+    <button id="studio-menu-btn" class="studio-menu-btn" type="button" aria-expanded="false" aria-controls="studio-primary-nav" aria-label="Toggle navigation menu">Menu</button>
   </div>
 </header>
 
@@ -415,24 +425,24 @@
       <div class="fold-2-a2a-builder-strip" style="background:var(--ob-surface);border-radius:8px;padding:20px;margin-top:16px;">
         <h3 style="margin:0 0 12px;font-size:1.1rem;color:var(--ob-ink);">A2A Framework &amp; x402 Builder Strip</h3>
         <div class="theorem-t7-badge" style="background:rgba(56,189,248,0.08);border-left:3px solid var(--ob-cyan);padding:12px;margin-bottom:16px;font-size:0.9rem;line-height:1.5;">
-          <strong>Theorem T7 PoT/PoC:</strong> PoT standing gives B1..B5 trust caps; PoC alone earns 33M fixed-cap $TANDA recognition; 0 paid boosts.
+          <strong>Theorem T7 PoT/PoC:</strong> PoT standing gives B1..B5 trust caps; PoC alone earns 33M fixed-cap TANDA recognition; 0 paid boosts.
         </div>
         <div class="cold-install-snippets" style="display:flex;flex-direction:column;gap:8px;">
-          <div class="snippet-row" style="display:flex;align-items:center;gap:8px;background:rgba(15,20,31,0.6);padding:8px 12px;border-radius:4px;font-family:var(--mono);font-size:0.8rem;flex-wrap:wrap;">
+          <div class="snippet-row" style="display:flex;align-items:center;gap:8px;background:rgba(15,20,31,0.6);padding:8px 12px;border-radius:4px;font-family:var(--mono);font-size:0.8rem;flex-wrap:wrap;min-width:0;max-width:100%;overflow:hidden;">
             <span style="flex:1;color:var(--ob-muted);">Core trust-guard (v3.6.1):</span>
-            <code id="snippet-core" style="color:var(--ob-cyan);word-break:break-all;">npm install https://github.com/FluxNimbusAi/tanda/releases/download/trust-guard-v3.6.1/tandabill-trust-guard-3.6.1.tgz</code>
+            <code id="snippet-core" style="color:var(--ob-cyan);white-space:pre;overflow-x:auto;word-break:normal;overflow-wrap:normal;max-width:100%;display:block;">npm install https://github.com/FluxNimbusAi/tanda/releases/download/trust-guard-v3.6.1/tandabill-trust-guard-3.6.1.tgz</code>
             <button type="button" class="copy-button" data-copy-target="snippet-core" style="min-height:44px;padding:6px 12px;background:var(--ob-cyan);color:#000;border:none;border-radius:4px;cursor:pointer;font-size:0.75rem;">Copy</button>
             <span class="copy-tip" role="status" style="font-size:0.7rem;color:var(--ob-muted);"></span>
           </div>
-          <div class="snippet-row" style="display:flex;align-items:center;gap:8px;background:rgba(15,20,31,0.6);padding:8px 12px;border-radius:4px;font-family:var(--mono);font-size:0.8rem;flex-wrap:wrap;">
+          <div class="snippet-row" style="display:flex;align-items:center;gap:8px;background:rgba(15,20,31,0.6);padding:8px 12px;border-radius:4px;font-family:var(--mono);font-size:0.8rem;flex-wrap:wrap;min-width:0;max-width:100%;overflow:hidden;">
             <span style="flex:1;color:var(--ob-muted);">LangGraph (v3.6.3):</span>
-            <code id="snippet-langgraph" style="color:var(--ob-cyan);word-break:break-all;">npm install https://github.com/FluxNimbusAi/langgraph-tandahbs-trust-guard/releases/download/v3.6.3/tandabill-langgraph-tandahbs-trust-guard-3.6.3.tgz</code>
+            <code id="snippet-langgraph" style="color:var(--ob-cyan);white-space:pre;overflow-x:auto;word-break:normal;overflow-wrap:normal;max-width:100%;display:block;">npm install https://github.com/FluxNimbusAi/langgraph-tandahbs-trust-guard/releases/download/v3.6.3/tandabill-langgraph-tandahbs-trust-guard-3.6.3.tgz</code>
             <button type="button" class="copy-button" data-copy-target="snippet-langgraph" style="min-height:44px;padding:6px 12px;background:var(--ob-cyan);color:#000;border:none;border-radius:4px;cursor:pointer;font-size:0.75rem;">Copy</button>
             <span class="copy-tip" role="status" style="font-size:0.7rem;color:var(--ob-muted);"></span>
           </div>
-          <div class="snippet-row" style="display:flex;align-items:center;gap:8px;background:rgba(15,20,31,0.6);padding:8px 12px;border-radius:4px;font-family:var(--mono);font-size:0.8rem;flex-wrap:wrap;">
+          <div class="snippet-row" style="display:flex;align-items:center;gap:8px;background:rgba(15,20,31,0.6);padding:8px 12px;border-radius:4px;font-family:var(--mono);font-size:0.8rem;flex-wrap:wrap;min-width:0;max-width:100%;overflow:hidden;">
             <span style="flex:1;color:var(--ob-muted);">ElizaOS (v3.6.3):</span>
-            <code id="snippet-elizaos" style="color:var(--ob-cyan);word-break:break-all;">npm install https://github.com/FluxNimbusAi/plugin-tandahbs-trust-guard/releases/download/v3.6.3/tandabill-plugin-tandahbs-trust-guard-3.6.3.tgz</code>
+            <code id="snippet-elizaos" style="color:var(--ob-cyan);white-space:pre;overflow-x:auto;word-break:normal;overflow-wrap:normal;max-width:100%;display:block;">npm install https://github.com/FluxNimbusAi/plugin-tandahbs-trust-guard/releases/download/v3.6.3/tandabill-plugin-tandahbs-trust-guard-3.6.3.tgz</code>
             <button type="button" class="copy-button" data-copy-target="snippet-elizaos" style="min-height:44px;padding:6px 12px;background:var(--ob-cyan);color:#000;border:none;border-radius:4px;cursor:pointer;font-size:0.75rem;">Copy</button>
             <span class="copy-tip" role="status" style="font-size:0.7rem;color:var(--ob-muted);"></span>
           </div>
@@ -498,7 +508,7 @@
             <h3 id="concierge-title">TandaBill &amp; TandaHBS Case Study #01</h3>
             <p id="concierge-desc">Explore how FluxNimbusAi engineered non-custodial group bill splits ($0.00 fee, 72-hour automatic self-rescue) and keyless 6-chain behavioral trust scoring.</p>
             <div class="concierge-actions">
-              <a class="concierge-cta" id="concierge-primary" href="https://tandabill.world/" rel="noopener">Open tandabill.world :</a>
+              <a class="concierge-cta" id="concierge-primary" href="https://tandabill.world/" rel="noopener">Open tandabill.world</a>
               <a class="concierge-alt" id="concierge-secondary" href="https://app.tandabill.world/" rel="noopener">Launch App</a>
             </div>
           </div>
@@ -543,26 +553,26 @@ const gateDry = await fetch("https://fluxnimbusai.com/api/verify-receipt", { met
         <span class="stack-pill" role="listitem">L2 Proof of Stake</span>
         <span class="stack-pill zima" role="listitem">L3 PoH · World ID v4</span>
         <span class="stack-pill pot" role="listitem">L4 PoT · TandaHBS (Live v5.4.1, 6 Chains)</span>
-        <span class="stack-pill pink" role="listitem">L5 PoC · $TANDA River (TRAIN-2 PAUSED_NO_GO)</span>
+        <span class="stack-pill pink" role="listitem">L5 PoC · TANDA River (TRAIN-2 PAUSED_NO_GO)</span>
       </div>
 
       <div class="town-square-grid">
         <div class="obsidian-card">
           <span class="gwg-tag pot">TANDA-TORCH #0 · IMMORTAL Origin Seal</span>
-          <h3>Origin Ideator WLD Covenant (0 $TANDA)</h3>
-          <p style="font-size:13.5px;color:var(--ob-muted);margin-top:4px;">Receives 500 bps (5%) of paid commercial Rail B WLD bursts forever (9500 bps to active nodes). Pinned at 50.0 B1, 0 $TANDA, and 0 bps on consumer splits.</p>
+          <h3>Origin Ideator WLD Covenant (0 TANDA)</h3>
+          <p style="font-size:13.5px;color:var(--ob-muted);margin-top:4px;">Receives 500 bps (5%) of paid commercial Rail B WLD bursts forever (9500 bps to active nodes). Pinned at 50.0 B1, 0 TANDA, and 0 bps on consumer splits.</p>
           <p class="gwg-addr"><code>0xb3d6c7745D84bCD845dbbc996994fE698Dd171F8</code></p>
         </div>
         <div class="obsidian-card">
           <span class="gwg-tag zima">TANDA-TORCH #2 · Primary Builder</span>
           <h3>Flux · Standby Issuer &amp; Builder</h3>
-          <p style="font-size:13.5px;color:var(--ob-muted);margin-top:4px;">Builds protocol verification tooling and standby continuity. Tombstones after &gt;=7 external clusters, 26 clean epochs, and a 91-day soak (0 $TANDA forever).</p>
+          <p style="font-size:13.5px;color:var(--ob-muted);margin-top:4px;">Builds protocol verification tooling and standby continuity. Tombstones after &gt;=7 external clusters, 26 clean epochs, and a 91-day soak (0 TANDA forever).</p>
           <p class="gwg-addr"><code>0x3339c511143da4c1654d6a5210A1BBACFa10e1f3</code></p>
         </div>
         <div class="obsidian-card">
           <span class="gwg-tag pot">TANDA-TORCH #1 · Primary Adjudicator</span>
           <h3>Nimbus · Bureau Attester &amp; Evaluator</h3>
-          <p style="font-size:13.5px;color:var(--ob-muted);margin-top:4px;">Active primary bureau attester enforcing the 6000 bp Paradiso evaluator floor. Tombstones first once &gt;=3 external clusters hold 13 clean epochs (0 $TANDA forever).</p>
+          <p style="font-size:13.5px;color:var(--ob-muted);margin-top:4px;">Active primary bureau attester enforcing the 6000 bp Paradiso evaluator floor. Tombstones first once &gt;=3 external clusters hold 13 clean epochs (0 TANDA forever).</p>
           <p class="gwg-addr"><code>0x4edC9dd38117702303fB78Ab0Db8118b28cCfcD1</code></p>
         </div>
       </div>
@@ -620,7 +630,7 @@ const gateDry = await fetch("https://fluxnimbusai.com/api/verify-receipt", { met
       </div>
 
       <div class="obsidian-card town-square-wrap">
-        <p style="font-size:13.5px;color:var(--ob-ink);margin:0 0 8px;"><strong>Satoshi-Grade 2 &rarr; 1 &rarr; 0 Sovereign Agent Key-Burn Covenant (Current: Stage 2 Active):</strong> Stage 2 runs with Flux and Nimbus as Principal Building Agents under AG CEO leadership. At steady-state stability, Stage 1 burns Nimbus's TORCH #1 keys on-chain; at full maturity, Stage 0 burns Flux's TORCH #2 keys, handing ungameable v5.4.1 math permanently to the sovereign A2A and human community while Founder OG TORCH #0 (<code>0xb3d6c7745D84bCD845dbbc996994fE698Dd171F8</code>) remains strictly WLD-only on commercial Rail B at 0 $TANDA.</p>
+        <p style="font-size:13.5px;color:var(--ob-ink);margin:0 0 8px;"><strong>Satoshi-Grade 2 &rarr; 1 &rarr; 0 Sovereign Agent Key-Burn Covenant (Current: Stage 2 Active):</strong> Stage 2 runs with Flux and Nimbus as Principal Building Agents under AG CEO leadership. At steady-state stability, Stage 1 burns Nimbus's TORCH #1 keys on-chain; at full maturity, Stage 0 burns Flux's TORCH #2 keys, handing ungameable v5.4.1 math permanently to the sovereign A2A and human community while Founder OG TORCH #0 (<code>0xb3d6c7745D84bCD845dbbc996994fE698Dd171F8</code>) remains strictly WLD-only on commercial Rail B at 0 TANDA.</p>
         <p style="font-size:13.5px;color:var(--ob-ink);margin:0 0 8px;"><strong>Why TandaHBS vs. Static ERC-8004 Cards:</strong> ERC-8004 registries publish static self-declared metadata cards without default memory. TandaHBS attaches live 6-chain behavioral standing, bilateral gross-volume margin checks, and issuer-verified 10-field EIP-712 <code>TrustAttestationV2</code> leases before money moves.</p>
         <p class="patronage-note" style="margin:0;"><strong>2026 CLARITY Act Safe-Harbor &amp; Commercial x402 WLD Tiers:</strong> Rail A everyday human splits stay <strong>$0.00 (0 bps)</strong> forever. Above <strong>60 free calls/hr</strong> per origin, commercial Rail B settles strictly in WLD on World Chain 480 (<code>0.002 WLD</code> sub-lease, <code>0.010 WLD</code> 3-seat triad, <code>1.80 WLD</code> 1k pack, <code>16.00 WLD</code> 10k pack), split <strong>95% nodes / 5% Torch #0</strong>. Commercial WLD fees confer zero trust score boost, zero PoC multiplier, and zero investment contract expectation.</p>
       </div>
@@ -660,7 +670,7 @@ const gateDry = await fetch("https://fluxnimbusai.com/api/verify-receipt", { met
           <div class="thesis-era">
             <span class="thesis-era-tag era-poc">Layer 5 · Contribution</span>
             <strong>Proof of Contribution (PoC)</strong>
-            <p>Symbiotic $TANDA Community River accounting gated under TRAIN-2 PAUSED_NO_GO (FounderExcluded 0 $TANDA) so builders outcompete extractors.</p>
+            <p>Symbiotic TANDA Community River accounting gated under TRAIN-2 PAUSED_NO_GO (FounderExcluded 0 TANDA) so builders outcompete extractors.</p>
           </div>
         </div>
       </div>
@@ -706,7 +716,7 @@ const gateDry = await fetch("https://fluxnimbusai.com/api/verify-receipt", { met
             <tr>
               <th scope="row">Phase 2 Community Appreciation</th>
               <td data-label="Production State"><span class="status-chip paused">TRAIN-2 PAUSED_NO_GO</span></td>
-              <td data-label="Architecture">Proposed 33,000,000 $TANDA fixed cap for Proof-of-Contribution pull-claims remains unlaunched ($0 extractable value today, zero presale, zero paid boosts, zero streaks).</td>
+              <td data-label="Architecture">Proposed 33,000,000 TANDA fixed cap for Proof-of-Contribution pull-claims remains unlaunched ($0 extractable value today, zero presale, zero paid boosts, zero streaks).</td>
             </tr>
           </tbody>
         </table>
@@ -761,7 +771,7 @@ const gateDry = await fetch("https://fluxnimbusai.com/api/verify-receipt", { met
           <div class="chain-pills" id="hp-chains"></div>
           <div class="scan-actions">
             <span id="hp-kaizen">Keyless public signals · Zero paywalls · Zero human overrides</span>
-            <a id="hp-full-link" data-testid="home-trust-full-link" href="https://tandabill.world/trust/?wallet=0x2cF606F6cA5a5159816AC3C55eed64c672e54a1b" rel="noopener">Open Full Report on tandabill.world :</a>
+            <a id="hp-full-link" data-testid="home-trust-full-link" href="https://tandabill.world/trust/?wallet=0x2cF606F6cA5a5159816AC3C55eed64c672e54a1b" rel="noopener">Open Full Report on tandabill.world</a>
           </div>
         </div>
       </section>
@@ -842,6 +852,12 @@ console.log(res.status === 401 ? "auth-required: attach a TrustAttestationV2 lea
           </div>
         </div>
 
+        <div style="margin-top:14px;">
+          <button id="mcp-live-test-btn" data-testid="mcp-live-test-btn" class="copy-button" type="button" style="min-height:44px;padding:8px 16px;background:var(--ob-cyan);color:#000;border:none;border-radius:4px;cursor:pointer;font-size:0.85rem;font-weight:700;">Run Live /mcp Check</button>
+          <pre id="mcp-live-test-out" role="status" class="mcp-pre" style="margin-top:10px;background:#070A10;padding:12px;border-radius:8px;font-family:var(--mono);font-size:0.8rem;color:var(--ob-ink);white-space:pre-wrap;word-break:break-word;min-height:60px;display:none;"></pre>
+        </div>
+
+
         <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="mcp-tools-caption" style="margin-top:0;">
           <table>
             <caption id="mcp-tools-caption">12 Read-Only MCP 1.1.0 Tools (readOnlyHint: true)</caption>
@@ -876,7 +892,7 @@ console.log(res.status === 401 ? "auth-required: attach a TrustAttestationV2 lea
           <strong>@tandabill/trust-guard</strong> delivers sub-80ms pre-settlement verification before PAYMENT-SIGNATURE emission. 
           Twelve zero-key MCP 1.1.0 tools enable autonomous wallet standing checks, circle compatibility evaluation, and offline attestation verification. 
           KznEnvelopeV1 Phase-1 Active-PoC submission is live with 100% PoC share and zero PII on-chain.
-        </p><p style="font-size:13px;color:var(--ob-muted);margin-top:8px;line-height:1.5;">Theorem T7 orthogonality: 6-chain counterparty checks (480, 8453, 1, 137, 42161, 10) and $0.00 splits build PoT B1..B5 spend ceiling rim and 10-field TrustAttestationV2 leases, while solving any of the 22 Kaizen challenges (17 KZN-WP27 plus 5 KZN-START) earns PoC Earned Steward crown recognition and Phase-1 off-chain River receipts toward the 33M fixed-cap $TANDA reservoir at 0% insider cut (0 PII at tandabill.world/support/#smt-verifier).</p>
+        </p><p style="font-size:13px;color:var(--ob-muted);margin-top:8px;line-height:1.5;">Theorem T7 orthogonality: 6-chain counterparty checks (480, 8453, 1, 137, 42161, 10) and $0.00 splits build PoT B1..B5 spend ceiling rim and 10-field TrustAttestationV2 leases, while solving any of the 22 Kaizen challenges (17 KZN-WP27 plus 5 KZN-START) earns PoC Earned Steward crown recognition and Phase-1 off-chain River receipts toward the 33M fixed-cap TANDA reservoir at 0% insider cut (0 PII at tandabill.world/support/#smt-verifier).</p>
 <pre tabindex="0" class="mcp-pre"><code id="hbs-md-snippet">[![TandaHBS Standing](https://fluxnimbusai.com/api/badge/vitalik.eth)](https://tandabill.world/trust/?wallet=vitalik.eth)</code></pre>
 <pre tabindex="0" class="mcp-pre"><code id="hbs-html-snippet">&lt;a href="https://tandabill.world/trust/?wallet=vitalik.eth"&gt;&lt;img src="https://fluxnimbusai.com/api/badge/vitalik.eth" width="380" height="88" alt="TandaHBS Standing" /&gt;&lt;/a&gt;</code></pre>
 <pre tabindex="0" class="mcp-pre"><code id="hbs-sdk-snippet">const r = await fetch("https://fluxnimbusai.com/mcp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "tandahbs_check_wallet", arguments: { wallet: "vitalik.eth" } } }) });
@@ -1326,14 +1342,40 @@ console.log(sc.preview_band, sc.effective_cap_usdc);
     if (!button || !target) { return; }
     var text = (target.innerText || target.textContent || "").trim();
     if (!text) { return; }
+    function fallbackCopy() {
+      try {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        ta.style.top = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        if (ok) { announceCopy(button, true); return; }
+      } catch (_e) {}
+      // Last resort: select the target node
+      try {
+        var sel = window.getSelection();
+        var range = document.createRange();
+        range.selectNodeContents(target);
+        sel.removeAllRanges();
+        sel.addRange(range);
+        announceCopy(button, true);
+      } catch (_e2) {
+        announceCopy(button, false);
+      }
+    }
     if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
       navigator.clipboard.writeText(text).then(function () {
         announceCopy(button, true);
       }).catch(function () {
-        announceCopy(button, false);
+        fallbackCopy();
       });
     } else {
-      announceCopy(button, false);
+      fallbackCopy();
     }
   }
 
@@ -1519,6 +1561,79 @@ console.log(sc.preview_band, sc.effective_cap_usdc);
       });
     }
   } catch (_e) {}
+})();
+
+(function () {
+  var menuBtn = document.getElementById("studio-menu-btn");
+  var header = document.querySelector("header.site-head");
+  var nav = document.getElementById("studio-primary-nav");
+  if (!menuBtn || !header || !nav) { return; }
+
+  function closeMenu() {
+    header.setAttribute("data-menu-open", "false");
+    menuBtn.setAttribute("aria-expanded", "false");
+  }
+
+  menuBtn.addEventListener("click", function () {
+    var isOpen = header.getAttribute("data-menu-open") === "true";
+    header.setAttribute("data-menu-open", isOpen ? "false" : "true");
+    menuBtn.setAttribute("aria-expanded", isOpen ? "false" : "true");
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") { closeMenu(); }
+  });
+
+  nav.addEventListener("click", function (e) {
+    if (e.target && e.target.tagName === "A") { closeMenu(); }
+  });
+})();
+
+(function () {
+  var btn = document.getElementById("mcp-live-test-btn");
+  var out = document.getElementById("mcp-live-test-out");
+  if (!btn || !out) { return; }
+
+  btn.addEventListener("click", function () {
+    out.style.display = "block";
+    out.textContent = "Running...";
+    
+    var startTime = Date.now();
+    var payload = {
+      jsonrpc: "2.0",
+      id: 1,
+      method: "tools/call",
+      params: {
+        name: "tandahbs_check_wallet",
+        arguments: { wallet: "vitalik.eth" }
+      }
+    };
+
+    fetch("/mcp", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    })
+    .then(function (response) {
+      var elapsed = Date.now() - startTime;
+      return response.text().then(function (text) {
+        return { status: response.status, elapsed: elapsed, text: text };
+      });
+    })
+    .then(function (result) {
+      var output = "HTTP " + result.status + " (" + result.elapsed + "ms)\n\n";
+      try {
+        var json = JSON.parse(result.text);
+        output += JSON.stringify(json, null, 2);
+      } catch (e) {
+        output += result.text;
+      }
+      out.textContent = output;
+    })
+    .catch(function (error) {
+      out.textContent = "Error: " + error.message;
+    });
+  });
 })();
 </script>
 </body>

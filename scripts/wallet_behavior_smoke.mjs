@@ -1631,7 +1631,7 @@ await assert.rejects(
   assert.equal(hitWorldUsernamesForVitalik, false);
   assert.equal(body.address, "0xd8da6bf26964af9d7eed9e03e53415d37aa96045");
   assert.equal(body.world_username, "vitalik.eth");
-  assert.equal(body.world_handle, "@vitalik.eth");
+  assert.equal(body.world_handle, "vitalik.eth");
   assert.equal(body.trust_score.score_100, 64);
   assert.equal(body.veto_zero, false);
   assert.equal(body.caps_usdc.human, 50);
@@ -1762,7 +1762,7 @@ if (process.env.OFFLINE !== "1") {
   assert.equal(sam.multichain_scan.networks[0].contract_subtype, "safe_proxy_aa");
 
   const vitalik = await inspectWalletBehavior("vitalik.eth");
-  assert.equal(vitalik.world_handle, "@vitalik.eth");
+  assert.equal(vitalik.world_handle, "vitalik.eth");
   assert.equal(vitalik.trust_score.score_100, 64);
   assert.equal(vitalik.trust_score.classification, "risky_caution");
   assert.equal(vitalik.caution_indicators.some((c) => c.id === "public_sink_low_poh_usage"), true);

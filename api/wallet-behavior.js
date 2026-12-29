@@ -2850,7 +2850,7 @@ export function normalizeAndValidateX402LeaseInput(rawLease, opts = {}) {
                         'taskNonce', 'task_nonce', 'delegationDepth', 'delegation_depth', 'ttlSeconds', 'ttl_seconds',
                         'leaseSliceUsdcMicros', 'lease_slice_usdc_micros', 'agentCardHash', 'agent_card_hash',
                         'mandateNonce', 'mandate_nonce'];
-  const internalKeys = ['wallet', 'verifiedFloorBp', 'effectiveCapUsdc', 'isQuarantined', 'chainsReachable', 'allChainRpcsUnavailable', 'x402Fast'];
+  const internalKeys = ['wallet', 'verifiedFloorBp', 'effectiveCapUsdc', 'isQuarantined', 'chainsReachable', 'allChainRpcsUnavailable', 'x402Fast', 'sponsorBand', 'sponsoredHbaCapUsdc'];
 
   const normalized = {};
   const seenFields = new Set();
@@ -3042,6 +3042,18 @@ export async function buildX402LeaseAttestationV2(leaseArgs, deps = {}) {
     return { ok: false, code: "ERR_INVALID_TTL_SECONDS", message: "ttlSeconds must be integer 1..300" };
   }
 
+  // Sponsor band cap validation for delegated HBA (delegationDepth >= 1)
+  // Runs AFTER validateX402CommercialAsset, sponsorCommitment, taskNonce, and ttlSeconds validation
+  // so malformed asset/TTL inputs always fail on their specific validation error code first.
+  if (delegationDepth >= 1 && normArgs.sponsorBand !== undefined && normArgs.sponsoredHbaCapUsdc !== undefined) {
+    if (!/^B[345]$/.test(String(normArgs.sponsorBand))) {
+      return { ok: false, statusCode: 403, code: "ERR_SPONSOR_BAND_BELOW_B3", error: "ERR_SPONSOR_BAND_BELOW_B3", reasonCode: "ERR_SPONSOR_BAND_BELOW_B3", effectiveCapUsdc: 0, message: "Sponsored HBA delegation (delegationDepth >= 1) requires Band B3 or higher ($0 HBA cap for B1 and B2 per Table 2.3.1)" };
+    }
+    if (!(Number(normArgs.sponsoredHbaCapUsdc) > 0)) {
+      return { ok: false, statusCode: 403, code: "ERR_SPONSOR_BAND_BELOW_B3", error: "ERR_SPONSOR_BAND_BELOW_B3", reasonCode: "ERR_SPONSOR_BAND_BELOW_B3", effectiveCapUsdc: 0, message: "Sponsored HBA delegation (delegationDepth >= 1) requires Band B3 or higher ($0 HBA cap for B1 and B2 per Table 2.3.1)" };
+    }
+  }
+
   // Validate slice bounds: 1n <= BigInt(leaseSliceUsdcMicros) <= BigInt(Math.round(effectiveCapUsdc * 1e6))
   if (typeof rawSlice === "string" && !/^\d+$/.test(rawSlice)) {
     return { ok: false, statusCode: 400, code: "ERR_SLICE_EXCEEDED", error: "ERR_SLICE_EXCEEDED", message: "leaseSliceUsdcMicros must be a digit string" };
@@ -3050,7 +3062,11 @@ export async function buildX402LeaseAttestationV2(leaseArgs, deps = {}) {
     return { ok: false, statusCode: 400, code: "ERR_SLICE_EXCEEDED", error: "ERR_SLICE_EXCEEDED", message: "leaseSliceUsdcMicros must be a safe positive integer" };
   }
   const sliceMicros = BigInt(rawSlice);
-  const capMicros = BigInt(Math.round(Number(normArgs.effectiveCapUsdc) * 1e6));
+  let capMicros = BigInt(Math.round(Number(normArgs.effectiveCapUsdc) * 1e6));
+  // Clamp cap to sponsoredHbaCapUsdc when delegationDepth >= 1 and cap is positive
+  if (delegationDepth >= 1 && normArgs.sponsoredHbaCapUsdc !== undefined && Number(normArgs.sponsoredHbaCapUsdc) > 0) {
+    capMicros = BigInt(Math.min(Number(normArgs.effectiveCapUsdc), Number(normArgs.sponsoredHbaCapUsdc)) * 1e6);
+  }
   if (sliceMicros < 1n || sliceMicros > capMicros) {
     return { ok: false, code: "ERR_SLICE_EXCEEDED", message: "leaseSliceUsdcMicros out of bounds [1, " + String(capMicros) + "]" };
   }
@@ -3138,6 +3154,8 @@ async function attachFreshX402Lease(report, deps) {
       wallet: cleanReport.address,
       verifiedFloorBp: cleanReport.verified_floor_bp,
       effectiveCapUsdc: cleanReport.effective_cap_usdc,
+      sponsorBand: cleanReport.preview_band,
+      sponsoredHbaCapUsdc: cleanReport.caps_usdc?.sponsored_hba ?? (/^B[345]$/.test(cleanReport.preview_band || "") ? cleanReport.effective_cap_usdc : 0),
       isQuarantined: Boolean(cleanReport.quarantined),
       chainsReachable: cleanReport.multichain_scan?.chains_reachable,
       allChainRpcsUnavailable: Boolean(cleanReport.degraded && cleanReport.multichain_scan?.chains_reachable === 0),

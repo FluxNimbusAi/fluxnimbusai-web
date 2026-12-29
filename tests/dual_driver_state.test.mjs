@@ -691,7 +691,7 @@ describe("buildX402LeaseAttestationV2 - Signer Rejection", () => {
       asset: "0x79A02482A880bCE3F13e09Da970dC34db4CD24d1",
       sponsorCommitment: "0x" + "a".repeat(64),
       taskNonce: "0x" + "b".repeat(64),
-      delegationDepth: 1,
+      delegationDepth: 0,
       ttlSeconds: 60,
       leaseSliceUsdcMicros: "1000000",
       effectiveCapUsdc: 10.0,
@@ -735,7 +735,7 @@ describe("verify-receipt - TrustAttestationV2 round-trip", () => {
       asset: "0x79A02482A880bCE3F13e09Da970dC34db4CD24d1",
       sponsorCommitment: "0x" + "c".repeat(64),
       taskNonce: "0x" + "d".repeat(64),
-      delegationDepth: 1,
+      delegationDepth: 0,
       ttlSeconds: 300,
       leaseSliceUsdcMicros: "1000000",
       effectiveCapUsdc: 50.0,
@@ -857,7 +857,7 @@ describe("buildX402LeaseAttestationV2 - Env Alias Precedence", () => {
       asset: "0x79A02482A880bCE3F13e09Da970dC34db4CD24d1",
       sponsorCommitment: "0x" + "a".repeat(64),
       taskNonce: "0x" + "b".repeat(64),
-      delegationDepth: 1,
+      delegationDepth: 0,
       ttlSeconds: 60,
       leaseSliceUsdcMicros: "1000000",
       effectiveCapUsdc: 10.0,
@@ -880,7 +880,7 @@ describe("buildX402LeaseAttestationV2 - Env Alias Precedence", () => {
       asset: "0x79A02482A880bCE3F13e09Da970dC34db4CD24d1",
       sponsorCommitment: "0x" + "a".repeat(64),
       taskNonce: "0x" + "b".repeat(64),
-      delegationDepth: 1,
+      delegationDepth: 0,
       ttlSeconds: 60,
       leaseSliceUsdcMicros: "1000000",
       effectiveCapUsdc: 10.0,
@@ -1008,6 +1008,7 @@ describe("x402 lease cache isolation and Kaizen challenge summary", () => {
     const firstLeaseArgs = {
       sponsorCommitment: "0x" + "aa".repeat(32),
       taskNonce: "0x" + "bb".repeat(32),
+      delegationDepth: 0,
       leaseSliceUsdcMicros: 1000000,
       ttlSeconds: 300,
     };
@@ -1026,6 +1027,7 @@ describe("x402 lease cache isolation and Kaizen challenge summary", () => {
     const secondLeaseArgs = {
       sponsorCommitment: "0x" + "aa".repeat(32),
       taskNonce: "0x" + "cc".repeat(32), // Different nonce
+      delegationDepth: 0,
       leaseSliceUsdcMicros: 1000000,
       ttlSeconds: 300,
     };
@@ -1082,6 +1084,7 @@ describe("x402 lease cache isolation and Kaizen challenge summary", () => {
     const leaseArgs = {
       sponsorCommitment: "0x" + "dd".repeat(32),
       taskNonce: "0x" + "ee".repeat(32),
+      delegationDepth: 0,
       leaseSliceUsdcMicros: 1000000,
       ttlSeconds: 300,
     };
@@ -1159,6 +1162,7 @@ describe("x402 lease cache isolation and Kaizen challenge summary", () => {
     const validLeaseArgs = {
       sponsorCommitment: "0x" + "dd".repeat(32),
       taskNonce: "0x" + "ee".repeat(32),
+      delegationDepth: 0,
       leaseSliceUsdcMicros: 1000000,
       ttlSeconds: 300,
     };
@@ -1244,6 +1248,7 @@ describe("x402 lease cache isolation and Kaizen challenge summary", () => {
     const validLeaseArgs = {
       sponsorCommitment: "0x" + "ff".repeat(32),
       taskNonce: "0x" + "11".repeat(32),
+      delegationDepth: 0,
       leaseSliceUsdcMicros: 1000000,
       ttlSeconds: 300,
     };
@@ -1387,7 +1392,7 @@ describe("x402 lease cache isolation and Kaizen challenge summary", () => {
       asset: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
       sponsor_commitment: "0x" + "aa".repeat(32),
       task_nonce: "0x" + "bb".repeat(32),
-      delegation_depth: 1,
+      delegation_depth: 0,
       ttl_seconds: 60,
       lease_slice_usdc_micros: 1000000,
     };
@@ -1506,7 +1511,7 @@ describe("DML16 x402 snake_case, conflict/unknown 400, warm-LRU revocation & 0-o
       asset: BASE_USDC,
       sponsorCommitment: commitmentLc,
       taskNonce: TASK_NONCE,
-      delegationDepth: 1,
+      delegationDepth: 0,
       ttlSeconds: 120,
       leaseSliceUsdcMicros: "1000000",
       agentCardHash: "0x" + "f".repeat(64),
@@ -1527,7 +1532,7 @@ describe("DML16 x402 snake_case, conflict/unknown 400, warm-LRU revocation & 0-o
       asset: BASE_USDC,
       sponsorCommitment: commitmentLc,
       taskNonce: TASK_NONCE,
-      delegationDepth: 1,
+      delegationDepth: 0,
       ttlSeconds: 120,
       leaseSliceUsdcMicros: "1000000",
       agentCardHash: "0x" + "f".repeat(64),
@@ -1551,7 +1556,7 @@ describe("DML16 x402 snake_case, conflict/unknown 400, warm-LRU revocation & 0-o
       asset: BASE_USDC,
       sponsorCommitment: "0x" + "1".repeat(64),
       taskNonce: TASK_NONCE,
-      delegationDepth: 1,
+      delegationDepth: 0,
       ttlSeconds: 120,
       leaseSliceUsdcMicros: "1000000",
       agentCardHash: "0x" + "2".repeat(64),

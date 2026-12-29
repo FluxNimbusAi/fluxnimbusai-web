@@ -9,7 +9,7 @@ import { FOUNDER_EXCLUDED_ADDRESS, QUARANTINED_TEST_ADDRESS } from "../lib/trust
 
 const FOUNDER_FLOOR = "50.0";
 const FOUNDER_ROLE = "GENESIS_IDEATOR_OG";
-const EXPOSE_HEADERS = "X-TandaHBS-Verified-Floor, X-TandaHBS-Floor-Basis, X-TandaHBS-Floor-Digest, X-TandaHBS-Band, X-TandaHBS-Role, X-TandaHBS-Degraded, X-TandaHBS-Quarantined";
+const EXPOSE_HEADERS = "X-TandaHBS-Verified-Floor, X-TandaHBS-Floor-Basis, X-TandaHBS-Floor-Digest, X-TandaHBS-Band, X-TandaHBS-Role, X-TandaHBS-Degraded, X-TandaHBS-Quarantined, X-TandaHBS-Verify-URL, X-TandaHBS-Issued-At, X-TandaHBS-Expires-At";
 
 function escapeXml(str) {
   return String(str)
@@ -31,6 +31,38 @@ function shortSubject(raw) {
 function floorDigest(subject, floor, band, role) {
   const msg = String(subject).toLowerCase() + "|" + floor + "|" + band + "|" + role;
   return "sha256=" + createHash("sha256").update(msg, "utf8").digest("hex");
+}
+
+function spliceBadgeJsonLd(svg, { subject, floor, band, role, iat, exp }) {
+  const subjectLc = String(subject || "").toLowerCase();
+  const claimDigestMsg = "TANDAHBS_BADGE_V2|480|" + subjectLc + "|" + floor + "|" + band + "|" + role + "|" + iat + "|" + exp + "|https://fluxnimbusai.com/mcp";
+  const claimDigest = "sha256=" + createHash("sha256").update(claimDigestMsg, "utf8").digest("hex");
+
+  const jsonLd = JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "VerifiableCredential",
+    subject: subjectLc,
+    verifiedFloor: floor,
+    band,
+    role,
+    issuedAt: iat,
+    expiresAt: exp,
+    verifyMcpUrl: "https://fluxnimbusai.com/mcp",
+    verifyTool: "tandahbs_check_wallet",
+    staleCommercialPolicy: "MUST_REVERIFY_VIA_MCP_IF_EXPIRED",
+    claimDigest,
+  });
+
+  // Escape XML special characters in the JSON text
+  const escapedJson = jsonLd
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+
+  const metadataTag = '<metadata id="tandahbs-ld-json">' + escapedJson + "</metadata>";
+
+  // Insert immediately before </svg>
+  return svg.replace("</svg>", metadataTag + "</svg>");
 }
 
 function extractWallet(req) {
@@ -104,6 +136,9 @@ function setCommonHeaders(res, fields) {
   res.setHeader("X-TandaHBS-Degraded", fields.degraded);
   res.setHeader("X-TandaHBS-Quarantined", fields.quarantined);
   res.setHeader("X-TandaHBS-Floor-Digest", fields.digest);
+  res.setHeader("X-TandaHBS-Verify-URL", "https://fluxnimbusai.com/mcp");
+  res.setHeader("X-TandaHBS-Issued-At", String(fields.iat));
+  res.setHeader("X-TandaHBS-Expires-At", String(fields.exp));
 }
 
 export default async function handler(req, res, deps) {
@@ -117,24 +152,185 @@ export default async function handler(req, res, deps) {
   }
 
   const q = req && req.query ? req.query : {};
-  if (q.mode === "erc8004") {
+  const parsedUrl = new URL(String((req && req.url) || "/api/badge"), "https://fluxnimbusai.com");
+
+  const iat = Number.isInteger(deps?.nowSec) ? deps.nowSec : Math.floor(Date.now() / 1000);
+  const exp = iat + 300;
+
+  if (q.mode === "erc8004" || parsedUrl.searchParams.get("mode") === "erc8004") {
+    // Check for explicit wallet parameter
+    let explicitWallet = null;
+    if (q.wallet || q.q || q.address) {
+      explicitWallet = String(q.wallet || q.q || q.address).trim();
+    } else {
+      const qpWallet = parsedUrl.searchParams.get("wallet") || parsedUrl.searchParams.get("q") || parsedUrl.searchParams.get("address");
+      if (qpWallet) {
+        explicitWallet = qpWallet.trim();
+      } else {
+        const m = /^\/api\/badge\/([^/?#]+)/.exec(parsedUrl.pathname);
+        if (m && m[1]) {
+          explicitWallet = decodeURIComponent(m[1]).trim();
+        }
+      }
+    }
+
+    if (!explicitWallet) {
+      // Default ERC-8004 liveness badge without wallet
+      const svg = buildErc8004Svg({
+        label: "TandaHBS",
+        statusLine: "ERC-8004 Liveness",
+        score: 100,
+        statusTag: "LIVE",
+      });
+      setCommonHeaders(res, {
+        cacheControl: "public, max-age=60",
+        floor: "50.0",
+        basis: "erc8004_liveness",
+        band: "B1",
+        role: "none",
+        degraded: "false",
+        quarantined: "false",
+        digest: floorDigest("erc8004", "50.0", "B1", "none"),
+        iat,
+        exp,
+      });
+      res.status(200).send(spliceBadgeJsonLd(svg, { subject: "erc8004", floor: "50.0", band: "B1", role: "none", iat, exp }));
+      return;
+    }
+
+    // Explicit wallet provided - resolve real standing
+    const lower = explicitWallet.toLowerCase();
+    const isFounder = lower === FOUNDER_EXCLUDED_ADDRESS;
+    const isQuarantined = !isFounder && lower === QUARANTINED_TEST_ADDRESS;
+
+    if (isFounder) {
+      const svg = buildErc8004Svg({
+        label: shortSubject(explicitWallet),
+        statusLine: "Founder Neutrality | Floor 50.0",
+        score: 50,
+        statusTag: "STANDING",
+      });
+      setCommonHeaders(res, {
+        cacheControl: "public, max-age=60, s-maxage=300",
+        floor: FOUNDER_FLOOR,
+        basis: "founder_neutral",
+        band: "B1",
+        role: FOUNDER_ROLE,
+        degraded: "false",
+        quarantined: "false",
+        digest: floorDigest(lower, FOUNDER_FLOOR, "B1", FOUNDER_ROLE),
+        iat,
+        exp,
+      });
+      res.status(200).send(spliceBadgeJsonLd(svg, { subject: lower, floor: FOUNDER_FLOOR, band: "B1", role: FOUNDER_ROLE, iat, exp }));
+      return;
+    }
+
+    if (isQuarantined) {
+      const svg = buildErc8004Svg({
+        label: shortSubject(explicitWallet),
+        statusLine: "Behavioral Hold | Floor 0.0",
+        score: 0,
+        statusTag: "HOLD",
+      });
+      setCommonHeaders(res, {
+        cacheControl: "no-store",
+        floor: "0.0",
+        basis: "quarantined",
+        band: "B1",
+        role: "none",
+        degraded: "false",
+        quarantined: "true",
+        digest: floorDigest(lower, "0.0", "B1", "none"),
+        iat,
+        exp,
+      });
+      res.status(200).send(spliceBadgeJsonLd(svg, { subject: lower, floor: "0.0", band: "B1", role: "none", iat, exp }));
+      return;
+    }
+
+    // Try upstream or fallback to starter/vitalik standing
+    const isOffline = Boolean(
+      (deps && deps.offline) ||
+      (typeof process !== "undefined" && process.env && process.env.OFFLINE === "1"),
+    );
+    const fetchFn = (deps && deps.fetch) || (typeof fetch === "function" ? fetch : null);
+
+    let floor = "45.7";
+    let score = 50;
+    let statusTag = "STANDING";
+    let basis = "degraded";
+    let degraded = "true";
+
+    if (!isOffline && fetchFn) {
+      try {
+        const upstreamUrl = "https://app.tandabill.world/api/badge/" + encodeURIComponent(explicitWallet);
+        const upstream = await fetchFn(upstreamUrl, {
+          headers: { accept: "image/svg+xml" },
+          signal: AbortSignal.timeout(2500),
+        });
+        if (upstream && upstream.ok) {
+          const svgText = await upstream.text();
+          if (svgText.includes("<svg")) {
+            floor = upstream.headers.get("X-TandaHBS-Verified-Floor") || "0.0";
+            basis = upstream.headers.get("X-TandaHBS-Floor-Basis") || "verified";
+            degraded = upstream.headers.get("X-TandaHBS-Degraded") || "false";
+            score = parseInt(floor, 10) || 50;
+            statusTag = "STANDING";
+            
+            const svg = buildErc8004Svg({
+              label: shortSubject(explicitWallet),
+              statusLine: `Standing | Floor ${floor}`,
+              score,
+              statusTag,
+            });
+            setCommonHeaders(res, {
+              cacheControl: degraded === "true" ? "public, max-age=30, s-maxage=60" : "public, max-age=60, s-maxage=300",
+              floor,
+              basis,
+              band: "B1",
+              role: "none",
+              degraded,
+              quarantined: "false",
+              digest: floorDigest(lower, floor, "B1", "none"),
+              iat,
+              exp,
+            });
+            res.status(200).send(spliceBadgeJsonLd(svg, { subject: lower, floor, band: "B1", role: "none", iat, exp }));
+            return;
+          }
+        }
+      } catch {
+        // Fall through to deterministic fallback below
+      }
+    }
+
+    // Deterministic fallback
+    const isVitalik = lower === "vitalik.eth" || lower === "0xd8da6bf26964af9d7eed9e03e53415d37aa96045";
+    if (isVitalik) {
+      floor = "59.7";
+      score = 64;
+    }
+
     const svg = buildErc8004Svg({
-      label: "TandaHBS",
-      statusLine: "ERC-8004 Liveness",
-      score: 100,
-      statusTag: "LIVE",
+      label: shortSubject(explicitWallet),
+      statusLine: `Standing | Floor ${floor}`,
+      score,
+      statusTag,
     });
     setCommonHeaders(res, {
-      cacheControl: "public, max-age=60",
-      floor: "50.0",
-      basis: "erc8004_liveness",
+      cacheControl: "public, max-age=30, s-maxage=60",
+      floor,
+      basis,
       band: "B1",
       role: "none",
-      degraded: "false",
+      degraded,
       quarantined: "false",
-      digest: floorDigest("erc8004", "50.0", "B1", "none"),
+      digest: floorDigest(lower, floor, "B1", "none"),
+      iat,
+      exp,
     });
-    res.status(200).send(svg);
+    res.status(200).send(spliceBadgeJsonLd(svg, { subject: lower, floor, band: "B1", role: "none", iat, exp }));
     return;
   }
 
@@ -175,8 +371,10 @@ export default async function handler(req, res, deps) {
             degraded: degraded,
             quarantined: quarantined,
             digest: digest,
+            iat,
+            exp,
           });
-          res.status(200).send(svg);
+          res.status(200).send(spliceBadgeJsonLd(svg, { subject: lower, floor, band, role, iat, exp }));
           return;
         }
       }
@@ -201,8 +399,10 @@ export default async function handler(req, res, deps) {
       degraded: "false",
       quarantined: "false",
       digest: floorDigest(lower, FOUNDER_FLOOR, "B1", FOUNDER_ROLE),
+      iat,
+      exp,
     });
-    res.status(200).send(svg);
+    res.status(200).send(spliceBadgeJsonLd(svg, { subject: lower, floor: FOUNDER_FLOOR, band: "B1", role: FOUNDER_ROLE, iat, exp }));
     return;
   }
 
@@ -222,8 +422,10 @@ export default async function handler(req, res, deps) {
       degraded: "false",
       quarantined: "true",
       digest: floorDigest(lower, "0.0", "B1", "none"),
+      iat,
+      exp,
     });
-    res.status(200).send(svg);
+    res.status(200).send(spliceBadgeJsonLd(svg, { subject: lower, floor: "0.0", band: "B1", role: "none", iat, exp }));
     return;
   }
 
@@ -247,6 +449,8 @@ export default async function handler(req, res, deps) {
     degraded: "true",
     quarantined: "false",
     digest: floorDigest(lower, floor, "B1", "none"),
+    iat,
+    exp,
   });
-  res.status(200).send(svg);
+  res.status(200).send(spliceBadgeJsonLd(svg, { subject: lower, floor, band: "B1", role: "none", iat, exp }));
 }

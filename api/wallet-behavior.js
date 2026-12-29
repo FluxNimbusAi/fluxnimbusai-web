@@ -274,11 +274,11 @@ export function buildRiverUtilityRoadmap({
     settle_diverse_circle: {
       scenario: "settle_diverse_circle",
       summary: founder
-        ? "Founder remains locked at B1 with 0 $TANDA progression."
+        ? "Founder remains locked at B1 with 0 TANDA progression."
         : canary
-          ? "Canary HBA wallet is permanently excluded from $TANDA River accrual (0 $TANDA)."
+          ? "Canary HBA wallet is permanently excluded from TANDA River accrual (0 TANDA)."
           : quarantined
-            ? "Quarantined wallet is capped at $0 USDC and excluded from $TANDA River accrual (0 $TANDA)."
+            ? "Quarantined wallet is capped at $0 USDC and excluded from TANDA River accrual (0 TANDA)."
             : "Adds 1 settled USDC bill with a distinct peer toward higher band ceilings and Spring-1 Verified Work.",
       wash_loop_net_gain: 0,
       sacred_checkout_tanda_required: 0,
@@ -293,19 +293,19 @@ export function buildRiverUtilityRoadmap({
     verify_world_id: {
       scenario: "verify_world_id",
       summary: founder
-        ? "Founder address stays excluded at B1 (0 $TANDA)."
+        ? "Founder address stays excluded at B1 (0 TANDA)."
         : canary
-          ? "Canary HBA address stays permanently at 0 $TANDA."
+          ? "Canary HBA address stays permanently at 0 TANDA."
           : quarantined
-            ? "Quarantined address remains excluded from $TANDA River accrual (0 $TANDA)."
-            : "World ID unlocks Verified Human caps up to 15,000 USDC and converts provisional holds into claimable B2..B5 Ascent milestones (480 $TANDA total).",
+            ? "Quarantined address remains excluded from TANDA River accrual (0 TANDA)."
+            : "World ID unlocks Verified Human caps up to 15,000 USDC and converts provisional holds into claimable B2..B5 Ascent milestones (480 TANDA total).",
       wash_loop_net_gain: 0,
       sacred_checkout_tanda_required: 0,
     },
     wash_loop_10x: {
       scenario: "wash_loop_10x",
       summary:
-        "Circular A<->B transfers net to 0 under rolling 4-epoch cycle netting: 0 standing gain, 0 band gain, 0 $TANDA.",
+        "Circular A<->B transfers net to 0 under rolling 4-epoch cycle netting: 0 standing gain, 0 band gain, 0 TANDA.",
       wash_loop_net_gain: 0,
       sacred_checkout_tanda_required: 0,
     },
@@ -1569,7 +1569,7 @@ function buildTwoPartAndRewards({
         poh_non_bypass_enforced: true,
         river_status: "founder_neutral",
         earn_to_burn_bound: PUBLIC_EARN_TO_BURN_BOUND,
-        synthesis_note: "Founder Excluded Invariant: pinned permanently at Band 1 (50/100) with zero $TANDA reward claim.",
+        synthesis_note: "Founder Excluded Invariant: pinned permanently at Band 1 (50/100) with zero TANDA reward claim.",
       },
     };
   }
@@ -1606,7 +1606,7 @@ function buildTwoPartAndRewards({
             { id: "settlement_reliability", label: "Escrow Settlement Reliability", score_100: 50, tier: "Baseline", detail: "Ready: settle 1st Chain-480 bill to activate Part II." },
             { id: "circle_diversity", label: "Counterparty Graph Diversity", score_100: 50, tier: "Baseline", detail: "Starts at calm Band 1 baseline (50/100)." },
             { id: "escrow_stewardship", label: "72h Self-Rescue Stewardship", score_100: 50, tier: "Baseline", detail: "72h refundExpired() self-rescue carries 0 penalty." },
-            { id: "poh_kaizen_mastery", label: "World PoH & Curated Mastery", score_100: 50, tier: "Baseline", detail: "Connect World ID & Chain-480 split to initiate $TANDA flow." },
+            { id: "poh_kaizen_mastery", label: "World PoH & Curated Mastery", score_100: 50, tier: "Baseline", detail: "Connect World ID & Chain-480 split to initiate TANDA flow." },
           ],
         },
       },
@@ -1619,8 +1619,8 @@ function buildTwoPartAndRewards({
         canary_zero_tanda: isCanaryHba(lower),
         earn_to_burn_bound: PUBLIC_EARN_TO_BURN_BOUND,
         synthesis_note: isCanaryHba(lower)
-          ? "Canary HBA wallet: permanently 0 $TANDA accrual (excluded from River and rewards)."
-          : "Ready: complete your first Chain-480 split to initiate $TANDA HBS standing (supported by verified usage).",
+          ? "Canary HBA wallet: permanently 0 TANDA accrual (excluded from River and rewards)."
+          : "Ready: complete your first Chain-480 split to initiate TANDA HBS standing (supported by verified usage).",
       },
       independentScore: 50,
     };
@@ -1858,7 +1858,7 @@ function buildTwoPartAndRewards({
       tier: isQuarantined ? "Caution" : part2Status === "uninitiated" ? "Baseline" : tierForSubscore(pohKInt),
       detail: worldUsername
         ? `@${worldUsername} anchored on World Chain 480.`
-        : "Link World App Proof-of-Human + Chain-480 bills to unlock B2 to B5 & $TANDA River tiers.",
+        : "Link World App Proof-of-Human + Chain-480 bills to unlock B2 to B5 & TANDA River tiers.",
     },
   ];
 
@@ -1888,12 +1888,12 @@ function buildTwoPartAndRewards({
       canary_zero_tanda: canaryZero,
       earn_to_burn_bound: PUBLIC_EARN_TO_BURN_BOUND,
       synthesis_note: isQuarantined
-        ? "Quarantined ($0 Cap): registry veto sets spend ceiling and $TANDA accrual to 0 while preserving existing settlement and 72h self-rescue rights."
+        ? "Quarantined ($0 Cap): registry veto sets spend ceiling and TANDA accrual to 0 while preserving existing settlement and 72h self-rescue rights."
         : canaryZero
-          ? "Canary HBA wallet: permanently 0 $TANDA accrual (excluded from River and rewards)."
+          ? "Canary HBA wallet: permanently 0 TANDA accrual (excluded from River and rewards)."
           : pohNonBypassEnforced && settled === 0
-            ? `Multi-chain wallet score is ${independentScore}/100, while internal $TANDA rewards stay anchored at B1 until verified Chain-480 Proof-of-Human settlements complete.`
-            : `Internal $TANDA HBS Index (${compositeInt}/100 · ${internalBand}) combines 6-chain HBS trust (${independentScore}/100) with cooperative TandaBill standing (${part2Int}/100) backed by verified usage.`,
+            ? `Multi-chain wallet score is ${independentScore}/100, while internal TANDA rewards stay anchored at B1 until verified Chain-480 Proof-of-Human settlements complete.`
+            : `Internal TANDA HBS Index (${compositeInt}/100 · ${internalBand}) combines 6-chain HBS trust (${independentScore}/100) with cooperative TandaBill standing (${part2Int}/100) backed by verified usage.`,
     },
     independentScore,
   };
@@ -2514,7 +2514,7 @@ function buildHistoricInsights({
   let narrative;
   if (isFounder) {
     narrative =
-      "Founder wallet permanently pinned to Band 1 (50/100) with 0 $TANDA reward claim so founder activity never outranks community participants.";
+      "Founder wallet permanently pinned to Band 1 (50/100) with 0 TANDA reward claim so founder activity never outranks community participants.";
   } else if (archetypeId === "fresh_clean_slate") {
     narrative =
       "No historical outbound activity or caution flags across 6 EVM chains: begins cleanly at the 50/100 Cold-Start Dignity baseline.";
@@ -3768,12 +3768,12 @@ const effectiveCapUsdc = (isQuarantined || degraded) ? 0 : isFounder ? (deps.ver
     ? [
         "A registry safety veto is active; this wallet is capped at $0 USDC for new splits.",
         "Existing settlement claims and 72h automatic self-rescue rights remain intact.",
-        "No $TANDA rewards or band promotions accrue while quarantined.",
+        "No TANDA rewards or band promotions accrue while quarantined.",
       ]
     : isFounder
       ? [
           "Founder neutrality rule holds standing permanently at Band 1 (50 USDC Human / 25 USDC Guest).",
-          "Founder wallet holds zero escrow custody and accrues zero $TANDA appreciation.",
+          "Founder wallet holds zero escrow custody and accrues zero TANDA appreciation.",
           "All splits run inside identical non-custodial World Chain contracts.",
         ]
       : [
@@ -3786,7 +3786,7 @@ const effectiveCapUsdc = (isQuarantined || degraded) ? 0 : isFounder ? (deps.ver
             ? `${settled} settled World Chain circle${settled === 1 ? "" : "s"} across ${distinctCounterparties} distinct peer${distinctCounterparties === 1 ? "" : "s"}.`
             : "Peer settlement diversity is ready to build from Band 1 ($50 Human / $25 Guest).",
           canaryZeroTanda
-            ? "Canary HBA wallet operates safely in escrow and accrues permanently 0 $TANDA."
+            ? "Canary HBA wallet operates safely in escrow and accrues permanently 0 TANDA."
             : "Exact-amount Permit2 approvals and 72h automatic refund protect every split ($0.00 fee).",
         ];
 

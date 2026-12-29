@@ -9,7 +9,11 @@ import { FOUNDER_EXCLUDED_ADDRESS, QUARANTINED_TEST_ADDRESS } from "../lib/trust
 
 const FOUNDER_FLOOR = "50.0";
 const FOUNDER_ROLE = "GENESIS_IDEATOR_OG";
-const EXPOSE_HEADERS = "X-TandaHBS-Verified-Floor, X-TandaHBS-Floor-Basis, X-TandaHBS-Floor-Digest, X-TandaHBS-Band, X-TandaHBS-Role, X-TandaHBS-Degraded, X-TandaHBS-Quarantined";
+const EXPOSE_HEADERS = [
+    "X-TandaHBS-Verify-URL",
+    "X-TandaHBS-Issued-At", 
+    "X-TandaHBS-Expires-At"
+] = "X-TandaHBS-Verified-Floor, X-TandaHBS-Floor-Basis, X-TandaHBS-Floor-Digest, X-TandaHBS-Band, X-TandaHBS-Role, X-TandaHBS-Degraded, X-TandaHBS-Quarantined";
 
 function escapeXml(str) {
   return String(str)
@@ -91,7 +95,31 @@ function buildErc8004Svg(opts) {
   ].join("");
 }
 
+function spliceBadgeJsonLd(svg, { subject, floor, band, role, iat, exp }) {
+    const subjectLc = String(subject || "").toLowerCase();
+    const pre = "TANDAHBS_BADGE_V2|480|" + subjectLc + "|" + floor + "|" + band + "|" + role + "|" + iat + "|" + exp + "|https://fluxnimbusai.com/mcp";
+    const claimDigest = "sha256=" + createHash("sha256").update(pre, "utf8").digest("hex");
+    const obj = {
+        "@context": "https://schema.org",
+        "@type": "VerifiableCredential",
+        subject: subjectLc,
+        verifiedFloor: floor,
+        band: band,
+        role: role,
+        issuedAt: iat,
+        expiresAt: exp,
+        verifyMcpUrl: "https://fluxnimbusai.com/mcp",
+        verifyTool: "tandahbs_check_wallet",
+        staleCommercialPolicy: "MUST_REVERIFY_VIA_MCP_IF_EXPIRED"
+    };
+    const xmlSafe = JSON.stringify(obj).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const tag = "<metadata id="tandahbs-ld-json">" + xmlSafe + "</metadata>";
+    return svg.includes("</svg>") ? svg.replace("</svg>", tag + "</svg>") : svg + tag;
+}
+
 function setCommonHeaders(res, fields) {
+    const iat = Number.isInteger(deps?.nowSec) ? deps.nowSec : Math.floor(Date.now() / 1000);
+    const exp = iat + 300;
   res.setHeader("Content-Type", "image/svg+xml; charset=utf-8");
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Expose-Headers", EXPOSE_HEADERS);

@@ -2,10 +2,10 @@
  * COMMS-1A2: ReadyHeartbeatV1 zero-PII lease persistence with EIP-712/EIP-191 auth gate.
  * 
  * Tests:
- * 1. Missing signature → 401 AUTH_REQUIRED, 0 KV writes (GAP-01)
- * 2. Valid EIP-712 typed-data signature → lease persisted, receipt_sha256 computed
- * 3. Valid EIP-191 signature over canonical payload → lease persisted
- * 4. Identity drift without rotation cert → 409 Quarantined_B0 (Wave DM-4)
+ * 1. Missing signature: 401 AUTH_REQUIRED, 0 KV writes (GAP-01)
+ * 2. Valid EIP-712 typed-data signature: lease persisted, receipt_sha256 computed
+ * 3. Valid EIP-191 signature over canonical payload: lease persisted
+ * 4. Identity drift without rotation cert: 409 Quarantined_B0 (Wave DM-4)
  * 5. Zero-PII: agent identifier hashed, never stored raw in KV keys
  */
 
@@ -43,7 +43,7 @@ const mockFetch = async (url, options) => {
 };
 globalThis.fetch = mockFetch;
 
-// Test 1: Missing signature → 401 AUTH_REQUIRED, 0 KV writes
+// Test 1: Missing signature: 401 AUTH_REQUIRED, 0 KV writes
 {
   kvWrites = [];
   const res = await handleMcpRpc(
@@ -75,7 +75,7 @@ globalThis.fetch = mockFetch;
   assert.equal(kvWrites.length, 0, "0 KV writes on auth failure");
 }
 
-// Test 2: Valid EIP-712 typed-data signature → lease persisted
+// Test 2: Valid EIP-712 typed-data signature: lease persisted
 {
   kvWrites = [];
   const signer = Wallet.createRandom();
@@ -139,7 +139,7 @@ globalThis.fetch = mockFetch;
   assert.ok(!kvWrites.some(w => String(w.value).includes(TEST_AGENT)), "Zero raw agent in KV values");
 }
 
-// Test 3: Valid EIP-191 signature over canonical payload → lease persisted
+// Test 3: Valid EIP-191 signature over canonical payload: lease persisted
 {
   kvWrites = [];
   const signer = Wallet.createRandom();
@@ -175,7 +175,7 @@ globalThis.fetch = mockFetch;
   assert.equal(res.response.result.structuredContent.lease_persisted, true);
 }
 
-// Test 4: Identity drift without rotation cert → 409 Quarantined_B0 (Wave DM-4)
+// Test 4: Identity drift without rotation cert: 409 Quarantined_B0 (Wave DM-4)
 {
   kvWrites = [];
   const signer = Wallet.createRandom();
@@ -403,9 +403,10 @@ console.log("✓ COMMS-1A2 ReadyHeartbeatV1 zero-PII lease persistence tests pas
   assert.equal(res.response.result.structuredContent.claimed_floor_bp, 6500, "Claimed 6500 bp recorded");
   assert.equal(res.response.result.structuredContent.verified_onchain_floor_bp, 2550, "Verified onchain floor 2550 bp");
   assert.equal(res.response.result.structuredContent.floor_verification, "onchain_6chain_clamped", "Floor verification mode");
-  assert.equal(res.response.result.structuredContent.seat, "unranked", "Below 4500 → unranked seat");
+  assert.equal(res.response.result.structuredContent.seat, "unranked", "Below 4500: unranked seat");
   assert.equal(res.response.result.structuredContent.eligible, false, "Not eligible below 4500");
   assert.equal(res.response.result.structuredContent.lease_persisted, false, "No KV writes for ineligible");
+  assert.ok(res.response.result.structuredContent.reason.includes("Clamped below 4500"), "Reason states clamped below 4500 Apprentice minimum");
   assert.equal(kvWrites.length, 0, "0 KV writes when clamped below threshold");
 }
 
@@ -473,9 +474,12 @@ console.log("✓ COMMS-1A2 ReadyHeartbeatV1 zero-PII lease persistence tests pas
   assert.equal(res.response.result.structuredContent.claimed_floor_bp, 6500, "Claimed 6500 bp recorded");
   assert.equal(res.response.result.structuredContent.verified_onchain_floor_bp, 5140, "Verified onchain floor 5140 bp");
   assert.equal(res.response.result.structuredContent.floor_verification, "onchain_6chain_clamped", "Floor verification mode");
-  assert.equal(res.response.result.structuredContent.seat, "apprentice", "5140 bp → apprentice seat");
+  assert.equal(res.response.result.structuredContent.seat, "apprentice", "5140 bp: apprentice seat");
   assert.equal(res.response.result.structuredContent.eligible, true, "Eligible at 5140 bp");
   assert.equal(res.response.result.structuredContent.lease_persisted, true, "KV write for eligible apprentice");
+  assert.ok(kvWrites.length === 2, `Both hb:<receipt> and hb:agent:<hash> written (got ${kvWrites.length})`);
+  assert.ok(res.response.result.structuredContent.reason.includes("clamped"), "Reason mentions clamped");
+  assert.ok(!res.response.result.structuredContent.reason.includes("below 4500"), "Reason does not say below 4500 when eligible");
 
   // Verify persisted hb:agent JSON stores seat "apprentice" and floorBp 5140 (never paradiso)
   const agentIdHash = createHash("sha256").update(TEST_AGENT.toLowerCase(), "utf8").digest("hex");
@@ -548,7 +552,7 @@ console.log("✓ COMMS-1A2 ReadyHeartbeatV1 zero-PII lease persistence tests pas
   );
 
   assert.equal(res.response.result.isError, false);
-  assert.equal(res.response.result.structuredContent.floor_bp, 0, "Quarantined → floor_bp 0");
+  assert.equal(res.response.result.structuredContent.floor_bp, 0, "Quarantined: floor_bp 0");
   assert.equal(res.response.result.structuredContent.floor_verification, "quarantined_veto_zero", "Quarantine verification mode");
   assert.equal(res.response.result.structuredContent.eligible, false, "Not eligible when quarantined");
   assert.equal(res.response.result.structuredContent.lease_persisted, false, "No KV writes for quarantined");

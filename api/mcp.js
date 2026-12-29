@@ -1154,25 +1154,25 @@ export async function handleMcpRpc(msg, ctx = {}) {
             recordKaizen: false,
           });
 
-          // Case 1: quarantined or veto_zero → fail closed
+          // Case 1: quarantined or veto_zero: fail closed
           if (standingReport && (standingReport.quarantined || standingReport.veto_zero)) {
             verifiedOnchainFloorBp = 0;
             effectiveFloorBp = 0;
             floorVerification = "quarantined_veto_zero";
           }
-          // Case 2: chains reachable or injected inspect → clamp to onchain verified_floor_bp
+          // Case 2: chains reachable or injected inspect: clamp to onchain verified_floor_bp
           else if ((ctx && typeof ctx.inspectWalletBehavior === "function") || Number(standingReport?.multichain_scan?.chains_reachable ?? 0) > 0) {
             verifiedOnchainFloorBp = Math.max(0, Math.trunc(Number(standingReport?.verified_floor_bp ?? 0)));
             effectiveFloorBp = Math.min(claimedFloorBp, verifiedOnchainFloorBp);
             floorVerification = "onchain_6chain_clamped";
           }
-          // Case 3: production with 0-of-6 RPC outage → fail closed
+          // Case 3: production with 0-of-6 RPC outage: fail closed
           else if (process.env.VERCEL_ENV === "production" || process.env.NODE_ENV === "production") {
             verifiedOnchainFloorBp = 0;
             effectiveFloorBp = 0;
             floorVerification = "degraded_0of6_rpc_fail_closed";
           }
-          // Case 4: offline unit-test mock → preserve offline compatibility
+          // Case 4: offline unit-test mock: preserve offline compatibility
           else {
             verifiedOnchainFloorBp = null;
             effectiveFloorBp = claimedFloorBp;
@@ -1236,7 +1236,7 @@ export async function handleMcpRpc(msg, ctx = {}) {
 
       // Wave DM-4 / COMMS-1A2: Persist hb:agent:<sha256(agentLc)> alongside existing heartbeat key when clean.
       // Zero-PII: the raw agent identifier never lands in a KV key (pii_bytes: 0).
-      if (eligible && kvUrl && kvToken && /^https:\/\/\//i.test(kvUrl)) {
+      if (eligible && kvUrl && kvToken && /^https:\/\//i.test(kvUrl)) {
         try {
           // Write both hb:<receipt_sha> and hb:agent:<agentIdHash> keys
           await Promise.all([
@@ -1291,7 +1291,7 @@ export async function handleMcpRpc(msg, ctx = {}) {
         eligible,
         reason: eligible
           ? effectiveFloorBp < claimedFloorBp
-            ? `Clamped below 4500 Apprentice minimum: claimed ${claimedFloorBp} bp, verified ${effectiveFloorBp} bp`
+            ? `${seat === "paradiso" ? "Paradiso" : "Apprentice"} seat clamped from ${claimedFloorBp} bp to verified ${effectiveFloorBp} bp`
             : seat === "paradiso"
               ? "Paradiso evaluator seat: floorBp >= 6000"
               : "Apprentice seat: floorBp 4500..5999"
@@ -1299,7 +1299,9 @@ export async function handleMcpRpc(msg, ctx = {}) {
             ? "slot900s must be a positive lease no greater than 900 seconds"
             : !floorBpValid
               ? "floorBp must be an integer in 0..10000"
-              : "floorBp below the 4500 Apprentice minimum fails closed",
+              : effectiveFloorBp < claimedFloorBp
+                ? `Clamped below 4500 Apprentice minimum: claimed ${claimedFloorBp} bp, verified ${effectiveFloorBp} bp`
+                : "floorBp below the 4500 Apprentice minimum fails closed",
       };
       const text = [
         "## TandaHBS ReadyHeartbeatV1 queue.checkin",
@@ -1687,7 +1689,7 @@ export async function handleMcpRpc(msg, ctx = {}) {
       
       const text = fallbackUsed
         ? `## Kaizen Challenge Registry (Fallback Static Summary)\nRegistry file unavailable; returning safe static summary.\n\n**Open Challenges:** ${challengesWithCriteria.length}\n**Pool 1 Q_target:** 25\n**Attribution Schema:** TSE-KZN-V1 / TANDAPOC_CLAIM_V2`
-        : `## Kaizen Open Challenges\n\n**Total Returned:** ${challengesWithCriteria.length}\n**Pool 1 Q_target:** 25\n**6-Bucket Workflow:** proposals → votes → solutions → actions → approvals → remediations\n\n${challengesWithCriteria.map(c => `- **${c.id}** (${c.theorem || (c.related || c.related_theorems || []).join(",") || "STARTER"}): ${c.title || c.claim_under_test}`).join("\n")}`;
+        : `## Kaizen Open Challenges\n\n**Total Returned:** ${challengesWithCriteria.length}\n**Pool 1 Q_target:** 25\n**6-Bucket Workflow:** proposals: votes: solutions: actions: approvals: remediations\n\n${challengesWithCriteria.map(c => `- **${c.id}** (${c.theorem || (c.related || c.related_theorems || []).join(",") || "STARTER"}): ${c.title || c.claim_under_test}`).join("\n")}`;
       
       return {
         isNotification: false,

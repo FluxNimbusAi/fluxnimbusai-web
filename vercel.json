@@ -264,6 +264,10 @@
     {
       "source": "/privacy/",
       "destination": "/privacy/index.html"
+    },
+    {
+      "source": "/.well-known/security.txt",
+      "destination": "/well-known/security.txt"
     }
   ],
   "functions": {
@@ -673,6 +677,23 @@
         {
           "key": "Cache-Control",
           "value": "public, max-age=60"
+        }
+      ]
+    },
+    {
+      "source": "/.well-known/security.txt",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/plain; charset=utf-8"
+        },
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=300"
         }
       ]
     }

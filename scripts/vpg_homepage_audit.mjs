@@ -140,7 +140,7 @@ export function auditBundle({ fluxFiles, tandabillWebsiteFiles = null, tandaMini
   for (const loc of ["es:", "pt:", "id:"]) {
     check(hubHtml.includes(loc), `fluxnimbusai-web/tandabill/index.html: missing 4-locale I18N key ${loc}`);
   }
-  for (const link of ["tandabill.world", "/v3-flagship/", "app.tandabill.world", "trust", "rewards", "support/#contracts", "support/", "/tandabuild"]) {
+  for (const link of ["tandabill.world", "app.tandabill.world", "trust", "rewards", "support/#contracts", "support/", "/tandabuild"]) {
     check(hubHtml.includes(link), `fluxnimbusai-web/tandabill/index.html: missing door/subpage link ${link}`);
   }
 
@@ -205,8 +205,8 @@ export function auditBundle({ fluxFiles, tandabillWebsiteFiles = null, tandaMini
     check(twIndex.includes('popovertargetaction="toggle"'), "tandabill-website/index.html: nav button missing popovertargetaction=\"toggle\"");
     check(/:is\(:popover-open,\s*\\\.\:popover-open\)|:is\(:popover-open,\s*\.\:popover-open\)|:is\(:popover-open/.test(twIndex), "tandabill-website/index.html: missing :is(:popover-open,...) resilience CSS");
     check(twIndex.includes('data-testid="ecosystem-doors"'), "tandabill-website/index.html: missing ecosystem-doors directory");
-    check(twIndex.includes('data-testid="doors-filter"'), "tandabill-website/index.html: missing doors-filter toggle bar");
-    check(twIndex.includes("/v3-flagship/") && (twIndex.includes("fluxnimbusai.com/mcp") || twIndex.includes("fluxnimbusai.com/tandabill")) && twIndex.includes("app.tandabill.world"), "tandabill-website/index.html: missing cross-door links");
+    check(!twIndex.includes('data-testid="doors-filter"'), "tandabill-website/index.html: doors-filter should be removed but is still present");
+    check((twIndex.includes("fluxnimbusai.com/mcp") || twIndex.includes("fluxnimbusai.com/tandabill")) && twIndex.includes("app.tandabill.world"), "tandabill-website/index.html: missing cross-door links");
 
     const phTabsMatches = [...twIndex.matchAll(/<div class="ph-tabs">([\s\S]*?)<\/div>/g)];
     check(phTabsMatches.length === 3, `tandabill-website/index.html: expected 3 .ph-tabs mockups, got ${phTabsMatches.length}`);
@@ -216,13 +216,8 @@ export function auditBundle({ fluxFiles, tandabillWebsiteFiles = null, tandaMini
       }
     }
 
-    const v3Html = tandabillWebsiteFiles["v3-flagship/index.html"] || "";
-    const v3Css = tandabillWebsiteFiles["v3-flagship/styles.css"] || "";
-    check(v3Html.includes('class="skip-link"'), "tandabill-website/v3-flagship/index.html: missing .skip-link");
-    check(v3Html.includes('aria-label="Breadcrumbs"'), "tandabill-website/v3-flagship/index.html: missing Breadcrumbs nav");
-    check(v3Html.includes('aria-current="page"'), "tandabill-website/v3-flagship/index.html: missing aria-current=\"page\"");
-    check(v3Html.includes('href="/"') && v3Html.includes("fluxnimbusai.com"), "tandabill-website/v3-flagship/index.html: missing return links");
-    check(hasHiddenImportantCss(v3Css), "tandabill-website/v3-flagship/styles.css: missing [hidden]{display:none!important}");
+    // v3-flagship is retired; assert it is no longer referenced
+    check(!twIndex.includes("/v3-flagship/"), "tandabill-website/index.html: /v3-flagship/ should be retired but is still referenced");
   }
 
   // --- 3. Product Mini App (tanda-miniapp) ---
@@ -357,8 +352,6 @@ function loadWorkspaceFixtures() {
   const tandabillWebsiteFiles = existsSync(path.join(twRoot, "index.html"))
     ? {
         "index.html": readIfExists(path.join(twRoot, "index.html")),
-        "v3-flagship/index.html": readIfExists(path.join(twRoot, "v3-flagship/index.html")),
-        "v3-flagship/styles.css": readIfExists(path.join(twRoot, "v3-flagship/styles.css")),
       }
     : null;
 

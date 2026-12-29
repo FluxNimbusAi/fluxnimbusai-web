@@ -26,7 +26,7 @@ Canonical interactive page: https://fluxnimbusai.com/tandabill/trust/compare/#pr
 - **Server Card:** `https://fluxnimbusai.com/.well-known/mcp/server-card.json`
 - **ARD v0.91 Catalog:** `https://fluxnimbusai.com/.well-known/ard.json`
 - **Auth & x402 Guide:** `https://fluxnimbusai.com/auth.md`
-- **x402 / EIP-712 Receipt Verifier:** `POST https://app.tandabill.world/api/verify-receipt`
+- **x402 / EIP-712 Receipt Verifier:** `POST https://fluxnimbusai.com/api/verify-receipt`
 - **All 12 Read-Only Tools:**
   1. `tandahbs_check_wallet`: 6-chain zero-API behavioral scan & EIP-712 TrustAttestation
   2. `tandahbs_compare_wallets`: Pairwise counterparty standing comparison
@@ -59,6 +59,8 @@ The TandaHBS badge system uses a 300-second TTL enforced via the `X-TandaHBS-Exp
 
 5. **Offline secp256k1 ecrecover:** Independently verify the attestation signature against ratified Epoch-1 attester address `0x9a59fD7274084429fA11EA5575C509a7682062B3`. No RPC call needed: pure cryptographic verification.
 
-6. **Immutable release tarball:** Pin to `tandabill-langgraph-tandahbs-trust-guard-3.6.3.tgz` (17,862 bytes, SHA-256: `deedafe4b6e1eb1b76dd167f6d929160c675a3a13935dee53c5ea538bb51836`). Verify checksum before execution.
+6. **Immutable release tarball:** Pin to `tandabill-langgraph-tandahbs-trust-guard-3.6.3.tgz` (17,862 bytes, SHA-256: `deedafe4b6e1eb1b76dd167f70d929160c675a3a13935dee53c5ea538bb51836`). Verify checksum before execution.
+
+7. **Plugin tarball:** Pin to `tandabill-plugin-tandahbs-trust-guard-3.6.3.tgz` (21,548 bytes, SHA-256: `9afc51858c2fd7ebe4607548f6b8dfa9388f71ca91cf3cfdb405b4d707d4453d`). Verify checksum before execution.
 
 **Law S0 compliance:** All re-verification paths are non-custodial, zero-key, and auditable via public MCP endpoint. No trusted intermediaries.

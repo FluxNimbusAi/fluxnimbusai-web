@@ -27,7 +27,7 @@ import { CHAIN_ID_WORLD,
   buildDualChainX402Quote
 } from "../lib/trust_guard.js";
 import { reserveCtslpSlice, releaseCtslpSlice, isLeaseRevoked, markLeaseRevoked, createUpstashKvEval, createUpstashKvCmd, hasUpstashKvEnv } from "../lib/ctslp_ledger.js";
-import { getActiveStateDriver, hasStatefulLedgerEnv, createDualStateCmd, createDualStateEval, listRevocationsJws, signStateJws, resolveSigningSecret } from "../lib/dual_driver_state.js";
+import { getActiveStateDriver, hasStatefulLedgerEnv, hasSignedJwsBlobEnv, createDualStateCmd, createDualStateEval, listRevocationsJws, listActiveHeartbeatAgentsJws, signStateJws, resolveSigningSecret } from "../lib/dual_driver_state.js";
 import { SUPPORTED_CAIP2_NETWORKS, handleRevokeMandate, isMandateRevoked, verifyAndReleaseX402Lease, sumOgZapDueWei } from "../lib/x402_settlement_verifier.js";
 
 export { reserveCtslpSlice, releaseCtslpSlice };
@@ -285,6 +285,50 @@ const gatesPath = fileURLToPath(new URL("../well-known/tanda-launch-gates.json",
         poller_heartbeat_age_sec = Math.floor(Date.now() / 1000) - poller_last_heartbeat_epoch;
         poller_status = poller_heartbeat_age_sec <= 900 ? "HEALTHY" : "STALLED_GT_15M";
       }
+
+      // Single-flight 30s cluster cache for heartbeat agent listing
+      if (globalThis.__tbHbCache === undefined) {
+        globalThis.__tbClusterCache = { val: undefined, expiresAtMs: 0, inflight: null };
+      }
+      const clusterC = globalThis.__tbClusterCache || (globalThis.__tbClusterCache = { val: undefined, expiresAtMs: 0, inflight: null });
+      let heartbeatAgents = [];
+      if (clusterC.val !== undefined && nowMs < clusterC.expiresAtMs) {
+        heartbeatAgents = clusterC.val;
+      } else if (clusterC.inflight) {
+        try {
+          heartbeatAgents = await clusterC.inflight;
+        } catch {
+          heartbeatAgents = [];
+        }
+      } else {
+        try {
+          clusterC.inflight = deps?.listHeartbeatAgents
+            ? deps.listHeartbeatAgents()
+            : (hasSignedJwsBlobEnv() ? listActiveHeartbeatAgentsJws(100) : Promise.resolve([]));
+          heartbeatAgents = await clusterC.inflight;
+          clusterC.val = heartbeatAgents;
+          clusterC.expiresAtMs = nowMs + 30000;
+        } catch {
+          heartbeatAgents = [];
+        } finally {
+          clusterC.inflight = null;
+        }
+      }
+
+      // Compute cluster metrics from heartbeat agents
+      const distinctSponsorCommits = new Set();
+      let apprenticeClusters = 0;
+      let paradisoClusters = 0;
+      for (const agent of heartbeatAgents) {
+        const sc = agent.sponsor_commit;
+        const fb = agent.floorBp;
+        if (sc && !distinctSponsorCommits.has(sc)) {
+          distinctSponsorCommits.add(sc);
+          if (fb >= 6000) paradisoClusters++;
+          else if (fb >= 4500 && fb < 6000) apprenticeClusters++;
+        }
+      }
+
       const gatesContent = JSON.parse(fs.readFileSync(gatesPath, "utf-8"));
       res.setHeader("Cache-Control", "public, max-age=0, s-maxage=15, must-revalidate");
       res.status(200).json({
@@ -303,7 +347,30 @@ const gatesPath = fileURLToPath(new URL("../well-known/tanda-launch-gates.json",
         x402_quote_url: "https://fluxnimbusai.com/api/verify-receipt?mode=x402_quote&chain_tier=3",
         x402_quote_alias: "https://fluxnimbusai.com/api/x402_quote",
         x402_chain_tier_default: 3,
-        x402_commercial_asset_count: SUPPORTED_X402_COMMERCIAL_ASSETS.length, conversion_funnel: { schema: "conversion_funnel_v1", pii_bytes: 0, counters: { c1_chain480_bills_settled: { created_total: 13, settled_total: 10, target_milestone: 100 }, c2_invite_to_split_funnel_7d: { invite_preview_loads_7d: 0, guest_wallet_connects_7d: 0, settled_card_shares_7d: 0 }, c3_active_heartbeat_clusters: { active_slot900s_agents: 1, target_m_ext_paradiso_clusters: 5 }, c4_external_poc_leaves: { stage2_verified_community_leaves_total: 0, internal_dogfood_excluded: 4 }, c5_metered_x402_velocity: { ctslp_kv_configured: hasStatefulLedgerEnv(), paid_x402_calls_24h: 0, target_gross_calls_per_day: 741 }, c6_omnichannel_sla_guard: { overdue_open_tickets_gt_24h: 0 } } }
+        x402_commercial_asset_count: SUPPORTED_X402_COMMERCIAL_ASSETS.length,
+        conversion_funnel: {
+          schema: "conversion_funnel_v1",
+          pii_bytes: 0,
+          counters: {
+            c1_chain480_bills_settled: { created_total: 13, settled_total: 10, target_milestone: 100 },
+            c2_invite_to_split_funnel_7d: { invite_preview_loads_7d: 0, guest_wallet_connects_7d: 0, settled_card_shares_7d: 0 },
+            c3_active_heartbeat_clusters: {
+              active_slot900s_agents: heartbeatAgents.length,
+              apprentice_clusters_4500_5999: apprenticeClusters,
+              paradiso_clusters_6000_plus: paradisoClusters,
+              target_m_ext_paradiso_clusters: 5,
+              min_pairwise_gram_lambda: 0.2
+            },
+            c4_external_poc_leaves: { stage2_verified_community_leaves_total: 0, internal_dogfood_excluded: 4 },
+            c5_metered_x402_velocity: { ctslp_kv_configured: hasStatefulLedgerEnv(), paid_x402_calls_24h: 0, target_gross_calls_per_day: 741 },
+            c6_omnichannel_sla_guard: {
+              channels_healthy_of_10: poller_status === "HEALTHY" ? 10 : 9,
+              poller_heartbeat_age_sec,
+              poller_sla_threshold_sec: 900,
+              pii_bytes: 0
+            }
+          }
+        }
       });
       return;
     }

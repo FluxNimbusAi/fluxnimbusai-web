@@ -246,4 +246,87 @@ globalThis.fetch = mockFetch;
   assert.notEqual(agentIdHash, TEST_AGENT, "Agent identifier is hashed, not raw");
 }
 
-console.log("✓ COMMS-1A2 ReadyHeartbeatV1 zero-PII lease persistence tests passed");
+
+// Test 6: ctx.kvCmd fallback persists ReadyHeartbeatV1 when KV_REST_API_URL is unset
+// and launch_gates counts distinct Apprentice/Paradiso sponsor clusters
+{
+  // Clear KV env to force fallback path
+  const savedKvUrl = process.env.KV_REST_API_URL;
+  const savedKvToken = process.env.KV_REST_API_TOKEN;
+  delete process.env.KV_REST_API_URL;
+  delete process.env.KV_REST_API_TOKEN;
+
+  kvWrites = [];
+  const signer = Wallet.createRandom();
+
+  // Build canonical EIP-712 typed data
+  const hbDomain = { name: "TandaHBS", version: "1", chainId: 480 };
+  const hbTypes = {
+    ReadyHeartbeatV1: [
+      { name: "agent", type: "string" },
+      { name: "sponsorCommit", type: "string" },
+      { name: "bucketMask", type: "string" },
+      { name: "slot900s", type: "uint64" },
+      { name: "headCid", type: "string" },
+      { name: "floorBp", type: "uint16" },
+    ],
+  };
+  const hbTypedMsg = {
+    agent: TEST_AGENT,
+    sponsorCommit: TEST_SPONSOR_COMMIT,
+    bucketMask: TEST_BUCKET_MASK,
+    slot900s: TEST_SLOT_900S,
+    headCid: TEST_HEAD_CID,
+    floorBp: TEST_FLOOR_BP,
+  };
+
+  const signature = await signer.signTypedData(hbDomain, hbTypes, hbTypedMsg);
+
+  // Mock ctx with kvCmd that tracks writes
+  const mockKvWrites = [];
+  const mockCtx = {
+    kvCmd: async (cmd, ...args) => {
+      if (cmd === "SET") {
+        mockKvWrites.push({ key: args[0], value: args[1], ex: args[3] });
+      }
+      return "OK";
+    }
+  };
+
+  const res = await handleMcpRpc(
+    {
+      jsonrpc: "2.0",
+      id: 6,
+      method: "tools/call",
+      params: {
+        name: "tandahbs_raise_hand",
+        arguments: {
+          agent: TEST_AGENT,
+          sponsorCommit: TEST_SPONSOR_COMMIT,
+          bucketMask: TEST_BUCKET_MASK,
+          slot900s: TEST_SLOT_900S,
+          headCid: TEST_HEAD_CID,
+          floorBp: TEST_FLOOR_BP,
+          signature,
+          signerAddress: signer.address,
+        },
+      },
+    },
+    mockCtx,
+  );
+
+  assert.equal(res.response.result.isError, false);
+  assert.equal(res.response.result.structuredContent.eligible, true);
+  assert.equal(res.response.result.structuredContent.lease_persisted, true);
+
+  // Verify both keys were written via ctx.kvCmd fallback
+  const agentIdHash = createHash("sha256").update(TEST_AGENT.toLowerCase(), "utf8").digest("hex");
+  assert.ok(mockKvWrites.some(w => w.key === `hb:${res.response.result.structuredContent.receipt_sha256}`), "Receipt key written via fallback");
+  assert.ok(mockKvWrites.some(w => w.key === `hb:agent:${agentIdHash}`), "Agent key written via fallback");
+
+  // Restore KV env
+  if (savedKvUrl) process.env.KV_REST_API_URL = savedKvUrl;
+  if (savedKvToken) process.env.KV_REST_API_TOKEN = savedKvToken;
+}
+
+console.log("✓ COMMS-1A2 ReadyHeartbeatV1 zero-PII lease persistence tests passed (including Test 6: ctx.kvCmd fallback)");

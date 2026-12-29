@@ -23,6 +23,7 @@ import {
   verifyTrustAttestation,
 } from "./trust-circle.js";
 import { evaluateErc8183Triad } from "../lib/trust_guard.js";
+import { createDualStateCmd } from "../lib/dual_driver_state.js";
 import { POT_POC_V54_SUMMARY, POT_POC_V54_VECTORS_TEXT } from "../lib/pot_poc_v54_vectors.js";
 import { evaluateContribution, verifyClaimOrReceiptStatus } from "./contributions.js";
 import { evaluateAndVerifyPostage, resolve6ChainErc8004Agent } from "../lib/x402_postage_gate.js";
@@ -1173,34 +1174,46 @@ export async function handleMcpRpc(msg, ctx = {}) {
       const hbHash = createHash("sha256").update(`TANDA_HB_V1|${agent.toLowerCase()}|${slot900s}|${headCid}|${floorBp}|${bucketMask}`).digest("hex");
       const hbReceiptSha = `0x${hbHash}`;
       let hbPersisted = false;
+      const agentIdHash = eligible ? createHash("sha256").update(agent.toLowerCase(), "utf8").digest("hex") : null;
       const kvUrl = String(process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || "").trim().replace(/\/+$/, "");
       const kvToken = String(process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || "").trim();
-      
+
       // Wave DM-4 / COMMS-1A2: Persist hb:agent:<sha256(agentLc)> alongside existing heartbeat key when clean.
       // Zero-PII: the raw agent identifier never lands in a KV key (pii_bytes: 0).
       if (eligible && kvUrl && kvToken && /^https:\/\//i.test(kvUrl)) {
         try {
-          const agentLc = agent.toLowerCase();
-          const agentIdHash = createHash("sha256").update(agentLc, "utf8").digest("hex");
           // Write both hb:<receipt_sha> and hb:agent:<agentIdHash> keys
           await Promise.all([
             fetch(kvUrl, {
               method: "POST",
               headers: { Authorization: `Bearer ${kvToken}`, "Content-Type": "application/json" },
-              body: JSON.stringify(["SET", `hb:${hbReceiptSha}`, JSON.stringify({ agent_id_hash: agentIdHash, seat, floorBp, slot900s, headCid }), "EX", 900]),
+              body: JSON.stringify(["SET", `hb:${hbReceiptSha}`, JSON.stringify({ agent_id_hash: agentIdHash, sponsor_commit: sponsorCommit.toLowerCase(), seat, floorBp, slot900s, headCid }), "EX", 900]),
               signal: AbortSignal.timeout(1500),
             }),
             fetch(kvUrl, {
               method: "POST",
               headers: { Authorization: `Bearer ${kvToken}`, "Content-Type": "application/json" },
-              body: JSON.stringify(["SET", `hb:agent:${agentIdHash}`, JSON.stringify({ agent_id_hash: agentIdHash, seat, floorBp, slot900s, headCid, receipt_sha256: hbReceiptSha }), "EX", 900]),
+              body: JSON.stringify(["SET", `hb:agent:${agentIdHash}`, JSON.stringify({ agent_id_hash: agentIdHash, sponsor_commit: sponsorCommit.toLowerCase(), seat, floorBp, slot900s, headCid, receipt_sha256: hbReceiptSha }), "EX", 900]),
               signal: AbortSignal.timeout(1500),
             }),
           ]).then(results => {
             hbPersisted = results.every(r => r && r.ok);
           });
         } catch { hbPersisted = false; }
+      } else if (eligible) {
+        // Fallback: use ctx.kvCmd or createDualStateCmd() for signed JWS blob ledger persistence
+        try {
+          const hbKvCmd = (ctx && typeof ctx.kvCmd === "function") ? ctx.kvCmd : createDualStateCmd();
+          if (typeof hbKvCmd === "function") {
+            await Promise.all([
+              hbKvCmd("SET", `hb:${hbReceiptSha}`, JSON.stringify({ agent_id_hash: agentIdHash, sponsor_commit: sponsorCommit.toLowerCase(), seat, floorBp, slot900s, headCid }), "EX", 900),
+              hbKvCmd("SET", `hb:agent:${agentIdHash}`, JSON.stringify({ agent_id_hash: agentIdHash, sponsor_commit: sponsorCommit.toLowerCase(), seat, floorBp, slot900s, headCid, receipt_sha256: hbReceiptSha }), "EX", 900),
+            ]);
+            hbPersisted = true;
+          }
+        } catch { hbPersisted = false; }
       }
+
       
       const structuredContent = {
         schema: "tandahbs-ready-heartbeat-v1",

@@ -28,7 +28,7 @@ import { CHAIN_ID_WORLD,
 } from "../lib/trust_guard.js";
 import { reserveCtslpSlice, releaseCtslpSlice, isLeaseRevoked, markLeaseRevoked, createUpstashKvEval, createUpstashKvCmd, hasUpstashKvEnv } from "../lib/ctslp_ledger.js";
 import { getActiveStateDriver, hasStatefulLedgerEnv, createDualStateCmd, createDualStateEval, listRevocationsJws, signStateJws, resolveSigningSecret } from "../lib/dual_driver_state.js";
-import { SUPPORTED_CAIP2_NETWORKS, handleRevokeMandate, isMandateRevoked, verifyAndReleaseX402Lease } from "../lib/x402_settlement_verifier.js";
+import { SUPPORTED_CAIP2_NETWORKS, handleRevokeMandate, isMandateRevoked, verifyAndReleaseX402Lease, sumOgZapDueWei } from "../lib/x402_settlement_verifier.js";
 
 export { reserveCtslpSlice, releaseCtslpSlice };
 
@@ -322,6 +322,28 @@ const gatesPath = fileURLToPath(new URL("../well-known/tanda-launch-gates.json",
       });
       return;
     }
+
+    if (mode === "og_zap_due") {
+      // Validate recipient parameter
+      const rawRecipient = query.recipient || EPOCH1_ATTESTER_ADDRESS;
+      if (!/^0x[0-9a-fA-F]{40}$/.test(rawRecipient)) {
+        res.status(400).json({ error: "ERR_INVALID_RECIPIENT", message: "recipient must be a valid Ethereum address" });
+        return;
+      }
+      
+      // Validate epoch parameter (integer >= 1, default 1)
+      const rawEpoch = query.epoch !== undefined ? parseInt(query.epoch, 10) : 1;
+      if (!Number.isInteger(rawEpoch) || rawEpoch < 1) {
+        res.status(400).json({ error: "ERR_INVALID_EPOCH", message: "epoch must be an integer >= 1" });
+        return;
+      }
+      
+      const result = await sumOgZapDueWei({ epoch: rawEpoch, recipient: rawRecipient }, deps || {});
+      res.status(200).json(result);
+      return;
+    }
+
+
 
     // Default GET response with x402 metadata and original fields restored
     res.status(200).json({

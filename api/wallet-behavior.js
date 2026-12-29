@@ -2931,6 +2931,24 @@ export function normalizeAndValidateX402LeaseInput(rawLease, opts = {}) {
   return { ok: true, normalized };
 }
 
+
+export function isValidMandateNonce(raw) {
+  if (raw === undefined) return true;
+  if (typeof raw === 'number') {
+    return Number.isSafeInteger(raw) && raw >= 0;
+  }
+  if (typeof raw === 'string') {
+    if (!/^\d+$/.test(raw)) return false;
+    try {
+      return BigInt(raw) <= BigInt(Number.MAX_SAFE_INTEGER);
+    } catch {
+      return false;
+    }
+  }
+  return false;
+}
+
+
 export async function buildX402LeaseAttestationV2(leaseArgs, deps = {}) {
   const args = leaseArgs || {};
 
@@ -2979,14 +2997,9 @@ export async function buildX402LeaseAttestationV2(leaseArgs, deps = {}) {
   const rawCardHash = normArgs.agentCardHash;
   const rawMandateNonce = normArgs.mandateNonce;
   
-  // Validate rawMandateNonce if defined
-  if (rawMandateNonce !== undefined) {
-    const isValidNumber = typeof rawMandateNonce === 'number' && Number.isSafeInteger(rawMandateNonce) && rawMandateNonce >= 0;
-    const isValidString = typeof rawMandateNonce === 'string' && /^\d+$/.test(rawMandateNonce) && Number.isSafeInteger(Number(rawMandateNonce));
-    
-    if (!isValidNumber && !isValidString) {
-      return { ok: false, statusCode: 400, code: "ERR_INVALID_MANDATE_NONCE", error: "ERR_INVALID_MANDATE_NONCE", reasonCode: "ERR_INVALID_MANDATE_NONCE", message: "Invalid mandateNonce format" };
-    }
+  // Validate rawMandateNonce using exported validator
+  if (!isValidMandateNonce(rawMandateNonce)) {
+    return { ok: false, statusCode: 400, code: "ERR_INVALID_MANDATE_NONCE", error: "ERR_INVALID_MANDATE_NONCE", reasonCode: "ERR_INVALID_MANDATE_NONCE", message: "Invalid mandateNonce format" };
   }
 
   const assetAddr = normArgs.asset || "0x79A02482A880bCE3F13e09Da970dC34db4CD24d1";

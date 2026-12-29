@@ -3036,7 +3036,15 @@ export async function buildX402LeaseAttestationV2(leaseArgs, deps = {}) {
     return { ok: false, code: "ERR_INVALID_DELEGATION_DEPTH", message: "delegationDepth must be integer 0..3" };
   }
 
+  // Validate ttlSeconds (integer 1..300, default 300)
+  const ttlSeconds = rawTtl !== undefined ? Number(rawTtl) : 300;
+  if (!Number.isInteger(ttlSeconds) || ttlSeconds < 1 || ttlSeconds > 300) {
+    return { ok: false, code: "ERR_INVALID_TTL_SECONDS", message: "ttlSeconds must be integer 1..300" };
+  }
+
   // Sponsor band cap validation for delegated HBA (delegationDepth >= 1)
+  // Runs AFTER validateX402CommercialAsset, sponsorCommitment, taskNonce, and ttlSeconds validation
+  // so malformed asset/TTL inputs always fail on their specific validation error code first.
   if (delegationDepth >= 1 && normArgs.sponsorBand !== undefined && normArgs.sponsoredHbaCapUsdc !== undefined) {
     if (!/^B[345]$/.test(String(normArgs.sponsorBand))) {
       return { ok: false, statusCode: 403, code: "ERR_SPONSOR_BAND_BELOW_B3", error: "ERR_SPONSOR_BAND_BELOW_B3", reasonCode: "ERR_SPONSOR_BAND_BELOW_B3", effectiveCapUsdc: 0, message: "Sponsored HBA delegation (delegationDepth >= 1) requires Band B3 or higher ($0 HBA cap for B1 and B2 per Table 2.3.1)" };
@@ -3044,12 +3052,6 @@ export async function buildX402LeaseAttestationV2(leaseArgs, deps = {}) {
     if (!(Number(normArgs.sponsoredHbaCapUsdc) > 0)) {
       return { ok: false, statusCode: 403, code: "ERR_SPONSOR_BAND_BELOW_B3", error: "ERR_SPONSOR_BAND_BELOW_B3", reasonCode: "ERR_SPONSOR_BAND_BELOW_B3", effectiveCapUsdc: 0, message: "Sponsored HBA delegation (delegationDepth >= 1) requires Band B3 or higher ($0 HBA cap for B1 and B2 per Table 2.3.1)" };
     }
-  }
-
-  // Validate ttlSeconds (integer 1..300, default 300)
-  const ttlSeconds = rawTtl !== undefined ? Number(rawTtl) : 300;
-  if (!Number.isInteger(ttlSeconds) || ttlSeconds < 1 || ttlSeconds > 300) {
-    return { ok: false, code: "ERR_INVALID_TTL_SECONDS", message: "ttlSeconds must be integer 1..300" };
   }
 
   // Validate slice bounds: 1n <= BigInt(leaseSliceUsdcMicros) <= BigInt(Math.round(effectiveCapUsdc * 1e6))

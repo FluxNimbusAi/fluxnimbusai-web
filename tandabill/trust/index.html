@@ -404,7 +404,9 @@
   }
   .caution-box.clean {
     border-color:rgba(77,226,168,.35); background:rgba(77,226,168,.06);
+  
   }
+  .caution-box.info { border-color:rgba(56,189,248,.45); background:rgba(56,189,248,.08); }
   .ind-list { list-style:none; margin:8px 0 0; display:grid; gap:6px; font-size:13.5px; }
   .ind-list li { color:var(--body); line-height:1.45; }
   .kaizen-box {
@@ -579,7 +581,7 @@
     </div>
     <div class="stat-grid">
       <div class="stat-box"><small>Human Escrow Cap</small><strong id="comfort-human">50 USDC</strong></div>
-      <div class="stat-box"><small>Guest / BiStander Cap</small><strong id="comfort-guest">25 USDC</strong></div>
+      <div class="stat-box"><small>Guest / Bystander Cap</small><strong id="comfort-guest">25 USDC</strong></div>
       <div class="stat-box"><small>Sponsored Agent Cap</small><strong id="comfort-hba">0 USDC</strong></div>
       <div class="stat-box"><small>Suggested First Split</small><strong id="comfort-first">10 USDC</strong></div>
     </div>
@@ -1195,8 +1197,14 @@ if (typeof d.as_of === "number") { var iso = new Date(d.as_of * 1000).toISOStrin
       ringLabel.textContent = String(scoreVal);
 
       repBandTag.textContent = d.band_title || bandId;
-      repClsBadge.textContent = clsLabel;
-      repClsBadge.className = cls === "risky_caution" ? "tag pink" : cls === "contribution_use" ? "tag mint" : "tag";
+      var isPublicInfoOnly = Array.isArray(d.caution_indicators) ? (d.caution_indicators.length > 0 && d.caution_indicators.every(function(c) { return c.display_tier === "public_info"; })) : false;
+      if (isPublicInfoOnly) {
+        repClsBadge.textContent = "Public High-Traffic Wallet \u00b7 Info";
+        repClsBadge.className = "tag";
+      } else {
+        repClsBadge.textContent = clsLabel;
+        repClsBadge.className = cls === "risky_caution" ? "tag pink" : cls === "contribution_use" ? "tag mint" : "tag";
+      }
 
       var isSelf = Boolean(d.quota && d.quota.self_lookup_exempt) || (connectedRequester && d.address === connectedRequester);
       subjectCtxBadge.textContent = isSelf ? "Your Personal Standing (Self-Check)" : "Public Counterparty Check";
@@ -1275,16 +1283,16 @@ if (typeof d.as_of === "number") { var iso = new Date(d.as_of * 1000).toISOStrin
       // Render Behavioral & Caution Indicators
       var cautions = Array.isArray(d.caution_indicators) ? d.caution_indicators : [];
       var positives = Array.isArray(d.behavior_indicators) ? d.behavior_indicators : [];
-      repCautionBox.className = cautions.length > 0 ? "caution-box" : "caution-box clean";
-      repIndTitle.textContent = cautions.length > 0
+      repCautionBox.className = isPublicInfoOnly ? "caution-box info" : (cautions.length > 0 ? "caution-box" : "caution-box clean");
+      repIndTitle.textContent = isPublicInfoOnly ? "High-Traffic Public Wallet \u00b7 Informational Advisory (0 Adverse Signals)" : (cautions.length > 0
         ? "Caution · Risk & Behavioral Signals Detected"
-        : "Observable Behavioral Indicators (0 Adverse Signals)";
+        : "Observable Behavioral Indicators (0 Adverse Signals)");
       repIndList.replaceChildren();
       cautions.forEach(function (c) {
         var li = document.createElement("li");
         var b = document.createElement("strong");
-        b.style.color = "#ff9ec3";
-        b.textContent = "[CAUTION · " + String(c.severity || "advisory").toUpperCase() + "] " + c.label + ": ";
+        b.style.color = isPublicInfoOnly ? "#38BDF8" : "#ff9ec3";
+        b.textContent = isPublicInfoOnly ? ("[INFO \u00b7 PUBLIC WALLET] " + c.label + ": ") : ("[CAUTION \u00b7 " + String(c.severity || "advisory").toUpperCase() + "] " + c.label + ": ");
         li.appendChild(b);
         li.appendChild(document.createTextNode(c.detail || ""));
         repIndList.appendChild(li);
@@ -1658,7 +1666,7 @@ if (typeof d.as_of === "number") { var iso = new Date(d.as_of * 1000).toISOStrin
             ["Trust Score / Band", String(aTs.score_100 || 50) + "/100 (" + currentData.preview_band + ")", String(bTs.score_100 || 50) + "/100 (" + bData.preview_band + ")"],
             ["Behavioral Class", aTs.classification_label || "Baseline", bTs.classification_label || "Baseline"],
             ["Human Escrow Comfort", currentData.caps_usdc.human + " USDC", bData.caps_usdc.human + " USDC"],
-            ["Guest / BiStander Cap", currentData.caps_usdc.bistander + " USDC", bData.caps_usdc.bistander + " USDC"],
+            ["Guest / Bystander Cap", currentData.caps_usdc.bistander + " USDC", bData.caps_usdc.bistander + " USDC"],
             ["Settled Circles", String(currentData.metrics.bills_settled), String(bData.metrics.bills_settled)],
             ["72h Self-Rescues", String(currentData.metrics.bills_refunded) + " (0 pen.)", String(bData.metrics.bills_refunded) + " (0 pen.)"]
           ];

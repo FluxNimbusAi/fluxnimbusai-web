@@ -54,6 +54,11 @@ jobs:
               if old.get("items"):
                   print("FAIL-CLOSED: empty result would wipe a non-empty wall; kept last-known.")
                   sys.exit(1)
+          if os.path.exists("shipped.json"):
+              old = json.load(open("shipped.json"))
+              if old.get("items") == items[:12]:
+                  print("feed unchanged")
+                  sys.exit(0)
           json.dump(new, open("shipped.json", "w"), indent=1)
           print("feed items:", len(new["items"]))
           PYEOF
@@ -63,11 +68,6 @@ jobs:
           git config user.email "fluxnimbusai@users.noreply.github.com"
           git add shipped.json
           # Wave DM-4: Emit blank-line-separated 4-line provgate trailers
-          CARD_HEX="t_9d122413"
-          RECEIPT_SHA="${GITHUB_SHA:-unknown}"
-          git diff --cached --quiet || (git commit -m "chore(feed): deploy-time shipped.json [skip ci]
-
-Swarm-Card: ${CARD_HEX}
-Executed-By: AG-CIC-Guru (shipped-feed-ci)
-Adjudicated-By: Nimbus (ci-deterministic-gate)
-Receipt-SHA256: ${RECEIPT_SHA}" && (git push || (git pull --rebase origin main && git push)))
+          RECEIPT_SHA=$(git diff --cached | sha256sum | cut -d" " -f1 || echo "${GITHUB_SHA:-unknown}")
+          printf 'chore(feed): deploy-time shipped.json [skip ci]\n\nSwarm-Card: t_9d122413\nExecuted-By: Flux\nAdjudicated-By: Nimbus\nPass-Task-ID: shipped-feed-ci\nReceipt-SHA256: %s\n' "$RECEIPT_SHA" > /tmp/shipped_commit_msg.txt
+          git diff --cached --quiet || (git commit -F /tmp/shipped_commit_msg.txt && (git push || (git pull --rebase origin main && git push)))

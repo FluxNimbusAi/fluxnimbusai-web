@@ -210,6 +210,7 @@ const RECEIPT_SHA_TTL_SEC = 30 * 24 * 60 * 60; // 30 days
 // Secondary indexes for claim verification (memory + KV)
 const _claimCommitmentIndex = new Map(); // claim_commitment -> {record, receipt}
 const _receiptShaIndex = new Map(); // receipt_sha256 -> {record, receipt}
+const _kznIdIndex = new Map(); // kzn_id -> {record, receipt}
 
 // Wave DM-4: Zero-PII Claim KV Projection (strictly 10 fields, no PII)
 const CLAIM_KV_PROJECTION = Object.freeze({
@@ -245,7 +246,7 @@ const V2_PREIMAGE_FIELDS = Object.freeze(['claim_secret', 'claim_salt', 'salt_ha
 const CLAIM_COMMITMENT_V2_RE = /^0x[0-9a-fA-F]{64}$/;
 
 // R16: Pure PoC expectation summary builder (CARD-R16-FNW-1)
-function buildPocExpectationSummary({ stage, claimCommitment, isV2Zk }) {
+export function buildPocExpectationSummary({ stage, claimCommitment, isV2Zk }) {
   return {
     current_stage: stage || null,
     immediate_hbs_points: 0,
@@ -337,11 +338,16 @@ export async function verifyClaimOrReceiptStatus(params = {}, opts = {}) {
 
   // Check for claim_secret in GET query (forbidden) - only when NOT allowPostSecret
   if (!opts.allowPostSecret && params.claim_secret !== undefined && params.claim_secret !== null) {
-    return _finish({ ok: false, status: 400, code: "CLAIM_SECRET_FORBIDDEN_IN_GET_QUERY" });
+    return { ok: false, status: 400, code: "CLAIM_SECRET_FORBIDDEN_IN_GET_QUERY" };
   }
 
   // VULN-KV-3c: 60s bounded LRU (512 entries) caching both hit and miss verdicts.
-  const _cacheKey = `${params.claim_commitment ? "c:" + String(params.claim_commitment).toLowerCase() : ""}|${params.receipt_sha256 ? "r:" + String(params.receipt_sha256).toLowerCase() : ""}|${opts.allowPostSecret ? "p" : ""}`;
+  const rawKznId = params.kzn_id !== undefined && params.kzn_id !== null && String(params.kzn_id).trim() !== "" ? String(params.kzn_id).trim() : null;
+  if (rawKznId && !/^KZN-\d{8}-[A-F0-9]{6}$/i.test(rawKznId)) {
+    return { ok: false, status: 400, code: "INVALID_KZN_ID", pii_bytes: 0 };
+  }
+
+  const _cacheKey = `${params.claim_commitment ? "c:" + String(params.claim_commitment).toLowerCase() : ""}|${params.receipt_sha256 ? "r:" + String(params.receipt_sha256).toLowerCase() : ""}|${opts.allowPostSecret ? "p" : ""}|${rawKznId ? "k:" + rawKznId.toLowerCase() : ""}`;
   const _cached = _statusCacheGet(_cacheKey, now);
   if (_cached !== undefined) return _cached;
   const _finish = (verdict) => { _statusCacheSet(_cacheKey, verdict, now); return verdict; };
@@ -380,7 +386,20 @@ export async function verifyClaimOrReceiptStatus(params = {}, opts = {}) {
         recordData = { receipt: r.value };
       }
     }
+  } else if (rawKznId) {
+    const kznLower = rawKznId.toLowerCase();
+    let record = _kznIdIndex.get(kznLower);
+    if (!record) {
+      const kvData = await kvReadJson(kvCfg, "contrib:kzn:" + kznLower);
+      if (kvData && kvData.receipt) {
+        record = { recordedAtMs: Date.now(), receipt: kvData, untrusted_envelope: null };
+        _kznIdIndex.set(kznLower, record);
+      }
+    }
+    if (!record) {
+      return { ok: false, status: 404, code: "KZN_NOT_FOUND", pii_bytes: 0 };
   }
+    }
   
   // allowPostSecret enables POST preimage timingSafeEqual check returning preimage_verified true/false, pii_bytes 0
   if (opts.allowPostSecret && params.claim_secret) {
@@ -466,6 +485,11 @@ export async function verifyClaimOrReceiptStatus(params = {}, opts = {}) {
     queue_weight: 0,
     immediate_hbs_points: 0,
     ticket_commit: receipt.ticket_commit,
+    kzn_id: receipt.kzn_id || null,
+    grader_feedback: receipt.grader_feedback || null,
+    leaf_97b_hex: receipt.leaf_97b_hex || null,
+    non_empty_bitmap: receipt.non_empty_bitmap || null,
+    poc_expectation_summary: buildPocExpectationSummary({ stage: receipt.stage || null, claimCommitment: receipt.claim_commitment || null, isV2Zk: receipt.claim_commitment_version === "v2" }),
     pii_bytes: 0,
     symbiotic_triage: symbioticTriage,
     wallet_untouched: true, // Rule D1 compliance
@@ -745,6 +769,7 @@ export function resetContributionsForTests() {
   _callerLog.clear();
   _claimCommitmentIndex.clear();
   _receiptShaIndex.clear();
+  _kznIdIndex.clear();
   for (const c of VALID_CATEGORIES) _categoryCounts[c] = 0;
 }
 
@@ -1025,7 +1050,21 @@ export async function evaluateContribution(raw, opts = {}) {
 
   // --- End CSO Guard 1 pre-quota checks ---------------------------------------
 
-  const category = String(raw.category || "").trim();
+  const rawCat = String(raw.category || "").trim();
+  const rawCid = String(raw.challenge_id || "").trim();
+  let category = rawCat;
+
+  // Auto-default category when empty but challenge_id is canonical
+  if (!category && CANONICAL_CHALLENGE_IDS.has(rawCid)) {
+    if (rawCid === 'KZN-START-003') {
+      category = 'locale-community';
+    } else if (['KZN-START-001', 'KZN-START-002', 'KZN-START-004', 'KZN-START-005'].includes(rawCid)) {
+      category = 'onchain-proof';
+    } else if (rawCid.startsWith('KZN-WP27-')) {
+      category = 'code-security';
+    }
+  }
+
   if (!VALID_CATEGORIES.includes(category)) {
     return {
       ok: false,
@@ -1035,7 +1074,12 @@ export async function evaluateContribution(raw, opts = {}) {
     };
   }
 
-  const rawLane = raw.lane === undefined || raw.lane === null ? "" : String(raw.lane).trim().toUpperCase();
+  let rawLane = raw.lane === undefined || raw.lane === null ? "" : String(raw.lane).trim().toUpperCase();
+
+  // Auto-default lane to KZN when challenge_id matched and lane is empty
+  if (!rawLane && CANONICAL_CHALLENGE_IDS.has(rawCid)) {
+    rawLane = 'KZN';
+  }
   if (rawLane && !Object.prototype.hasOwnProperty.call(LANE_ROUTING, rawLane)) {
     return {
       ok: false,
@@ -1433,7 +1477,7 @@ export async function evaluateContribution(raw, opts = {}) {
         }
       : {}),
     claim_voucher: {
-      schema: "TANDAPOC_CLAIM_V1",
+      schema: isV2Zk ? "TANDAPOC_CLAIM_V2" : "TANDAPOC_CLAIM_V1",
       ttl_days: 30,
       voucher_digest: voucherDigest,
       pii_bytes_onchain: 0,
@@ -1527,6 +1571,7 @@ export async function evaluateContribution(raw, opts = {}) {
     };
     await kvWriteJson(kvCfg, `contrib:commit:${receipt.claim_commitment.toLowerCase()}`, kvProjection, CLAIM_COMMITMENT_TTL_SEC);
     await kvWriteJson(kvCfg, `contrib:rcpt:${receipt.receipt_sha256.toLowerCase()}`, kvProjection, RECEIPT_SHA_TTL_SEC);
+    if (receipt.kzn_id) await kvWriteJson(kvCfg, `contrib:kzn:${receipt.kzn_id.toLowerCase()}`, { ...kvProjection, kzn_id: receipt.kzn_id }, CLAIM_COMMITMENT_TTL_SEC);
   await kvWriteJson(kvCfg, `omni:cloud_buffer:${receipt.receipt_sha256.toLowerCase()}`, { receipt_sha256: receipt.receipt_sha256, triage_lane: receipt.triage_lane, sla_target: receipt.sla_target, created_epoch: Math.floor(now / 1000), pii_bytes: 0 }, 604800);
     await kvIncr(kvCfg, kvCatKey(category));
     await kvIncr(kvCfg, kvCatTotalKey);
@@ -1538,6 +1583,7 @@ export async function evaluateContribution(raw, opts = {}) {
       // Evict from secondary indexes
       _claimCommitmentIndex.delete(oldest.receipt.claim_commitment.toLowerCase());
       _receiptShaIndex.delete(oldest.receipt.receipt_sha256.toLowerCase());
+      if (oldest.receipt.kzn_id) _kznIdIndex.delete(oldest.receipt.kzn_id.toLowerCase());
     }
   }
   _records.push({ recordedAtMs: now, receipt, untrusted_envelope: untrustedEnvelope });
@@ -1545,6 +1591,7 @@ export async function evaluateContribution(raw, opts = {}) {
   // Persist to secondary indexes for claim verification (memory)
   _claimCommitmentIndex.set(receipt.claim_commitment.toLowerCase(), { recordedAtMs: now, receipt, untrusted_envelope: untrustedEnvelope });
   _receiptShaIndex.set(receipt.receipt_sha256.toLowerCase(), { recordedAtMs: now, receipt, untrusted_envelope: untrustedEnvelope });
+  if (receipt.kzn_id) _kznIdIndex.set(receipt.kzn_id.toLowerCase(), { recordedAtMs: now, receipt, untrusted_envelope: untrustedEnvelope });
   _categoryCounts[category] = (_categoryCounts[category] || 0) + 1;
 
   // AUT-A2: Invoke Stage-0 relay (non-sandbox, non-deduped only)
@@ -1711,12 +1758,14 @@ export default async function handler(req, res) {
     // Wave DM-2: Check for claim_commitment or receipt_sha256 in query params
     const claimCommitmentParam = queryParams.get('claim_commitment');
     const receiptSha256Param = queryParams.get('receipt_sha256');
+    const kznIdParam = queryParams.get('kzn_id');
     
-    if (claimCommitmentParam || receiptSha256Param) {
+    if (claimCommitmentParam || receiptSha256Param || kznIdParam) {
       res.setHeader("Cache-Control", "no-store");
       
       const result = await verifyClaimOrReceiptStatus({
         claim_commitment: claimCommitmentParam,
+      kzn_id: kznIdParam,
         receipt_sha256: receiptSha256Param,
       }, { kvUrl: process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL, kvToken: process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN });
       

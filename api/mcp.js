@@ -723,7 +723,7 @@ function sanitizeWalletReportForMcp(report) {
     ? sanitizeHandleToken(report.world_username, { preserveAt: false }) || null
     : null;
   const cleanHandle = cleanUser
-    ? `@${cleanUser}`
+    ? (cleanUser.toLowerCase().endsWith(".eth") ? cleanUser : `@${cleanUser}`)
     : report.world_handle
       ? sanitizeHandleToken(report.world_handle, { preserveAt: true }) || null
       : null;

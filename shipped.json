@@ -2,6 +2,27 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 237,
+   "title": "chore(r15): pin store_freeze_pr to tanda-miniapp#579 in launch gates",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/237",
+   "mergedAt": "2026-12-30T18:12:05Z"
+  },
+  {
+   "repo": "tanda-miniapp",
+   "number": 579,
+   "title": "feat(rc579): WCAG pink contrast, ENS strip, 8-axis radar truth, proportional itemized, single legal nav",
+   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/579",
+   "mergedAt": "2026-12-30T16:32:52Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 495,
+   "title": "feat(r13): align app_d3f03e8b and BN254 externalNullifierHash_ in ssot and covenant model",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/495",
+   "mergedAt": "2026-12-30T15:52:28Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 236,
    "title": "feat(r13): env-gate Path-W emitter pin and align app_d3f03e8b parity",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/236",
@@ -62,28 +83,7 @@
    "title": "feat(trust): interactive Kaizen starter sandbox, ready_agents array render, and body-leak CI guard",
    "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/189",
    "mergedAt": "2026-12-30T07:36:37Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 493,
-   "title": "test(entropy): add grounded Bayesian trust and KL quench proof suite",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/493",
-   "mergedAt": "2026-12-30T07:25:20Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 188,
-   "title": "fix(trust): remove orphan fetch chain and wrap A2A directory script tag",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/188",
-   "mergedAt": "2026-12-30T06:31:41Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 234,
-   "title": "feat(r7): agent directory 30pct reserve, shipped-feed CI fix, and public wallet advisory",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/234",
-   "mergedAt": "2026-12-30T06:04:31Z"
   }
  ],
- "generatedAt": "2026-12-30T15:35:33.734693+00:00"
+ "generatedAt": "2026-12-30T18:12:17.350052+00:00"
 }

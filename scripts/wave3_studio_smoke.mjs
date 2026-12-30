@@ -51,12 +51,14 @@ assert.equal(has308("/tandabill/", "https://tandabill.world/"), true, "Missing 3
 assert.equal(has308("/tandabill/:path*", "https://tandabill.world/:path*"), true, "Missing 308 redirect for /tandabill/:path*");
 
 const rewrites = new Set((vercel.rewrites || []).map((r) => r.source));
-for (const kept of ["/mcp", "/.well-known/glama.json", "/mcp/.well-known/glama.json", "/.well-known/mcp/server-card.json"]) {
+for (const kept of ["/mcp", "/.well-known/glama.json", "/mcp/.well-known/glama.json", "/.well-known/mcp/server-card.json", "/.well-known/mcp/server.json"]) {
   assert.equal(rewrites.has(kept), true, `Missing preserved rewrite: ${kept}`);
 }
 assert.equal(fs.readFileSync(path.join(ROOT, "4f8a2e9c71d34b60a5e819c2d70f3b84.txt"), "utf8").trim(), "4f8a2e9c71d34b60a5e819c2d70f3b84");
 const glama = JSON.parse(fs.readFileSync(path.join(ROOT, "well-known/glama.json"), "utf8"));
 assert.deepEqual(glama.maintainers, ["FluxNimbusAi"]);
+const scRaw = fs.readFileSync(path.join(ROOT, "well-known", "mcp", "server-card.json"), "utf8");
+assert.equal(/\$(?:TANDA|WLD|USDC)\b/.test(scRaw), false, "server-card.json must contain zero dollar-prefixed tickers");
 
 // 4. Middleware matcher preserves endpoints & root Accept: text/markdown returns Wave 3 studio doc
 import { config as mwConfig } from "../middleware.js";

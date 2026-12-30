@@ -140,8 +140,8 @@
     },
     {
       "name": "tandahbs_plan_standing_and_river_utility",
-      "title": "Plan TandaHBS Standing & Crown $TANDA River Utility",
-      "description": "Plan customer TandaHBS band progression, Crown $TANDA fixed physics (33M cap, 98% River Vault / 2% 104-wk POL / 0% Founder, 208-week half-life utilization-gated emission (E_t = E_base * 2^(-t/208) * N_t/(N_t+5000)) + 20% R7 clearing sink, H_claim = 26 epochs (182d plus 90d recovery hold)), 3-Pool PoC utility (v5.4 effective 60/15/25 alongside v3.3 coalitional base 40/35/25; Pool 1 40% Lane 1A 70/15/15 & Lane 1B 25/60/15, Pool 2 35% CHAR-RCR, Pool 3 25% 168h Share-Unit CVaR_0.10; 0x3C B2..B5 Ascent 15/45/120/300), daily lookup quota, sacred checkout separation (0 $TANDA required), and 0-gain anti-wash simulations.",
+      "title": "Plan TandaHBS Standing & Crown TANDA River Utility",
+      "description": "Plan customer TandaHBS band progression, Crown TANDA fixed physics (33M cap, 98% River Vault / 2% 104-wk POL / 0% Founder, 208-week half-life utilization-gated emission (E_t = E_base * 2^(-t/208) * N_t/(N_t+5000)) + 20% R7 clearing sink, H_claim = 26 epochs (182d plus 90d recovery hold)), 3-Pool PoC utility (v5.4 effective 60/15/25 alongside v3.3 coalitional base 40/35/25; Pool 1 40% Lane 1A 70/15/15 & Lane 1B 25/60/15, Pool 2 35% CHAR-RCR, Pool 3 25% 168h Share-Unit CVaR_0.10; 0x3C B2..B5 Ascent 15/45/120/300), daily lookup quota, sacred checkout separation (0 TANDA required), and 0-gain anti-wash simulations.",
       "outputSchema": {
         "type": "object",
         "description": "Standard structuredContent envelope for TandaHBS and TandaBill MCP tools.",

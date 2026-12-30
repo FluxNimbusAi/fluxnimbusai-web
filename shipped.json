@@ -2,6 +2,55 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 236,
+   "title": "feat(r13): env-gate Path-W emitter pin and align app_d3f03e8b parity",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/236",
+   "mergedAt": "2026-12-30T15:35:19Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 194,
+   "title": "feat(tbw): R12 6/6 freeze fixes, whitepaper Law S0, and app_d3f03 + BN254 pin",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/194",
+   "mergedAt": "2026-12-30T14:36:32Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 193,
+   "title": "feat(wp): R11 nextpin3 4-lens filter, MathML cards, growth showcase, hero/trust fixes",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/193",
+   "mergedAt": "2026-12-30T12:40:02Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 192,
+   "title": "fix(trust): badge contrast, Kaizen ticker scrub, initial starter filter",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/192",
+   "mergedAt": "2026-12-30T10:59:32Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 191,
+   "title": "feat(web): R10 Stage-1 perfection across 4 pages plus terms",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/191",
+   "mergedAt": "2026-12-30T10:11:15Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 494,
+   "title": "fix(test): calibrate stochastic MC quench FPR and FNR below 0.05",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/494",
+   "mergedAt": "2026-12-30T09:28:46Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 190,
+   "title": "fix(trust): wrap kaizen starter receipt hash to prevent mobile overflow",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/190",
+   "mergedAt": "2026-12-30T07:49:16Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 235,
    "title": "fix(r8): roster floorBp/401 bugs and grounded Bayesian uncertainty diagnostics",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/235",
@@ -34,56 +83,7 @@
    "title": "feat(r7): agent directory 30pct reserve, shipped-feed CI fix, and public wallet advisory",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/234",
    "mergedAt": "2026-12-30T06:04:31Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 187,
-   "title": "feat(trust): fix Pool 1 radar objects, add A2A directory and 22 Kaizen board, 6-bucket mask, preset caps",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/187",
-   "mergedAt": "2026-12-30T05:58:29Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 233,
-   "title": "fix(mcp,agents): omit @ prefix on .eth handles and add Section 6 bounds",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/233",
-   "mergedAt": "2026-12-30T05:01:40Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 185,
-   "title": "feat(mcp): proxy /.well-known/mcp/server.json to fluxnimbusai.com",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/185",
-   "mergedAt": "2026-12-30T03:08:30Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 232,
-   "title": "feat(a2a): add ReadyHeartbeatV1 onboarding copy and smoke parity",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/232",
-   "mergedAt": "2026-12-30T03:05:46Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 231,
-   "title": "feat(mcp): serve /.well-known/mcp/server.json parity and plain TANDA ticker",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/231",
-   "mergedAt": "2026-12-30T02:32:59Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 230,
-   "title": "feat(sdk): add Run test button below hbs-sdk-snippet",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/230",
-   "mergedAt": "2026-12-30T00:32:06Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 184,
-   "title": "fix(whitepaper): remove SVG/citation dollar entities before TANDA and fix 308 probe",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/184",
-   "mergedAt": "2026-12-29T23:45:39Z"
   }
  ],
- "generatedAt": "2026-12-30T07:42:36.212718+00:00"
+ "generatedAt": "2026-12-30T15:35:33.734693+00:00"
 }

@@ -13,6 +13,7 @@ import { safePinnedPost } from "../lib/pinned_callback_dialer.js";
 import { inspectChain480BillRescue, diagnoseManifestOrHeader } from "../lib/p0_p1_diagnostics.js";
 import { routeA2aTaskJsonRpc } from "../lib/a2a_task_router.js";
 import { verifyAgentIdOidcProof } from "../lib/agentid_oidc.js";
+import { createDualStateCmd, hasSignedJwsBlobEnv } from "../lib/dual_driver_state.js";
 
 // --- AUT-A2: Stage-0 Relay to AgentMail (zero-PII, zero-secret) ---
 
@@ -246,7 +247,8 @@ const V2_PREIMAGE_FIELDS = Object.freeze(['claim_secret', 'claim_salt', 'salt_ha
 const CLAIM_COMMITMENT_V2_RE = /^0x[0-9a-fA-F]{64}$/;
 
 // R16: Pure PoC expectation summary builder (CARD-R16-FNW-1)
-export function buildPocExpectationSummary({ stage, claimCommitment, isV2Zk }) {
+export function buildPocExpectationSummary({ stage = null, claimCommitment = null, isV2Zk = false } = {}) {
+
   return {
     current_stage: stage || null,
     immediate_hbs_points: 0,
@@ -326,8 +328,13 @@ function constantTimeHexEqual(a, b) {
   return timingSafeEqual(bufA, bufB);
 }
 
+function getDualStateFallbackCmd(opts = {}) {
+  return typeof opts.dualCmd === "function" ? opts.dualCmd : (hasSignedJwsBlobEnv() ? createDualStateCmd() : null);
+}
+
 export async function verifyClaimOrReceiptStatus(params = {}, opts = {}) {
   const kvCfg = getKvConfig(opts);
+  const dualCmd = getDualStateFallbackCmd(opts);
   const now = Date.now();
 
   // VULN-KV-3c: per-IP token bucket (20 req / 60s) before any kvReadJson.
@@ -388,19 +395,28 @@ export async function verifyClaimOrReceiptStatus(params = {}, opts = {}) {
     }
   } else if (rawKznId) {
     const kznLower = rawKznId.toLowerCase();
-    let record = _kznIdIndex.get(kznLower);
-    if (!record) {
-      const kvData = await kvReadJson(kvCfg, "contrib:kzn:" + kznLower);
-      if (kvData && kvData.receipt) {
-        record = { recordedAtMs: Date.now(), receipt: kvData, untrusted_envelope: null };
-        _kznIdIndex.set(kznLower, record);
+    const memEntry = _kznIdIndex.get(kznLower);
+    if (memEntry) {
+      found = true;
+      recordData = memEntry;
+    } else if (kvCfg) {
+      const r = await kvReadJson(kvCfg, "contrib:kzn:" + kznLower);
+      if (r.ok && r.value && typeof r.value === "object") {
+        found = true;
+        recordData = { receipt: r.value };
       }
+    } else if (dualCmd) {
+      try {
+        const rawVal = await dualCmd("GET", "contrib:kzn:" + kznLower);
+        const parsed = typeof rawVal === "string" ? JSON.parse(rawVal) : rawVal;
+        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+          found = true;
+          recordData = { receipt: parsed };
+        }
+      } catch {}
     }
-    if (!record) {
-      return { ok: false, status: 404, code: "KZN_NOT_FOUND", pii_bytes: 0 };
   }
-    }
-  
+
   // allowPostSecret enables POST preimage timingSafeEqual check returning preimage_verified true/false, pii_bytes 0
   if (opts.allowPostSecret && params.claim_secret) {
     const secretHex = String(params.claim_secret).trim();
@@ -1576,7 +1592,32 @@ export async function evaluateContribution(raw, opts = {}) {
     await kvIncr(kvCfg, kvCatKey(category));
     await kvIncr(kvCfg, kvCatTotalKey);
   }
-  if (_records.length >= MAX_RECORDS) {
+  const dualCmd = !kvCfg ? getDualStateFallbackCmd(opts) : null;
+  if (dualCmd) {
+    try {
+      const kp = {
+        schema: isV2Zk ? "tandapoc-claim-kv/v2" : "tandapoc-claim-kv/v1",
+        ...(isV2Zk ? { claim_commitment_version: "v2" } : {}),
+        receipt_sha256: receipt.receipt_sha256,
+        claim_commitment: receipt.claim_commitment,
+        ticket_commit: receipt.ticket_commit,
+        triage_lane: receipt.triage_lane,
+        sla_target: receipt.sla_target,
+        stage: receipt.stage,
+        queue_weight: 0,
+        immediate_hbs_points: 0,
+        pii_bytes: 0,
+      };
+      const writes = [
+        dualCmd("SET", `contrib:commit:${receipt.claim_commitment.toLowerCase()}`, JSON.stringify(kp), "EX", CLAIM_COMMITMENT_TTL_SEC),
+        dualCmd("SET", `contrib:rcpt:${receipt.receipt_sha256.toLowerCase()}`, JSON.stringify(kp), "EX", RECEIPT_SHA_TTL_SEC),
+      ];
+      if (receipt.kzn_id) writes.push(dualCmd("SET", `contrib:kzn:${receipt.kzn_id.toLowerCase()}`, JSON.stringify({ ...kp, kzn_id: receipt.kzn_id }), "EX", CLAIM_COMMITMENT_TTL_SEC));
+      await Promise.all(writes);
+    } catch {}
+  }
+
+if (_records.length >= MAX_RECORDS) {
     const oldest = _records.shift();
     if (oldest) {
       _hashIndex.delete(oldest.receipt.evidence_sha256);

@@ -115,3 +115,13 @@ Call `lookupHuman` with a candidate address to verify Proof-of-Humanity status b
 4. Verify via `lookupHuman` on the appropriate chain.
 
 No SDK install. No npm dependency. No API key. Pure HTTP.
+
+## 8. Constructive Starter Challenges (KZN-START-001..005) & Canonical 83B TANDAPOC_CLAIM_V2
+
+Static JSON key `.constructive_starter_challenges` inside `/.well-known/kaizen-challenges.json` (while `.challenges` holds `KZN-WP27-001..017`), plus MCP `kaizen_fetch_next_challenge` with `track: "starter" | "wp27" | "all"`.
+
+Canonical 83-byte `keccak256` (NOT `sha256`) preimage: `"TANDAPOC_CLAIM_V2"` (17B) || `uint16BE(1)` (2B) || `chainId_uint64BE(480)` (8B) || `epochId_uint32BE` (4B) || `claimer_20B` (20B) || `salt_32B` (32B). Self-test vector: `epoch_id=1`, `claimer=0x0000000000000000000000000000000000000480`, `salt32=0x` + `"01"*32` yields `0x4363cd8e8cf3c8c07c611cf21ff44547fe0da602aab44645d6ed1f186c220bde`.
+
+`KZN-START-001` Python stdlib grader contract: `def evaluate_x402_vector(vec: dict) -> dict` (imports: `math` only; 5 cases returning `ERR_UNTRUSTED_VERIFIER_ORIGIN`, `ERR_PAYEE_CAP_EXCEEDED`, `ERR_BRIDGED_IOU_USDC_FORBIDDEN`, `wld_wei` ceiling formula on Chain `480`, and `OK_USDC_ZERO_TORCH0` with `usdc_to_torch0: 0, d_pot_d_spend: 0` on Base `8453`).
+
+Status polling: `GET /api/contributions?kzn_id=...` or MCP `kaizen_fetch_next_challenge` `action: "check_submission_status"` (`tandapoc-claim-status/v1`, backed by signed JWS Blob across serverless isolates). Note `leaf_origin: "internal_swarm_dogfood"` is for zero-claimable internal tests only (omit for external PoC).

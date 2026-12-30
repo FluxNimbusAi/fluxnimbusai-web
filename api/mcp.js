@@ -617,6 +617,7 @@ export const TOOLS = [
           kzn_id: { type: "string", description: "KZN receipt ID (KZN-YYYYMMDD-XXXXXX) for status polling." },
           claim_commitment: { type: "string", description: "0x+64hex TANDAPOC_CLAIM_V2 commitment for status polling." },
           receipt_sha256: { type: "string", description: "0x+64hex receipt hash for status polling." },
+          track: { type: "string", enum: ["all", "starter", "wp27"], description: "Optional filter: all (default), starter (KZN-START-001..005), or wp27 (KZN-WP27-001..017)." },
           bucket: {
           type: "string",
           enum: ["proposals", "votes", "solutions", "actions", "approvals", "remediations"],
@@ -1767,12 +1768,38 @@ const structuredContent = {
       if (String(args.action || "fetch").trim() === "check_submission_status") {
         const res = await verifyClaimOrReceiptStatus({ kzn_id: args.kzn_id, claim_commitment: args.claim_commitment, receipt_sha256: args.receipt_sha256 }, { kvUrl: process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL, kvToken: process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN, ipKey: ctx.ipKey || "mcp" });
         if (res.ok) {
-          res.poc_expectation_summary = buildPocExpectationSummary();
+          res.poc_expectation_summary = buildPocExpectationSummary({ stage: res.stage || null, claimCommitment: res.claim_commitment || null, isV2Zk: res.claim_commitment_version === "v2" });
         }
         return { isNotification: false, response: { jsonrpc: "2.0", id, result: { isError: !res.ok, content: [{ type: "text", text: JSON.stringify(res) }], structuredContent: res } } };
       }
 
-      const submissionTemplate = { schema: "tandapoc-submission-template/v2", formula: "keccak256('TANDAPOC_CLAIM_V2' || chainId_8B_uint64BE || claimant_20B || salt_32B)", claim_preimage_bytes: 83, client_side_ram_only: true, required_fields: ["challenge_id","title","summary","claim_commitment","claim_commitment_version"], auto_defaulted_fields: ["category","lane"], example_v2_fields: { claim_commitment_version: "v2", leaf_origin: "internal_swarm_dogfood" } };
+      const submissionTemplate = {
+        schema: "tandapoc-submission-template/v2",
+        formula: "keccak256('TANDAPOC_CLAIM_V2' [17B] || uint16BE(1) [2B] || chainId_uint64BE(480) [8B] || epochId_uint32BE [4B] || claimer_20B [20B] || salt_32B [32B])",
+        hash_algorithm: "keccak256 (NOT sha256)",
+        claim_preimage_bytes: 83,
+        client_side_ram_only: true,
+        self_test_vector: {
+          tag: "TANDAPOC_CLAIM_V2",
+          version_u16be: 1,
+          chain_id_u64be: 480,
+          epoch_id_u32be: 1,
+          claimer_signer: "0x0000000000000000000000000000000000000480",
+          salt32_hex: "0x0101010101010101010101010101010101010101010101010101010101010101",
+          expected_keccak256: "0x4363cd8e8cf3c8c07c611cf21ff44547fe0da602aab44645d6ed1f186c220bde",
+        },
+        required_fields: ["challenge_id", "title", "summary", "claim_commitment", "claim_commitment_version"],
+        auto_defaulted_fields: ["category", "lane"],
+        leaf_origin_note: "Optional; omit for external community PoC. Set to internal_swarm_dogfood only for zero-claimable internal swarm tests (flags=2, claimable_wei=0).",
+        error_codes: {
+          "400": "INVALID_CONTRIBUTION_PAYLOAD / INVALID_KZN_ID",
+          "401": "AUTH_REQUIRED (EIP-712 required on raise_hand)",
+          "403": "KEY_CUSTODY_BOUNDARY_DENY",
+          "422": "PROMPT_INJECTION_QUARANTINE",
+          "429": "RATE_LIMIT_EXCEEDED",
+        },
+        example_v2_fields: { claim_commitment_version: "v2", leaf_origin: "internal_swarm_dogfood" },
+      };
 
 
       const fs = await import("node:fs");
@@ -1815,7 +1842,11 @@ const structuredContent = {
       }
       
       // Filter by challenge_id if provided
-      let filtered = [...(registry.challenges || []), ...(registry.constructive_starter_challenges || [])];
+      const trackRaw = String(args.track || "all").trim().toLowerCase();
+      const starterList = registry.constructive_starter_challenges || [];
+      const wp27List = registry.challenges || [];
+      const trackCounts = { starter: starterList.length, wp27: wp27List.length };
+      let filtered = trackRaw === "starter" ? [...starterList] : (trackRaw === "wp27" ? [...wp27List] : [...wp27List, ...starterList]);
       if (args.challenge_id) {
         filtered = filtered.filter(c => c.id === args.challenge_id);
         if (filtered.length === 0) {
@@ -1842,6 +1873,20 @@ const structuredContent = {
       const challengesWithCriteria = filtered.map(c => ({
         ...c,
         submission_template: submissionTemplate,
+        ...(c.id === "KZN-START-001" ? {
+          grader_contract: {
+            language: "python3-stdlib",
+            entrypoint: "def evaluate_x402_vector(vec: dict) -> dict",
+            allowed_imports: ["math"],
+            required_cases: [
+              "untrusted verifier_url -> {'error':'ERR_UNTRUSTED_VERIFIER_ORIGIN'}",
+              "amount_micros > cap_micros -> {'error':'ERR_PAYEE_CAP_EXCEEDED'}",
+              "bridged USDC 0x2791bca1f2de4661ed88a30c99a7a9449aa84174 -> {'error':'ERR_BRIDGED_IOU_USDC_FORBIDDEN'}",
+              "chain_id==480 WLD -> {'wld_wei': (target_micros*10**18 + spot_micros - 1)//spot_micros}",
+              "chain_id==8453 native USDC 0x833589fcd6edb6e08f4c7c32d4f71b54bda02913 -> {'status':'OK_USDC_ZERO_TORCH0','usdc_to_torch0':0,'d_pot_d_spend':0}",
+            ],
+          },
+        } : {}),
         acceptance_criteria: Array.isArray(c.proof_requirements) && c.proof_requirements.length
           ? c.proof_requirements
           : (Array.isArray(c.falsification_route) && c.falsification_route.length
@@ -1876,6 +1921,7 @@ const structuredContent = {
             structuredContent: {
               schema: "kaizen-challenge-fetch/v1",
               submission_template: submissionTemplate,
+              track_counts: trackCounts,
               challenges: challengesWithCriteria,
               pool_1_metadata: pool1_metadata,
               fallback_used: fallbackUsed,

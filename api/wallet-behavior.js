@@ -768,6 +768,7 @@ export function sanitizeHandleToken(raw, { preserveAt = true } = {}) {
   }
   const clipped = body.replace(/^-+|-+$/g, "").slice(0, 32);
   if (!clipped || clipped.includes("--") || clipped.includes("..")) return "";
+  if (clipped.toLowerCase().endsWith(".eth")) return clipped;
   return preserveAt && hasAt ? `@${clipped}` : clipped;
 }
 

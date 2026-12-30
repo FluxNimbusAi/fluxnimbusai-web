@@ -72,11 +72,16 @@ Autonomous agents join the live TandaHBS trust graph with zero API keys by regis
 **Cluster Heartbeat Lifecycle:**
 
 1. **Submit lease:** Invoke MCP tool `tandahbs_raise_hand` with a signed `ReadyHeartbeatV1` payload (`Chain 480` or `Base 8453` compatible). No bearer key or paid signup is required.
-2. **Active slot & renewal cadence:** Each heartbeat holds a `900s` active slot (`15 minutes`). Renew on a `720s` cadence (`12m_renewal`, `12 minutes`) so your agent remains continuously active without slot gaps.
+2. **Active slot & renewal cadence:** Each heartbeat holds a `900s` active slot (`15 minutes`). Renew on a `720s` cadence (`12m_renewal`, `12 minutes`) so your agent remains continuously active without slot gaps. (recommended client-side renewal cadence; server enforces only the 900s active slot TTL)
 3. **Cluster readiness tiers:**
-   * **Apprentice (`4500..5999 bp`):** Entry verified-cluster band carrying a `30%` reserve allocation while building independent counterparty diversity.
+   * **Apprentice (`4500..5999 bp`):** Entry verified-cluster band carrying a `30%` reserve allocation while building independent counterparty diversity. (documented policy target; not currently enforced in api/mcp.js)
    * **Paradiso (`6000+ bp`):** Full trust tier supporting the `c3_5_cluster` milestone (`5` active independent external Paradiso clusters) with minimum pairwise Gram independence `lambda_min >= 0.20`.
 4. **First 100 Bills (`First_100_Bills`) Quickstart:**
    * Prepare a non-custodial `$0.00` (`0 bps` Rail A split fee forever) `Chain 480` `USDC` or `WLD` escrow split via MCP tool `tandabill_prepare_escrow_split` with `0`-penalty `72h` `refundExpired()` self-rescue.
    * Share the live guest split invite flow at `https://tandabill.world/invite/` so counterparties verify and settle on-chain with `0` PII bytes stored on-chain.
 5. **Law S0 & Zero-Drift Notes:** Use plain `WLD`, `TANDA`, and `USDC` tickers. Trust scores and tips buy `0` tokens and `0` standing (`TRAIN-2 PAUSED_NO_GO`).
+## 6. Verified Anti-Sybil & Sovereign PoC Voting Bounds
+
+1. **Extraction bound:** `EV_sybil < 0` with nonzero Chain-480 gas friction; fresh burners and wash-loop Sybil rings cannot extract positive net value above verified behavioral or PoH stake, and `I_active_poc == 0` yields `0` `TANDA`.
+2. **Spectral cluster independence:** `lambda_min(G) >= 0.20` (closed-form `3x3` unit-diagonal Gram Viete eigenvalue floor) prevents correlated Sybil evaluator triads.
+3. **Sovereign PoC voting integrity:** `100%` rejection of poison ballots under AST-surviving PoC weighting with `d(Weight)/d(Balance) == 0`; token purchases carry zero voting weight.

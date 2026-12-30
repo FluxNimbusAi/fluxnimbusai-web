@@ -2,6 +2,20 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 240,
+   "title": "feat(r17): World AddressBook 0x2bc91fed read, Verify v4 passthrough, sandbox and selfie gates",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/240",
+   "mergedAt": "2026-12-30T21:32:21Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 496,
+   "title": "feat(smt): add weekly Stage-2 rollup compiler and CLI",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/496",
+   "mergedAt": "2026-12-30T20:52:35Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 239,
    "title": "feat(r16): collapse AgentBook 0x451a02f4 clusters in quotient graph and ready roster",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/239",
@@ -69,21 +83,7 @@
    "title": "feat(web): R10 Stage-1 perfection across 4 pages plus terms",
    "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/191",
    "mergedAt": "2026-12-30T10:11:15Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 494,
-   "title": "fix(test): calibrate stochastic MC quench FPR and FNR below 0.05",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/494",
-   "mergedAt": "2026-12-30T09:28:46Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 190,
-   "title": "fix(trust): wrap kaizen starter receipt hash to prevent mobile overflow",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/190",
-   "mergedAt": "2026-12-30T07:49:16Z"
   }
  ],
- "generatedAt": "2026-12-30T20:38:35.049254+00:00"
+ "generatedAt": "2026-12-30T21:32:37.692410+00:00"
 }

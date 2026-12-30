@@ -190,6 +190,14 @@
       "destination": "/well-known/mcp/server-card.json"
     },
     {
+      "source": "/.well-known/mcp/server.json",
+      "destination": "/server.json"
+    },
+    {
+      "source": "/mcp/server.json",
+      "destination": "/server.json"
+    },
+    {
       "source": "/.well-known/api-catalog",
       "destination": "/well-known/api-catalog.json"
     },
@@ -316,6 +324,19 @@
     {
       "source": "/.well-known/(.*)",
       "headers": [
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        }
+      ]
+    },
+    {
+      "source": "/.well-known/mcp/(server|server-card).json",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/json; charset=utf-8"
+        },
         {
           "key": "Access-Control-Allow-Origin",
           "value": "*"

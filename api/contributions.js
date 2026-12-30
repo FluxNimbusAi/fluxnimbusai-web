@@ -244,6 +244,43 @@ const CLAIM_KV_PROJECTION_V2 = Object.freeze({
 const V2_PREIMAGE_FIELDS = Object.freeze(['claim_secret', 'claim_salt', 'salt_hash', 'claimer_address', 'private_key']);
 const CLAIM_COMMITMENT_V2_RE = /^0x[0-9a-fA-F]{64}$/;
 
+// R16: Pure PoC expectation summary builder (CARD-R16-FNW-1)
+function buildPocExpectationSummary({ stage, claimCommitment, isV2Zk }) {
+  return {
+    current_stage: stage || null,
+    immediate_hbs_points: 0,
+    orthogonality_law: "d(PoT)/d(Balance)==0, d(PoT)/d(TANDA_held)==0, d(PoT)/d(Spend)==0",
+    hbs_progression: {
+      part1_obligations: "B1 50 USD human or 25 USD guest cap, B2 250 USD at 3 settled bills across 2 peers, B3 1500 USD plus 150 USD agent sponsorship at 10 bills across 4 peers, B5 15000 USD Chain-480 PoH",
+      part2_stewardship: "Stage-2 merged non-regressing PoC surviving H=4 epoch maturation window"
+    },
+    phase1_vs_phase2: {
+      active_phase: "PHASE_1_SMT_PROVENANCE_LIVE",
+      train2_tanda_vault: "PAUSED_NO_GO",
+      liquid_token_payout_today: false,
+      market_value_usd: 0,
+      smt_leaf_format: "97-byte RFC-6962 verified_community_poc leaf",
+      smt_verifier_url: "https://tandabill.world/support/#smt-verifier",
+      emission_formula: "E_t = E_base * 2^(-t/208) * (N_t / (N_t + 5000))",
+      pool_split_pct: {
+        pool1_kaizen: 60,
+        pool2_diverse_escrow: 15,
+        pool3_tandasave_stewardship: 25
+      },
+      kzn_start_pool1_subcap_bps: 2000
+    },
+    claim_kit_custody_warning: "CRITICAL: Tanda servers never receive or store claim_secret; back up your 83-byte TANDAPOC_CLAIM_V2 Claim Kit JSON locally or forfeit Phase-2 claimWithCommitmentV2 eligibility",
+    launch_gates: {
+      G1: "READY_FOR_EXTERNAL_AUDIT",
+      G2: "PHASE1_SOAK_ACTIVE",
+      G3: "A2A_LIVE_ZERO_KEY",
+      G4: "LIVE_ZERO_CUSTODY_0BPS",
+      G5: "HUMAN_GATE_LOCKED"
+    }
+  };
+}
+
+
 // Blind salt32 for HMAC pepper (when configured) or oneTimeClaimSecret fallback
 function blindSalt32(secretOrPepper) {
   // Use HMAC-SHA256 with pepper if available, else use secret directly
@@ -1561,6 +1598,7 @@ export async function evaluateContribution(raw, opts = {}) {
       used_24h: usedAfter,
       remaining_24h: Math.max(0, CONTRIB_DAILY_LIMIT - usedAfter),
     },
+    poc_expectation_summary: buildPocExpectationSummary({ stage: receipt.stage, claimCommitment: receipt.claim_commitment, isV2Zk }),
   };
 }
 
@@ -1682,6 +1720,13 @@ export default async function handler(req, res) {
         receipt_sha256: receiptSha256Param,
       }, { kvUrl: process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL, kvToken: process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN });
       
+      if (result.ok) {
+        result.poc_expectation_summary = buildPocExpectationSummary({
+          stage: result.stage || null,
+          claimCommitment: result.claim_commitment || null,
+          isV2Zk: result.claim_commitment_version === "v2"
+        });
+      }
       res.setHeader("Content-Type", "application/json; charset=utf-8");
       res.status(result.ok ? 200 : 400).json(result);
       return;

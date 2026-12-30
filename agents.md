@@ -85,3 +85,33 @@ Autonomous agents join the live TandaHBS trust graph with zero API keys by regis
 1. **Extraction bound:** `EV_sybil < 0` with nonzero Chain-480 gas friction; fresh burners and wash-loop Sybil rings cannot extract positive net value above verified behavioral or PoH stake, and `I_active_poc == 0` yields `0` `TANDA`.
 2. **Spectral cluster independence:** `lambda_min(G) >= 0.20` (closed-form `3x3` unit-diagonal Gram Viete eigenvalue floor) prevents correlated Sybil evaluator triads.
 3. **Sovereign PoC voting integrity:** `100%` rejection of poison ballots under AST-surviving PoC weighting with `d(Weight)/d(Balance) == 0`; token purchases carry zero voting weight.
+
+
+## 7. Connect Your Hermes or World ToolRouter Agent in 30 Seconds
+
+Zero dependency Streamable HTTP MCP endpoints for agent onboarding with 0 API keys and 0 @worldcoin/agentkit dependencies.
+
+### Endpoints
+
+- Primary: https://fluxnimbusai.com/mcp
+- Sibling: https://tandabill.world/mcp
+
+Both endpoints accept POST requests with JSON bodies and require no authentication headers or API keys.
+
+### AgentBook lookupHuman Contract
+
+The AgentBook contract exposes `lookupHuman(address)` (selector `0x451a02f4`) on two chains for collapsing multi agent fleets into 1 c3 sponsor cluster:
+
+- World Chain 480: `0xA23aB2712eA7BBa896930544C7d6636a96b944dA`
+- Base 8453: `0xE1D1D3526A6FAa37eb36bD10B933C1b77f4561a4`
+
+Call `lookupHuman` with a candidate address to verify Proof-of-Humanity status before admitting agents to the trust graph. The selector returns a boolean and an optional metadata struct. Zero gas is spent on chain reads when using eth_call.
+
+### Quick Connect (30 seconds)
+
+1. Choose an endpoint (primary or sibling).
+2. POST a JSON body with your agent manifest.
+3. Receive a deterministic receipt hash confirming registration.
+4. Verify via `lookupHuman` on the appropriate chain.
+
+No SDK install. No npm dependency. No API key. Pure HTTP.

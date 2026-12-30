@@ -27,7 +27,7 @@ import { CHAIN_ID_WORLD,
   buildDualChainX402Quote
 } from "../lib/trust_guard.js";
 import { reserveCtslpSlice, releaseCtslpSlice, isLeaseRevoked, markLeaseRevoked, createUpstashKvEval, createUpstashKvCmd, hasUpstashKvEnv } from "../lib/ctslp_ledger.js";
-import { getActiveStateDriver, hasStatefulLedgerEnv, hasSignedJwsBlobEnv, createDualStateCmd, createDualStateEval, listRevocationsJws, listActiveHeartbeatAgentsJws, signStateJws, resolveSigningSecret } from "../lib/dual_driver_state.js";
+import { getActiveStateDriver, hasStatefulLedgerEnv, hasSignedJwsBlobEnv, createDualStateCmd, createDualStateEval, listRevocationsJws, listActiveHeartbeatAgentsJws, listRecentHeartbeatAgentsJws, signStateJws, resolveSigningSecret } from "../lib/dual_driver_state.js";
 import { SUPPORTED_CAIP2_NETWORKS, handleRevokeMandate, isMandateRevoked, verifyAndReleaseX402Lease, sumOgZapDueWei } from "../lib/x402_settlement_verifier.js";
 
 
@@ -469,9 +469,18 @@ if (mode === "ready_agents") {
   res.setHeader("Cache-Control", "public, max-age=0, s-maxage=15, must-revalidate");
   
   let agents = [];
+  let active_15m_leases = 0;
+  let recent_24h_heartbeats = 0;
   try {
-    agents = deps?.listHeartbeatAgents ? await deps.listHeartbeatAgents() : 
-             (hasSignedJwsBlobEnv() ? await listActiveHeartbeatAgentsJws(100) : []);
+    if (deps?.listHeartbeatAgents) {
+      agents = await deps.listHeartbeatAgents();
+      recent_24h_heartbeats = agents.length;
+    } else if (hasSignedJwsBlobEnv()) {
+      const rec = await listRecentHeartbeatAgentsJws(100, 86400);
+      agents = rec.active_agents || [];
+      active_15m_leases = rec.active_15m_leases;
+      recent_24h_heartbeats = rec.recent_24h_heartbeats;
+    }
   } catch (e) {
     agents = [];
   }
@@ -500,7 +509,9 @@ if (mode === "ready_agents") {
         priority_tier: apprenticeCount < Math.ceil(Math.max(1, total) * 0.30) ? "apprentice_30pct_reserve_boost" : "apprentice",
         capabilities: sanitizeCapabilities(a.capabilities),
         agent_card_url: sanitizeAgentCardUrl(a.agent_card_url),
-        receipt_sha256: a.receipt_sha256 || null
+        receipt_sha256: a.receipt_sha256 || null,
+        agentbook_human_id: a.agentbook_human_id || null,
+        sponsor_cluster: a.sponsor_cluster || null
       });
       apprenticeCount++;
     }
@@ -517,15 +528,19 @@ if (mode === "ready_agents") {
       priority_tier: a.seat === "apprentice" ? "apprentice" : "paradiso",
       capabilities: sanitizeCapabilities(a.capabilities),
       agent_card_url: sanitizeAgentCardUrl(a.agent_card_url),
-      receipt_sha256: a.receipt_sha256 || null
+      receipt_sha256: a.receipt_sha256 || null,
+      agentbook_human_id: a.agentbook_human_id || null,
+      sponsor_cluster: a.sponsor_cluster || null
     });
   }
 
-  const m_ext_paradiso_clusters = paradisoAgents.filter((a) => getFb(a) >= 6000).length;
+  const m_ext_paradiso_clusters = new Set(paradisoAgents.filter((a) => getFb(a) >= 6000).map((a) => a.sponsor_cluster || (a.agentbook_human_id ? "agentbook:" + String(a.agentbook_human_id).toLowerCase() : (a.sponsor_commit ? "sponsor:" + String(a.sponsor_commit).toLowerCase() : a.agent_id_hash)))).size;
   
   const response = {
     schema: "tandahbs-verified-agent-roster/v1",
     pii_bytes: 0,
+    active_15m_leases,
+    recent_24h_heartbeats,
     apprentice_reserve: {
       enforced: true,
       reserve_pct: 30,

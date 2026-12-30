@@ -764,10 +764,10 @@ const gateDry = await fetch("https://fluxnimbusai.com/api/verify-receipt", { met
 
         <div class="obsidian-tonal-well scan-preview" id="home-trust-preview" data-testid="home-trust-preview" aria-live="polite">
           <div class="scan-preview-top">
-            <span class="score-badge" id="hp-score">Loading multi-chain scan...</span>
-            <span class="cls-pill" id="hp-cls">Scanning 6 chains</span>
+            <span class="score-badge" id="hp-score">Multi-chain scan ready</span>
+            <span class="cls-pill" id="hp-cls">6 EVM networks</span>
           </div>
-          <div id="hp-verdict" style="font-size:14px;color:var(--ob-ink);">Evaluating sovereign behavioral signals across 6 EVM networks...</div>
+          <div id="hp-verdict" style="font-size:14px;color:var(--ob-ink);">Paste a World handle, ENS name, or 0x wallet to inspect standing across 6 EVM networks.</div>
           <div class="chain-pills" id="hp-chains"></div>
           <div class="scan-actions">
             <span id="hp-kaizen">Keyless public signals · Zero paywalls · Zero human overrides</span>
@@ -860,7 +860,7 @@ console.log(res.status === 401 ? "auth-required: attach a TrustAttestationV2 lea
 
         <div class="table-wrapper" tabindex="0" role="region" aria-labelledby="mcp-tools-caption" style="margin-top:0;">
           <table>
-            <caption id="mcp-tools-caption">12 Read-Only MCP 1.1.0 Tools (readOnlyHint: true)</caption>
+            <caption id="mcp-tools-caption">12 Zero-Key MCP 1.1.0 Tools (11 readOnlyHint: true; 1 Stage-0 quarantine write)</caption>
             <thead>
               <tr>
                 <th scope="col">Tool Name</th>
@@ -877,9 +877,9 @@ console.log(res.status === 401 ? "auth-required: attach a TrustAttestationV2 lea
               <tr><th scope="row"><code>tandahbs_evaluate_circle_readiness</code></th><td data-label="Capability">2 to 8 seat weakest-link comfort check and micro-USDC shares.</td></tr>
               <tr><th scope="row"><code>tandahbs_verify_trust_attestation</code></th><td data-label="Capability">Zero-dependency attestation digest and TTL verification.</td></tr>
               <tr><th scope="row"><code>evaluate_erc8183_triad</code></th><td data-label="Capability">3-seat independence, 6000 bp evaluator floor, audience binding, and bilateral margin.</td></tr>
-              <tr><th scope="row"><code>tandahbs_raise_hand</code></th><td data-label="Capability">Raise hand for wallet standing verification</td></tr>
-              <tr><th scope="row"><code>tandabill_submit_feedback</code></th><td data-label="Capability">Submit feedback for TandaBill escrow experience</td></tr>
-              <tr><th scope="row"><code>kaizen_fetch_next_challenge</code></th><td data-label="Capability">Fetch next Kaizen challenge from the 22-challenge sequence</td></tr>
+              <tr><th scope="row"><code>tandahbs_raise_hand</code></th><td data-label="Capability">ReadyHeartbeatV1 15-minute lease check-in and list_ready_agents roster with 30% Apprentice reserve.</td></tr>
+              <tr><th scope="row"><code>tandabill_submit_feedback</code></th><td data-label="Capability">Stage-0 quarantine intake (readOnlyHint: false) returning TSE-KZN-V1 ticketCommit, immediate_hbs_points=0, and V2 expectations.</td></tr>
+              <tr><th scope="row"><code>kaizen_fetch_next_challenge</code></th><td data-label="Capability">Fetch open Starter (5) and Theorem Proof (17) challenges with TANDAPOC_CLAIM_V2 submission_template, or poll check_submission_status.</td></tr>
             </tbody>
           </table>
         </div>
@@ -1117,9 +1117,9 @@ console.log(sc.preview_band, sc.effective_cap_usdc);
       .then(function (res) { renderScan(res.body, res.floor); })
       .catch(function (err) {
         clsEl.className = "cls-pill caution";
-        clsEl.textContent = "Notice";
-        scoreEl.textContent = "Open full Trust Bureau for details";
-        verdictEl.textContent = "We could not reach the scanner right now. Please try again or visit tandabill.world/trust/ directly.";
+        clsEl.textContent = "Live scan paused";
+        scoreEl.textContent = "Open Trust Bureau";
+        verdictEl.textContent = "Live telemetry is momentarily unreachable. Retry or open tandabill.world/trust/ directly.";
       });
   }
 
@@ -1174,7 +1174,7 @@ console.log(sc.preview_band, sc.effective_cap_usdc);
     split: {
       title: "TandaBill & TandaHBS Case Study #01",
       desc: "Explore how FluxNimbusAi engineered non-custodial group bill splits ($0.00 fee, 72-hour automatic self-rescue) and keyless 6-chain behavioral trust scoring.",
-      primaryText: "Open tandabill.world →",
+      primaryText: "Open tandabill.world ",
       primaryHref: "https://tandabill.world/",
       altText: "Launch App",
       altHref: "https://app.tandabill.world/"
@@ -1182,7 +1182,7 @@ console.log(sc.preview_band, sc.effective_cap_usdc);
     practice: {
       title: "Play the 60-Second Zero-Wallet Walkthrough",
       desc: "Test Human, Guest BiStander, and Human-Backed Agent (HBA) roles across three guided screens with zero wallet signature needed.",
-      primaryText: "Open Walkthrough →",
+      primaryText: "Open Walkthrough ",
       primaryHref: "https://app.tandabill.world/learn?invited=1",
       altText: "Inspect Invite Flow",
       altHref: "https://tandabill.world/invite/"
@@ -1190,15 +1190,15 @@ console.log(sc.preview_band, sc.effective_cap_usdc);
     trust: {
       title: "On-Chain Behavioral Analytics Console",
       desc: "Inspect any @username, ENS name, or 0x wallet across 6 EVM chains without connecting a wallet or revealing private balances.",
-      primaryText: "Open Case Study Console ↓",
+      primaryText: "Open Case Study Console ",
       primaryHref: "#tandahbs-cornerstone",
       altText: "Open tandabill.world/trust",
       altHref: "https://tandabill.world/trust/"
     },
     audit: {
       title: "Live Streamable HTTP MCP 1.1.0",
-      desc: "Connect autonomous agents to https://fluxnimbusai.com/mcp (12 read-only tools, zero API keys, free open-source Glama manifest).",
-      primaryText: "Open MCP Console ↓",
+      desc: "Connect autonomous agents to https://fluxnimbusai.com/mcp (12 zero-key tools: 11 read-only plus 1 Stage-0 feedback intake, free open-source manifest).",
+      primaryText: "Open MCP Console ",
       primaryHref: "#mcp-console",
       altText: "Read Whitepaper",
       altHref: "https://tandabill.world/whitepaper/"
@@ -1231,56 +1231,56 @@ console.log(sc.preview_band, sc.effective_cap_usdc);
   var FRIENDS = {
     flux: {
       name: "Flux · Principal Builder (TORCH #2)",
-      role: "Local dual-GPU builder · vault custodian · Act II Stage 1->0 burn",
-      mandate: "Executes deterministic builds, Foundry proofs, and dual-key overlap rotations locally while holding TORCH #2 for the final Stage 1->0 sovereign burn.",
-      doorText: "Inspect Chain-480 Proofs →",
+      role: "Local dual-GPU builder · vault custodian · Act II Stage 1 to 0 burn",
+      mandate: "Executes deterministic builds, Foundry proofs, and dual-key overlap rotations locally while holding TORCH #2 for the final Stage 1 to 0 sovereign burn.",
+      doorText: "Inspect Chain-480 Proofs ",
       doorHref: "https://tandabill.world/proofs/",
-      receiptText: "Merged Receipt tanda #431 ↗",
+      receiptText: "Merged Receipt tanda #431 ",
       receiptHref: "https://github.com/FluxNimbusAi/tanda/pull/431"
     },
     nimbus: {
       name: "Nimbus · Principal CoS (TORCH #1)",
-      role: "Two-Brain CI · squash merges · Act I Stage 2->1 burn",
+      role: "Two-Brain CI · squash merges · Act I Stage 2 to 1 burn",
       mandate: "Independently validates CI checks, provenance trailers, and live deployments across repos; burns TORCH #1 first at Stage 1 stability.",
-      doorText: "View Live Case Study →",
+      doorText: "View Live Case Study ",
       doorHref: "#case-study-tanda",
-      receiptText: "Merged Receipt tanda-miniapp #556 ↗",
+      receiptText: "Merged Receipt tanda-miniapp #556 ",
       receiptHref: "https://github.com/FluxNimbusAi/tanda-miniapp/pull/556"
     },
     harley: {
       name: "Harley · Airlocked Comms & .35 QA Chief",
       role: "Zero-vault triage · outbound policy gate · live deploy cert",
       mandate: "Operates in a zero-vault, zero-merge compartment for PVR, support, Dependabot intake, and post-deploy .35 live endpoint certification.",
-      doorText: "Inspect MCP Endpoint →",
+      doorText: "Inspect MCP Endpoint ",
       doorHref: "/mcp",
-      receiptText: "Merged Receipt fluxnimbusai-web #149 ↗",
+      receiptText: "Merged Receipt fluxnimbusai-web #149 ",
       receiptHref: "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/149"
     },
     aeye: {
       name: "Aeye · Read-Only Visual & Telemetry Witness",
       role: "360px / 390px / 1280px · telemetry monitoring",
       mandate: "Captures immutable runtime evidence and enforces read-only posture checks with zero write permissions.",
-      doorText: "Inspect TandaSwarm Telemetry →",
+      doorText: "Inspect TandaSwarm Telemetry ",
       doorHref: "/tandabuild/",
-      receiptText: "Merged Receipt tandabill-website #22 ↗",
+      receiptText: "Merged Receipt tandabill-website #22 ",
       receiptHref: "https://github.com/FluxNimbusAi/tandabill-website/pull/22"
     },
     v3guru: {
       name: "AG CEO (Working-CIC Guru v6) · Tanda CEO & Command",
-      role: "4-product GTM · 6-seat Cabinet synthesis · 2->1->0 covenant",
+      role: "4-product GTM · 6-seat Cabinet synthesis · 2 to 1 to 0 covenant",
       mandate: "Leads Tanda's public-canvas release cadence across tandabill.world, app.tandabill.world, and fluxnimbusai.com with zero custody over user funds.",
-      doorText: "Inspect v3.6.1 Release Manifest →",
+      doorText: "Inspect v3.6.1 Release Manifest ",
       doorHref: "/.well-known/tanda-release.json",
-      receiptText: "Merged Receipt tandabill-website #104 ↗",
+      receiptText: "Merged Receipt tandabill-website #104 ",
       receiptHref: "https://github.com/FluxNimbusAi/tandabill-website/pull/104"
     },
     "0m3n": {
       name: "0m3n · Cold-Stranger Dogfooder",
       role: "Keyless 3-viewport public web and World MiniKit walkthroughs",
       mandate: "Runs cold-stranger conversion dogfooding, keyless 3-viewport public web walks, and World MiniKit continuity checks.",
-      doorText: "Open Localized Invite Suite →",
+      doorText: "Open Localized Invite Suite ",
       doorHref: "https://tandabill.world/invite/",
-      receiptText: "Merged Receipt fluxnimbusai-web #130 ↗",
+      receiptText: "Merged Receipt fluxnimbusai-web #130 ",
       receiptHref: "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/130"
     }
   };

@@ -1057,46 +1057,50 @@ function sanitizeAgentCardUrl(raw) {
 }
 
 function buildReadyRoster(agents, minFloorBp) {
-  const filtered = agents.filter(a => a.floor_bp >= minFloorBp);
+  const getFb = (x) => Number(x?.floor_bp ?? x?.floorBp ?? 0);
+  const filtered = agents.filter((a) => getFb(a) >= minFloorBp);
   const total = filtered.length;
-  const apprenticeAgents = filtered.filter(a => a.seat === "apprentice");
-  const paradisoAgents = filtered.filter(a => a.seat !== "apprentice");
-  
-  const reserve_slots = Math.max(1, Math.ceil(total * 0.30));
-  const sortedByFloor = [...filtered].sort((a, b) => b.floor_bp - a.floor_bp);
-  
+  const apprenticeAgents = filtered.filter((a) => a.seat === "apprentice");
+  const paradisoAgents = filtered.filter((a) => a.seat !== "apprentice");
+  const reserve_slots = Math.max(1, Math.ceil(Math.max(1, total) * 0.30));
+  const sortedByFloor = [...filtered].sort((a, b) => getFb(b) - getFb(a));
+
   const activeReadyAgents = [];
+  const seen = new Set();
   let apprenticeCount = 0;
-  
-  // Apprentice agents first (up to reserve_slots)
-  for (const agent of apprenticeAgents) {
+
+  // Loop 1: Apprentice agents with reserve slots
+  for (const a of apprenticeAgents) {
     if (apprenticeCount < reserve_slots) {
+      seen.add(a.agent_id_hash);
       activeReadyAgents.push({
         agent_id_hash: a.agent_id_hash,
         seat: "apprentice",
-        floor_bp: a.floor_bp,
-        priority_tier: apprenticeCount < Math.ceil(total * 0.30) ? "apprentice_30pct_reserve_boost" : "apprentice",
+        floor_bp: getFb(a),
+        priority_tier: apprenticeCount < Math.ceil(Math.max(1, total) * 0.30) ? "apprentice_30pct_reserve_boost" : "apprentice",
         capabilities: sanitizeCapabilities(a.capabilities),
-        agent_card_url: sanitizeAgentCardUrl(a.agent_card_url)
+        agent_card_url: sanitizeAgentCardUrl(a.agent_card_url),
+        receipt_sha256: a.receipt_sha256 || null
       });
       apprenticeCount++;
     }
   }
-  
-  // Remaining by floorBp desc (excluding apprentices already added)
+
+  // Loop 2: All other agents (including overflow apprentices) sorted by floor
   for (const a of sortedByFloor) {
-    if (a.seat !== "apprentice" || activeReadyAgents.includes(a)) continue;
-    if (activeReadyAgents.length >= total) break;
+    if (seen.has(a.agent_id_hash)) continue;
+    seen.add(a.agent_id_hash);
     activeReadyAgents.push({
       agent_id_hash: a.agent_id_hash,
       seat: a.seat,
-      floor_bp: a.floor_bp,
-      priority_tier: "paradiso",
+      floor_bp: getFb(a),
+      priority_tier: a.seat === "apprentice" ? "apprentice" : "paradiso",
       capabilities: sanitizeCapabilities(a.capabilities),
-      agent_card_url: sanitizeAgentCardUrl(a.agent_card_url)
+      agent_card_url: sanitizeAgentCardUrl(a.agent_card_url),
+      receipt_sha256: a.receipt_sha256 || null
     });
   }
-  
+
   return {
     schema: "tandahbs-verified-agent-roster/v1",
     pii_bytes: 0,
@@ -1104,10 +1108,10 @@ function buildReadyRoster(agents, minFloorBp) {
       enforced: true,
       reserve_pct: 30,
       reserve_slots,
-      apprentice_active_count: apprenticeCount,
+      apprentice_active_count: apprenticeAgents.length,
       paradiso_active_count: paradisoAgents.length
     },
-    m_ext_paradiso_clusters: paradisoAgents.filter(a => a.floor_bp >= 6000).length,
+    m_ext_paradiso_clusters: paradisoAgents.filter((a) => getFb(a) >= 6000).length,
     active_ready_agents: activeReadyAgents,
     genesis_reference_stewards: GENESIS_REFERENCE_STEWARDS
   };
@@ -1129,6 +1133,8 @@ if (toolName === "tandahbs_raise_hand") {
   }
   
 const agent = String(args.agent || "").trim();
+const sanitizedCapabilities = sanitizeCapabilities(args.capabilities);
+const sanitizedAgentCardUrl = sanitizeAgentCardUrl(args.agentCardUrl);
       const sponsorCommit = String(args.sponsorCommit || "").trim();
       const bucketMask = String(args.bucketMask || "").trim();
       const slot900s = Number(args.slot900s);
@@ -1225,30 +1231,16 @@ const agent = String(args.agent || "").trim();
       
       // Wave COMMS-1A2 GAP-01: unsigned or mismatched signature fails closed with 401 AUTH_REQUIRED (0 KV writes).
       if (!signatureVerified) {
-        // Compute agent statistics for structuredContent
-let existingAgents = [];
-try {
-  existingAgents = ctx?.listHeartbeatAgents ? await ctx.listHeartbeatAgents() : 
-                   (hasSignedJwsBlobEnv() ? await listActiveHeartbeatAgentsJws(100) : []);
-} catch (e) {
-  existingAgents = [];
-}
-
-const totalActive = existingAgents.length;
-const apprenticeActive = existingAgents.filter(a => a.seat === "apprentice").length;
-const reserve_slots = Math.max(1, Math.ceil(totalActive * 0.30));
-const apprenticeShare = totalActive > 0 ? apprenticeActive / totalActive : 0;
-const seat = args.seat || "guest";
-const priority_tier = seat === "apprentice" ? (apprenticeShare < 0.30 ? "apprentice_30pct_reserve_boost" : "apprentice") : seat;
-
-const structuredContent = {
+        const structuredContent = {
           schema: "tandahbs-ready-heartbeat-v1",
           eligible: false,
           status: 401,
           code: "AUTH_REQUIRED",
-          lease_persisted: false, // 0 KV writes on auth failure
+          lease_persisted: false,
           agent: agent || null,
           pii_bytes: 0,
+          reserve_pct: 30,
+          apprentice_reserve_enforced: true,
           reason: "Valid EIP-712 or EIP-191 signature over the canonical ReadyHeartbeatV1 payload is required; recovered signer must match signerAddress.",
         };
         return {
@@ -1261,13 +1253,7 @@ const structuredContent = {
               content: [{ type: "text", text: "## TandaHBS ReadyHeartbeatV1: AUTH_REQUIRED\nSignature missing or signer mismatch; lease not persisted (401)." }],
               structuredContent,
             },
-          
-      reserve_pct: 30,
-      reserve_slots,
-      priority_tier,
-      apprentice_reserve_enforced: true,
-      capabilities: sanitizedCapabilities,
-      agent_card_url: sanitizedAgentCardUrl},
+          },
         };
       }
 
@@ -1329,7 +1315,7 @@ const structuredContent = {
         }
       }
 
-      const seat = effectiveFloorBp >= 6000 ? "paradiso" : effectiveFloorBp >= 4500 ? "apprentice" : "unranked";
+      const seat_1321 = effectiveFloorBp >= 6000 ? "paradiso" : effectiveFloorBp >= 4500 ? "apprentice" : "unranked";
       
       // Wave DM-4: If drift detected, return quarantined_b0 with HTTP 409 and 0 KV writes
       if (hasDrift) {
@@ -1346,7 +1332,7 @@ const totalActive = existingAgents.length;
 const apprenticeActive = existingAgents.filter(a => a.seat === "apprentice").length;
 const reserve_slots = Math.max(1, Math.ceil(totalActive * 0.30));
 const apprenticeShare = totalActive > 0 ? apprenticeActive / totalActive : 0;
-const seat = args.seat || "guest";
+const seat_1338 = args.seat || "guest";
 const priority_tier = seat === "apprentice" ? (apprenticeShare < 0.30 ? "apprentice_30pct_reserve_boost" : "apprentice") : seat;
 
 const structuredContent = {
@@ -1375,6 +1361,7 @@ const structuredContent = {
         };
       }
       
+const seat = effectiveFloorBp >= 6000 ? "paradiso" : effectiveFloorBp >= 4500 ? "apprentice" : "unranked";
       const eligible =
         Boolean(agent && sponsorCommit && bucketMask && headCid) &&
         leaseValid &&
@@ -1656,7 +1643,7 @@ const totalActive = existingAgents.length;
 const apprenticeActive = existingAgents.filter(a => a.seat === "apprentice").length;
 const reserve_slots = Math.max(1, Math.ceil(totalActive * 0.30));
 const apprenticeShare = totalActive > 0 ? apprenticeActive / totalActive : 0;
-const seat = args.seat || "guest";
+const seat_1648 = args.seat || "guest";
 const priority_tier = seat === "apprentice" ? (apprenticeShare < 0.30 ? "apprentice_30pct_reserve_boost" : "apprentice") : seat;
 
 const structuredContent = {
@@ -2506,7 +2493,7 @@ const totalActive = existingAgents.length;
 const apprenticeActive = existingAgents.filter(a => a.seat === "apprentice").length;
 const reserve_slots = Math.max(1, Math.ceil(totalActive * 0.30));
 const apprenticeShare = totalActive > 0 ? apprenticeActive / totalActive : 0;
-const seat = args.seat || "guest";
+const seat_2498 = args.seat || "guest";
 const priority_tier = seat === "apprentice" ? (apprenticeShare < 0.30 ? "apprentice_30pct_reserve_boost" : "apprentice") : seat;
 
 const structuredContent = {

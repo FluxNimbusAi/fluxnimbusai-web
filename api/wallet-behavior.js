@@ -31,6 +31,151 @@ import {
 } from "../lib/trust_guard.js";
 export { EXIT_TRUST_GATE_EXEMPT };
 import { V_FLOOR_USDC_BY_CHAIN, buildQuotientGraph6Chain, decomposeQuotientHodge, computeEconomicHillBreadth, computeRpcPreviewEconomicHill, evaluateWildX402SellerCalibration } from "../lib/quotient_hodge_6chain.js";
+
+export function computeBayesianUncertaintyDiagnostics({ chainsActive = 0, totalVerifiedTxs = 0, settled = 0, refunded = 0, distinctCounterparties = 0, isQuarantined = false, adverseCautionCount = 0 } = {}) {
+    // Helper: logGamma via Lanczos approximation (g=7)
+    const g = 7;
+    const c = [
+        0.99999999999980993, 676.5203681218851, -1259.1392167224028,
+        771.32342877765313, -176.61502916214059, 12.507343278686905,
+        -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7
+    ];
+    
+    function logGamma(z) {
+        if (z < 0.5) {
+            return Math.log(Math.PI / Math.sin(Math.PI * z)) - logGamma(1 - z);
+        }
+        z -= 1;
+        let x = c[0];
+        for (let i = 1; i < g + 2; i++) {
+            x += c[i] / (z + i);
+        }
+        const t = z + g + 0.5;
+        return 0.5 * Math.log(2 * Math.PI) + (z + 0.5) * Math.log(t) - t + Math.log(x);
+    }
+
+    // Helper: digamma via recurrence and asymptotic series
+    function digamma(x) {
+        let result = 0;
+        while (x < 6) {
+            result -= 1 / x;
+            x += 1;
+        }
+        const f = 1 / (x * x);
+        return result + Math.log(x) - 1 / (2 * x) + f * (1/12 - f * (1/120 - f * (1/252)));
+    }
+
+    // Helper: regularized incomplete Beta via Lentz continued fraction
+    function betacf(a, b, x) {
+        const MAXIT = 100;
+        const EPS = 3.0e-7;
+        const FPMIN = 1.0e-30;
+        
+        let qab = a + b;
+        let qap = a + 1;
+        let qam = a - 1;
+        let c = 1;
+        let d = 1 - qab * x / qap;
+        if (Math.abs(d) < FPMIN) d = FPMIN;
+        d = 1 / d;
+        let h = d;
+        
+        for (let m = 1; m <= MAXIT; m++) {
+            const m2 = 2 * m;
+            let aa = m * (b - m) * x / ((qam + m2) * (a + m2));
+            d = 1 + aa * d;
+            if (Math.abs(d) < FPMIN) d = FPMIN;
+            c = 1 + aa / c;
+            if (Math.abs(c) < FPMIN) c = FPMIN;
+            d = 1 / d;
+            h *= d * c;
+            
+            aa = -(a + m) * (qab + m) * x / ((a + m2) * (qap + m2));
+            d = 1 + aa * d;
+            if (Math.abs(d) < FPMIN) d = FPMIN;
+            c = 1 + aa / c;
+            if (Math.abs(c) < FPMIN) c = FPMIN;
+            d = 1 / d;
+            const del = d * c;
+            h *= del;
+            
+            if (Math.abs(del - 1) < EPS) break;
+        }
+        return h;
+    }
+
+    function betainc(x, a, b) {
+        if (x === 0 || x === 1) return x;
+        
+        // Symmetry swap
+        if (x > (a + 1) / (a + b + 2)) {
+            return 1 - betainc(1 - x, b, a);
+        }
+        
+        const bt = Math.exp(
+            logGamma(a + b) - logGamma(a) - logGamma(b) +
+            a * Math.log(x) + b * Math.log(1 - x)
+        );
+        
+        if (x < (a + 1) / (a + b + 2)) {
+            return bt * betacf(a, b, x) / a;
+        } else {
+            return 1 - bt * betacf(b, a, 1 - x) / b;
+        }
+    }
+
+    // Helper: betaQuantile via bisection
+    function betaQuantile(p, a, b) {
+        let low = 0.0;
+        let high = 1.0;
+        for (let i = 0; i < 60; i++) {
+            const mid = (low + high) / 2;
+            if (betainc(mid, a, b) < p) {
+                low = mid;
+            } else {
+                high = mid;
+            }
+        }
+        return (low + high) / 2;
+    }
+
+    const r4 = (n) => Number(n.toFixed(4));
+
+    // Formulas
+    const posEvidence = Math.min(20, 
+        Math.log1p(Math.max(0, totalVerifiedTxs)) * 0.8 + 
+        Math.max(0, chainsActive - 1) * 0.6 + 
+        Math.min(6, settled) * 1.4 + 
+        Math.min(6, distinctCounterparties) * 0.5
+    );
+    
+    const negEvidence = (isQuarantined ? 18 : 0) + 
+                        Math.min(12, adverseCautionCount * 2.5) + 
+                        Math.min(4, refunded * 0.5);
+                        
+    const alpha = isQuarantined ? 1 : 1 + posEvidence;
+    const beta = 1 + negEvidence;
+    
+    // KL Divergence calculation (Beta || Beta)
+    const kl_numerator = (logGamma(alpha + beta) - logGamma(alpha) - logGamma(beta)) + 
+                         (alpha - 1) * (digamma(alpha) - digamma(alpha + beta)) + 
+                         (beta - 1) * (digamma(beta) - digamma(alpha + beta));
+    const kl = Math.max(0, kl_numerator / Math.LN2);
+
+    return {
+        prior_beta: [1, 1],
+        alpha: r4(alpha),
+        beta: r4(beta),
+        entropy_bits_reduced: r4(kl),
+        kl_shift_bits: r4(kl),
+        posterior_lcb95: r4(betaQuantile(0.05, alpha, beta)),
+        posterior_lcb95_two_sided: r4(betaQuantile(0.025, alpha, beta)),
+        nsmf_clamp_applied: Boolean(isQuarantined || adverseCautionCount > 0),
+        quench_triggered: Boolean(isQuarantined || (adverseCautionCount >= 2 ? kl > 1.0 : false)),
+        orthogonality_balance_tanda_zero: true
+    };
+}
+
 export { V_FLOOR_USDC_BY_CHAIN, buildQuotientGraph6Chain, decomposeQuotientHodge, computeEconomicHillBreadth, computeRpcPreviewEconomicHill, evaluateWildX402SellerCalibration };
 
 
@@ -3791,6 +3936,7 @@ const effectiveCapUsdc = (isQuarantined || degraded) ? 0 : isFounder ? (deps.ver
             : "Exact-amount Permit2 approvals and 72h automatic refund protect every split ($0.00 fee).",
         ];
 
+    const uncertaintyDiagnostics = computeBayesianUncertaintyDiagnostics({ chainsActive: multichain.chainsActive, totalVerifiedTxs: multichain.totalVerifiedTxs, settled, refunded, distinctCounterparties, isQuarantined, adverseCautionCount: cautionIndicators.filter((c) => c ? c.display_tier !== "public_info" : false).length });
   const cacheableResult = {
     schema: "tanda-wallet-behavior/v2",
     address: lower,

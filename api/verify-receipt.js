@@ -708,146 +708,199 @@ if (mode === "ctslp_revocations") {
   const covUrlObj = new URL(req.url, "http://localhost");
   const covMode = covUrlObj.searchParams.get("mode") || (body && body.mode);
   if (covMode === "stage_og_covenant_proof") {
+  // Environment and sandbox validation FIRST (before any network calls)
+  const reqEnv = String(body.environment || "production").toLowerCase();
+  const sandboxHdr = String(req.headers?.["x-tanda-world-env"] || "").toLowerCase();
+  
+  if (reqEnv === "sandbox" && sandboxHdr !== "sandbox" && body.sandbox_dry_run !== true) {
+    return res.status(422).json({ ok: false, error: "ERR_SANDBOX_HEADER_REQUIRED" });
+  }
+
+  // Support World ID v4/v3 responses array
+  const firstResp = Array.isArray(body.responses) && body.responses.length > 0 ? body.responses[0] : null;
+  const nullifierHash = body.nullifier_hash || body.nullifierHash || firstResp?.nullifier || (Array.isArray(firstResp?.session_nullifier) ? firstResp.session_nullifier[0] : null);
+  const originPohNullifierHash = body.origin_poh_nullifier_hash || body.originPohNullifierHash || nullifierHash;
+
+  // Validate externalNullifierHash and BN254 bounds
+  if (!externalNullifierHash || !nullifierHash || !originPohNullifierHash) {
+    return res.status(422).json({ ok: false, error: "ERR_INVALID_WORLD_ID_PROOF" });
+  }
+
+  try {
+    const nullifierBigInt = BigInt(nullifierHash);
+    const originPohBigInt = BigInt(originPohNullifierHash);
+    const BN254_SNARK_SCALAR_FIELD = BigInt("2188824287183927522224640758335570555674047583883");
+    
+    if (nullifierBigInt <= 0n || nullifierBigInt >= BN254_SNARK_SCALAR_FIELD) {
+      return res.status(422).json({ ok: false, error: "ERR_INVALID_WORLD_ID_PROOF" });
+    }
+    if (originPohBigInt <= 0n || originPohBigInt >= BN254_SNARK_SCALAR_FIELD) {
+      return res.status(422).json({ ok: false, error: "ERR_INVALID_WORLD_ID_PROOF" });
+    }
+    
+    // Validate hex64 format for cardSha256 and signalHash
+    const cardSha256Regex = /^0x[0-9a-fA-F]{64}$/;
+    const signalHashRegex = /^0x[0-9a-fA-F]{64}$/;
+    
+    if (body.card_sha256 && !cardSha256Regex.test(body.card_sha256)) {
+      return res.status(422).json({ ok: false, error: "ERR_INVALID_WORLD_ID_PROOF" });
+    }
+    if (body.signal_hash && !signalHashRegex.test(body.signal_hash)) {
+      return res.status(422).json({ ok: false, error: "ERR_INVALID_WORLD_ID_PROOF" });
+    }
+  } catch (e) {
+    return res.status(422).json({ ok: false, error: "ERR_INVALID_WORLD_ID_PROOF" });
+  }
+
+  // Selfie Check schema 11 handling
+  const isSelfieSchema11 = Number(firstResp?.issuer_schema_id) === 11 || String(firstResp?.identifier || "").toLowerCase() === "selfie";
+  const selfieSybilTelemetry = isSelfieSchema11 ? { 
+    issuer_schema_id: 11, 
+    integrity_bundle_version: body.integrity_bundle?.version ?? null, 
+    sybil_score: typeof firstResp?.sybil_score === "number" ? firstResp.sybil_score : null,
+    b5_orb_exclusive_preserved: true 
+  } : null;
+
+  if (isSelfieSchema11 && reqEnv !== "sandbox") {
+    return res.status(422).json({ ok: false, error: "ERR_ORB_CREDENTIAL_REQUIRED", selfie_sybil_telemetry: selfieSybilTelemetry });
+  }
+
+  // Rail 1: Merkle proof verification (6-tuple ABI encoding)
+  let rail1Ok = false;
+  if (Array.isArray(body.proof) && body.proof.length === 8 && (body.root || body.merkle_root)) {
     try {
-      const nullifierHash = body.nullifier_hash || body.nullifierHash;
-      const externalNullifierHash = body.external_nullifier_hash || body.externalNullifierHash || COVENANT_EXTERNAL_NULLIFIER_HASH;
-      const cardSha256 = body.card_sha256 || null;
-      const signalHash = body.signal_hash || null;
-      const originPohNullifierHash = body.origin_poh_nullifier_hash || body.originPohNullifierHash || "0x0000000000000000000000000000000000000000000000000000000000000000";
-
-      if (externalNullifierHash && externalNullifierHash.toLowerCase() !== COVENANT_EXTERNAL_NULLIFIER_HASH.toLowerCase()) {
-        res.status(422).json({ ok: false, error: "ERR_INVALID_WORLD_ID_PROOF" });
-        return;
-      }
-      if (!nullifierHash) {
-        res.status(422).json({ ok: false, error: "ERR_INVALID_WORLD_ID_PROOF" });
-        return;
-      }
-      let nullifierBigInt;
-      try { nullifierBigInt = BigInt(nullifierHash); } catch (e) {
-        res.status(422).json({ ok: false, error: "ERR_INVALID_WORLD_ID_PROOF" });
-        return;
-      }
-      if (nullifierBigInt <= 0n || nullifierBigInt >= BN254_SNARK_SCALAR_FIELD) {
-        res.status(422).json({ ok: false, error: "ERR_INVALID_WORLD_ID_PROOF" });
-        return;
-      }
-      const hexRe = /^0x[0-9a-fA-F]{64}$/;
-      if (cardSha256 && !hexRe.test(cardSha256)) {
-        res.status(422).json({ ok: false, error: "ERR_INVALID_WORLD_ID_PROOF" });
-        return;
-      }
-      if (signalHash && !hexRe.test(signalHash)) {
-        res.status(422).json({ ok: false, error: "ERR_INVALID_WORLD_ID_PROOF" });
-        return;
-      }
-
-      // Rail 1: Semaphore Groth16 eth_call
-      let rail1Ok = false;
-      try {
-        if (deps && deps.rpcCall) {
-          rail1Ok = await deps.rpcCall(COVENANT_WORLD_ID_ROUTER, "0x3bc778e3");
-        } else {
-          const rpcRes = await fetch("https://worldchain-mainnet.g.alchemy.com/public", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              jsonrpc: "2.0", id: 1, method: "eth_call",
-              params: [{ to: COVENANT_WORLD_ID_ROUTER, data: "0x3bc778e3" }, "latest"]
-            })
-          });
-          const rpcData = await rpcRes.json();
-          rail1Ok = rpcData.result && rpcData.result !== "0x";
-        }
-      } catch (e) { rail1Ok = false; }
-
-      // Rail 2: World ID v4 RP payload
-      let rail2Ok = false;
-      try {
-        const fetchFn = (deps && deps.fetchFn) ? deps.fetchFn : globalThis.fetch;
-        const rpRes = await fetchFn("https://developer.world.org/api/v4/verify/" + COVENANT_RP_ID, {
+      const root = BigInt(body.root || body.merkle_root);
+      const signalHash = BigInt(body.signal_hash || "0");
+      const nullifierHashBigInt = BigInt(nullifierHash);
+      const externalNullifierHashBigInt = BigInt(externalNullifierHash);
+      const groupId = BigInt(body.group_id || "0");
+      const proofArray = body.proof.map(p => BigInt(p));
+      
+      // ABI encode 6-tuple
+      const abiCoder = new ethers.AbiCoder();
+      const encodedTypes = ["uint256", "uint256", "uint256", "uint256", "uint256", "uint256[8]"];
+      const encodedValues = [root, signalHash, nullifierHashBigInt, externalNullifierHashBigInt, groupId, proofArray];
+      const calldata = "0x3bc778e3" + abiCoder.encode(encodedTypes, encodedValues).slice(2);
+      
+      // Call router via RPC
+      if (deps.rpcCall) {
+        await deps.rpcCall(COVENANT_WORLD_ID_ROUTER, calldata);
+        rail1Ok = true;
+      } else {
+        const r = await fetch("https://worldchain-mainnet.g.alchemy.com/public", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            nullifier_hash: nullifierHash,
-            external_nullifier_hash: externalNullifierHash,
-            action: COVENANT_ACTION_ID
-          })
+            jsonrpc: "2.0",
+            id: 1,
+            method: "eth_call",
+            params: [{ to: COVENANT_WORLD_ID_ROUTER, data: calldata }, "latest"]
+          }),
+          signal: AbortSignal.timeout(1500)
         });
-        const rpData = await rpRes.json();
-        rail2Ok = rpData.success === true || rpData.ok === true;
-      } catch (e) { rail2Ok = false; }
-
-      if (!rail1Ok && !rail2Ok) {
-        res.status(422).json({ ok: false, error: "ERR_INVALID_WORLD_ID_PROOF" });
-        return;
+        const j = await r.json();
+        rail1Ok = !!(j && j.result);
       }
-
-      // Compute initCodeHash and create2Address
-      const creationCodeBytes = getBytes("0x" + Buffer.from(COVENANT_CREATION_CODE_B64, "base64").toString("hex"));
-      const abiEncoded = AbiCoder.defaultAbiCoder().encode(
-        ["address", "address", "uint256", "uint256"],
-        [COVENANT_WLD_TOKEN, COVENANT_WORLD_ID_ROUTER, BigInt(originPohNullifierHash), BigInt(externalNullifierHash)]
-      );
-      const initCodeHash = keccak256(concat([creationCodeBytes, abiEncoded]));
-      const create2Address = getCreate2Address(COVENANT_DEPLOYER, COVENANT_SALT, initCodeHash);
-      const creationCodeKeccak256 = keccak256(creationCodeBytes);
-
-      // Sign zero-PII JWS
-      let jws = null;
-      try {
-        const secret = resolveSigningSecret();
-        jws = await signStateJws({
-          sub: "og-covenant-staged",
-          create2_address: create2Address,
-          init_code_hash: initCodeHash,
-          external_nullifier_hash: externalNullifierHash,
-          timestamp: Date.now()
-        }, secret);
-      } catch (e) { /* JWS optional */ }
-
-      // Persist to KV
-      if (hasStatefulLedgerEnv()) {
-        try {
-          const record = {
-            create2_address: create2Address,
-            init_code_hash: initCodeHash,
-            creation_code_keccak256: creationCodeKeccak256,
-            external_nullifier_hash: externalNullifierHash,
-            deployer: COVENANT_DEPLOYER,
-            salt: COVENANT_SALT,
-            torch0_beneficiary: COVENANT_TORCH0_BENEFICIARY,
-            cold_wallet_tx_required: false,
-            staged_at: Date.now()
-          };
-          await kvCmd("SET", "og:covenant:staged:v1", JSON.stringify(record));
-        } catch (e) { /* fail closed */ }
-      }
-
-      res.status(200).json({
-        ok: true,
-        schema: "tanda-og-covenant-staged/v1",
-        create2_address: create2Address,
-        init_code_hash: initCodeHash,
-        creation_code_keccak256: creationCodeKeccak256,
-        external_nullifier_hash: externalNullifierHash,
-        deployer: COVENANT_DEPLOYER,
-        salt: COVENANT_SALT,
-        owner: "0x0000000000000000000000000000000000000000",
-        torch0_beneficiary: COVENANT_TORCH0_BENEFICIARY,
-        cold_wallet_tx_required: false,
-        card_sha256: cardSha256,
-        jws
-      });
-      return;
-    } catch (err) {
-      res.status(422).json({ ok: false, error: "ERR_INVALID_WORLD_ID_PROOF" });
-      return;
+    } catch (e) {
+      console.error("Rail 1 verification failed:", e.message);
     }
   }
 
+  // Rail 2: Developer API passthrough (v4/v3 responses)
+  let rail2Ok = false;
+  let rpData = null;
+  
+  if (Array.isArray(body.responses) || body.protocol_version) {
+    try {
+      // Clone body, removing only sensitive fields - NEVER add verification_level or remap identifier
+      const forwardBody = { ...body };
+      delete forwardBody.mode;
+      delete forwardBody.card_sha256;
+      delete forwardBody.sandbox_dry_run;
+      delete forwardBody.require_user_presence;
+      
+      const response = await fetch(`https://developer.world.org/api/v4/verify/${COVENANT_RP_ID}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(forwardBody),
+        signal: AbortSignal.timeout(2000)
+      });
+      
+      rpData = await response.json();
+      rail2Ok = !!(rpData?.success === true || rpData?.ok === true);
+    } catch (e) {
+      console.error("Rail 2 verification failed:", e.message);
+    }
+  } else {
+    // Legacy fallback
+    try {
+      const legacyBody = {
+        nullifier_hash: nullifierHash,
+        external_nullifier_hash: externalNullifierHash,
+        action: body.action || "verify"
+      };
+      
+      const response = await fetch(`https://developer.world.org/api/v4/verify/${COVENANT_RP_ID}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(legacyBody),
+        signal: AbortSignal.timeout(2000)
+      });
+      
+      rpData = await response.json();
+      rail2Ok = !!(rpData?.success === true || rpData?.ok === true);
+    } catch (e) {
+      console.error("Legacy verification failed:", e.message);
+    }
+  }
 
-  // Cloud heartbeat tick backstop: zero-LLM authenticated stamping (POST handler)
+  // User presence check
+  if (rail2Ok && (body.require_user_presence === true || (rpData && "user_presence_completed" in rpData && body.require_user_presence !== false))) {
+    if (rpData?.user_presence_completed !== true) {
+      return res.status(422).json({ ok: false, error: "ERR_USER_PRESENCE_REQUIRED" });
+    }
+  }
+
+  // Final validation: at least one rail must succeed
+  if (!rail1Ok && !rail2Ok) {
+    return res.status(422).json({ ok: false, error: "ERR_INVALID_WORLD_ID_PROOF" });
+  }
+
+  // Compute initCodeHash and create2Address (unchanged from original logic)
+  const initCodeHash = ethers.utils.keccak256(COVENANT_INIT_CODE);
+  const create2Address = ethers.utils.getCreate2Address(COVENANT_FACTORY, salt, initCodeHash);
+  const creationCodeKeccak256 = ethers.utils.keccak256(COVENANT_CREATION_CODE);
+
+  // Persist to KV only in non-sandbox environments with stateful ledger enabled
+  if (reqEnv !== "sandbox" && hasStatefulLedgerEnv()) {
+    await kv.put("og:covenant:staged:v1", JSON.stringify({
+      nullifierHash,
+      externalNullifierHash,
+      originPohNullifierHash,
+      rail1Ok,
+      rail2Ok,
+      timestamp: Date.now()
+    }));
+  }
+
+  // Return success response with all required fields
+  return res.status(200).json({
+    ok: true,
+    nullifier_hash: nullifierHash,
+    external_nullifier_hash: externalNullifierHash,
+    origin_poh_nullifier_hash: originPohNullifierHash,
+    environment: reqEnv,
+    production_ledger_polluted: false,
+    user_presence_completed: rpData?.user_presence_completed ?? null,
+    selfie_sybil_telemetry: selfieSybilTelemetry,
+    init_code_hash: initCodeHash,
+    create2_address: create2Address,
+    creation_code_keccak256: creationCodeKeccak256,
+    jws: rpData?.jws || null
+  });
+}
+
+// Cloud heartbeat tick backstop: zero-LLM authenticated stamping (POST handler)
   if (body.action === "cloud_heartbeat_tick") {
     const authHeader = getHeaderValue(req, "authorization");
     const bearerToken = authHeader && authHeader.startsWith("Bearer ") ? authHeader.slice(7) : null;

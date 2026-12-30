@@ -3593,6 +3593,9 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
     minOutboundSweepBlockDelta: deps.minOutboundSweepBlockDelta ?? deps.outboundSweepBlockDelta ?? multichain.minOutboundSweepBlockDelta ?? null,
   });
 
+  const addressBookStatus = (typeof deps.addressBookRpcCall === "function" || (!deps.fetch && process.env.OFFLINE !== "1" && deps.verified !== false)) ? await resolveWorldAddressBookOrbVerified(lower, { rpcCall: deps.addressBookRpcCall, timeoutMs: 1500, nowSec: deps.nowSec }) : { orb_verified: false, verified_until: 0 };
+  const isEffectiveHumanVerified = deps.verified === true || (deps.verified !== false && addressBookStatus.orb_verified === true);
+
   const {
     classification,
     classificationLabel,
@@ -3612,7 +3615,7 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
     earnedStandingUsdc: effectiveStandingUsdc,
     billsTotal,
     worldUsername,
-    verified: deps.verified === true,
+    verified: isEffectiveHumanVerified,
     multichain,
     cautionIndicators,
     profile,
@@ -3856,8 +3859,8 @@ const hasAnyContract = Boolean(chain480.has_contract_code || multichain.networks
 const explicitVAcyc = typeof deps.vAcycQuot === "number" && Number.isFinite(deps.vAcycQuot) ? Math.max(0, deps.vAcycQuot) : null;
 const vAcycForWild = explicitVAcyc !== null ? explicitVAcyc : (cautionIndicators.length === 0 && multichain.totalVerifiedTxs >= 20 && (multichain.vintage30dActive > 0 || multichain.chainsActive >= 2) ? Math.min(5000, multichain.totalVerifiedTxs * 2.5 * Math.max(1, multichain.chainsActive)) : (chain480.has_contract_code ? 125 : 62.5));
 const wildPstiTier = verifiedFloorBp >= 6800 && (multichain.vintage90dActive > 0 || multichain.chainsActive >= 3) && vAcycForWild >= 1500 ? "B3_ANCHORED_SELLER" : verifiedFloorBp >= 5500 && (multichain.vintage30dActive > 0 || multichain.chainsActive >= 2) && vAcycForWild >= 250 ? "B2_VERIFIED_SELLER" : verifiedFloorBp >= 4500 && multichain.totalVerifiedTxs >= 10 && vAcycForWild >= 100 ? "B1_WARMING_SELLER" : "B1_COLD_UNPROVEN";
-const wildX402Calibration = evaluateWildX402SellerCalibration({ tier: isQuarantined ? "B0_QUARANTINED" : isFounder ? "B1_FOUNDER_NEUTRAL" : (deps.verified === true && previewBand === "B5" ? "B5_POH_CROWN" : wildPstiTier), vAcycQuot: isQuarantined ? 0 : isFounder ? 625 : deps.verified === true ? caps.human / 0.4 : vAcycForWild, isStandaloneAgent: deps.verified !== true && hasAnyContract, chainId: 480, pohVerified: deps.verified === true });
-const effectiveCapUsdc = (isQuarantined || degraded) ? 0 : isFounder ? (deps.verified === true ? caps.human : chain480.has_contract_code ? caps.standalone_agent : caps.bistander) : deps.verified === true ? caps.human : (settled === 0 && (explicitVAcyc !== null || wildPstiTier !== "B1_COLD_UNPROVEN")) ? (hasAnyContract ? Math.min(250, wildX402Calibration.effective_cap_usdc) : Math.min(300, Math.max(caps.bistander, wildX402Calibration.effective_cap_usdc))) : chain480.has_contract_code ? caps.standalone_agent : caps.bistander;
+const wildX402Calibration = evaluateWildX402SellerCalibration({ tier: isQuarantined ? "B0_QUARANTINED" : isFounder ? "B1_FOUNDER_NEUTRAL" : (isEffectiveHumanVerified && previewBand === "B5" ? "B5_POH_CROWN" : wildPstiTier), vAcycQuot: isQuarantined ? 0 : isFounder ? 625 : isEffectiveHumanVerified ? caps.human / 0.4 : vAcycForWild, isStandaloneAgent: !isEffectiveHumanVerified && hasAnyContract, chainId: 480, pohVerified: isEffectiveHumanVerified });
+const effectiveCapUsdc = (isQuarantined || degraded) ? 0 : isFounder ? (isEffectiveHumanVerified ? caps.human : chain480.has_contract_code ? caps.standalone_agent : caps.bistander) : isEffectiveHumanVerified ? caps.human : (settled === 0 && (explicitVAcyc !== null || wildPstiTier !== "B1_COLD_UNPROVEN")) ? (hasAnyContract ? Math.min(250, wildX402Calibration.effective_cap_usdc) : Math.min(300, Math.max(caps.bistander, wildX402Calibration.effective_cap_usdc))) : chain480.has_contract_code ? caps.standalone_agent : caps.bistander;
   const permit2Hygiene = analyzePublicPermit2Posture(chain480);
   const circleForensics = auditWashCyclesFromBills(normalizedBills, lower);
   const historicInsights = buildHistoricInsights({
@@ -3993,11 +3996,13 @@ const effectiveCapUsdc = (isQuarantined || degraded) ? 0 : isFounder ? (deps.ver
     internal_hbs_rewards: internalHbsRewards,
     historic_insights: historicInsights,
     fairness_audit: fairnessAudit,
+    world_address_book: { contract: WORLD_ADDRESS_BOOK_480, selector: "0x2bc91fed", orb_verified: addressBookStatus.orb_verified, verified_until: addressBookStatus.verified_until, zero_jacobian_orthogonality: true },
+
     trust_attestation: trustAttestation,
     tanda_river_utility: buildRiverUtilityRoadmap({
       lower,
       previewBand,
-      verified: deps.verified === true,
+      verified: isEffectiveHumanVerified,
       settled,
       refunded,
       distinctCounterparties,
@@ -4433,5 +4438,9 @@ export function computeV54ParityEnvelope({
     stream_4epoch_threshold_ratio: 0.25,
   };
 }
+
+export const WORLD_ADDRESS_BOOK_480 = "0x57b930D551e677CC36e2fA036Ae2fe8FdaE0330D";
+export function encodeAddressVerifiedUntil(address) { if (typeof address !== "string" || !/^0x[0-9a-fA-F]{40}$/.test(address)) throw new TypeError("invalid address"); return "0x2bc91fed" + address.slice(2).toLowerCase().padStart(64, "0"); }
+export async function resolveWorldAddressBookOrbVerified(address, { rpcCall, timeoutMs = 1500, nowSec } = {}) { try { const data = encodeAddressVerifiedUntil(address); let hexResult; if (typeof rpcCall === "function") { hexResult = await rpcCall(WORLD_ADDRESS_BOOK_480, data); } else { const r = await fetch("https://worldchain-mainnet.g.alchemy.com/public", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_call", params: [{ to: WORLD_ADDRESS_BOOK_480, data }, "latest"] }), signal: AbortSignal.timeout(timeoutMs) }); const j = await r.json(); hexResult = j && j.result; } if (typeof hexResult !== "string" || !/^0x[0-9a-fA-F]{64}$/.test(hexResult)) return { orb_verified: false, verified_until: 0 }; const verifiedUntil = Number(BigInt(hexResult)); const now = typeof nowSec === "number" ? nowSec : Math.floor(Date.now() / 1000); return { orb_verified: Number.isFinite(verifiedUntil) && verifiedUntil > now, verified_until: Number.isFinite(verifiedUntil) ? verifiedUntil : 0 }; } catch { return { orb_verified: false, verified_until: 0 }; } }
 
 export { summarizeBillStats, X402_BUYER_LRU };

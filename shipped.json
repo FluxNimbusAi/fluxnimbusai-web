@@ -2,6 +2,13 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 243,
+   "title": "feat(r19): 83B keccak256 self-test, JWS poll fallback, custody regex, arrow scrub",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/243",
+   "mergedAt": "2026-12-30T23:43:49Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 242,
    "title": "feat(r18): home parity text updates and ready_agents 24h heartbeat expansion",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/242",
@@ -76,14 +83,7 @@
    "title": "feat(tbw): R12 6/6 freeze fixes, whitepaper Law S0, and app_d3f03 + BN254 pin",
    "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/194",
    "mergedAt": "2026-12-30T14:36:32Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 193,
-   "title": "feat(wp): R11 nextpin3 4-lens filter, MathML cards, growth showcase, hero/trust fixes",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/193",
-   "mergedAt": "2026-12-30T12:40:02Z"
   }
  ],
- "generatedAt": "2026-12-30T22:54:18.642078+00:00"
+ "generatedAt": "2026-12-30T23:44:01.772230+00:00"
 }

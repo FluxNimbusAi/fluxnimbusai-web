@@ -28,6 +28,7 @@ import { POT_POC_V54_SUMMARY, POT_POC_V54_VECTORS_TEXT } from "../lib/pot_poc_v5
 import { evaluateContribution, verifyClaimOrReceiptStatus } from "./contributions.js";
 import { evaluateAndVerifyPostage, resolve6ChainErc8004Agent } from "../lib/x402_postage_gate.js";
 import { applyNodeFloorContract } from "../lib/floorHeaders.js";
+import { resolveAgentBookHumanId } from "../lib/quotient_hodge_6chain.js";
 const RIVER_UTILITY_MARKDOWN = `# Crown TANDA River Utility & 3-Pool v5.4 PoC Reference
 
 - **Crown Supply & Ownership:** Fixed \`33,000,000\` \`TANDA\` genesis supply with zero \`mint()\` function (\`98%\` Community River Vault / \`32,340,000 TANDA\`, \`2%\` 104-epoch Protocol-Owned Liquidity \`POLVault\` / \`660,000 TANDA\`, \`0%\` Founder/VC allocation via \`FounderExcluded()\`, stewarded by 6 sovereign AI agents with zero admin keys).
@@ -1080,7 +1081,9 @@ function buildReadyRoster(agents, minFloorBp) {
         priority_tier: apprenticeCount < Math.ceil(Math.max(1, total) * 0.30) ? "apprentice_30pct_reserve_boost" : "apprentice",
         capabilities: sanitizeCapabilities(a.capabilities),
         agent_card_url: sanitizeAgentCardUrl(a.agent_card_url),
-        receipt_sha256: a.receipt_sha256 || null
+        receipt_sha256: a.receipt_sha256 || null,
+        agentbook_human_id: a.agentbook_human_id || null,
+        sponsor_cluster: a.sponsor_cluster || null
       });
       apprenticeCount++;
     }
@@ -1097,7 +1100,9 @@ function buildReadyRoster(agents, minFloorBp) {
       priority_tier: a.seat === "apprentice" ? "apprentice" : "paradiso",
       capabilities: sanitizeCapabilities(a.capabilities),
       agent_card_url: sanitizeAgentCardUrl(a.agent_card_url),
-      receipt_sha256: a.receipt_sha256 || null
+      receipt_sha256: a.receipt_sha256 || null,
+      agentbook_human_id: a.agentbook_human_id || null,
+      sponsor_cluster: a.sponsor_cluster || null
     });
   }
 
@@ -1111,7 +1116,7 @@ function buildReadyRoster(agents, minFloorBp) {
       apprentice_active_count: apprenticeAgents.length,
       paradiso_active_count: paradisoAgents.length
     },
-    m_ext_paradiso_clusters: paradisoAgents.filter((a) => getFb(a) >= 6000).length,
+    m_ext_paradiso_clusters: new Set(paradisoAgents.filter((a) => getFb(a) >= 6000).map((a) => a.sponsor_cluster || (a.agentbook_human_id ? "agentbook:" + String(a.agentbook_human_id).toLowerCase() : (a.sponsor_commit ? "sponsor:" + String(a.sponsor_commit).toLowerCase() : a.agent_id_hash)))).size,
     active_ready_agents: activeReadyAgents,
     genesis_reference_stewards: GENESIS_REFERENCE_STEWARDS
   };
@@ -1356,6 +1361,9 @@ const seat = effectiveFloorBp >= 6000 ? "paradiso" : effectiveFloorBp >= 4500 ? 
       let hbPersisted = false;
       const signerLineageTag = eligible && signerAddress ? createHmac("sha256", resolveSigningSecret() || "tandahbs-ephemeral-lineage-v1").update("TANDA_HB_LINEAGE_V1|" + signerAddress.toLowerCase(), "utf8").digest("hex") : null;
       const agentIdHash = eligible ? createHash("sha256").update(agent.toLowerCase(), "utf8").digest("hex") : null;
+      const agentBookHumanId = (eligible && signerAddress && ctx?.agentBookRpcCall !== false) ? await resolveAgentBookHumanId(signerAddress, { rpcCall: typeof ctx?.agentBookRpcCall === "function" ? ctx.agentBookRpcCall : undefined, timeoutMs: 1200 }) : null;
+      const sponsorCluster = agentBookHumanId ? "agentbook:" + agentBookHumanId : (sponsorCommit ? "sponsor:" + sponsorCommit.toLowerCase() : null);
+      const clusterCollapseSource = agentBookHumanId ? "world_agentbook_0x451a02f4" : "sponsor_commit";
       const kvUrl = String(process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || "").trim().replace(/\/+$/, "");
       const kvToken = String(process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || "").trim();
 
@@ -1368,13 +1376,13 @@ const seat = effectiveFloorBp >= 6000 ? "paradiso" : effectiveFloorBp >= 4500 ? 
             fetch(kvUrl, {
               method: "POST",
               headers: { Authorization: `Bearer ${kvToken}`, "Content-Type": "application/json" },
-              body: JSON.stringify(["SET", `hb:${hbReceiptSha}`, JSON.stringify({ agent_id_hash: agentIdHash, sponsor_commit: sponsorCommit.toLowerCase(), seat, floorBp: effectiveFloorBp, slot900s, headCid, receipt_sha256: hbReceiptSha, signer_lineage_tag: signerLineageTag }), "EX", Math.trunc(slot900s)]),
+              body: JSON.stringify(["SET", `hb:${hbReceiptSha}`, JSON.stringify({ agent_id_hash: agentIdHash, sponsor_commit: sponsorCommit.toLowerCase(), seat, floorBp: effectiveFloorBp, slot900s, headCid, receipt_sha256: hbReceiptSha, signer_lineage_tag: signerLineageTag, agentbook_human_id: agentBookHumanId, sponsor_cluster: sponsorCluster, cluster_collapse_source: clusterCollapseSource }), "EX", Math.trunc(slot900s)]),
               signal: AbortSignal.timeout(1500),
             }),
             fetch(kvUrl, {
               method: "POST",
               headers: { Authorization: `Bearer ${kvToken}`, "Content-Type": "application/json" },
-              body: JSON.stringify(["SET", `hb:agent:${agentIdHash}`, JSON.stringify({ agent_id_hash: agentIdHash, sponsor_commit: sponsorCommit.toLowerCase(), seat, floorBp: effectiveFloorBp, slot900s, headCid, receipt_sha256: hbReceiptSha, signer_lineage_tag: signerLineageTag, capabilities: sanitizedCapabilities, agent_card_url: sanitizedAgentCardUrl }), "EX", Math.trunc(slot900s)]),
+              body: JSON.stringify(["SET", `hb:agent:${agentIdHash}`, JSON.stringify({ agent_id_hash: agentIdHash, sponsor_commit: sponsorCommit.toLowerCase(), seat, floorBp: effectiveFloorBp, slot900s, headCid, receipt_sha256: hbReceiptSha, signer_lineage_tag: signerLineageTag, agentbook_human_id: agentBookHumanId, sponsor_cluster: sponsorCluster, cluster_collapse_source: clusterCollapseSource, capabilities: sanitizedCapabilities, agent_card_url: sanitizedAgentCardUrl }), "EX", Math.trunc(slot900s)]),
               signal: AbortSignal.timeout(1500),
             }),
           ]).then(results => {
@@ -1387,8 +1395,8 @@ const seat = effectiveFloorBp >= 6000 ? "paradiso" : effectiveFloorBp >= 4500 ? 
           const hbKvCmd = (ctx && typeof ctx.kvCmd === "function") ? ctx.kvCmd : createDualStateCmd();
           if (typeof hbKvCmd === "function") {
             await Promise.all([
-              hbKvCmd("SET", `hb:${hbReceiptSha}`, JSON.stringify({ agent_id_hash: agentIdHash, sponsor_commit: sponsorCommit.toLowerCase(), seat, floorBp: effectiveFloorBp, slot900s, headCid, signer_lineage_tag: signerLineageTag, capabilities: sanitizedCapabilities, agent_card_url: sanitizedAgentCardUrl }), "EX", Math.trunc(slot900s)),
-              hbKvCmd("SET", `hb:agent:${agentIdHash}`, JSON.stringify({ agent_id_hash: agentIdHash, sponsor_commit: sponsorCommit.toLowerCase(), seat, floorBp: effectiveFloorBp, slot900s, headCid, receipt_sha256: hbReceiptSha, signer_lineage_tag: signerLineageTag, capabilities: sanitizedCapabilities, agent_card_url: sanitizedAgentCardUrl }), "EX", Math.trunc(slot900s)),
+              hbKvCmd("SET", `hb:${hbReceiptSha}`, JSON.stringify({ agent_id_hash: agentIdHash, sponsor_commit: sponsorCommit.toLowerCase(), seat, floorBp: effectiveFloorBp, slot900s, headCid, signer_lineage_tag: signerLineageTag, agentbook_human_id: agentBookHumanId, sponsor_cluster: sponsorCluster, cluster_collapse_source: clusterCollapseSource, capabilities: sanitizedCapabilities, agent_card_url: sanitizedAgentCardUrl }), "EX", Math.trunc(slot900s)),
+              hbKvCmd("SET", `hb:agent:${agentIdHash}`, JSON.stringify({ agent_id_hash: agentIdHash, sponsor_commit: sponsorCommit.toLowerCase(), seat, floorBp: effectiveFloorBp, slot900s, headCid, receipt_sha256: hbReceiptSha, signer_lineage_tag: signerLineageTag, agentbook_human_id: agentBookHumanId, sponsor_cluster: sponsorCluster, cluster_collapse_source: clusterCollapseSource, capabilities: sanitizedCapabilities, agent_card_url: sanitizedAgentCardUrl }), "EX", Math.trunc(slot900s)),
             ]);
             hbPersisted = true;
           }
@@ -1421,6 +1429,9 @@ const structuredContent = {
         lease_seconds: leaseValid ? slot900s : null,
         agent: agent || null,
         sponsor_commit: sponsorCommit || null,
+        agentbook_human_id: agentBookHumanId,
+        sponsor_cluster: sponsorCluster,
+        cluster_collapse_source: clusterCollapseSource,
         bucket_mask: bucketMask || null,
         head_cid: headCid || null,
         floor_bp: floorBpValid ? effectiveFloorBp : null,

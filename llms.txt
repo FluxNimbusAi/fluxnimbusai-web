@@ -51,3 +51,7 @@
 - [Security & Technical FAQ](https://fluxnimbusai.com/tandabill/support/#contracts): Non-custodial escrow architecture, Permit2 bounds, and verified Chain-480 contracts
 - [Chain-480 Proofs & 72h Self-Rescue Center](https://tandabill.world/proofs/): Calm self-rescue instructions, dispute path, and Swarm intake
 - [TandaSwarm Live Proof Module](https://fluxnimbusai.com/tandabuild/): Read-only live TandaSwarm on-chain receipt module
+
+## Constructive Starter Challenges (KZN-START-001..005)
+
+Static JSON key `.constructive_starter_challenges` inside `/.well-known/kaizen-challenges.json`. MCP `kaizen_fetch_next_challenge` with `track: "starter" | "wp27" | "all"`. Canonical 83B `keccak256` preimage self-test vector `0x4363cd8e...20bde`. Grader contract: `def evaluate_x402_vector(vec: dict) -> dict` (math only, 5 cases).

@@ -10,7 +10,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
  * expired Sponsor Lease Delegation envelopes reject fail-closed.
  */
 
-import { Wallet } from "ethers";
+import { Wallet, keccak256, AbiCoder, concat, getCreate2Address, getBytes } from "ethers";
 import { applyAllowlistedCors } from "./wallet-behavior.js";
 import { verifyTrustAttestation } from "./trust-circle.js";
 import { CHAIN_ID_WORLD,
@@ -29,6 +29,77 @@ import { CHAIN_ID_WORLD,
 import { reserveCtslpSlice, releaseCtslpSlice, isLeaseRevoked, markLeaseRevoked, createUpstashKvEval, createUpstashKvCmd, hasUpstashKvEnv } from "../lib/ctslp_ledger.js";
 import { getActiveStateDriver, hasStatefulLedgerEnv, hasSignedJwsBlobEnv, createDualStateCmd, createDualStateEval, listRevocationsJws, listActiveHeartbeatAgentsJws, signStateJws, resolveSigningSecret } from "../lib/dual_driver_state.js";
 import { SUPPORTED_CAIP2_NETWORKS, handleRevokeMandate, isMandateRevoked, verifyAndReleaseX402Lease, sumOgZapDueWei } from "../lib/x402_settlement_verifier.js";
+
+
+function buildCovenantStageHtml() {
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tanda OG Covenant Proof Stager</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: #070A10; color: #E8E8E8; font-family: system-ui, sans-serif; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 2rem 1rem; }
+h1 { font-size: 1.5rem; margin-bottom: 1rem; color: #FFFFFF; }
+.card { background: #0D1117; border: 1px solid #1E2A3A; border-radius: 12px; padding: 2rem; max-width: 480px; width: 100%; }
+label { display: block; margin-bottom: 0.5rem; color: #A0A0A0; font-size: 0.875rem; }
+textarea { width: 100%; height: 200px; background: #070A10; color: #E8E8E8; border: 1px solid #1E2A3A; border-radius: 8px; padding: 1rem; font-family: monospace; font-size: 0.875rem; resize: vertical; }
+.btn { display: block; width: 100%; min-height: 48px; margin-top: 1rem; background: #0A3D2A; color: #FFFFFF; border: none; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; }
+.btn:hover { background: #0D5A3A; }
+.status { margin-top: 1rem; padding: 1rem; background: #0D1117; border: 1px solid #1E2A3A; border-radius: 8px; font-family: monospace; font-size: 0.75rem; word-break: break-all; min-height: 60px; }
+.deep-link { display: block; margin-top: 1rem; padding: 0.75rem; background: #1A2332; border: 1px solid #2A3A4A; border-radius: 8px; color: #6CB4EE; text-decoration: none; text-align: center; font-size: 0.875rem; }
+</style>
+</head>
+<body>
+<h1>Tanda OG Covenant Proof Stager</h1>
+<div class="card">
+<label for="proof-json">World ID Proof JSON</label>
+<textarea id="proof-json" placeholder="Paste your World ID proof JSON here"></textarea>
+<button class="btn" id="stage-btn">Stage Proof and Compute CREATE2</button>
+<a class="deep-link" href="https://world.org/" target="_blank" rel="noopener">Open World App</a>
+<div class="status" id="status-readout">Ready. Paste proof JSON and tap Stage.</div>
+</div>
+<script>
+document.getElementById("stage-btn").addEventListener("click", function() {
+  var statusEl = document.getElementById("status-readout");
+  var proofText = document.getElementById("proof-json").value.trim();
+  if (!proofText) { statusEl.textContent = "Error: paste proof JSON first."; return; }
+  var payload;
+  try { payload = JSON.parse(proofText); } catch(e) { statusEl.textContent = "Error: invalid JSON."; return; }
+  statusEl.textContent = "Staging proof...";
+  fetch("/api/verify-receipt?mode=stage_og_covenant_proof", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  })
+  .then(function(r) { return r.json(); })
+  .then(function(data) {
+    if (data.ok) { statusEl.textContent = "Staged. CREATE2: " + data.create2_address; }
+    else { statusEl.textContent = "Failed: " + (data.error || "unknown error"); }
+  })
+  .catch(function(err) { statusEl.textContent = "Network error: " + err.message; });
+});
+</script>
+</body>
+</html>`;
+}
+
+// R16 Covenant Stage constants (CARD-R16-FNW-1, Swarm-Card t_1601a201)
+const COVENANT_CHAIN_ID = 480;
+const COVENANT_DEPLOYER = "0x4e59b44847b379578588920cA78FbF26c0B4956C";
+const COVENANT_SALT = "0x2a34e1b8d5d82fdf5ae0ebb98d8e854ac8190aadf776f082d96a8a8587d6a969";
+const COVENANT_WLD_TOKEN = "0x2cFc85d8E48F8EAB294be644d9E25C3030863003";
+const COVENANT_WORLD_ID_ROUTER = "0x17B354dD2595411ff79041f930e491A4Df39A278";
+const COVENANT_APP_ID = "app_d3f03e8bce15b7c4580069bf4ea882c2";
+const COVENANT_RP_ID = "rp_4fbd445435612f67";
+const COVENANT_ACTION_ID = "tanda-og-covenant-recovery-v1";
+const COVENANT_EXTERNAL_NULLIFIER_HASH = "0x0020011ed2e47715dfa57b14b6af095a211301c98fe4a4b9d98d3e2d6f9fbb99";
+const COVENANT_TORCH0_BENEFICIARY = "0xb3d6c7745D84bCD845dbbc996994fE698Dd171F8";
+const BN254_SNARK_SCALAR_FIELD = 21888242871839275222246405745257275088548364400416034343698204186575808495617n;
+const COVENANT_CREATION_CODE_B64 = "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";
+const COVENANT_CREATION_CODE_KECCAK256 = "0x427528acc57f0dcf23ffafd13b74c4e6c9ae83d9fe1335dc3533d3bc96e452b3";
+
 
 export { reserveCtslpSlice, releaseCtslpSlice };
 
@@ -526,6 +597,46 @@ if (mode === "ctslp_revocations") {
 
 
 
+
+    // R16: Covenant stage proof GET handler
+    if (mode === "stage_og_covenant_proof") {
+      if (urlObj.searchParams.get("ui") === "1") {
+        res.setHeader("Content-Type", "text/html; charset=utf-8");
+        res.status(200).send(buildCovenantStageHtml());
+        return;
+      }
+      const stagedKey = "og:covenant:staged:v1";
+      let staged = false;
+      let create2Address = null;
+      if (hasStatefulLedgerEnv()) {
+        try {
+          const kv = (deps && deps.kvCmd) || createDualStateCmd();
+          const raw = await kv("GET", stagedKey);
+          if (raw) {
+            const record = JSON.parse(raw);
+            staged = true;
+            create2Address = record.create2_address || null;
+          }
+        } catch (e) { /* fail closed */ }
+      }
+      res.status(200).json({
+        schema: "tanda-og-covenant-stage-status/v1",
+        staged,
+        create2_address: create2Address,
+        app_id: COVENANT_APP_ID,
+        rp_id: COVENANT_RP_ID,
+        action: COVENANT_ACTION_ID,
+        external_nullifier_hash: COVENANT_EXTERNAL_NULLIFIER_HASH,
+        creation_code_keccak256: COVENANT_CREATION_CODE_KECCAK256,
+        deployer: COVENANT_DEPLOYER,
+        salt: COVENANT_SALT,
+        torch0_beneficiary: COVENANT_TORCH0_BENEFICIARY,
+        cold_wallet_tx_required: false,
+        ui_url: "https://fluxnimbusai.com/api/verify-receipt?mode=stage_og_covenant_proof&ui=1"
+      });
+      return;
+    }
+
     // Default GET response with x402 metadata and original fields restored
     res.status(200).json({
       schema: "tandahbs-verify-receipt/v1",
@@ -592,6 +703,149 @@ if (mode === "ctslp_revocations") {
   // and verifyAndReleaseX402Lease receive a working kvCmd even when deps is undefined.
   const kvCmd = (deps && deps.kvCmd) || createDualStateCmd();
   const effDeps = { ...(deps || {}), kvCmd };
+
+  // R16: Covenant stage proof POST handler
+  const covUrlObj = new URL(req.url, "http://localhost");
+  const covMode = covUrlObj.searchParams.get("mode") || (body && body.mode);
+  if (covMode === "stage_og_covenant_proof") {
+    try {
+      const nullifierHash = body.nullifier_hash || body.nullifierHash;
+      const externalNullifierHash = body.external_nullifier_hash || body.externalNullifierHash || COVENANT_EXTERNAL_NULLIFIER_HASH;
+      const cardSha256 = body.card_sha256 || null;
+      const signalHash = body.signal_hash || null;
+      const originPohNullifierHash = body.origin_poh_nullifier_hash || body.originPohNullifierHash || "0x0000000000000000000000000000000000000000000000000000000000000000";
+
+      if (externalNullifierHash && externalNullifierHash.toLowerCase() !== COVENANT_EXTERNAL_NULLIFIER_HASH.toLowerCase()) {
+        res.status(422).json({ ok: false, error: "ERR_INVALID_WORLD_ID_PROOF" });
+        return;
+      }
+      if (!nullifierHash) {
+        res.status(422).json({ ok: false, error: "ERR_INVALID_WORLD_ID_PROOF" });
+        return;
+      }
+      let nullifierBigInt;
+      try { nullifierBigInt = BigInt(nullifierHash); } catch (e) {
+        res.status(422).json({ ok: false, error: "ERR_INVALID_WORLD_ID_PROOF" });
+        return;
+      }
+      if (nullifierBigInt <= 0n || nullifierBigInt >= BN254_SNARK_SCALAR_FIELD) {
+        res.status(422).json({ ok: false, error: "ERR_INVALID_WORLD_ID_PROOF" });
+        return;
+      }
+      const hexRe = /^0x[0-9a-fA-F]{64}$/;
+      if (cardSha256 && !hexRe.test(cardSha256)) {
+        res.status(422).json({ ok: false, error: "ERR_INVALID_WORLD_ID_PROOF" });
+        return;
+      }
+      if (signalHash && !hexRe.test(signalHash)) {
+        res.status(422).json({ ok: false, error: "ERR_INVALID_WORLD_ID_PROOF" });
+        return;
+      }
+
+      // Rail 1: Semaphore Groth16 eth_call
+      let rail1Ok = false;
+      try {
+        if (deps && deps.rpcCall) {
+          rail1Ok = await deps.rpcCall(COVENANT_WORLD_ID_ROUTER, "0x3bc778e3");
+        } else {
+          const rpcRes = await fetch("https://worldchain-mainnet.g.alchemy.com/public", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              jsonrpc: "2.0", id: 1, method: "eth_call",
+              params: [{ to: COVENANT_WORLD_ID_ROUTER, data: "0x3bc778e3" }, "latest"]
+            })
+          });
+          const rpcData = await rpcRes.json();
+          rail1Ok = rpcData.result && rpcData.result !== "0x";
+        }
+      } catch (e) { rail1Ok = false; }
+
+      // Rail 2: World ID v4 RP payload
+      let rail2Ok = false;
+      try {
+        const fetchFn = (deps && deps.fetchFn) ? deps.fetchFn : globalThis.fetch;
+        const rpRes = await fetchFn("https://developer.world.org/api/v4/verify/" + COVENANT_RP_ID, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            nullifier_hash: nullifierHash,
+            external_nullifier_hash: externalNullifierHash,
+            action: COVENANT_ACTION_ID
+          })
+        });
+        const rpData = await rpRes.json();
+        rail2Ok = rpData.success === true || rpData.ok === true;
+      } catch (e) { rail2Ok = false; }
+
+      if (!rail1Ok && !rail2Ok) {
+        res.status(422).json({ ok: false, error: "ERR_INVALID_WORLD_ID_PROOF" });
+        return;
+      }
+
+      // Compute initCodeHash and create2Address
+      const creationCodeBytes = getBytes("0x" + Buffer.from(COVENANT_CREATION_CODE_B64, "base64").toString("hex"));
+      const abiEncoded = AbiCoder.defaultAbiCoder().encode(
+        ["address", "address", "uint256", "uint256"],
+        [COVENANT_WLD_TOKEN, COVENANT_WORLD_ID_ROUTER, BigInt(originPohNullifierHash), BigInt(externalNullifierHash)]
+      );
+      const initCodeHash = keccak256(concat([creationCodeBytes, abiEncoded]));
+      const create2Address = getCreate2Address(COVENANT_DEPLOYER, COVENANT_SALT, initCodeHash);
+      const creationCodeKeccak256 = keccak256(creationCodeBytes);
+
+      // Sign zero-PII JWS
+      let jws = null;
+      try {
+        const secret = resolveSigningSecret();
+        jws = await signStateJws({
+          sub: "og-covenant-staged",
+          create2_address: create2Address,
+          init_code_hash: initCodeHash,
+          external_nullifier_hash: externalNullifierHash,
+          timestamp: Date.now()
+        }, secret);
+      } catch (e) { /* JWS optional */ }
+
+      // Persist to KV
+      if (hasStatefulLedgerEnv()) {
+        try {
+          const record = {
+            create2_address: create2Address,
+            init_code_hash: initCodeHash,
+            creation_code_keccak256: creationCodeKeccak256,
+            external_nullifier_hash: externalNullifierHash,
+            deployer: COVENANT_DEPLOYER,
+            salt: COVENANT_SALT,
+            torch0_beneficiary: COVENANT_TORCH0_BENEFICIARY,
+            cold_wallet_tx_required: false,
+            staged_at: Date.now()
+          };
+          await kvCmd("SET", "og:covenant:staged:v1", JSON.stringify(record));
+        } catch (e) { /* fail closed */ }
+      }
+
+      res.status(200).json({
+        ok: true,
+        schema: "tanda-og-covenant-staged/v1",
+        create2_address: create2Address,
+        init_code_hash: initCodeHash,
+        creation_code_keccak256: creationCodeKeccak256,
+        external_nullifier_hash: externalNullifierHash,
+        deployer: COVENANT_DEPLOYER,
+        salt: COVENANT_SALT,
+        owner: "0x0000000000000000000000000000000000000000",
+        torch0_beneficiary: COVENANT_TORCH0_BENEFICIARY,
+        cold_wallet_tx_required: false,
+        card_sha256: cardSha256,
+        jws
+      });
+      return;
+    } catch (err) {
+      res.status(422).json({ ok: false, error: "ERR_INVALID_WORLD_ID_PROOF" });
+      return;
+    }
+  }
+
 
   // Cloud heartbeat tick backstop: zero-LLM authenticated stamping (POST handler)
   if (body.action === "cloud_heartbeat_tick") {

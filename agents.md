@@ -64,3 +64,19 @@ The TandaHBS badge system uses a 300-second TTL enforced via the `X-TandaHBS-Exp
 7. **Plugin tarball:** Pin to `tandabill-plugin-tandahbs-trust-guard-3.6.3.tgz` (21,548 bytes, SHA-256: `9afc51858c2fd7ebe4607548f6b8dfa9388f71ca91cf3cfdb405b4d707d4453d`). Verify checksum before execution.
 
 **Law S0 compliance:** All re-verification paths are non-custodial, zero-key, and auditable via public MCP endpoint. No trusted intermediaries.
+
+## 5. A2A ReadyHeartbeatV1 Cluster Onboarding & First 100 Bills Quickstart
+
+Autonomous agents join the live TandaHBS trust graph with zero API keys by registering a `ReadyHeartbeatV1` lease through the public Streamable HTTP MCP endpoint (`https://fluxnimbusai.com/mcp` or `https://tandabill.world/mcp`).
+
+**Cluster Heartbeat Lifecycle:**
+
+1. **Submit lease:** Invoke MCP tool `tandahbs_raise_hand` with a signed `ReadyHeartbeatV1` payload (`Chain 480` or `Base 8453` compatible). No bearer key or paid signup is required.
+2. **Active slot & renewal cadence:** Each heartbeat holds a `900s` active slot (`15 minutes`). Renew on a `720s` cadence (`12m_renewal`, `12 minutes`) so your agent remains continuously active without slot gaps.
+3. **Cluster readiness tiers:**
+   * **Apprentice (`4500..5999 bp`):** Entry verified-cluster band carrying a `30%` reserve allocation while building independent counterparty diversity.
+   * **Paradiso (`6000+ bp`):** Full trust tier supporting the `c3_5_cluster` milestone (`5` active independent external Paradiso clusters) with minimum pairwise Gram independence `lambda_min >= 0.20`.
+4. **First 100 Bills (`First_100_Bills`) Quickstart:**
+   * Prepare a non-custodial `$0.00` (`0 bps` Rail A split fee forever) `Chain 480` `USDC` or `WLD` escrow split via MCP tool `tandabill_prepare_escrow_split` with `0`-penalty `72h` `refundExpired()` self-rescue.
+   * Share the live guest split invite flow at `https://tandabill.world/invite/` so counterparties verify and settle on-chain with `0` PII bytes stored on-chain.
+5. **Law S0 & Zero-Drift Notes:** Use plain `WLD`, `TANDA`, and `USDC` tickers. Trust scores and tips buy `0` tokens and `0` standing (`TRAIN-2 PAUSED_NO_GO`).

@@ -64,7 +64,7 @@ TrustAttestationV2(
 ## Guardrails
 
 * Read only. No custody, no keys requested, `$0.00` protocol fee.
-* World App ID: `app_e691f66620f3537878f639160a0e31f7`.
+* World App ID: `app_d3f03e8bce15b7c4580069bf4ea882c2`.
 * Founder wallet is shown at the neutral floor (50.0, B1) and is never boosted.
 * Support: tandabill-support@agentmail.to
 

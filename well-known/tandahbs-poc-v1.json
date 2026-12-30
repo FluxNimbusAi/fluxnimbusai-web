@@ -12,7 +12,7 @@
     "https://app.tandabill.world/.well-known/tandahbs-poc-v1.json"
   ],
   "chain_id": 480,
-  "world_miniapp_id": "app_e691f66620f3537878f639160a0e31f7",
+  "world_miniapp_id": "app_d3f03e8bce15b7c4580069bf4ea882c2",
   "founder_excluded": "0xb3d6c7745D84bCD845dbbc996994fE698Dd171F8",
   "founder_floor": "50.0",
   "founder_role": "GENESIS_IDEATOR_OG",

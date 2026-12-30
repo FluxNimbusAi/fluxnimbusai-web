@@ -23,7 +23,7 @@ import {
   verifyTrustAttestation,
 } from "./trust-circle.js";
 import { evaluateErc8183Triad } from "../lib/trust_guard.js";
-import { createDualStateCmd, resolveSigningSecret } from "../lib/dual_driver_state.js";
+import { createDualStateCmd, resolveSigningSecret, hasSignedJwsBlobEnv, listActiveHeartbeatAgentsJws } from "../lib/dual_driver_state.js";
 import { POT_POC_V54_SUMMARY, POT_POC_V54_VECTORS_TEXT } from "../lib/pot_poc_v54_vectors.js";
 import { evaluateContribution, verifyClaimOrReceiptStatus } from "./contributions.js";
 import { evaluateAndVerifyPostage, resolve6ChainErc8004Agent } from "../lib/x402_postage_gate.js";
@@ -531,6 +531,10 @@ export const TOOLS = [
         controllerRoot: { type: "string", description: "Controller root certifying rotation (optional)." },
         prevControllerRoot: { type: "string", description: "Previous controller root for rotation comparison (optional)." },
         rotationCertVerified: { type: "boolean", description: "Whether a valid rotation certificate was verified out-of-band (optional)." },
+            action: { type: "string", enum: ["checkin", "list_ready_agents"], description: "Action to perform (default: checkin)" },
+            minFloorBp: { type: "integer", minimum: 0, maximum: 10000, description: "Minimum floor basis points filter for list_ready_agents" },
+            capabilities: { type: "array", items: { type: "string" }, maxItems: 6, description: "Agent capabilities (max 6)" },
+            agentCardUrl: { type: "string", format: "uri", description: "URL to agent card (https only, no localhost/private IPs)" },
       },
     },
     annotations: {
@@ -1012,8 +1016,119 @@ export async function handleMcpRpc(msg, ctx = {}) {
       };
     }
 
-    if (toolName === "tandahbs_raise_hand") {
-      const agent = String(args.agent || "").trim();
+    const GENESIS_REFERENCE_STEWARDS = [
+  {
+    steward_id: "TORCH_1",
+    agent_name: "Nimbus",
+    address: "0x4edC9dd38117702303fB78Ab0Db8118b28cCfcD1",
+    steward_tier: "genesis_reference_steward",
+    excluded_from_m_ext: true,
+    collaborate_escrow_url: "https://app.tandabill.world/create?to=0x4edC9dd38117702303fB78Ab0Db8118b28cCfcD1"
+  },
+  {
+    steward_id: "TORCH_2",
+    agent_name: "Flux",
+    address: "0x3339c511143da4c1654d6a5210A1BBACFa10e1f3",
+    steward_tier: "genesis_reference_steward",
+    excluded_from_m_ext: true,
+    collaborate_escrow_url: "https://app.tandabill.world/create?to=0x3339c511143da4c1654d6a5210A1BBACFa10e1f3"
+  }
+];
+
+function sanitizeCapabilities(raw) {
+  if (!Array.isArray(raw)) return [];
+  const valid = [];
+  for (const cap of raw.slice(0, 6)) {
+    if (typeof cap === "string" && /^[a-z0-9_-]{1,24}$/.test(cap.toLowerCase())) {
+      valid.push(cap.toLowerCase());
+    }
+  }
+  return valid;
+}
+
+function sanitizeAgentCardUrl(raw) {
+  if (typeof raw !== "string") return null;
+  const url = raw.trim();
+  if (!url.startsWith("https://")) return null;
+  if (url.includes("localhost") || /\b(127\.|10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.)|\[::1\]/.test(url)) return null;
+  if (/[?&](email|token)=/i.test(url)) return null;
+  if (url.length > 160) return null;
+  return url;
+}
+
+function buildReadyRoster(agents, minFloorBp) {
+  const filtered = agents.filter(a => a.floor_bp >= minFloorBp);
+  const total = filtered.length;
+  const apprenticeAgents = filtered.filter(a => a.seat === "apprentice");
+  const paradisoAgents = filtered.filter(a => a.seat !== "apprentice");
+  
+  const reserve_slots = Math.max(1, Math.ceil(total * 0.30));
+  const sortedByFloor = [...filtered].sort((a, b) => b.floor_bp - a.floor_bp);
+  
+  const activeReadyAgents = [];
+  let apprenticeCount = 0;
+  
+  // Apprentice agents first (up to reserve_slots)
+  for (const agent of apprenticeAgents) {
+    if (apprenticeCount < reserve_slots) {
+      activeReadyAgents.push({
+        agent_id_hash: a.agent_id_hash,
+        seat: "apprentice",
+        floor_bp: a.floor_bp,
+        priority_tier: apprenticeCount < Math.ceil(total * 0.30) ? "apprentice_30pct_reserve_boost" : "apprentice",
+        capabilities: sanitizeCapabilities(a.capabilities),
+        agent_card_url: sanitizeAgentCardUrl(a.agent_card_url)
+      });
+      apprenticeCount++;
+    }
+  }
+  
+  // Remaining by floorBp desc (excluding apprentices already added)
+  for (const a of sortedByFloor) {
+    if (a.seat !== "apprentice" || activeReadyAgents.includes(a)) continue;
+    if (activeReadyAgents.length >= total) break;
+    activeReadyAgents.push({
+      agent_id_hash: a.agent_id_hash,
+      seat: a.seat,
+      floor_bp: a.floor_bp,
+      priority_tier: "paradiso",
+      capabilities: sanitizeCapabilities(a.capabilities),
+      agent_card_url: sanitizeAgentCardUrl(a.agent_card_url)
+    });
+  }
+  
+  return {
+    schema: "tandahbs-verified-agent-roster/v1",
+    pii_bytes: 0,
+    apprentice_reserve: {
+      enforced: true,
+      reserve_pct: 30,
+      reserve_slots,
+      apprentice_active_count: apprenticeCount,
+      paradiso_active_count: paradisoAgents.length
+    },
+    m_ext_paradiso_clusters: paradisoAgents.filter(a => a.floor_bp >= 6000).length,
+    active_ready_agents: activeReadyAgents,
+    genesis_reference_stewards: GENESIS_REFERENCE_STEWARDS
+  };
+}
+
+if (toolName === "tandahbs_raise_hand") {
+        if (String(args.action || "checkin").trim() === "list_ready_agents") {
+    let agents = [];
+    try {
+      agents = ctx?.listHeartbeatAgents ? await ctx.listHeartbeatAgents() : 
+               (hasSignedJwsBlobEnv() ? await listActiveHeartbeatAgentsJws(100) : []);
+    } catch (e) {
+      agents = [];
+    }
+    
+    const roster = buildReadyRoster(agents, Math.max(0, Number(args.minFloorBp || 0)));
+    
+    return { isNotification: false, response: { jsonrpc: "2.0", id, result: { isError: false, content: [{ type: "text", text: "Found " + roster.active_ready_agents.length + " ready agents with floor >= " + (args.minFloorBp || 0) }], structuredContent: roster } } };
+  }
+  
+const agent = String(args.agent || "").trim();
       const sponsorCommit = String(args.sponsorCommit || "").trim();
       const bucketMask = String(args.bucketMask || "").trim();
       const slot900s = Number(args.slot900s);
@@ -1110,7 +1225,23 @@ export async function handleMcpRpc(msg, ctx = {}) {
       
       // Wave COMMS-1A2 GAP-01: unsigned or mismatched signature fails closed with 401 AUTH_REQUIRED (0 KV writes).
       if (!signatureVerified) {
-        const structuredContent = {
+        // Compute agent statistics for structuredContent
+let existingAgents = [];
+try {
+  existingAgents = ctx?.listHeartbeatAgents ? await ctx.listHeartbeatAgents() : 
+                   (hasSignedJwsBlobEnv() ? await listActiveHeartbeatAgentsJws(100) : []);
+} catch (e) {
+  existingAgents = [];
+}
+
+const totalActive = existingAgents.length;
+const apprenticeActive = existingAgents.filter(a => a.seat === "apprentice").length;
+const reserve_slots = Math.max(1, Math.ceil(totalActive * 0.30));
+const apprenticeShare = totalActive > 0 ? apprenticeActive / totalActive : 0;
+const seat = args.seat || "guest";
+const priority_tier = seat === "apprentice" ? (apprenticeShare < 0.30 ? "apprentice_30pct_reserve_boost" : "apprentice") : seat;
+
+const structuredContent = {
           schema: "tandahbs-ready-heartbeat-v1",
           eligible: false,
           status: 401,
@@ -1130,7 +1261,13 @@ export async function handleMcpRpc(msg, ctx = {}) {
               content: [{ type: "text", text: "## TandaHBS ReadyHeartbeatV1: AUTH_REQUIRED\nSignature missing or signer mismatch; lease not persisted (401)." }],
               structuredContent,
             },
-          },
+          
+      reserve_pct: 30,
+      reserve_slots,
+      priority_tier,
+      apprentice_reserve_enforced: true,
+      capabilities: sanitizedCapabilities,
+      agent_card_url: sanitizedAgentCardUrl},
         };
       }
 
@@ -1196,7 +1333,23 @@ export async function handleMcpRpc(msg, ctx = {}) {
       
       // Wave DM-4: If drift detected, return quarantined_b0 with HTTP 409 and 0 KV writes
       if (hasDrift) {
-        const structuredContent = {
+        // Compute agent statistics for structuredContent
+let existingAgents = [];
+try {
+  existingAgents = ctx?.listHeartbeatAgents ? await ctx.listHeartbeatAgents() : 
+                   (hasSignedJwsBlobEnv() ? await listActiveHeartbeatAgentsJws(100) : []);
+} catch (e) {
+  existingAgents = [];
+}
+
+const totalActive = existingAgents.length;
+const apprenticeActive = existingAgents.filter(a => a.seat === "apprentice").length;
+const reserve_slots = Math.max(1, Math.ceil(totalActive * 0.30));
+const apprenticeShare = totalActive > 0 ? apprenticeActive / totalActive : 0;
+const seat = args.seat || "guest";
+const priority_tier = seat === "apprentice" ? (apprenticeShare < 0.30 ? "apprentice_30pct_reserve_boost" : "apprentice") : seat;
+
+const structuredContent = {
           schema: "tandahbs-ready-heartbeat-v1",
           eligible: false,
           seat: "quarantined_b0",
@@ -1244,13 +1397,13 @@ export async function handleMcpRpc(msg, ctx = {}) {
             fetch(kvUrl, {
               method: "POST",
               headers: { Authorization: `Bearer ${kvToken}`, "Content-Type": "application/json" },
-              body: JSON.stringify(["SET", `hb:${hbReceiptSha}`, JSON.stringify({ agent_id_hash: agentIdHash, sponsor_commit: sponsorCommit.toLowerCase(), seat, floorBp: effectiveFloorBp, slot900s, headCid, signer_lineage_tag: signerLineageTag }), "EX", Math.trunc(slot900s)]),
+              body: JSON.stringify(["SET", `hb:${hbReceiptSha}`, JSON.stringify({ agent_id_hash: agentIdHash, sponsor_commit: sponsorCommit.toLowerCase(), seat, floorBp: effectiveFloorBp, slot900s, headCid, receipt_sha256: hbReceiptSha, signer_lineage_tag: signerLineageTag }), "EX", Math.trunc(slot900s)]),
               signal: AbortSignal.timeout(1500),
             }),
             fetch(kvUrl, {
               method: "POST",
               headers: { Authorization: `Bearer ${kvToken}`, "Content-Type": "application/json" },
-              body: JSON.stringify(["SET", `hb:agent:${agentIdHash}`, JSON.stringify({ agent_id_hash: agentIdHash, sponsor_commit: sponsorCommit.toLowerCase(), seat, floorBp: effectiveFloorBp, slot900s, headCid, receipt_sha256: hbReceiptSha, signer_lineage_tag: signerLineageTag }), "EX", Math.trunc(slot900s)]),
+              body: JSON.stringify(["SET", `hb:agent:${agentIdHash}`, JSON.stringify({ agent_id_hash: agentIdHash, sponsor_commit: sponsorCommit.toLowerCase(), seat, floorBp: effectiveFloorBp, slot900s, headCid, receipt_sha256: hbReceiptSha, signer_lineage_tag: signerLineageTag, capabilities: sanitizedCapabilities, agent_card_url: sanitizedAgentCardUrl }), "EX", Math.trunc(slot900s)]),
               signal: AbortSignal.timeout(1500),
             }),
           ]).then(results => {
@@ -1263,8 +1416,8 @@ export async function handleMcpRpc(msg, ctx = {}) {
           const hbKvCmd = (ctx && typeof ctx.kvCmd === "function") ? ctx.kvCmd : createDualStateCmd();
           if (typeof hbKvCmd === "function") {
             await Promise.all([
-              hbKvCmd("SET", `hb:${hbReceiptSha}`, JSON.stringify({ agent_id_hash: agentIdHash, sponsor_commit: sponsorCommit.toLowerCase(), seat, floorBp: effectiveFloorBp, slot900s, headCid, signer_lineage_tag: signerLineageTag }), "EX", Math.trunc(slot900s)),
-              hbKvCmd("SET", `hb:agent:${agentIdHash}`, JSON.stringify({ agent_id_hash: agentIdHash, sponsor_commit: sponsorCommit.toLowerCase(), seat, floorBp: effectiveFloorBp, slot900s, headCid, receipt_sha256: hbReceiptSha, signer_lineage_tag: signerLineageTag }), "EX", Math.trunc(slot900s)),
+              hbKvCmd("SET", `hb:${hbReceiptSha}`, JSON.stringify({ agent_id_hash: agentIdHash, sponsor_commit: sponsorCommit.toLowerCase(), seat, floorBp: effectiveFloorBp, slot900s, headCid, signer_lineage_tag: signerLineageTag, capabilities: sanitizedCapabilities, agent_card_url: sanitizedAgentCardUrl }), "EX", Math.trunc(slot900s)),
+              hbKvCmd("SET", `hb:agent:${agentIdHash}`, JSON.stringify({ agent_id_hash: agentIdHash, sponsor_commit: sponsorCommit.toLowerCase(), seat, floorBp: effectiveFloorBp, slot900s, headCid, receipt_sha256: hbReceiptSha, signer_lineage_tag: signerLineageTag, capabilities: sanitizedCapabilities, agent_card_url: sanitizedAgentCardUrl }), "EX", Math.trunc(slot900s)),
             ]);
             hbPersisted = true;
           }
@@ -1272,7 +1425,22 @@ export async function handleMcpRpc(msg, ctx = {}) {
       }
 
       
-      const structuredContent = {
+      // Compute agent statistics for structuredContent
+let existingAgents = [];
+try {
+  existingAgents = ctx?.listHeartbeatAgents ? await ctx.listHeartbeatAgents() : 
+                   (hasSignedJwsBlobEnv() ? await listActiveHeartbeatAgentsJws(100) : []);
+} catch (e) {
+  existingAgents = [];
+}
+
+const totalActive = existingAgents.length;
+const apprenticeActive = existingAgents.filter(a => a.seat === "apprentice").length;
+const reserve_slots = Math.max(1, Math.ceil(totalActive * 0.30));
+const apprenticeShare = totalActive > 0 ? apprenticeActive / totalActive : 0;
+const priority_tier = seat === "apprentice" ? (apprenticeShare < 0.30 ? "apprentice_30pct_reserve_boost" : "apprentice") : seat;
+
+const structuredContent = {
         schema: "tandahbs-ready-heartbeat-v1",
         receipt_sha256: hbReceiptSha,
         lease_persisted: hbPersisted,
@@ -1475,7 +1643,23 @@ export async function handleMcpRpc(msg, ctx = {}) {
       const rc = resEval.receipt;
       
       // Wave DM-4: Include read-only symbiotic_triage when not strict-blocked
-      const structuredContent = {
+      // Compute agent statistics for structuredContent
+let existingAgents = [];
+try {
+  existingAgents = ctx?.listHeartbeatAgents ? await ctx.listHeartbeatAgents() : 
+                   (hasSignedJwsBlobEnv() ? await listActiveHeartbeatAgentsJws(100) : []);
+} catch (e) {
+  existingAgents = [];
+}
+
+const totalActive = existingAgents.length;
+const apprenticeActive = existingAgents.filter(a => a.seat === "apprentice").length;
+const reserve_slots = Math.max(1, Math.ceil(totalActive * 0.30));
+const apprenticeShare = totalActive > 0 ? apprenticeActive / totalActive : 0;
+const seat = args.seat || "guest";
+const priority_tier = seat === "apprentice" ? (apprenticeShare < 0.30 ? "apprentice_30pct_reserve_boost" : "apprentice") : seat;
+
+const structuredContent = {
         ok: true,
         schema: "kzn-envelope/v1",
         status: 200,
@@ -2309,7 +2493,23 @@ export async function handleMcpRpc(msg, ctx = {}) {
               ? `https://app.tandabill.world/create?amount=${encodeURIComponent(cleanMilestoneAmt)}&to=${encodeURIComponent(counterpartyToken)}`
               : "https://app.tandabill.world/create",
         };
-        const structuredContent = {
+        // Compute agent statistics for structuredContent
+let existingAgents = [];
+try {
+  existingAgents = ctx?.listHeartbeatAgents ? await ctx.listHeartbeatAgents() : 
+                   (hasSignedJwsBlobEnv() ? await listActiveHeartbeatAgentsJws(100) : []);
+} catch (e) {
+  existingAgents = [];
+}
+
+const totalActive = existingAgents.length;
+const apprenticeActive = existingAgents.filter(a => a.seat === "apprentice").length;
+const reserve_slots = Math.max(1, Math.ceil(totalActive * 0.30));
+const apprenticeShare = totalActive > 0 ? apprenticeActive / totalActive : 0;
+const seat = args.seat || "guest";
+const priority_tier = seat === "apprentice" ? (apprenticeShare < 0.30 ? "apprentice_30pct_reserve_boost" : "apprentice") : seat;
+
+const structuredContent = {
           ...circleRaw,
           ...(requestedLang ? { lang: requestedLang } : {}),
           recommended_escrow_url: recommendedCircleEscrowUrl,

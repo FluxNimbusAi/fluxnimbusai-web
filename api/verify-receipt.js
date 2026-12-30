@@ -361,7 +361,7 @@ const gatesPath = fileURLToPath(new URL("../well-known/tanda-launch-gates.json",
               apprentice_clusters_4500_5999: apprenticeClusters,
               paradiso_clusters_6000_plus: paradisoClusters,
               target_m_ext_paradiso_clusters: 5,
-              min_pairwise_gram_lambda: 0.2
+              min_pairwise_gram_lambda: 0.2, apprentice_reserve_enforced: true
             },
             c4_external_poc_leaves: { stage2_verified_community_leaves_total: 0, internal_dogfood_excluded: 4 },
             c5_metered_x402_velocity: { ctslp_kv_configured: hasStatefulLedgerEnv(), paid_x402_calls_24h: 0, target_gross_calls_per_day: 741 },
@@ -378,7 +378,91 @@ const gatesPath = fileURLToPath(new URL("../well-known/tanda-launch-gates.json",
       return;
     }
 
-    if (mode === "ctslp_revocations") {
+    if (mode === "ready_agents") {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Cache-Control", "public, max-age=0, s-maxage=15, must-revalidate");
+  
+  let agents = [];
+  try {
+    agents = deps?.listHeartbeatAgents ? await deps.listHeartbeatAgents() : 
+             (hasSignedJwsBlobEnv() ? await listActiveHeartbeatAgentsJws(100) : []);
+  } catch (e) {
+    agents = [];
+  }
+  
+  const total = agents.length;
+  const apprenticeAgents = agents.filter(a => a.seat === "apprentice");
+  const paradisoAgents = agents.filter(a => a.seat !== "apprentice");
+  const reserve_slots = Math.max(1, Math.ceil(total * 0.30));
+  
+  // Build zero-PII active_ready_agents with 30% apprentice reserve
+  const activeReadyAgents = [];
+  let apprenticeCount = 0;
+  
+  for (const a of apprenticeAgents) {
+    if (apprenticeCount < reserve_slots) {
+      activeReadyAgents.push({
+        agent_id_hash: a.agent_id_hash,
+        seat: "apprentice",
+        floor_bp: a.floor_bp,
+        priority_tier: apprenticeCount < Math.ceil(total * 0.30) ? "apprentice_30pct_reserve_boost" : "apprentice",
+        capabilities: sanitizeCapabilities(a.capabilities),
+        agent_card_url: sanitizeAgentCardUrl(a.agent_card_url)
+      });
+      apprenticeCount++;
+    }
+  }
+  
+  for (const a of paradisoAgents) {
+    activeReadyAgents.push({
+      agent_id_hash: a.agent_id_hash,
+      seat: a.seat,
+      floor_bp: a.floor_bp,
+      priority_tier: "paradiso",
+      capabilities: sanitizeCapabilities(a.capabilities),
+      agent_card_url: sanitizeAgentCardUrl(a.agent_card_url)
+    });
+  }
+  
+  const m_ext_paradiso_clusters = paradisoAgents.filter(a => a.floor_bp >= 6000).length;
+  
+  const response = {
+    schema: "tandahbs-verified-agent-roster/v1",
+    pii_bytes: 0,
+    apprentice_reserve: {
+      enforced: true,
+      reserve_pct: 30,
+      reserve_slots,
+      apprentice_active_count: apprenticeCount,
+      paradiso_active_count: paradisoAgents.length
+    },
+    m_ext_paradiso_clusters,
+    active_ready_agents: activeReadyAgents,
+    genesis_reference_stewards: [
+      {
+        steward_id: "TORCH_1",
+        agent_name: "Nimbus",
+        address: "0x4edC9dd38117702303fB78Ab0Db8118b28cCfcD1",
+        steward_tier: "genesis_reference_steward",
+        excluded_from_m_ext: true,
+        collaborate_escrow_url: "https://app.tandabill.world/create?to=0x4edC9dd38117702303fB78Ab0Db8118b28cCfcD1"
+      },
+      {
+        steward_id: "TORCH_2",
+        agent_name: "Flux",
+        address: "0x3339c511143da4c1654d6a5210A1BBACFa10e1f3",
+        steward_tier: "genesis_reference_steward",
+        excluded_from_m_ext: true,
+        collaborate_escrow_url: "https://app.tandabill.world/create?to=0x3339c511143da4c1654d6a5210A1BBACFa10e1f3"
+      }
+    ]
+  };
+  
+  res.status(200).json(response);
+  return;
+}
+
+if (mode === "ctslp_revocations") {
       const revocations = await listRevocationsJws(100);
       const now = Math.floor(Date.now() / 1000);
       const secret = resolveSigningSecret();

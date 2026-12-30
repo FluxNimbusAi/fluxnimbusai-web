@@ -1319,22 +1319,6 @@ const sanitizedAgentCardUrl = sanitizeAgentCardUrl(args.agentCardUrl);
       
       // Wave DM-4: If drift detected, return quarantined_b0 with HTTP 409 and 0 KV writes
       if (hasDrift) {
-        // Compute agent statistics for structuredContent
-let existingAgents = [];
-try {
-  existingAgents = ctx?.listHeartbeatAgents ? await ctx.listHeartbeatAgents() : 
-                   (hasSignedJwsBlobEnv() ? await listActiveHeartbeatAgentsJws(100) : []);
-} catch (e) {
-  existingAgents = [];
-}
-
-const totalActive = existingAgents.length;
-const apprenticeActive = existingAgents.filter(a => a.seat === "apprentice").length;
-const reserve_slots = Math.max(1, Math.ceil(totalActive * 0.30));
-const apprenticeShare = totalActive > 0 ? apprenticeActive / totalActive : 0;
-const seat_1338 = args.seat || "guest";
-const priority_tier = seat === "apprentice" ? (apprenticeShare < 0.30 ? "apprentice_30pct_reserve_boost" : "apprentice") : seat;
-
 const structuredContent = {
           schema: "tandahbs-ready-heartbeat-v1",
           eligible: false,
@@ -1630,22 +1614,6 @@ const structuredContent = {
       const rc = resEval.receipt;
       
       // Wave DM-4: Include read-only symbiotic_triage when not strict-blocked
-      // Compute agent statistics for structuredContent
-let existingAgents = [];
-try {
-  existingAgents = ctx?.listHeartbeatAgents ? await ctx.listHeartbeatAgents() : 
-                   (hasSignedJwsBlobEnv() ? await listActiveHeartbeatAgentsJws(100) : []);
-} catch (e) {
-  existingAgents = [];
-}
-
-const totalActive = existingAgents.length;
-const apprenticeActive = existingAgents.filter(a => a.seat === "apprentice").length;
-const reserve_slots = Math.max(1, Math.ceil(totalActive * 0.30));
-const apprenticeShare = totalActive > 0 ? apprenticeActive / totalActive : 0;
-const seat_1648 = args.seat || "guest";
-const priority_tier = seat === "apprentice" ? (apprenticeShare < 0.30 ? "apprentice_30pct_reserve_boost" : "apprentice") : seat;
-
 const structuredContent = {
         ok: true,
         schema: "kzn-envelope/v1",
@@ -2480,22 +2448,6 @@ const structuredContent = {
               ? `https://app.tandabill.world/create?amount=${encodeURIComponent(cleanMilestoneAmt)}&to=${encodeURIComponent(counterpartyToken)}`
               : "https://app.tandabill.world/create",
         };
-        // Compute agent statistics for structuredContent
-let existingAgents = [];
-try {
-  existingAgents = ctx?.listHeartbeatAgents ? await ctx.listHeartbeatAgents() : 
-                   (hasSignedJwsBlobEnv() ? await listActiveHeartbeatAgentsJws(100) : []);
-} catch (e) {
-  existingAgents = [];
-}
-
-const totalActive = existingAgents.length;
-const apprenticeActive = existingAgents.filter(a => a.seat === "apprentice").length;
-const reserve_slots = Math.max(1, Math.ceil(totalActive * 0.30));
-const apprenticeShare = totalActive > 0 ? apprenticeActive / totalActive : 0;
-const seat_2498 = args.seat || "guest";
-const priority_tier = seat === "apprentice" ? (apprenticeShare < 0.30 ? "apprentice_30pct_reserve_boost" : "apprentice") : seat;
-
 const structuredContent = {
           ...circleRaw,
           ...(requestedLang ? { lang: requestedLang } : {}),

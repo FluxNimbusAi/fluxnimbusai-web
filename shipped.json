@@ -2,6 +2,13 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 241,
+   "title": "feat(r18): MCP TDQS upgrade, contrib auto-defaults, kzn_id polling, and 24h heartbeats",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/241",
+   "mergedAt": "2026-12-30T22:45:26Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 240,
    "title": "feat(r17): World AddressBook 0x2bc91fed read, Verify v4 passthrough, sandbox and selfie gates",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/240",
@@ -76,14 +83,7 @@
    "title": "fix(trust): badge contrast, Kaizen ticker scrub, initial starter filter",
    "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/192",
    "mergedAt": "2026-12-30T10:59:32Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 191,
-   "title": "feat(web): R10 Stage-1 perfection across 4 pages plus terms",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/191",
-   "mergedAt": "2026-12-30T10:11:15Z"
   }
  ],
- "generatedAt": "2026-12-30T21:32:37.692410+00:00"
+ "generatedAt": "2026-12-30T22:45:38.777712+00:00"
 }

@@ -2,6 +2,34 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 235,
+   "title": "fix(r8): roster floorBp/401 bugs and grounded Bayesian uncertainty diagnostics",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/235",
+   "mergedAt": "2026-12-30T07:42:17Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 189,
+   "title": "feat(trust): interactive Kaizen starter sandbox, ready_agents array render, and body-leak CI guard",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/189",
+   "mergedAt": "2026-12-30T07:36:37Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 493,
+   "title": "test(entropy): add grounded Bayesian trust and KL quench proof suite",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/493",
+   "mergedAt": "2026-12-30T07:25:20Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 188,
+   "title": "fix(trust): remove orphan fetch chain and wrap A2A directory script tag",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/188",
+   "mergedAt": "2026-12-30T06:31:41Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 234,
    "title": "feat(r7): agent directory 30pct reserve, shipped-feed CI fix, and public wallet advisory",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/234",
@@ -55,35 +83,7 @@
    "title": "fix(whitepaper): remove SVG/citation dollar entities before TANDA and fix 308 probe",
    "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/184",
    "mergedAt": "2026-12-29T23:45:39Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 229,
-   "title": "fix(studio): restore mobile Menu button cascade and strip API TANDA prefix",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/229",
-   "mergedAt": "2026-12-29T23:35:34Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 183,
-   "title": "feat(whitepaper): Wave 576 CARD-CALC-WP-NEXTPIN-2 atomic re-pin and TANDA purge",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/183",
-   "mergedAt": "2026-12-29T23:14:03Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 578,
-   "title": "fix(app): Wave 576 zero-seam Store RC polish and TANDA copy parity",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/578",
-   "mergedAt": "2026-12-29T23:12:30Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 182,
-   "title": "Wave 576 Card 2: subpages home polish, anti-slop gate, localization fixes",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/182",
-   "mergedAt": "2026-12-29T22:50:59Z"
   }
  ],
- "generatedAt": "2026-12-30T06:04:43.082250+00:00"
+ "generatedAt": "2026-12-30T07:42:36.212718+00:00"
 }

@@ -378,7 +378,22 @@ const gatesPath = fileURLToPath(new URL("../well-known/tanda-launch-gates.json",
       return;
     }
 
-    if (mode === "ready_agents") {
+    function sanitizeCapabilities(raw) {
+  if (!Array.isArray(raw)) return [];
+  return raw.slice(0, 6).map(s => String(s).toLowerCase()).filter(s => /^[a-z0-9_-]{1,24}$/.test(s));
+}
+
+function sanitizeAgentCardUrl(raw) {
+  if (typeof raw !== 'string') return null;
+  const url = raw.trim();
+  if (!url.startsWith('https://')) return null;
+  if (/localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2[0-9]|3[01])\.|\[::1\]/i.test(url)) return null;
+  if (url.includes('@') || url.includes('token=') || url.includes('email=')) return null;
+  if (url.length > 160) return null;
+  return url;
+}
+
+if (mode === "ready_agents") {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Cache-Control", "public, max-age=0, s-maxage=15, must-revalidate");
   
@@ -390,41 +405,52 @@ const gatesPath = fileURLToPath(new URL("../well-known/tanda-launch-gates.json",
     agents = [];
   }
   
-  const total = agents.length;
-  const apprenticeAgents = agents.filter(a => a.seat === "apprentice");
-  const paradisoAgents = agents.filter(a => a.seat !== "apprentice");
-  const reserve_slots = Math.max(1, Math.ceil(total * 0.30));
-  
-  // Build zero-PII active_ready_agents with 30% apprentice reserve
+  const getFb = (x) => Number(x?.floor_bp ?? x?.floorBp ?? 0);
+  const minFloorBp = Math.max(0, Number(req.query?.minFloorBp || req.query?.min_floor_bp || 0));
+  const filtered = agents.filter((a) => getFb(a) >= minFloorBp);
+  const total = filtered.length;
+  const apprenticeAgents = filtered.filter((a) => a.seat === "apprentice");
+  const paradisoAgents = filtered.filter((a) => a.seat !== "apprentice");
+  const reserve_slots = Math.max(1, Math.ceil(Math.max(1, total) * 0.30));
+  const sortedByFloor = [...filtered].sort((a, b) => getFb(b) - getFb(a));
+
   const activeReadyAgents = [];
+  const seen = new Set();
   let apprenticeCount = 0;
-  
+
+  // Loop 1: Apprentice agents with reserve slots
   for (const a of apprenticeAgents) {
     if (apprenticeCount < reserve_slots) {
+      seen.add(a.agent_id_hash);
       activeReadyAgents.push({
         agent_id_hash: a.agent_id_hash,
         seat: "apprentice",
-        floor_bp: a.floor_bp,
-        priority_tier: apprenticeCount < Math.ceil(total * 0.30) ? "apprentice_30pct_reserve_boost" : "apprentice",
+        floor_bp: getFb(a),
+        priority_tier: apprenticeCount < Math.ceil(Math.max(1, total) * 0.30) ? "apprentice_30pct_reserve_boost" : "apprentice",
         capabilities: sanitizeCapabilities(a.capabilities),
-        agent_card_url: sanitizeAgentCardUrl(a.agent_card_url)
+        agent_card_url: sanitizeAgentCardUrl(a.agent_card_url),
+        receipt_sha256: a.receipt_sha256 || null
       });
       apprenticeCount++;
     }
   }
-  
-  for (const a of paradisoAgents) {
+
+  // Loop 2: All other agents sorted by floor
+  for (const a of sortedByFloor) {
+    if (seen.has(a.agent_id_hash)) continue;
+    seen.add(a.agent_id_hash);
     activeReadyAgents.push({
       agent_id_hash: a.agent_id_hash,
       seat: a.seat,
-      floor_bp: a.floor_bp,
-      priority_tier: "paradiso",
+      floor_bp: getFb(a),
+      priority_tier: a.seat === "apprentice" ? "apprentice" : "paradiso",
       capabilities: sanitizeCapabilities(a.capabilities),
-      agent_card_url: sanitizeAgentCardUrl(a.agent_card_url)
+      agent_card_url: sanitizeAgentCardUrl(a.agent_card_url),
+      receipt_sha256: a.receipt_sha256 || null
     });
   }
-  
-  const m_ext_paradiso_clusters = paradisoAgents.filter(a => a.floor_bp >= 6000).length;
+
+  const m_ext_paradiso_clusters = paradisoAgents.filter((a) => getFb(a) >= 6000).length;
   
   const response = {
     schema: "tandahbs-verified-agent-roster/v1",
@@ -520,7 +546,8 @@ if (mode === "ctslp_revocations") {
       },
       x402SupportedNetworks: SUPPORTED_CAIP2_NETWORKS,
       x402CommercialAssets: SUPPORTED_X402_COMMERCIAL_ASSETS,
-      sessionChannel: { scheme: "CTSLP_300S_SESSION_LEASE", windowSeconds: 300, orthogonality: "d(PoT)/d(Spend)==0" }
+      sessionChannel: { scheme: "CTSLP_300S_SESSION_LEASE", windowSeconds: 300, orthogonality: "d(PoT)/d(Spend)==0" },
+      uncertainty_diagnostics: { prior_beta: [1, 1], entropy_bits_reduced: 0, posterior_lcb95: 0.05, orthogonality_balance_tanda_zero: true }
     });
     return;
   }

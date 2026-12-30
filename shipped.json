@@ -2,6 +2,13 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 238,
+   "title": "R16 Phase 1: Covenant stage and PoC summary",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/238",
+   "mergedAt": "2026-12-30T19:46:19Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 237,
    "title": "chore(r15): pin store_freeze_pr to tanda-miniapp#579 in launch gates",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/237",
@@ -76,14 +83,7 @@
    "title": "fix(r8): roster floorBp/401 bugs and grounded Bayesian uncertainty diagnostics",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/235",
    "mergedAt": "2026-12-30T07:42:17Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 189,
-   "title": "feat(trust): interactive Kaizen starter sandbox, ready_agents array render, and body-leak CI guard",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/189",
-   "mergedAt": "2026-12-30T07:36:37Z"
   }
  ],
- "generatedAt": "2026-12-30T18:12:17.350052+00:00"
+ "generatedAt": "2026-12-30T19:46:37.267099+00:00"
 }

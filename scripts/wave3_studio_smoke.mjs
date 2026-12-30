@@ -15,8 +15,8 @@ for (const token of [
   'data-testid="studio-chapter-02"',
   'data-testid="studio-chapter-03"',
   'data-testid="studio-chapter-04"',
-  "#070B14",
-  "#0C1424",
+  "#070A10",
+  "#0F141F",
   "max-width: 1080px",
   "On-Chain Behavioral Analytics Console",
   "TRAIN-2 PAUSED_NO_GO",
@@ -56,7 +56,7 @@ for (const kept of ["/mcp", "/.well-known/glama.json", "/mcp/.well-known/glama.j
 }
 assert.equal(fs.readFileSync(path.join(ROOT, "4f8a2e9c71d34b60a5e819c2d70f3b84.txt"), "utf8").trim(), "4f8a2e9c71d34b60a5e819c2d70f3b84");
 const glama = JSON.parse(fs.readFileSync(path.join(ROOT, "well-known/glama.json"), "utf8"));
-assert.deepEqual(glama.maintainers, ["FluxNimbusAi"]);
+assert.deepEqual(glama.maintainers, ["FluxNimbusAi", "d3b0m3n"]);
 const scRaw = fs.readFileSync(path.join(ROOT, "well-known", "mcp", "server-card.json"), "utf8");
 assert.equal(/\$(?:TANDA|WLD|USDC)\b/.test(scRaw), false, "server-card.json must contain zero dollar-prefixed tickers");
 
@@ -75,5 +75,10 @@ assert.equal(mdRes.status, 200);
 const mdBody = await mdRes.text();
 assert.ok(mdBody.includes("Streamable HTTP MCP 1.1.0") && mdBody.includes("TRAIN-2 PAUSED_NO_GO"));
 assert.equal(/[\u2014\u2013]/.test(mdBody), false, "middleware / Markdown must obey Law S0");
+assert.equal(/\$(?:TANDA|WLD|USDC)\b/.test(mdBody), false, "middleware / Markdown must use plain tickers");
+const agentsMd = fs.readFileSync(path.join(ROOT, "agents.md"), "utf8");
+for (const reqTok of ["ReadyHeartbeatV1", "720s", "900s", "12m_renewal", "c3_5_cluster", "First_100_Bills"]) {
+  assert.equal(agentsMd.includes(reqTok), true, `agents.md missing onboarding token: ${reqTok}`);
+}
 
 console.log("WAVE 3 OBSIDIAN STUDIO, 308 BIFURCATION & MCP SMOKE GREEN");

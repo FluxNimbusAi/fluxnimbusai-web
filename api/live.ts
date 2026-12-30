@@ -40,7 +40,7 @@ async function grab(url: string, ms: number): Promise<Record<string, unknown> | 
 // rejection guards are NOT taken: the guards turn honest zeros into 503 lies (class
 // rejected 3x on this file), and single-flight adds a shared-mutable failure surface
 // for a marginal win over an already-raced 1.8s path. Inverted app_id/ssot/rewards legs
-// dropped (canonical app_e691f666 stands per #313/FluxNimbusAi#2; rewards copy ruled
+// dropped (retired app_e691f666 superseded by app_d3f03e8b per #313/FluxNimbusAi#2; rewards copy ruled
 // VERIFIED-COMPLIANT by Flux comment 7465118316 and the merged #38 form keeps prose).
 let _mem: { ts: number; body: Record<string, unknown> } | null = null;
 const MEM_TTL_MS = 20_000;

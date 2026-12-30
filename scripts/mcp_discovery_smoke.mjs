@@ -934,10 +934,10 @@ resetQuotaForTests();
   assert.equal(agentCard.schema_version, "a2a-card/v1");
   assert.ok(typeof agentCard.protocolVersion === "string" && agentCard.protocolVersion.length > 0);
   assert.equal(agentCard.url, "https://fluxnimbusai.com/");
-  assert.equal(agentCard.governance?.world_miniapp_id, "app_e691f66620f3537878f639160a0e31f7");
+  assert.equal(agentCard.governance?.world_miniapp_id, "app_d3f03e8bce15b7c4580069bf4ea882c2");
   assert.equal(agentCard.endpoints?.protocol_comparison, "https://tandabill.world/trust/#protocol-comparison");
   const agentCardStr = JSON.stringify(agentCard);
-  assert.equal(agentCardStr.includes("app_d3f03e"), false, "agent.json must not contain retired app_d3f03e ID");
+  assert.equal(agentCardStr.includes("app_e691f6"), false, "agent.json must not contain retired app_e691f6 ID");
   assert.equal(agentCardStr.includes("98%") || agentCardStr.includes("2%"), false, "agent.json must not contain legacy 98%/2% strings");
   assert.equal(agentCardStr.includes("40% Kaizen") && agentCardStr.includes("35% Diverse Escrow") && agentCardStr.includes("25% TandaSave"), true, "agent.json must carry TandaNomics v3.1 40/35/25 split");
   assert.ok(Array.isArray(agentCard.skills) && agentCard.skills.length >= 7);
@@ -949,7 +949,7 @@ resetQuotaForTests();
   assert.equal(/[\u2014\u2013]/.test(pocSpecRaw), false, "tandahbs-poc-v1.json must obey Law S0");
   const pocSpec = JSON.parse(pocSpecRaw);
   assert.equal(pocSpec.schema, "tandahbs-poc/v1");
-  assert.equal(pocSpec.world_miniapp_id, "app_e691f66620f3537878f639160a0e31f7");
+  assert.equal(pocSpec.world_miniapp_id, "app_d3f03e8bce15b7c4580069bf4ea882c2");
   assert.equal(rewriteSources.has("/.well-known/tandahbs-poc-v1.json"), true, "Missing vercel.json rewrite: /.well-known/tandahbs-poc-v1.json");
   const a2aRaw = fs.readFileSync(path.join(ROOT, "well-known/agent-card.json"), "utf8");
   assert.equal(/[\u2014\u2013]/.test(a2aRaw), false, "agent-card.json must obey Law S0");
@@ -958,7 +958,7 @@ resetQuotaForTests();
   for (const key of ["name", "description", "url", "endpoints", "governance", "skills"]) {
     assert.deepEqual(a2aCard[key], agentCard[key], `agent-card.json ${key} must match agent.json`);
   }
-  assert.equal(a2aCard.governance.world_miniapp_id, "app_e691f66620f3537878f639160a0e31f7");
+  assert.equal(a2aCard.governance.world_miniapp_id, "app_d3f03e8bce15b7c4580069bf4ea882c2");
   for (const [label, card] of [["agent.json", agentCard], ["agent-card.json", a2aCard]]) {
     const ext = (card.capabilities?.extensions || []).find((e) => e.uri === POC_EXT_URI);
     assert.ok(ext, `${label} must declare capabilities.extensions ${POC_EXT_URI}`);

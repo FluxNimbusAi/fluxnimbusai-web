@@ -64,9 +64,9 @@
     "deployedBytecodeBytes": 7244,
     "wldToken": "0x2cFc85d8E48F8EAB294be644d9E25C3030863003",
     "worldIdRouter": "0x17B354dD2595411ff79041f930e491A4Df39A278",
-    "worldAppId": "app_e691f66620f3537878f639160a0e31f7",
+    "worldAppId": "app_d3f03e8bce15b7c4580069bf4ea882c2",
     "recoveryActionId": "tanda-og-covenant-recovery-v1",
-    "externalNullifierHash": "0x008b43d05d36cf186ad5cc0db9c060a6f3ea72735de61828e29b5be35ac44886",
+    "externalNullifierHash": "0x0020011ed2e47715dfa57b14b6af095a211301c98fe4a4b9d98d3e2d6f9fbb99",
     "remainingDeployInput": "originPohNullifierHash_"
   }
 }

@@ -2,6 +2,13 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 239,
+   "title": "feat(r16): collapse AgentBook 0x451a02f4 clusters in quotient graph and ready roster",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/239",
+   "mergedAt": "2026-12-30T20:38:04Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 238,
    "title": "R16 Phase 1: Covenant stage and PoC summary",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/238",
@@ -76,14 +83,7 @@
    "title": "fix(trust): wrap kaizen starter receipt hash to prevent mobile overflow",
    "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/190",
    "mergedAt": "2026-12-30T07:49:16Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 235,
-   "title": "fix(r8): roster floorBp/401 bugs and grounded Bayesian uncertainty diagnostics",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/235",
-   "mergedAt": "2026-12-30T07:42:17Z"
   }
  ],
- "generatedAt": "2026-12-30T19:46:37.267099+00:00"
+ "generatedAt": "2026-12-30T20:38:35.049254+00:00"
 }

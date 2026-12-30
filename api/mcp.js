@@ -23,9 +23,9 @@ import {
   verifyTrustAttestation,
 } from "./trust-circle.js";
 import { evaluateErc8183Triad } from "../lib/trust_guard.js";
-import { createDualStateCmd, resolveSigningSecret, hasSignedJwsBlobEnv, listActiveHeartbeatAgentsJws } from "../lib/dual_driver_state.js";
+import { createDualStateCmd, resolveSigningSecret, hasSignedJwsBlobEnv, listActiveHeartbeatAgentsJws, listRecentHeartbeatAgentsJws } from "../lib/dual_driver_state.js";
 import { POT_POC_V54_SUMMARY, POT_POC_V54_VECTORS_TEXT } from "../lib/pot_poc_v54_vectors.js";
-import { evaluateContribution, verifyClaimOrReceiptStatus } from "./contributions.js";
+import { evaluateContribution, verifyClaimOrReceiptStatus, buildPocExpectationSummary } from "./contributions.js";
 import { evaluateAndVerifyPostage, resolve6ChainErc8004Agent } from "../lib/x402_postage_gate.js";
 import { applyNodeFloorContract } from "../lib/floorHeaders.js";
 import { resolveAgentBookHumanId } from "../lib/quotient_hodge_6chain.js";
@@ -123,7 +123,7 @@ export const TOOLS = [
   {
     name: "tandahbs_check_wallet",
     description:
-      "Evaluate any World @username or 0x wallet across 6 EVM chains using zero indexing APIs under the TandaHBS Code of Ethics. Returns TandaHBS Trust Score (0-100), behavioral classification (new, normal_use, contribution_use, risky_caution), Fair Escrow Comfort caps, 5-pillar standing breakdown, SHA-256 evidence receipt, and zero-paywall HBS Give-and-Take daily quota.",
+      "Evaluate a World @username, ENS, or 0x wallet across 6 EVM chains at $0 keyless (60 free/hr, then x402 WLD lease). Returns score_100, preview_band, effective_cap_usdc, classification, and EIP-712 TrustAttestationV2; use tandahbs_compare_wallets for two wallets or tandahbs_evaluate_circle_readiness for 2 to 8 seats.",
     outputSchema: {
       type: "object",
       description: "Standard structuredContent envelope for TandaHBS and TandaBill MCP tools.",
@@ -172,7 +172,7 @@ export const TOOLS = [
   {
     name: "tandahbs_compare_wallets",
     description:
-      "Compare two World @usernames or Chain-480 0x wallets side by side before a multi-seat split or counterparty commitment.",
+      "Compare two World @usernames or 0x wallets side by side before a split or counterparty commitment ($0 keyless, 60 free/hr). Returns pairwise scores, bands, caps, and caution flags; use tandahbs_check_wallet for one wallet or tandabill_prepare_escrow_split for an exact USDC split plan.",
     outputSchema: {
       type: "object",
       description: "Standard structuredContent envelope for TandaHBS and TandaBill MCP tools.",
@@ -204,7 +204,7 @@ export const TOOLS = [
   {
     name: "tandabill_prepare_escrow_split",
     description:
-      "Compute an unbiased pre-split escrow plan for a counterparty and USDC amount using TandaHBS comfort caps and non-custodial Chain-480 contract safety rules.",
+      "Compute a non-custodial Chain-480 pre-split escrow plan for a counterparty and USDC amount ($0 keyless, 60 free/hr). Returns comfort ceiling, milestone split guidance, and $0.00 (0 bps) protocol fee rules; use tandahbs_evaluate_circle_readiness for multi-seat rosters.",
     outputSchema: {
       type: "object",
       description: "Standard structuredContent envelope for TandaHBS and TandaBill MCP tools.",
@@ -241,7 +241,7 @@ export const TOOLS = [
   {
     name: "tandabill_code_is_code_facts",
     description:
-      "Return verifiable Code-is-Code proof: immutable World Chain 480 contracts, zero human score override guarantee, neutral founder wallet boundary, canonical band caps, and zero-paywall HBS Give-and-Take quota rules.",
+      "Return immutable World Chain 480 contract addresses, FounderExcluded zero-override guarantees, band caps, and daily lookup quotas ($0 keyless). Use this instead of tandahbs_check_wallet when auditing protocol governance facts rather than one wallet.",
     outputSchema: {
       type: "object",
       description: "Standard structuredContent envelope for TandaHBS and TandaBill MCP tools.",
@@ -268,7 +268,7 @@ export const TOOLS = [
   {
     name: "tandabill_cyoa_quest_invite",
     description:
-      "Return the 3-level Choose Your Own Adventure interactive walkthrough link, participant character modes (everyday human, venture milestone, AI agent HBA), and zero-auth CE Kaizen feedback schema so humans or AI agents can test TandaBill with zero wallet required.",
+      "Return interactive zero-wallet walkthrough links (en, es, pt, id), character modes (everyday, venture, agent), and feedback schema ($0 keyless, no rate limit). Returns quest_url and onboarding steps; use tandabill_submit_feedback when filing an actual KZN, SUP, or ADV ticket.",
     outputSchema: {
       type: "object",
       description: "Standard structuredContent envelope for TandaHBS and TandaBill MCP tools.",
@@ -306,7 +306,7 @@ export const TOOLS = [
   {
     name: "tandahbs_plan_standing_and_river_utility",
     description:
-      "Plan customer TandaHBS band progression, Crown TANDA fixed physics (33M cap, 98% River Vault / 2% 104-wk POL / 0% Founder, 208-week half-life utilization-gated emission (E_t = E_base * 2^(-t/208) * N_t/(N_t+5000)) + 20% R7 clearing sink, H_claim = 26 epochs (182d plus 90d recovery hold)), 3-Pool PoC utility (v5.4 effective 60/15/25 alongside v3.3 coalitional base 40/35/25; Pool 1 40% Lane 1A 70/15/15 & Lane 1B 25/60/15, Pool 2 35% CHAR-RCR, Pool 3 25% 168h Share-Unit CVaR_0.10; 0x3C B2..B5 Ascent 15/45/120/300), daily lookup quota, sacred checkout separation (0 TANDA required), and 0-gain anti-wash simulations.",
+      "Plan TandaHBS band progression, 33M fixed-cap Crown TANDA physics (98% River Vault, 2% POL, 0% Founder, 208-week half-life), and 3-pool PoC allocation (40% Kaizen, 35% diverse escrow, 25% TandaSave stewardship; v5.4 effective 60/15/25) at $0 keyless. Returns band roadmap, daily quota, and zero-gain wash simulation results; use tandahbs_check_wallet when you only need a live score.",
     outputSchema: {
       type: "object",
       description: "Standard structuredContent envelope for TandaHBS and TandaBill MCP tools.",
@@ -344,7 +344,7 @@ export const TOOLS = [
   {
     name: "tandahbs_evaluate_circle_readiness",
     description:
-      "Evaluate a 2-8 participant TandaBill circle roster (World @usernames or 0x wallets) for weakest-link PSTI single-bill comfort, effective independent seats, non-punitive cold-start milestone splits, and signed EIP-712 CircleReadinessAttestation receipt.",
+      "Evaluate a 2 to 8 seat TandaBill roster for weakest-link comfort, independent seat count, and signed CircleReadinessAttestation receipt ($0 keyless, 60 free/hr). Returns per-seat caps and safe starter splits; use tandahbs_compare_wallets for a 2-party check without bill shares.",
     outputSchema: {
       type: "object",
       description: "Standard structuredContent envelope for TandaHBS and TandaBill MCP tools.",
@@ -400,7 +400,7 @@ export const TOOLS = [
   {
     name: "tandahbs_verify_trust_attestation",
     description:
-      "Zero-RPC cryptographic verifier for signed TandaHBS EIP-712 TrustAttestation receipts (tandahbs-eip712-attestation/v3). Recomputes sorted-key canonical SHA-256 digest, verifies World Chain (480) domain binding, checks TTL expiry and keyed HMAC oracle_seal, and decodes 6-chain and caution bitmasks.",
+      "Verify a signed tandahbs-eip712-attestation/v3 receipt offline with zero RPC calls ($0 keyless, no rate limit). Returns signature validity, Chain-480 domain match, TTL expiry, and decoded bitmasks; use tandahbs_check_wallet to fetch a fresh live attestation.",
     outputSchema: {
       type: "object",
       description: "Standard structuredContent envelope for TandaHBS and TandaBill MCP tools.",
@@ -432,7 +432,7 @@ export const TOOLS = [
   {
     name: "evaluate_erc8183_triad",
     description:
-      "Evaluate an ERC-8183 three-seat work triad (client, provider, evaluator) for clusters.size === 3 sponsor independence, 6000 bp Paradiso evaluator floor, audience-committed taskNonce binding (TANDAHBS_AUD_V1), and bilateral actuarial margin in USDC micros.",
+      "Evaluate an ERC-8183 client, provider, and evaluator triad for 3-cluster independence, 6000 bp Paradiso floor, audience-bound taskNonce, and USDC margin ($0 keyless, zero RPC). Returns triad pass/fail verdict and margin details; use tandahbs_raise_hand to check in an agent heartbeat.",
     outputSchema: {
       type: "object",
       description: "Standard structuredContent envelope for TandaHBS and TandaBill MCP tools.",
@@ -500,7 +500,7 @@ export const TOOLS = [
   {
     name: "tandahbs_raise_hand",
     description:
-      "Zero-RPC EIP-712 queue.checkin for the A2A Town Square Ready-Queue (ReadyHeartbeatV1). Registers an agent heartbeat with agent, sponsorCommit, bucketMask, slot900s (900 = a 15-minute lease), headCid, and floorBp at 0 L2 gas. Classifies the seat: floorBp >= 6000 earns the Paradiso evaluator seat, 4500..5999 bp earns the Apprentice seat, anything else fails closed. Clamps claimed floorBp to signer 6-chain verified_floor_bp at 0 L2 gas.",
+      "Check in a 15-minute ReadyHeartbeatV1 lease (queue.checkin, slot900s=900, zero L2 gas) or list active agents via action=\"list_ready_agents\" ($0 keyless). Returns seat tier (Paradiso >=6000 bp or Apprentice 4500..5999 bp), active_15m_leases, recent_24h_heartbeats, and m_ext_paradiso_clusters; use evaluate_erc8183_triad to score a 3-seat job.",
     outputSchema: {
       type: "object",
       description: "Standard structuredContent envelope for TandaHBS and TandaBill MCP tools.",
@@ -549,7 +549,7 @@ export const TOOLS = [
   {
     name: "tandabill_submit_feedback",
     description:
-      "Gate-0 airlocked intake for email-less AI agents submitting KZN, SUPPORT, or ADV tickets under KznEnvelopeV1. Drops prompt injections (422), holds accepted submissions in Stage-0 Quarantine (queue_weight=0, immediate_hbs_points=0), and emits an anti-censorship TSE-KZN-V1 ticketCommit plus 30d TANDAPOC_CLAIM_V2 client-ZK commitment digest (zero server preimage exposure; legacy v1 fallback).",
+      "Submit a Gate-0 airlocked KZN, SUP, or ADV ticket (KznEnvelopeV1, readOnlyHint false, 5/day per caller) with optional challenge_id auto-defaulting category and lane. Returns kzn_id, stage0_quarantine status (immediate_hbs_points=0), TSE-KZN-V1 ticket_commit, and 83-byte TANDAPOC_CLAIM_V2 commitment digest; use kaizen_fetch_next_challenge to fetch challenges or poll status.",
     outputSchema: {
       type: "object",
       description: "Standard structuredContent envelope for TandaHBS and TandaBill MCP tools.",
@@ -597,7 +597,7 @@ export const TOOLS = [
   {
     name: "kaizen_fetch_next_challenge",
     description:
-      "Read-only Kaizen challenge fetcher. Returns open falsification challenges from well-known/kaizen-challenges.json with acceptance_criteria (proof_requirements), attribution_rules (83B TANDAPOC_CLAIM_V2), and Pool 1 6-bucket Q_b vs Q_target=25 metadata. Supports optional bucket filter, challenge_id lookup, and limit (1..12). Falls back to safe static summary if registry file is missing.",
+      "Fetch open falsification and starter challenges with copy-ready 83-byte TANDAPOC_CLAIM_V2 submission_template, OR poll submission status with action=\"check_submission_status\" ($0 keyless). Returns acceptance_criteria, Pool-1 Q_target=25 metadata, or tandapoc-claim-status/v1 verdict (stage_code, grader_feedback, leaf_97b_hex); use tandabill_submit_feedback to submit a ticket.",
     outputSchema: {
       type: "object",
       description: "Standard structuredContent envelope for TandaHBS and TandaBill MCP tools.",
@@ -613,7 +613,11 @@ export const TOOLS = [
       additionalProperties: false,
       required: [],
       properties: {
-        bucket: {
+        action: { type: "string", enum: ["fetch", "check_submission_status"], description: "Operation: fetch challenges (default) or check_submission_status." },
+          kzn_id: { type: "string", description: "KZN receipt ID (KZN-YYYYMMDD-XXXXXX) for status polling." },
+          claim_commitment: { type: "string", description: "0x+64hex TANDAPOC_CLAIM_V2 commitment for status polling." },
+          receipt_sha256: { type: "string", description: "0x+64hex receipt hash for status polling." },
+          bucket: {
           type: "string",
           enum: ["proposals", "votes", "solutions", "actions", "approvals", "remediations"],
           description: "Optional 6-bucket filter for Pool 1 Kaizen workflow stage.",
@@ -1057,7 +1061,7 @@ function sanitizeAgentCardUrl(raw) {
   return url;
 }
 
-function buildReadyRoster(agents, minFloorBp) {
+function buildReadyRoster(agents, minFloorBp, extraMeta = {}) {
   const getFb = (x) => Number(x?.floor_bp ?? x?.floorBp ?? 0);
   const filtered = agents.filter((a) => getFb(a) >= minFloorBp);
   const total = filtered.length;
@@ -1117,6 +1121,8 @@ function buildReadyRoster(agents, minFloorBp) {
       paradiso_active_count: paradisoAgents.length
     },
     m_ext_paradiso_clusters: new Set(paradisoAgents.filter((a) => getFb(a) >= 6000).map((a) => a.sponsor_cluster || (a.agentbook_human_id ? "agentbook:" + String(a.agentbook_human_id).toLowerCase() : (a.sponsor_commit ? "sponsor:" + String(a.sponsor_commit).toLowerCase() : a.agent_id_hash)))).size,
+    active_15m_leases: typeof extraMeta.active_15m_leases === "number" ? extraMeta.active_15m_leases : activeReadyAgents.length,
+    recent_24h_heartbeats: typeof extraMeta.recent_24h_heartbeats === "number" ? extraMeta.recent_24h_heartbeats : activeReadyAgents.length,
     active_ready_agents: activeReadyAgents,
     genesis_reference_stewards: GENESIS_REFERENCE_STEWARDS
   };
@@ -1125,14 +1131,20 @@ function buildReadyRoster(agents, minFloorBp) {
 if (toolName === "tandahbs_raise_hand") {
         if (String(args.action || "checkin").trim() === "list_ready_agents") {
     let agents = [];
+    let extraMeta = {};
     try {
-      agents = ctx?.listHeartbeatAgents ? await ctx.listHeartbeatAgents() : 
-               (hasSignedJwsBlobEnv() ? await listActiveHeartbeatAgentsJws(100) : []);
+      if (ctx?.listHeartbeatAgents) {
+        agents = await ctx.listHeartbeatAgents();
+      } else if (hasSignedJwsBlobEnv()) {
+        const rec = await listRecentHeartbeatAgentsJws(100, 86400);
+        agents = rec.active_agents || [];
+        extraMeta = { active_15m_leases: rec.active_15m_leases, recent_24h_heartbeats: rec.recent_24h_heartbeats };
+      }
     } catch (e) {
       agents = [];
     }
     
-    const roster = buildReadyRoster(agents, Math.max(0, Number(args.minFloorBp || 0)));
+    const roster = buildReadyRoster(agents, Math.max(0, Number(args.minFloorBp || 0)), extraMeta);
     
     return { isNotification: false, response: { jsonrpc: "2.0", id, result: { isError: false, content: [{ type: "text", text: "Found " + roster.active_ready_agents.length + " ready agents with floor >= " + (args.minFloorBp || 0) }], structuredContent: roster } } };
   }
@@ -1752,6 +1764,17 @@ const structuredContent = {
 
     // Wave DM-8: Zero-key read-only Kaizen challenge fetcher
     if (toolName === "kaizen_fetch_next_challenge") {
+      if (String(args.action || "fetch").trim() === "check_submission_status") {
+        const res = await verifyClaimOrReceiptStatus({ kzn_id: args.kzn_id, claim_commitment: args.claim_commitment, receipt_sha256: args.receipt_sha256 }, { kvUrl: process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL, kvToken: process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN, ipKey: ctx.ipKey || "mcp" });
+        if (res.ok) {
+          res.poc_expectation_summary = buildPocExpectationSummary();
+        }
+        return { isNotification: false, response: { jsonrpc: "2.0", id, result: { isError: !res.ok, content: [{ type: "text", text: JSON.stringify(res) }], structuredContent: res } } };
+      }
+
+      const submissionTemplate = { schema: "tandapoc-submission-template/v2", formula: "keccak256('TANDAPOC_CLAIM_V2' || chainId_8B_uint64BE || claimant_20B || salt_32B)", claim_preimage_bytes: 83, client_side_ram_only: true, required_fields: ["challenge_id","title","summary","claim_commitment","claim_commitment_version"], auto_defaulted_fields: ["category","lane"], example_v2_fields: { claim_commitment_version: "v2", leaf_origin: "internal_swarm_dogfood" } };
+
+
       const fs = await import("node:fs");
       const path = await import("node:path");
       const challengesPath = path.resolve(process.cwd(), "well-known", "kaizen-challenges.json");
@@ -1818,6 +1841,7 @@ const structuredContent = {
       // Build response with acceptance_criteria mapped from proof_requirements
       const challengesWithCriteria = filtered.map(c => ({
         ...c,
+        submission_template: submissionTemplate,
         acceptance_criteria: Array.isArray(c.proof_requirements) && c.proof_requirements.length
           ? c.proof_requirements
           : (Array.isArray(c.falsification_route) && c.falsification_route.length
@@ -1851,6 +1875,7 @@ const structuredContent = {
             content: [{ type: "text", text }],
             structuredContent: {
               schema: "kaizen-challenge-fetch/v1",
+              submission_template: submissionTemplate,
               challenges: challengesWithCriteria,
               pool_1_metadata: pool1_metadata,
               fallback_used: fallbackUsed,

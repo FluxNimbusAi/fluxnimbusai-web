@@ -2,6 +2,13 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 242,
+   "title": "feat(r18): home parity text updates and ready_agents 24h heartbeat expansion",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/242",
+   "mergedAt": "2026-12-30T22:53:56Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 241,
    "title": "feat(r18): MCP TDQS upgrade, contrib auto-defaults, kzn_id polling, and 24h heartbeats",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/241",
@@ -76,14 +83,7 @@
    "title": "feat(wp): R11 nextpin3 4-lens filter, MathML cards, growth showcase, hero/trust fixes",
    "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/193",
    "mergedAt": "2026-12-30T12:40:02Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 192,
-   "title": "fix(trust): badge contrast, Kaizen ticker scrub, initial starter filter",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/192",
-   "mergedAt": "2026-12-30T10:59:32Z"
   }
  ],
- "generatedAt": "2026-12-30T22:45:38.777712+00:00"
+ "generatedAt": "2026-12-30T22:54:18.642078+00:00"
 }

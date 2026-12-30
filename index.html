@@ -900,6 +900,10 @@ const { structuredContent: sc } = (await r.json()).result;
 if (sc.quarantined || !(sc.effective_cap_usdc > 0)) throw new Error("Fail-closed hold");
 console.log(sc.preview_band, sc.effective_cap_usdc);
 // Verify x402 lease offline: recoverTrustAttestationV2Signer(sc.x402_lease_attestation)</code></pre>
+<div style="margin-top:10px;">
+<button id="sdk-run-test-btn" data-testid="sdk-run-test-btn" class="copy-button" type="button" style="min-height:44px;padding:8px 16px;background:var(--ob-cyan);color:#070A10;border:0;border-radius:6px;cursor:pointer;font-size:0.85rem;font-weight:700;">Run test</button>
+<pre id="sdk-run-test-out" role="status" class="mcp-pre" style="margin-top:10px;background:#070A10;padding:12px;border-radius:8px;font-family:var(--mono);font-size:0.8rem;color:var(--ob-ink);white-space:pre-wrap;word-break:break-word;min-height:60px;display:none;"></pre>
+</div>
         <p style="font-size:13px;color:var(--ob-muted);margin-top:8px;">
           Launch gates: <a href="/.well-known/tanda-launch-gates.json" style="color:#38BDF8;text-decoration:none;display:inline-flex;align-items:center;min-height:44px;">/.well-known/tanda-launch-gates.json</a>
         </p>
@@ -1624,6 +1628,58 @@ console.log(sc.preview_band, sc.effective_cap_usdc);
       var output = "HTTP " + result.status + " (" + result.elapsed + "ms)\n\n";
       try {
         var json = JSON.parse(result.text);
+        output += JSON.stringify(json, null, 2);
+      } catch (e) {
+        output += result.text;
+      }
+      out.textContent = output;
+    })
+    .catch(function (error) {
+      out.textContent = "Error: " + error.message;
+    });
+  });
+})();
+
+(function () {
+  var btn = document.getElementById("sdk-run-test-btn");
+  var out = document.getElementById("sdk-run-test-out");
+  if (!btn || !out) { return; }
+
+  btn.addEventListener("click", function () {
+    out.style.display = "block";
+    out.textContent = "Running...";
+
+    var startTime = Date.now();
+    var payload = {
+      jsonrpc: "2.0",
+      id: 1,
+      method: "tools/call",
+      params: {
+        name: "tandahbs_check_wallet",
+        arguments: { wallet: "vitalik.eth" }
+      }
+    };
+
+    fetch("/mcp", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    })
+    .then(function (response) {
+      var elapsed = Date.now() - startTime;
+      return response.text().then(function (text) {
+        return { status: response.status, elapsed: elapsed, text: text };
+      });
+    })
+    .then(function (result) {
+      var output = "HTTP " + result.status + " (" + result.elapsed + "ms)\n\n";
+      try {
+        var json = JSON.parse(result.text);
+        if (json.result && json.result.structuredContent) {
+          var sc = json.result.structuredContent;
+          output += "preview_band: " + (sc.preview_band || "N/A") + "\n";
+          output += "effective_cap_usdc: " + (sc.effective_cap_usdc !== undefined ? sc.effective_cap_usdc : "N/A") + "\n\n";
+        }
         output += JSON.stringify(json, null, 2);
       } catch (e) {
         output += result.text;

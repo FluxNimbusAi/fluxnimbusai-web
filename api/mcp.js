@@ -1,6 +1,7 @@
 import { createHash, createHmac } from "node:crypto";
 // Wave COMMS-1A2: airlock v2 screening + pinned dialer + EIP-712/EIP-191 signature recovery.
 import { screenPayload } from "../lib/airlock_normalizer_v2.js";
+import { KZN_GRADER_CONTRACT } from "../lib/kzn_grader_contract.js";
 import { verifyMessage, verifyTypedData } from "ethers";
 // Zero-Auth Streamable HTTP Model Context Protocol (MCP) Server for TandaHBS Wallet Trust Bureau.
 // Allows any AI agent (Claude, ChatGPT, Cursor, Coinbase AgentKit, ElizaOS, World bots)
@@ -1890,7 +1891,7 @@ const structuredContent = {
       filtered = filtered.slice(0, limit);
       
       // Build response with acceptance_criteria mapped from proof_requirements
-      const vendoredKznContract = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), "lib", "kzn_grader_contract.json"), "utf8"));
+      const vendoredKznContract = KZN_GRADER_CONTRACT;
 
 
       const challengesWithCriteria = filtered.map(c => ({

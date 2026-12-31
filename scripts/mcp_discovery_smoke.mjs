@@ -1169,3 +1169,13 @@ if (unsignedResult?.response?.result?.structuredContent) {
 }
 
 console.log("\n=== ALL R21 ASSERTIONS PASSED ===");
+
+// Parity check: KZN_GRADER_CONTRACT must match JSON source exactly
+import { KZN_GRADER_CONTRACT as CONTRACT } from '../lib/kzn_grader_contract.js';
+
+const jsonSource = JSON.parse(fs.readFileSync('lib/kzn_grader_contract.json', 'utf8'));
+if (JSON.stringify(CONTRACT) !== JSON.stringify(jsonSource)) {
+  console.error('FAIL: KZN_GRADER_CONTRACT parity mismatch');
+  process.exit(1);
+}
+console.log('PASS: KZN_GRADER_CONTRACT parity verified');

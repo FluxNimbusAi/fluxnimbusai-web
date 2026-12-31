@@ -10,7 +10,7 @@ import { extractIpKey } from "./wallet-behavior.js";
 import { applyContributionsCors, applyRateLimitHeaders, mintDeterministicKznReceipt } from "./_cors_and_receipt.js";
 import { screenPayload, saltedHash16 } from "../lib/airlock_normalizer_v2.js";
 import { safePinnedPost } from "../lib/pinned_callback_dialer.js";
-import { inspectChain480BillRescue, diagnoseManifestOrHeader } from "../lib/p0_p1_diagnostics.js";
+import { inspectChain480BillRescue, inspectChain480BillRescueLive, diagnoseManifestOrHeader } from "../lib/p0_p1_diagnostics.js";
 import { routeA2aTaskJsonRpc } from "../lib/a2a_task_router.js";
 import { verifyAgentIdOidcProof } from "../lib/agentid_oidc.js";
 import { createDualStateCmd, hasSignedJwsBlobEnv } from "../lib/dual_driver_state.js";
@@ -215,6 +215,7 @@ const _kznIdIndex = new Map(); // kzn_id -> {record, receipt}
 const _stage1PendingIndex = new Map();
 const _stage1VerdictIndex = new Map();
 
+const _stage2DispositionIndex = new Map(); // kidLower -> canonicalDisposition
 // Wave DM-4: Zero-PII Claim KV Projection (strictly 10 fields, no PII)
 const CLAIM_KV_PROJECTION = Object.freeze({
   schema: 'tandapoc-claim-kv/v1',
@@ -536,6 +537,33 @@ export async function verifyClaimOrReceiptStatus(params = {}, opts = {}) {
     effFeedback = stage1Verdict;
   }
 
+  // Wave R25 Stage-2: Hydrate disposition from _stage2DispositionIndex / kvReadJson / dualCmd
+  let stage2Disposition = null;
+  if (verdictKzn) {
+    const kidLower = verdictKzn.toLowerCase();
+    stage2Disposition = _stage2DispositionIndex.get(kidLower) || null;
+    if (!stage2Disposition && kvCfg) {
+      try {
+        const sr = await kvReadJson(kvCfg, "contrib:stage2:" + kidLower);
+        if (sr.ok && sr.value && typeof sr.value === "object") stage2Disposition = sr.value;
+      } catch {}
+    }
+    if (!stage2Disposition && dualCmd) {
+      try {
+        const rawS = await dualCmd("GET", "contrib:stage2:" + kidLower);
+        const parsedS = typeof rawS === "string" ? JSON.parse(rawS) : rawS;
+        if (parsedS && typeof parsedS === "object") stage2Disposition = parsedS;
+      } catch {}
+    }
+  }
+
+  if (stage2Disposition && typeof stage2Disposition === "object") {
+    const decision = String(stage2Disposition.decision || "").toUpperCase();
+    effStage = "stage2_" + decision.toLowerCase();
+    effStageCode = "STAGE2_" + decision;
+    effStageIndex = 2;
+  }
+
   // Wave R23: Cross-isolate leaf_origin hydration from the Stage-1 pending queue (zero-PII)
   let effLeafOrigin = receipt.leaf_origin || null;
   if (!effLeafOrigin && verdictKzn) {
@@ -574,6 +602,7 @@ export async function verifyClaimOrReceiptStatus(params = {}, opts = {}) {
     kzn_id: receipt.kzn_id || null,
     grader_feedback: effFeedback,
     ...(stage1Verdict && typeof stage1Verdict === "object" ? { stage1_verdict: stage1Verdict } : {}),
+    ...(stage2Disposition && typeof stage2Disposition === "object" ? { stage2_disposition: stage2Disposition } : {}),
     leaf_97b_hex: receipt.leaf_97b_hex || null,
     non_empty_bitmap: receipt.non_empty_bitmap || null,
     poc_expectation_summary: buildPocExpectationSummary({ stage: effStage || null, claimCommitment: receipt.claim_commitment || null, isV2Zk: receipt.claim_commitment_version === "v2" }),
@@ -859,6 +888,7 @@ export function resetContributionsForTests() {
   _kznIdIndex.clear();
   _stage1PendingIndex.clear();
   _stage1VerdictIndex.clear();
+  _stage2DispositionIndex.clear();
   for (const c of VALID_CATEGORIES) _categoryCounts[c] = 0;
 }
 
@@ -1519,6 +1549,29 @@ export async function evaluateContribution(raw, opts = {}) {
   const voucherDigest = `0x${sha256Hex(`TANDAPOC_CLAIM_V1|${ticketCommit}|${kznId}|30d`)}`;
   const triage = classifyTriageLane({ lane: route.lane, title: cleanTitle, summary: cleanSummary, category });
   const timeBucket = `${dt.getUTCFullYear()}${String(dt.getUTCMonth() + 1).padStart(2, "0")}${String(dt.getUTCDate()).padStart(2, "0")}`;
+
+  // Wave R25 Stage-2: Live on-chain rescue for P0_SECURITY_RESCUE lane or bill_address present
+  if (triage.triage_lane === "P0_SECURITY_RESCUE" || raw.bill_address) {
+    const candidateBill = raw.bill_address || (String(cleanTitle + " " + cleanSummary).match(/0x[0-9a-fA-F]{40}/) || [""])[0];
+    if (candidateBill && ADDRESS_RE.test(candidateBill)) {
+      if (opts.rpcCall) {
+        // Keep sync path for tests
+        diagnostics.p0_rescue_diagnostic = inspectChain480BillRescue({ billAddress: candidateBill, rpcCall: opts.rpcCall });
+      } else {
+        try {
+          const liveResult = await inspectChain480BillRescueLive({
+            billAddress: candidateBill,
+            fetchFn: opts.fetchFn || globalThis.fetch,
+          });
+          diagnostics.p0_rescue_diagnostic_live = liveResult;
+        } catch (err) {
+          diagnostics.p0_rescue_diagnostic_live = { error: "rpc_unavailable", onchain_queried: false };
+        }
+      }
+    }
+  }
+
+
   const receiptSha256 = `0x${sha256Hex(`TANDA_RECEIPT_V1|${evidenceSha256}|${triage.triage_lane}|${timeBucket}`)}`;
   // Wave DM-5: v2 intake uses the caller-supplied commitment; v1 mints a server-side oneTimeClaimSecret.
   const oneTimeClaimSecret = isV2Zk ? null : `0x${randomBytes(32).toString("hex")}`;
@@ -1965,6 +2018,74 @@ export async function handleStage1BrokerAction(body, opts = {}) {
       } catch {}
     }
     return { ok: true, status: 200, items: item ? [item] : [], pii_bytes: 0 };
+  }
+
+  if (mode === "stage2_disposition") {
+    const d = body?.disposition;
+    const kid = String(d?.kzn_id || "").trim();
+    if (!/^KZN-\d{8}-[A-F0-9]{6}$/i.test(kid)) {
+      return { ok: false, status: 400, code: "INVALID_KZN_ID", pii_bytes: 0 };
+    }
+    const decision = String(d?.decision || "").trim();
+    if (!["ACCEPTED_FOR_PR", "NEEDS_REPRO", "DUPLICATE"].includes(decision)) {
+      return { ok: false, status: 400, code: "INVALID_DECISION", pii_bytes: 0 };
+    }
+    const owner_pod = String(d?.owner_pod || "").trim();
+    if (!["pod1_newton_rewards", "pod2_web3_cso", "pod3_ux_comms"].includes(owner_pod)) {
+      return { ok: false, status: 400, code: "INVALID_OWNER_POD", pii_bytes: 0 };
+    }
+    const reason = sanitizeContributionText(String(d?.reason || ""), 280);
+    if (!reason || reason.includes("@") || /^[a-f0-9]{64}$/i.test(reason)) {
+      return { ok: false, status: 400, code: "INVALID_REASON", pii_bytes: 0 };
+    }
+    const decided_at = String(d?.decided_at || "").trim();
+    if (!decided_at) {
+      return { ok: false, status: 400, code: "MISSING_DECIDED_AT", pii_bytes: 0 };
+    }
+    const pr_ref = String(d?.pr_ref || "").trim();
+
+    const canonicalDisp = {
+      decided_at,
+      decision,
+      kzn_id: kid,
+      owner_pod,
+      pr_ref,
+      reason,
+    };
+
+    // Verify HMAC over sorted-key JSON
+    const sortedKeys = Object.keys(canonicalDisp).sort();
+    const sortedObj = {};
+    for (const k of sortedKeys) sortedObj[k] = canonicalDisp[k];
+    const hmacInput = JSON.stringify({ disposition: sortedObj, mode: "stage2_disposition", ts });
+    const expected = createHmac("sha256", secret).update(hmacInput, "utf8").digest();
+    if (!timingSafeEqual(Buffer.from(providedHex, "hex"), expected)) {
+      return { ok: false, status: 401, code: "ERR_STAGE2_HMAC_INVALID", pii_bytes: 0 };
+    }
+
+    const kidLower = kid.toLowerCase();
+    _stage2DispositionIndex.set(kidLower, canonicalDisp);
+
+    let persisted = false;
+    if (kvCfg) {
+      try {
+        const res = await kvWriteJson(kvCfg, "contrib:stage2:" + kidLower, canonicalDisp, CLAIM_COMMITMENT_TTL_SEC);
+        persisted = res?.ok === true || res === true || res?.ok === true;
+      } catch {}
+    } else if (dualCmd) {
+      try {
+        const res = await dualCmd("SET", "contrib:stage2:" + kidLower, JSON.stringify(canonicalDisp), "EX", CLAIM_COMMITMENT_TTL_SEC);
+        persisted = Boolean(res);
+      } catch {}
+    }
+
+    if (!persisted) {
+      _stage2DispositionIndex.delete(kidLower);
+      return { ok: false, status: 503, code: "ERR_STAGE2_DISPOSITION_PERSIST_FAILED", error: "Stateful Stage-2 disposition persistence failed; retry.", persisted: false, pii_bytes: 0 };
+    }
+
+    _statusVerdictCache.clear();
+    return { ok: true, status: 200, kzn_id: kid, decision: canonicalDisp.decision, persisted: true, pii_bytes: 0 };
   }
 
   if (mode === "stage1_verdict") {

@@ -1070,6 +1070,21 @@ export async function evaluateContribution(raw, opts = {}) {
   const rawCid = String(raw.challenge_id || "").trim();
   let category = rawCat;
 
+  // Wave R20: cold caller category aliases normalize to canonical VALID_CATEGORIES
+  const CATEGORY_ALIAS_MAP = {
+    security: "code-security",
+    sec: "code-security",
+    vulnerability: "code-security",
+    onchain: "onchain-proof",
+    ux: "ux-feedback",
+    i18n: "locale-community",
+    locale: "locale-community",
+  };
+  const categoryAliasKey = category.toLowerCase();
+  if (Object.prototype.hasOwnProperty.call(CATEGORY_ALIAS_MAP, categoryAliasKey)) {
+    category = CATEGORY_ALIAS_MAP[categoryAliasKey];
+  }
+
   // Auto-default category when empty but challenge_id is canonical
   if (!category && CANONICAL_CHALLENGE_IDS.has(rawCid)) {
     if (rawCid === 'KZN-START-003') {
@@ -1078,6 +1093,16 @@ export async function evaluateContribution(raw, opts = {}) {
       category = 'onchain-proof';
     } else if (rawCid.startsWith('KZN-WP27-')) {
       category = 'code-security';
+    }
+  }
+
+  // Wave R20: lane based category default when category and challenge_id are both empty
+  if (!category && !rawCid) {
+    const lanePeek = String(raw.lane || "").trim().toUpperCase();
+    if (lanePeek === "SEC" || lanePeek === "ADV") {
+      category = "code-security";
+    } else if (lanePeek === "SUP") {
+      category = "ux-feedback";
     }
   }
 
@@ -1161,6 +1186,8 @@ export async function evaluateContribution(raw, opts = {}) {
   if (rawLane && !emailCheck.normalized && !opts.allowEmaillessAgent) {
     // CARD-VP-2: KZN v2 client-ZK intake may omit reply_email when claim_commitment is present
     let kznV2Exempt = false;
+    // Wave R20: SEC lane exempt from reply_email on REST intake
+    const secLaneExempt = effLane === 'SEC';
     if (effLane === 'KZN') {
       if (CLAIM_COMMITMENT_V2_RE.test(String(raw.claim_commitment || ""))) {
         kznV2Exempt = true;
@@ -1175,7 +1202,7 @@ export async function evaluateContribution(raw, opts = {}) {
         }
       }
     }
-    if (!kznV2Exempt) {
+    if (!kznV2Exempt && !secLaneExempt) {
       return {
         ok: false,
         status: 400,
@@ -1578,6 +1605,7 @@ export async function evaluateContribution(raw, opts = {}) {
       receipt_sha256: receipt.receipt_sha256,
       claim_commitment: receipt.claim_commitment,
       ticket_commit: receipt.ticket_commit,
+      kzn_id: receipt.kzn_id,
       triage_lane: receipt.triage_lane,
       sla_target: receipt.sla_target,
       stage: receipt.stage,
@@ -1601,6 +1629,7 @@ export async function evaluateContribution(raw, opts = {}) {
         receipt_sha256: receipt.receipt_sha256,
         claim_commitment: receipt.claim_commitment,
         ticket_commit: receipt.ticket_commit,
+        kzn_id: receipt.kzn_id,
         triage_lane: receipt.triage_lane,
         sla_target: receipt.sla_target,
         stage: receipt.stage,

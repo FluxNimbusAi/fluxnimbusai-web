@@ -900,6 +900,19 @@ const { structuredContent: sc } = (await r.json()).result;
 if (sc.quarantined || !(sc.effective_cap_usdc > 0)) throw new Error("Fail-closed hold");
 console.log(sc.preview_band, sc.effective_cap_usdc);
 // Verify x402 lease offline: recoverTrustAttestationV2Signer(sc.x402_lease_attestation)</code></pre>
+<div class="code-toolbar">
+<button id="copy-83b-vector-btn" data-testid="copy-83b-vector-btn" class="copy-button" type="button" data-copy-target="poc-83b-vector-snippet" style="min-height:44px;">Copy 83B Vector</button>
+<span class="copy-tip" role="status"></span>
+</div>
+<pre tabindex="0" class="mcp-pre"><code id="poc-83b-vector-snippet">{
+  "tag": "TANDAPOC_CLAIM_V2",
+  "version_u16be": 1,
+  "chain_id_u64be": 480,
+  "epoch_id_u32be": 1,
+  "claimer_signer": "0x0000000000000000000000000000000000000480",
+  "salt32_hex": "0x0101010101010101010101010101010101010101010101010101010101010101",
+  "expected_keccak256": "0x4363cd8e8cf3c8c07c611cf21ff44547fe0da602aab44645d6ed1f186c220bde"
+}</code></pre>
 <div style="margin-top:10px;">
 <button id="sdk-run-test-btn" data-testid="sdk-run-test-btn" class="copy-button" type="button" style="min-height:44px;padding:8px 16px;background:var(--ob-cyan);color:#070A10;border:0;border-radius:6px;cursor:pointer;font-size:0.85rem;font-weight:700;">Run test</button>
 <pre id="sdk-run-test-out" role="status" class="mcp-pre" style="margin-top:10px;background:#070A10;padding:12px;border-radius:8px;font-family:var(--mono);font-size:0.8rem;color:var(--ob-ink);white-space:pre-wrap;word-break:break-word;min-height:60px;display:none;"></pre>

@@ -2,6 +2,13 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 257,
+   "title": "fix(ccclp): fix KV read/write helpers, F3 burst key, and v2.1 status fields",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/257",
+   "mergedAt": "2026-12-31T20:42:23Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 256,
    "title": "feat(ccclp): ship v2.1 three-regime behavioral variance and orthogonal decay clocks",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/256",
@@ -76,14 +83,7 @@
    "title": "feat(r23): leaf origin cross-isolate hydration and v3 seal note",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/250",
    "mergedAt": "2026-12-31T09:03:38Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 497,
-   "title": "feat(math): implement ITEM_26 B5 external conductance gate, 3-community triad, and AgentBook apprentice bounds",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/497",
-   "mergedAt": "2026-12-31T04:54:17Z"
   }
  ],
- "generatedAt": "2026-12-31T20:07:06.401922+00:00"
+ "generatedAt": "2026-12-31T20:42:31.597918+00:00"
 }

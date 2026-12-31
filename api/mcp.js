@@ -2150,6 +2150,9 @@ const structuredContent = {
           x402Lease,
         });
         const res = sanitizeWalletReportForMcp(rawRes);
+        // CCCLP v1.1 voice weights + virgin cap (mirrors wallet-behavior clampedVerifiedFloorBp)
+        const floorBp = Number.isInteger(res.verified_floor_bp) ? res.verified_floor_bp : Math.round(Number(res.trust_score?.score_100 || 0) * 100);
+        const voiceBps = Number.isInteger(res.voice_weight_bps) ? res.voice_weight_bps : (floorBp <= 2500 ? 0 : floorBp >= 6000 ? 10000 : Math.floor(((floorBp - 2500) ** 2 * 10000) / 12250000));
         // Lease slice and dollar-bounded admissibility derived strictly from
         // the existing attestation response (single math canon, no new formula).
         // The keyless response carries tandahbs-eip712-attestation/v3 (TandaHBS Trust Oracle
@@ -2197,6 +2200,7 @@ const structuredContent = {
                 ...res,
                 lease_slice_usdc_micros: leaseSliceUsdcMicros,
                 admissibility,
+                ccclp_voice: { schema: "ccclp-voice/v1.1", verified_floor_bp: floorBp, voice_weight_bps: voiceBps, max_safe_escrow_usdc: floorBp <= 2500 ? 0 : Number(res.effective_cap_usdc ?? 0), muted_zero_cap: floorBp <= 2500, poc_stage_split_pct: [6, 8, 38, 14, 12, 22] },
                 ...(rawRes.x402_lease_attestation ? { x402_lease_attestation: rawRes.x402_lease_attestation } : {}),
                 ...(isMandateRevoked ? { code: "ERR_MANDATE_REVOKED" } : {}),
                 ...(isInvalidNonce ? { code: leaseCode } : {}),

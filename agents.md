@@ -129,7 +129,7 @@ Status polling: `GET /api/contributions?kzn_id=...` or MCP `kaizen_fetch_next_ch
 ## 9. 60-Second x402 Buyer-Guard and Advisory TandaHBS Quickstart (LangGraph and MCP)
 
 ```javascript
-// LangGraph node: call tandahbs_check_wallet_hygiene via MCP endpoint
+// LangGraph node: call tandahbs_check_wallet via MCP endpoint
 const response = await fetch("https://fluxnimbusai.com/mcp", {
   method: "POST",
   headers: { "Content-Type": "application/json" },
@@ -137,7 +137,7 @@ const response = await fetch("https://fluxnimbusai.com/mcp", {
     jsonrpc: "2.0",
     id: 1,
     method: "tools/call",
-    params: { name: "tandahbs_check_wallet_hygiene", arguments: { wallet_address: "0x..." } }
+    params: { name: "tandahbs_check_wallet", arguments: { address: "0x..." } }
   })
 });
 
@@ -145,7 +145,7 @@ const result = await response.json();
 // Deterministic x402 guard: reject bridged Chain-137/480 IOU USDC (0x2791bca1f2de4661ed88a30c99a7a9449aa84174)
 // Enforce trusted verifier origins fluxnimbusai.com / tandabill.world
 // Compute Chain-480 WLD mulDivUp ceiling: (target_micros * 10n**18n + spot_micros - 1n) / spot_micros
-// usdc_to_torch0 == 0 on Base 8453; treat virgin 2550 bp unranked providers as advisory, hard-block quarantined:true payees
+// usdc_to_torch0 == 0 on Base 8453; virgin <= 2500 bp muted/unranked wallets get an explicit $0 cap (ccclp_voice.max_safe_escrow_usdc: 0, muted_zero_cap: true), hard-block quarantined:true payees
 ```
 
 ```python
@@ -167,11 +167,23 @@ const envelope = { expiresAt: now + 3600 }; // fresh unsigned outer envelope
 
 // v3.6.4 rule: the inner signature expiry gates admissibility, not the outer envelope.
 const gate = (msg) => msg.exp > now;
-const pluginValid = gate(message);         // plugin v3.6.4 -> valid
-const langgraphAdmissible = gate(message); // langgraph v3.6.4 -> admissible
+const pluginValid = gate(message);         // plugin v3.6.4: valid
+const langgraphAdmissible = gate(message); // langgraph v3.6.4: admissible
 
 console.assert(pluginValid === false, "plugin v3.6.4 must fail closed (valid === false)");
 console.assert(langgraphAdmissible === false, "langgraph v3.6.4 must fail closed (admissible === false)");
 ```
 
 Expected: `valid === false` (plugin v3.6.4) and `admissible === false` (langgraph v3.6.4). Fail closed: no local cache trust, no MCP bypass; re-verify via `tandahbs_check_wallet`.
+
+### Zero-Dep x402 Payment-Firewall Starter Quickstart (v3.6.4 Pinned)
+
+```bash
+curl -fsSL https://fluxnimbusai.com/starter/x402-payment-firewall.mjs -o x402-payment-firewall.mjs && node x402-payment-firewall.mjs vitalik.eth --emit-receipt
+```
+
+The `--emit-receipt` flag is the 1-call CCCLP receipt hook: one `tandahbs_check_wallet` call emits a deterministic CCCLP receipt (schema `ccclp-voice/v1.1`) with `verified_floor_bp`, `voice_weight_bps`, `max_safe_escrow_usdc`, and `muted_zero_cap`.
+
+Pin tarballs by SHA-256 before execution:
+- Plugin `tandabill-plugin-tandahbs-trust-guard-3.6.4.tgz`: `8a481c7713909736007259d6dcd07b770454fb671eccb3770e0a1436b016934d`
+- LangGraph `tandabill-langgraph-tandahbs-trust-guard-3.6.4.tgz`: `7bfa4603801d12aed9339a3118db54e07b3f944d3612754fddad40fa2cb9d0c4`

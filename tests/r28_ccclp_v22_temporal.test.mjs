@@ -26,27 +26,157 @@ test("Law A: Exact standing cap curve", () => {
   assert.equal(epochStandingCapBp(4), 150); // +1
   assert.equal(epochStandingCapBp(5), 150); // +0 (capped)
   
-  // Test 24-week climb simulation: 2500 -> 6000 requires ~24 units of work
+  // Test intra-epoch saturation: 4 units in same epoch should cap at 150 bp
   let state = { 
     active_bonus_bp: 0, 
     lifetime_verified_units: 0,
     base_floor_bp: 2500,
     last_verified_work_sec: 0,
-    redemption_units_owed: 0
+    redemption_units_owed: 0,
+    epoch_positive_units: 0
   };
   
   const nowSec = Math.floor(Date.now() / 1000);
-  let totalBonus = 0;
   
-  // Simulate 24 weekly pings of 1 unit each
-  for (let i = 0; i < 24; i++) {
-    const result = applyEpochStandingGain(state, 1, nowSec + (i * WEEK_SEC));
+  // Add 4 units in the same epoch (close timestamps)
+  for (let i = 0; i < 4; i++) {
+    const result = applyEpochStandingGain(state, 1, nowSec + (i * 100)); // Same epoch, close timestamps
     state = result.state;
-    totalBonus += result.standing_delta_bp;
   }
   
-  // Should reach close to cap (allowing for rounding)
-  assert.ok(totalBonus >= 140 && totalBonus <= 150, `Total bonus should be near cap, got ${totalBonus}`);
+  // Should saturate at 150 bp within the epoch
+  assert.equal(state.active_bonus_bp, 150, `Should saturate at 150 bp, got ${state.active_bonus_bp}`);
+});
+
+test("Law A: Week 2 fresh saturation curve after Week 1 saturated at 150 bp", () => {
+  // Week 1: accumulate 4 units to hit the 150 bp cap within the epoch
+  let state = { 
+    active_bonus_bp: 0, 
+    lifetime_verified_units: 0,
+    base_floor_bp: 2500,
+    last_verified_work_sec: 0,
+    redemption_units_owed: 0,
+    epoch_positive_units: 0
+  };
+  
+  const week1Sec = Math.floor(Date.now() / 1000);
+  
+  // Add 4 units in week 1 (saturates at 150 bp)
+  for (let i = 0; i < 4; i++) {
+    const result = applyEpochStandingGain(state, 1, week1Sec + (i * 1000)); // Same epoch, close timestamps
+    state = result.state;
+  }
+  
+  assert.equal(state.active_bonus_bp, 150, "Week 1 should saturate at 150 bp");
+  assert.equal(state.epoch_positive_units, 4);
+  
+  // Week 2: new epoch starts, counter resets, fresh +120 bp available
+  const week2Sec = week1Sec + WEEK_SEC;
+  const result = applyEpochStandingGain(state, 1, week2Sec);
+  
+  assert.equal(result.standing_delta_bp, 120, "Week 2 should get fresh +120 bp");
+  assert.equal(result.state.active_bonus_bp, 270, "Total should be 150 + 120 = 270 bp");
+  assert.equal(result.state.epoch_positive_units, 1, "Epoch counter reset to 1");
+});
+
+test("Law C: 11-epoch redemption paydown keeps last_active_epoch updated", () => {
+  // Start with 33 units owed (33:1 ratio means 33x redemption needed)
+  let state = {
+    active_bonus_bp: 0,
+    lifetime_verified_units: 0,
+    last_verified_work_sec: 0,
+    base_floor_bp: 2500,
+    redemption_units_owed: 33,
+    epoch_redemption_credited: 0,
+    last_active_epoch: -1, // Start with invalid epoch to force reset on first iteration
+    epoch_positive_units: 0
+  };
+  
+  const nowSec = Math.floor(Date.now() / 1000);
+  let totalCredited = 0;
+  
+  // Simulate 11 epochs of maximum credit (3.0 per epoch)
+  for (let epoch = 0; epoch < 11; epoch++) {
+    const epochNowSec = nowSec + (epoch * WEEK_SEC);
+    
+    // Try to redeem 5 units (more than cap)
+    const result = applyEpochStandingGain(state, 5, epochNowSec);
+    state = result.state;
+    totalCredited += result.redemption_credited;
+    
+    // Should only credit 3.0 per epoch max
+    assert.ok(result.redemption_credited <= 3.0, `Epoch ${epoch}: credited ${result.redemption_credited} > 3.0`);
+    
+    // Verify last_active_epoch is updated each epoch
+    const expectedEpoch = Math.floor(epochNowSec / WEEK_SEC);
+    assert.equal(state.last_active_epoch, expectedEpoch, `Epoch ${epoch}: last_active_epoch should be ${expectedEpoch}`);
+  }
+  
+  // After 11 epochs at 3.0/epoch = 33 total (exactly paid off)
+  assert.equal(totalCredited, 33, "Should credit exactly 33 units over 11 epochs");
+  assert.equal(state.redemption_units_owed, 0, "Should be fully redeemed");
+  
+  // Verify behavioral tag override
+  const tag = behavioralTagOverride("NORMAL_IDEATION", 1, 0);
+  assert.equal(tag, "REDEEMED_HISTORICAL_SCAR");
+});
+
+test("Law B: Guard 1 prevents resurrection (52w idle 6500 bp wallet)", () => {
+  // Old state: 6500 bp effective (2500 base + 4000 bonus), but 52 weeks idle
+  const oldState = {
+    active_bonus_bp: 4000,
+    lifetime_verified_units: 10,
+    last_verified_work_sec: Math.floor(Date.now() / 1000) - (52 * WEEK_SEC), // 52 weeks ago
+    base_floor_bp: 2500,
+    redemption_units_owed: 0,
+    epoch_positive_units: 0
+  };
+  
+  const nowSec = Math.floor(Date.now() / 1000);
+  
+  // Apply new work - decay should apply BEFORE gain calculation
+  const result = applyEpochStandingGain(oldState, 1, nowSec);
+  
+  // After 52 weeks idle: 4000 * 2^(-50/13) ≈ 250 bp (grace is 2 weeks)
+  // New bonus: 250 + 120 = 370 bp (NOT 4000 + 120 = 4120!)
+  assert.ok(result.state.active_bonus_bp < 500, `Bonus should be decayed to ~370 bp, got ${result.state.active_bonus_bp}`);
+  assert.ok(result.state.active_bonus_bp >= 350 && result.state.active_bonus_bp <= 400, 
+    `Bonus should be in range 350-400 bp, got ${result.state.active_bonus_bp}`);
+});
+
+test("Law S0: classifyBureauStatus outputs have zero spaced hyphens", () => {
+  // Test all possible bureau labels
+  const testCases = [
+    { redemption_units_owed: 5 }, // PROBATION_REDEEMING
+    { effective_score_bp: 6500, last_verified_work_sec: Math.floor(Date.now() / 1000) }, // ACTIVE_SEALED_STEWARD
+    { ever_sealed_6000: true, effective_score_bp: 3000 }, // SEAL_PAUSED_DORMANT
+    { lifetime_verified_units: 0, last_verified_work_sec: 0 }, // PASSIVE_SIDELINER_CAPPED
+    { lifetime_verified_units: 5, last_verified_work_sec: Math.floor(Date.now() / 1000) } // BUILDING_ACTIVE
+  ];
+  
+  for (const testCase of testCases) {
+    const result = classifyBureauStatus({
+      base_floor_bp: 2500,
+      active_bonus_bp: 1000,
+      lifetime_verified_units: 0,
+      ever_sealed_6000: false,
+      last_verified_work_sec: 0,
+      now_sec: Math.floor(Date.now() / 1000),
+      historical_malice_flags: 0,
+      redemption_units_owed: 0,
+      ...testCase
+    });
+    
+    // Check that bureau_label has no " - " pattern (spaced hyphen)
+    assert.ok(!result.bureau_label.includes(" - "), 
+      `Label "${result.bureau_label}" contains spaced hyphen`);
+    
+    // Also check explanation field
+    if (result.bureau_explanation) {
+      assert.ok(!result.bureau_explanation.includes(" - "), 
+        `Explanation "${result.bureau_explanation}" contains spaced hyphen`);
+    }
+  }
 });
 
 test("Law B: 52-week decay on 6500 bp", () => {
@@ -140,7 +270,7 @@ test("Law B: vitalik.eth 5970/0 units -> PASSIVE_SIDELINER_CAPPED", () => {
     effective_score_bp: 5970,
     lifetime_verified_units: 0, // Zero verified units!
     ever_sealed_6000: false,
-    last_verified_work_sec: Math.floor(Date.now() / 1000),
+    last_verified_work_sec: 0, // Also zero work timestamp
     now_sec: Math.floor(Date.now() / 1000),
     historical_malice_flags: 0,
     redemption_units_owed: 0
@@ -159,7 +289,8 @@ test("Law C: 33:1 paydown capped at 3.0 per epoch across 11 epochs", () => {
     base_floor_bp: 2500,
     redemption_units_owed: 33,
     epoch_redemption_credited: 0,
-    last_active_epoch: 0
+    last_active_epoch: -1, // Start with invalid epoch to force reset on first iteration
+    epoch_positive_units: 0
   };
   
   const nowSec = Math.floor(Date.now() / 1000);

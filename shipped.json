@@ -2,6 +2,13 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 245,
+   "title": "feat(r21): vendored grader contract, stage1 HMAC verdict JWS, 422 import guard, raise-hand dry-run",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/245",
+   "mergedAt": "2026-12-31T01:48:51Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 244,
    "title": "feat(r20): KZN grader contract hardening, category alias intake, 83B vector copy toolbar",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/244",
@@ -76,14 +83,7 @@
    "title": "feat(r13): align app_d3f03e8b and BN254 externalNullifierHash_ in ssot and covenant model",
    "url": "https://github.com/FluxNimbusAi/tanda/pull/495",
    "mergedAt": "2026-12-30T15:52:28Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 236,
-   "title": "feat(r13): env-gate Path-W emitter pin and align app_d3f03e8b parity",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/236",
-   "mergedAt": "2026-12-30T15:35:19Z"
   }
  ],
- "generatedAt": "2026-12-31T00:57:42.936804+00:00"
+ "generatedAt": "2026-12-31T01:49:05.768302+00:00"
 }

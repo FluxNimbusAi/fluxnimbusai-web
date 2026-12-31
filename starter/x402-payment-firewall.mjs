@@ -12,7 +12,9 @@ export function computeVoiceWeightBps(scoreBp) {
 }
 
 export function verifyInnerEip712Expiry(message, envelope, nowSec = Math.floor(Date.now() / 1000)) {
-  if (!Number.isFinite(Number(message?.exp))) return false;
+  // Hardened check: require safe integer and non-empty string representation
+  if (!Number.isSafeInteger(Number(message?.exp))) return false;
+  if (String(message?.exp).trim() === "") return false;
   if (Number(message.exp) <= nowSec) return false;
   return true;
 }
@@ -26,13 +28,25 @@ export async function evaluateX402Firewall(target, opts = {}) {
     method: "tools/call",
     params: { name: "tandahbs_check_wallet", arguments: { address: target } }
   });
+  
   let sc = {};
   try {
-    const resp = await fetchFn(mcpUrl, {
+    // Add timeout signal if not mocked (safe fallback)
+    const fetchOpts = {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body
-    });
+    };
+    
+    if (!opts.fetchFn && typeof AbortSignal !== 'undefined' && AbortSignal.timeout) {
+      try {
+        fetchOpts.signal = AbortSignal.timeout(8000);
+      } catch (e) {
+        // Fallback for older environments
+      }
+    }
+
+    const resp = await fetchFn(mcpUrl, fetchOpts);
     const json = await resp.json();
     sc = json?.result?.structuredContent || {};
   } catch (err) {
@@ -66,6 +80,37 @@ export async function evaluateX402Firewall(target, opts = {}) {
     now
   ) === false;
 
+  // --- NEW TEMPORAL BUREAU FIELDS (R28) ---
+  const bureau_status = sc.ccclp_voice?.bureau_status || 
+    (slashed ? "PROBATION_REDEEMING" : 
+     verifiedFloorBp >= 6000 ? "ACTIVE_SEALED_STEWARD" : 
+     "PASSIVE_SIDELINER_CAPPED");
+  
+  const bureau_label = sc.ccclp_voice?.bureau_label || "";
+  const bureau_explanation = sc.ccclp_voice?.bureau_explanation || "";
+  
+  let seal_freshness = "unsealed";
+  if (sc.ccclp_voice?.seal_freshness) {
+    seal_freshness = sc.ccclp_voice.seal_freshness;
+  } else if (bureau_status === "ACTIVE_SEALED_STEWARD") {
+    seal_freshness = "active";
+  } else if (bureau_status === "SEAL_PAUSED_DORMANT") {
+    seal_freshness = "expired";
+  }
+
+  const credit_file_history_permanent = true;
+  
+  let cap_reason = "";
+  if (bureau_status === "PROBATION_REDEEMING" || bureau_status === "SLASHED_MALICIOUS_HARM") {
+    cap_reason = "slashed_or_redeeming_zero_cap";
+  } else if (bureau_status === "SEAL_PAUSED_DORMANT") {
+    cap_reason = "dormant_seal_paused";
+  } else if (bureau_status === "PASSIVE_SIDELINER_CAPPED") {
+    cap_reason = "passive_sideliner_no_active_seal";
+  } else if (bureau_status === "ACTIVE_SEALED_STEWARD") {
+    cap_reason = "active_sealed";
+  }
+
   return {
     target,
     verified_floor_bp: verifiedFloorBp,
@@ -80,7 +125,15 @@ export async function evaluateX402Firewall(target, opts = {}) {
     allow_x402_spend: maxSafeEscrowUsdc > 0 && replay_selftest_fail_closed,
     muted_zero_cap: blocked,
     v364_pins: V364_PINS,
-    replay_selftest_fail_closed
+    replay_selftest_fail_closed,
+    
+    // New R28 Temporal Bureau Fields
+    bureau_status,
+    bureau_label,
+    bureau_explanation,
+    seal_freshness,
+    credit_file_history_permanent,
+    cap_reason
   };
 }
 
@@ -95,6 +148,7 @@ export async function emitCcclpReceiptHook(verdict, opts = {}) {
     summary: "Automated zero-PII CCCLP x402 payment firewall verdict check.",
     evidence: "https://fluxnimbusai.com/starter/x402-payment-firewall.mjs"
   };
+  
   try {
     const resp = await fetchFn(hookUrl, {
       method: "POST",

@@ -2,6 +2,13 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 256,
+   "title": "feat(ccclp): ship v2.1 three-regime behavioral variance and orthogonal decay clocks",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/256",
+   "mergedAt": "2026-12-31T20:06:57Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 255,
    "title": "feat(x402): zero-dep payment firewall starter, mcp ccclp_voice & agents.md S9 fixes",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/255",
@@ -76,14 +83,7 @@
    "title": "feat(math): implement ITEM_26 B5 external conductance gate, 3-community triad, and AgentBook apprentice bounds",
    "url": "https://github.com/FluxNimbusAi/tanda/pull/497",
    "mergedAt": "2026-12-31T04:54:17Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 249,
-   "title": "feat(security): sync v3.6.4 SDK pins, fail-closed 503 verdict writeback, import guard, and Sec 9 replay test",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/249",
-   "mergedAt": "2026-12-31T04:48:12Z"
   }
  ],
- "generatedAt": "2026-12-31T17:32:36.827066+00:00"
+ "generatedAt": "2026-12-31T20:07:06.401922+00:00"
 }

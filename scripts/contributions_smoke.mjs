@@ -797,4 +797,208 @@ resetContributionsForTests();
   assert.equal(semiChain.code, "ERR_IMPORTS_FORBIDDEN_USE_BUILTINS_ONLY");
 }
 
+// 11. Wave R25 Stage-2 disposition pipeline: accept, cold-isolate readback, invalid decision 400, throwing dualCmd 503
+{
+  resetContributionsForTests();
+  const stage2Store = new Map();
+  const stage2DualCmd = async (op, key, ...rest) => {
+    const verb = String(op).toUpperCase();
+    if (verb === "GET") return stage2Store.has(String(key)) ? stage2Store.get(String(key)) : null;
+    if (verb === "SET") {
+      stage2Store.set(String(key), rest[0]);
+      return "OK";
+    }
+    return null;
+  };
+  const s2Secret = ["r25", "stage2", "disposition", "smoke", "key", "round", "trip", "0001"].join("_");
+
+  // Submit a KZN-START-001 contribution to get a valid kzn_id in the index
+  const s2Submitted = await evaluateContribution(
+    {
+      category: "code-security",
+      lane: "KZN",
+      reply_email: "stage2@example.org",
+      title: "Stage-2 disposition pipeline smoke",
+      summary: "Verifies Stage-2 disposition accept, cold-isolate readback, invalid decision 400, and throwing dualCmd 503.",
+      challenge_id: "KZN-START-001",
+      solution_payload: 'def evaluate_x402_vector(vec):\n    return {"ok": True}\n',
+    },
+    {
+      dualCmd: stage2DualCmd,
+      kvUrl: "",
+      callerKey: "ip:198.51.100.250",
+      disableRelay: true,
+    },
+  );
+  assert.equal(s2Submitted.ok, true);
+  const s2KznId = s2Submitted.kzn_id;
+  assert.match(s2KznId, /^KZN-\d{8}-[0-9A-F]{6}$/);
+
+  // Stage-1 verdict to establish a graded record (required before stage2 disposition)
+  const tsVerdictS2 = Math.floor(Date.now() / 1000);
+  const canonicalVerdictS2 = {
+    ast_digest: "0".repeat(64),
+    challenge_id: "KZN-START-001",
+    error_code: null,
+    graded_at: new Date(tsVerdictS2 * 1000).toISOString(),
+    grader_version: "kzn_start_001_grader/v1",
+    kzn_id: s2KznId,
+    ok: true,
+  };
+  const verdictHmacS2 = createHmac("sha256", s2Secret)
+    .update(JSON.stringify({ mode: "stage1_verdict", ts: tsVerdictS2, verdict: canonicalVerdictS2 }), "utf8")
+    .digest("hex");
+  const gradedS2 = await handleStage1BrokerAction(
+    { mode: "stage1_verdict", ts: tsVerdictS2, hmac_sha256: verdictHmacS2, verdict: canonicalVerdictS2 },
+    { dualCmd: stage2DualCmd, graderSecret: s2Secret, kvUrl: "" },
+  );
+  assert.equal(gradedS2.ok, true);
+
+  // Stage-2 disposition: ACCEPTED_FOR_PR
+  const tsDisp = Math.floor(Date.now() / 1000);
+  const canonicalDisp = {
+    decided_at: new Date(tsDisp * 1000).toISOString(),
+    decision: "ACCEPTED_FOR_PR",
+    kzn_id: s2KznId,
+    owner_pod: "pod1_newton_rewards",
+    pr_ref: "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/252",
+    reason: "Stage-2 disposition pipeline verified end-to-end with cold-isolate readback.",
+  };
+  const sortedKeys = Object.keys(canonicalDisp).sort();
+  const sortedObj = {};
+  for (const k of sortedKeys) sortedObj[k] = canonicalDisp[k];
+  const dispHmac = createHmac("sha256", s2Secret)
+    .update(JSON.stringify({ disposition: sortedObj, mode: "stage2_disposition", ts: tsDisp }), "utf8")
+    .digest("hex");
+  const accepted = await handleStage1BrokerAction(
+    { mode: "stage2_disposition", ts: tsDisp, hmac_sha256: dispHmac, disposition: canonicalDisp },
+    { dualCmd: stage2DualCmd, graderSecret: s2Secret, kvUrl: "" },
+  );
+  assert.equal(accepted.ok, true);
+  assert.equal(accepted.status, 200);
+  assert.equal(accepted.decision, "ACCEPTED_FOR_PR");
+  assert.equal(accepted.persisted, true);
+
+  // Cold-isolate readback: wipe in-memory indexes; dualCmd store persists.
+  resetContributionsForTests();
+  const coldRead = await verifyClaimOrReceiptStatus(
+    { kzn_id: s2KznId },
+    { dualCmd: stage2DualCmd, kvUrl: "" },
+  );
+  assert.equal(coldRead.found, true);
+  assert.equal(coldRead.stage_code, "STAGE2_ACCEPTED_FOR_PR");
+  assert.equal(coldRead.stage_index, 2);
+  assert.ok(coldRead.stage2_disposition);
+  assert.equal(coldRead.stage2_disposition.decision, "ACCEPTED_FOR_PR");
+  assert.equal(coldRead.stage2_disposition.kzn_id, s2KznId);
+  assert.ok(typeof coldRead.stage2_disposition.reason === "string" && coldRead.stage2_disposition.reason.length > 0);
+
+  // Invalid decision must return 400
+  const tsBadDisp = Math.floor(Date.now() / 1000);
+  const badDisp = {
+    decided_at: new Date(tsBadDisp * 1000).toISOString(),
+    decision: "INVALID_DECISION_VALUE",
+    kzn_id: s2KznId,
+    owner_pod: "pod1_newton_rewards",
+    pr_ref: "",
+    reason: "Testing invalid decision rejection path.",
+  };
+  const badSortedKeys = Object.keys(badDisp).sort();
+  const badSortedObj = {};
+  for (const k of badSortedKeys) badSortedObj[k] = badDisp[k];
+  const badHmac = createHmac("sha256", s2Secret)
+    .update(JSON.stringify({ disposition: badSortedObj, mode: "stage2_disposition", ts: tsBadDisp }), "utf8")
+    .digest("hex");
+  const badResult = await handleStage1BrokerAction(
+    { mode: "stage2_disposition", ts: tsBadDisp, hmac_sha256: badHmac, disposition: badDisp },
+    { dualCmd: stage2DualCmd, graderSecret: s2Secret, kvUrl: "" },
+  );
+  assert.equal(badResult.ok, false);
+  assert.equal(badResult.status, 400);
+  assert.equal(badResult.code, "INVALID_DECISION");
+
+  // Throwing dualCmd must return 503 (fail-closed)
+  const throwingDualS2 = async () => { throw new Error("blob down"); };
+  const tsThrowDisp = Math.floor(Date.now() / 1000);
+  const throwDisp = {
+    decided_at: new Date(tsThrowDisp * 1000).toISOString(),
+    decision: "ACCEPTED_FOR_PR",
+    kzn_id: s2KznId,
+    owner_pod: "pod1_newton_rewards",
+    pr_ref: "",
+    reason: "Testing throwing dualCmd fail-closed path.",
+  };
+  const throwSortedKeys = Object.keys(throwDisp).sort();
+  const throwSortedObj = {};
+  for (const k of throwSortedKeys) throwSortedObj[k] = throwDisp[k];
+  const throwHmac = createHmac("sha256", s2Secret)
+    .update(JSON.stringify({ disposition: throwSortedObj, mode: "stage2_disposition", ts: tsThrowDisp }), "utf8")
+    .digest("hex");
+  const throwResult = await handleStage1BrokerAction(
+    { mode: "stage2_disposition", ts: tsThrowDisp, hmac_sha256: throwHmac, disposition: throwDisp },
+    { dualCmd: throwingDualS2, graderSecret: s2Secret, kvUrl: "" },
+  );
+  assert.equal(throwResult.ok, false);
+  assert.equal(throwResult.status, 503);
+  assert.equal(throwResult.persisted, false);
+  assert.equal(throwResult.code, "ERR_STAGE2_DISPOSITION_PERSIST_FAILED");
+}
+
+// 12. inspectChain480BillRescueLive with mocked Chain-480 fetchFn: exact seconds_until_refund_expiry, countdown_human, rescue_portal_url
+{
+  const { inspectChain480BillRescueLive } = await import("../lib/p0_p1_diagnostics.js");
+
+  const mockBillAddress = "0x" + "ab".repeat(20); // valid 40-hex address
+  const mockExpiresAt = Math.floor(Date.now() / 1000) + 3661; // now + 1h 1m 1s -> countdown "1h 1m"
+  const mockExpiresHex = "0x" + mockExpiresAt.toString(16);
+
+  const mockFetchFn = async (url, init) => {
+    const body = JSON.parse(init.body);
+    const method = body.method;
+    if (method === "eth_getCode") {
+      return { ok: true, json: async () => ({ jsonrpc: "2.0", id: 1, result: "0x60806040" }) };
+    }
+    if (method === "eth_call" && body.params[0].data === "0x8622a689") {
+      // expiresAt() selector
+      return { ok: true, json: async () => ({ jsonrpc: "2.0", id: 2, result: mockExpiresHex }) };
+    }
+    if (method === "eth_call" && body.params[0].data === "0xe11e1b0c") {
+      // escrowBalance() selector
+      return { ok: true, json: async () => ({ jsonrpc: "2.0", id: 3, result: "0x0" }) };
+    }
+    if (method === "eth_call" && body.params[0].data === "0x29fd37b7") {
+      // settlementInitiated() selector
+      return { ok: true, json: async () => ({ jsonrpc: "2.0", id: 4, result: "0x0" }) };
+    }
+    if (method === "eth_call" && body.params[0].data === "0xfc0c546a") {
+      // token() selector
+      return { ok: true, json: async () => ({ jsonrpc: "2.0", id: 5, result: "0x000000000000000000000000" + "833589fcd6edb6e08f4c7c32d4f71b54bda02913" }) };
+    }
+    return { ok: true, json: async () => ({ jsonrpc: "2.0", id: 0, result: null }) };
+  };
+
+  const nowEpoch = Math.floor(Date.now() / 1000);
+  const liveResult = await inspectChain480BillRescueLive({
+    billAddress: mockBillAddress,
+    fetchFn: mockFetchFn,
+    nowEpoch: nowEpoch,
+  });
+
+  assert.equal(liveResult.address_valid, true);
+  assert.equal(liveResult.onchain_queried, true);
+  assert.equal(liveResult.has_contract_code, true);
+  assert.equal(liveResult.expires_at_unix, mockExpiresAt);
+  assert.equal(liveResult.seconds_until_refund_expiry, mockExpiresAt - nowEpoch);
+  assert.equal(liveResult.refund_expired, false);
+  assert.equal(liveResult.refund_callable_now, false);
+  // remaining = 3661s -> days=0, hours=1, minutes=1 -> "1h 1m"
+  assert.equal(liveResult.countdown_human, "1h 1m");
+  assert.equal(liveResult.rescue_portal_url, "https://tandabill.world/invite/?bill=" + mockBillAddress);
+  assert.equal(liveResult.protocol_fee_bps, 0);
+  assert.equal(liveResult.standing_deduction, 0);
+  assert.equal(liveResult.keys_requested, false);
+  assert.equal(liveResult.pii_bytes, 0);
+  assert.equal(liveResult.error, null);
+}
+
 console.log("CONTRIBUTIONS & REWARDS FLAGSHIP SMOKE GREEN");

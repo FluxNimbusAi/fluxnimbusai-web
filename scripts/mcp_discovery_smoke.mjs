@@ -1116,7 +1116,7 @@ import { resolve } from "path";
 const kznContractPath = resolve(process.cwd(), "lib", "kzn_grader_contract.json");
 const kznContractRaw = readFileSync(kznContractPath, "utf8");
 const kznContract = JSON.parse(kznContractRaw);
-const contractSha256 = "d7ed9ea5a59cbb4daabb513efb72e21acb3cde7d5ae437535019417fd6f54b85";
+const contractSha256 = "ed0dd5aa052105064e3c430b18fa938e5625afc41e84b2fab6a0cc8f54634020";
 
 assert.equal(kznContract.contract_sha256, contractSha256, 
   `KZN grader contract SHA mismatch: expected ${contractSha256}, got ${kznContract.contract_sha256}`);

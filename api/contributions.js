@@ -14,6 +14,7 @@ import { inspectChain480BillRescue, inspectChain480BillRescueLive, diagnoseManif
 import { routeA2aTaskJsonRpc } from "../lib/a2a_task_router.js";
 import { verifyAgentIdOidcProof } from "../lib/agentid_oidc.js";
 import { createDualStateCmd, hasSignedJwsBlobEnv } from "../lib/dual_driver_state.js";
+import { epochIdFromSec, applyEpochStandingGain, computeDecayedBonusBp, classifyBureauStatus, verifyDogfoodSimHeaders, namespaceCacheKey } from "../lib/ccclp_v22_temporal.js";
 
 // --- AUT-A2: Stage-0 Relay to AgentMail (zero-PII, zero-secret) ---
 
@@ -606,10 +607,10 @@ export async function verifyClaimOrReceiptStatus(params = {}, opts = {}) {
   const ccclpKeys = [...new Set([receipt.claimer_key_hash, pendingItemVoice?.claimer_key_hash, receipt.claim_commitment, receipt.claimer_address, pendingItemVoice?.claimer_address].filter(Boolean))];
   let ccclpWs = null;
   if (ccclpKeys.length > 0) {
-    ccclpWs = await readCcclpWalletState(ccclpKeys, kvCfg, dualCmd);
+    ccclpWs = await readCcclpWalletState(ccclpKeys, kvCfg, dualCmd, opts.namespace || "wallet");
   }
   
-  const vNorm = normalizeCcclpWalletState(ccclpWs, Date.now());
+  const vNorm = normalizeCcclpWalletState(ccclpWs, opts.now ?? Date.now());
   
   return _finish({
     ok: true,
@@ -637,7 +638,19 @@ export async function verifyClaimOrReceiptStatus(params = {}, opts = {}) {
     symbiotic_triage: symbioticTriage,
     wallet_untouched: true, // Rule D1 compliance
     ccclp_voice: {
-      schema: "ccclp-voice/v2.1",
+      schema: "ccclp-voice/v2.2",
+      bureau_status: vNorm.bureau_status,
+      bureau_label: vNorm.bureau_label,
+      bureau_explanation: vNorm.bureau_explanation,
+      seal_freshness: vNorm.seal_freshness,
+      credit_file_history_permanent: true,
+      b5_eligible: vNorm.b5_eligible,
+      active_bonus_bp: vNorm.active_bonus_bp,
+      decayed_bonus_bp: vNorm.decayed_bonus_bp,
+      lifetime_verified_units: vNorm.lifetime_verified_units,
+      epoch_positive_units: vNorm.epoch_positive_units,
+      last_verified_work_sec: vNorm.last_verified_work_sec,
+      ever_sealed_6000: vNorm.ever_sealed_6000,
       base_floor_bp: vNorm.base_floor_bp,
       cumulative_delta_bp: vNorm.cumulative_delta_bp,
       effective_score_bp: vNorm.effective_score_bp,
@@ -1059,13 +1072,13 @@ export function ccclpKeyHash(rawKey) {
   return createHmac("sha256", pepper).update("CCCLP_V11|" + s).digest("hex").slice(0, 32);
 }
 
-async function readCcclpWalletState(keys, kvCfg, dualCmd) {
+async function readCcclpWalletState(keys, kvCfg, dualCmd, namespace = "wallet") {
   if (!keys || !Array.isArray(keys) || keys.length === 0) return null;
-  
+  const ns = namespace === "dogfood-sim" ? "dogfood-sim" : "wallet";
   // Try in-memory cache first
   for (const key of keys) {
     const hash = ccclpKeyHash(key);
-    const cached = _ccclpWalletState.get(hash);
+    const cached = _ccclpWalletState.get(namespaceCacheKey(ns, hash));
     if (cached) return cached;
   }
   
@@ -1073,7 +1086,7 @@ async function readCcclpWalletState(keys, kvCfg, dualCmd) {
   if (kvCfg || dualCmd) {
     for (const key of keys) {
       const hash = ccclpKeyHash(key);
-      const kvKey = `ccclp:wallet:${hash}`;
+      const kvKey = `ccclp:${ns}:${hash}`;
       
       try {
         let value = null;
@@ -1097,17 +1110,17 @@ async function readCcclpWalletState(keys, kvCfg, dualCmd) {
   return null;
 }
 
-async function writeCcclpWalletState(keys, state, kvCfg, dualCmd) {
+async function writeCcclpWalletState(keys, state, kvCfg, dualCmd, namespace = "wallet") {
   if (!keys || !Array.isArray(keys) || keys.length === 0 || !state || typeof state !== "object") return false;
-  
+  const ns = namespace === "dogfood-sim" ? "dogfood-sim" : "wallet";
   const hashes = [...new Set(keys.filter(Boolean).map((k) => ccclpKeyHash(k)))];
   
   for (const h of hashes) {
     // Update in-memory cache
-    _ccclpWalletState.set(h, state);
+    _ccclpWalletState.set(namespaceCacheKey(ns, h), state);
     
     // Persist to KV/dualCmd
-    const kvKey = `ccclp:wallet:${h}`;
+    const kvKey = `ccclp:${ns}:${h}`;
     if (kvCfg) {
       try {
         await kvWriteJson(kvCfg, kvKey, state, CLAIM_COMMITMENT_TTL_SEC);
@@ -1156,21 +1169,49 @@ export function normalizeCcclpWalletState(ws, nowMs = Date.now()) {
     }
   }
 
-  // Behavioral tag logic
+  const active_bonus_bp = Number(ws?.active_bonus_bp ?? Math.max(0, cumulative_delta_bp));
+  const negative_delta_bp = Number(ws?.negative_delta_bp ?? Math.min(0, cumulative_delta_bp));
+  const lifetime_verified_units = Number(ws?.lifetime_verified_units ?? 0);
+  const epoch_positive_units = Number(ws?.epoch_positive_units ?? 0);
+  const epoch_redemption_credited = Number(ws?.epoch_redemption_credited ?? 0);
+  const last_active_epoch = Number(ws?.last_active_epoch ?? 0);
+  const last_verified_work_sec = Number(ws?.last_verified_work_sec ?? 0);
+  const ever_sealed_6000 = Boolean(ws?.ever_sealed_6000 ?? false);
+  const redemption_started = Boolean(ws?.redemption_started ?? false);
+  const nowSec = Math.floor(nowMs / 1000);
+  const decayed_bonus_bp = computeDecayedBonusBp(active_bonus_bp, last_verified_work_sec, nowSec);
+  const effective_score_bp = ws?.schema === "ccclp-wallet/v2.2"
+    ? Math.max(0, base_floor_bp + negative_delta_bp + decayed_bonus_bp)
+    : Math.max(0, base_floor_bp + cumulative_delta_bp);
   let tag = "NORMAL_IDEATION";
   if (historical_malice_flags > 0) {
-    tag = "SLASHED_MALICIOUS_HARM";
+    tag = redemption_units_owed > 0 ? (redemption_started ? "PROBATION_REDEEMING" : "SLASHED_MALICIOUS_HARM") : "REDEEMED_HISTORICAL_SCAR";
   } else if (probe_llr >= 2.5) {
     tag = "CONCERN_PROBING_WATCH";
   } else if (noise_cusum > 3) {
     tag = "LOW_VALUE_DEMOTED";
   }
-
-  const effective_score_bp = Math.max(0, base_floor_bp + cumulative_delta_bp);
-  const voice_weight_bps = (historical_malice_flags > 0 && redemption_units_owed > 0) ? 0 : computeCcclpVoiceWeightBps(effective_score_bp);
+  const bureau = classifyBureauStatus({ base_floor_bp, active_bonus_bp, effective_score_bp, lifetime_verified_units, ever_sealed_6000, last_verified_work_sec, now_sec: nowSec, historical_malice_flags, redemption_units_owed, probe_llr });
+  const voice_weight_bps = redemption_units_owed > 0 ? 0 : computeCcclpVoiceWeightBps(effective_score_bp);
 
   return {
-    schema: "ccclp-wallet/v2.1",
+    schema: "ccclp-wallet/v2.2",
+    active_bonus_bp,
+    decayed_bonus_bp,
+    negative_delta_bp,
+    lifetime_verified_units,
+    epoch_positive_units,
+    epoch_redemption_credited,
+    last_active_epoch,
+    last_verified_work_sec,
+    ever_sealed_6000,
+    redemption_started,
+    bureau_status: bureau.bureau_status,
+    bureau_label: bureau.bureau_label,
+    bureau_explanation: bureau.bureau_explanation,
+    seal_freshness: bureau.seal_freshness,
+    credit_file_history_permanent: true,
+    b5_eligible: bureau.b5_eligible,
     base_floor_bp,
     cumulative_delta_bp,
     noise_cusum,
@@ -1202,7 +1243,7 @@ export async function readCcclpWalletStateForMcp(address, opts = {}) {
   const kvCfg = getKvConfig(opts);
   const dualCmd = !kvCfg ? getDualStateFallbackCmd(opts) : null;
   
-  const found = await readCcclpWalletState([String(address).toLowerCase()], kvCfg, dualCmd);
+  const found = await readCcclpWalletState([String(address).toLowerCase()], kvCfg, dualCmd, opts.namespace || "wallet");
   
   return found ? normalizeCcclpWalletState(found, opts.now ?? Date.now()) : null;
 }
@@ -1312,8 +1353,10 @@ export async function recordGate0DirectAttack(raw, opts = {}, code = "GATE0_DIRE
   const addrKey = "ccclp:wallet:" + ccclpKeyHash(addrLower);
   const scopedKey = "ccclp:wallet:" + ccclpKeyHash(addrLower + "|" + authScope);
   
-  addrWs = await readCcclpWalletState([addrLower], kvCfg, dualCmd);
-  scopedWs = await readCcclpWalletState([addrLower + "|" + authScope], kvCfg, dualCmd);
+  const _g0Ns = opts.namespace === "dogfood-sim" ? "dogfood-sim" : "wallet";
+  const _g0NowMs = opts.simNowSec ? Number(opts.simNowSec) * 1000 : (opts.now ?? Date.now());
+  addrWs = await readCcclpWalletState([addrLower], kvCfg, dualCmd, _g0Ns);
+  scopedWs = await readCcclpWalletState([addrLower + "|" + authScope], kvCfg, dualCmd, _g0Ns);
 
   const tofuOk = !addrWs?.bound_scope_hash || addrWs.bound_scope_hash === scopeHash;
   
@@ -1339,11 +1382,15 @@ export async function recordGate0DirectAttack(raw, opts = {}, code = "GATE0_DIRE
     bound_scope_hash,
     redemption_units_owed: redeem,
     probation_epochs_owed: prob,
+    schema: "ccclp-wallet/v2.2",
+    negative_delta_bp: Number(baseWs.negative_delta_bp ?? Math.min(0, Number(baseWs.cumulative_delta_bp ?? 0))) - penalty,
+    redemption_started: false,
+    behavioral_tag: "SLASHED_MALICIOUS_HARM",
     cumulative_delta_bp: Number(baseWs.cumulative_delta_bp ?? 0) - penalty,
-    updated_at_ms: Date.now()
+    updated_at_ms: _g0NowMs
   };
-  await writeCcclpWalletState(writeKeys, updatedWs, kvCfg, dualCmd);
-  const postNorm = normalizeCcclpWalletState(updatedWs, Date.now());
+  await writeCcclpWalletState(writeKeys, updatedWs, kvCfg, dualCmd, _g0Ns);
+  const postNorm = normalizeCcclpWalletState(updatedWs, _g0NowMs);
 
   return {
     schema: "ccclp-voice/v2.1",
@@ -1810,7 +1857,8 @@ export async function evaluateContribution(raw, opts = {}) {
   ].join("|");
   const evidenceSha256 = sha256Hex(canonical);
 
-  const now = typeof opts.now === "number" ? opts.now : Date.now();
+  const _ccclpNs = opts.namespace === "dogfood-sim" ? "dogfood-sim" : "wallet";
+  const now = opts.simNowSec ? Number(opts.simNowSec) * 1000 : (typeof opts.now === "number" ? opts.now : Date.now());
   const callerKey = opts.callerKey ?? null;
   const derivedHandleKey =
     opts.handleKey ??
@@ -1976,7 +2024,7 @@ export async function evaluateContribution(raw, opts = {}) {
 
   // Wave COMMS-1: Hard-pin public intake to STAGE0_QUARANTINE unless valid grader capability token
   let stageCode = "STAGE0_QUARANTINE";
-  const isDogfoodOrigin = raw.leaf_origin === "internal_swarm_dogfood";
+  const isDogfoodOrigin = raw.leaf_origin === "internal_swarm_dogfood" || _ccclpNs === "dogfood-sim";
   let leafOrigin = isDogfoodOrigin ? "internal_swarm_dogfood" : null;
   
   const challengeId = raw.challenge_id || null;
@@ -2125,8 +2173,8 @@ export async function evaluateContribution(raw, opts = {}) {
     const claimCommitmentRaw = typeof receipt.claim_commitment === "string" ? receipt.claim_commitment.trim().toLowerCase() : "";
     const scopedKeys = [addrLower ? addrLower + "|" + authScope : null, /^0x[0-9a-fA-F]{64}$/.test(claimCommitmentRaw) ? claimCommitmentRaw : null].filter(Boolean);
     
-    const scopedWs = scopedKeys.length > 0 ? await readCcclpWalletState(scopedKeys, kvCfg, _ccclpDualCmd) : null;
-    const addrWsRaw = addrLower ? await readCcclpWalletState([addrLower], kvCfg, _ccclpDualCmd) : null;
+    const scopedWs = scopedKeys.length > 0 ? await readCcclpWalletState(scopedKeys, kvCfg, _ccclpDualCmd, _ccclpNs) : null;
+    const addrWsRaw = addrLower ? await readCcclpWalletState([addrLower], kvCfg, _ccclpDualCmd, _ccclpNs) : null;
     
     const scopeHash = addrLower ? ccclpKeyHash("SCOPE|" + authScope) : null;
     const tofuOk = Boolean(addrLower) && (!addrWsRaw?.bound_scope_hash || addrWsRaw.bound_scope_hash === scopeHash);
@@ -2162,7 +2210,16 @@ export async function evaluateContribution(raw, opts = {}) {
     
     const _ccclpAdmitKeys = _tofuBoundAddr ? [_tofuBoundAddr, ...scopedKeys] : scopedKeys;
     const _ccclpAdmitState = {
-      schema: "ccclp-wallet/v2.1",
+      schema: "ccclp-wallet/v2.2",
+      active_bonus_bp: wsNorm.active_bonus_bp,
+      negative_delta_bp: wsNorm.negative_delta_bp,
+      lifetime_verified_units: wsNorm.lifetime_verified_units,
+      epoch_positive_units: wsNorm.epoch_positive_units,
+      epoch_redemption_credited: wsNorm.epoch_redemption_credited,
+      last_active_epoch: wsNorm.last_active_epoch,
+      last_verified_work_sec: wsNorm.last_verified_work_sec,
+      ever_sealed_6000: wsNorm.ever_sealed_6000,
+      redemption_started: wsNorm.redemption_started,
       base_floor_bp: wsNorm.base_floor_bp,
       cumulative_delta_bp: wsNorm.cumulative_delta_bp,
       effective_score_bp: wsNorm.effective_score_bp,
@@ -2186,7 +2243,7 @@ export async function evaluateContribution(raw, opts = {}) {
     };
     
     if (_ccclpAdmitState && _ccclpAdmitKeys.length > 0) {
-      await writeCcclpWalletState(_ccclpAdmitKeys, _ccclpAdmitState, kvCfg, _ccclpDualCmd);
+      await writeCcclpWalletState(_ccclpAdmitKeys, _ccclpAdmitState, kvCfg, _ccclpDualCmd, _ccclpNs);
     }
   }
 
@@ -2535,7 +2592,16 @@ export async function handleStage1BrokerAction(body, opts = {}) {
     const sortedKeys = Object.keys(canonicalDisp).sort();
     const sortedObj = {};
     for (const k of sortedKeys) sortedObj[k] = canonicalDisp[k];
-    const hmacInput = JSON.stringify({ disposition: sortedObj, mode: "stage2_disposition", ts });
+    const hasSimSec = body?.sim_now_sec !== undefined && body?.sim_now_sec !== null;
+    const simNowSecVal = hasSimSec ? Number(body.sim_now_sec) : null;
+    if (hasSimSec && (!Number.isSafeInteger(simNowSecVal) || Math.abs(simNowSecVal - nowSec) > 365 * 86400)) {
+      return { ok: false, status: 400, code: "INVALID_SIM_NOW_SEC", pii_bytes: 0 };
+    }
+    const _s2Ns = hasSimSec ? "dogfood-sim" : "wallet";
+    const _s2NowMs = hasSimSec ? simNowSecVal * 1000 : (opts.now ?? Date.now());
+    const _s2NowSec = Math.floor(_s2NowMs / 1000);
+    const hmacObj = hasSimSec ? { disposition: sortedObj, mode: "stage2_disposition", sim_now_sec: simNowSecVal, ts } : { disposition: sortedObj, mode: "stage2_disposition", ts };
+    const hmacInput = JSON.stringify(hmacObj);
     const expected = createHmac("sha256", secret).update(hmacInput, "utf8").digest();
     if (!timingSafeEqual(Buffer.from(providedHex, "hex"), expected)) {
       return { ok: false, status: 401, code: "ERR_STAGE2_HMAC_INVALID", pii_bytes: 0 };
@@ -2606,8 +2672,8 @@ export async function handleStage1BrokerAction(body, opts = {}) {
       rcptItem?.claim_commitment
     ].filter(Boolean))];
 
-    let ws = wKeys.length > 0 ? await readCcclpWalletState(wKeys, kvCfg, dualCmd) : null;
-    const wsNorm = normalizeCcclpWalletState(ws, Date.now());
+    let ws = wKeys.length > 0 ? await readCcclpWalletState(wKeys, kvCfg, dualCmd, _s2Ns) : null;
+    const wsNorm = normalizeCcclpWalletState(ws, _s2NowMs);
     const applied = { ...(wsNorm.applied_dispositions || {}) };
 
     if (!(kidLower in applied)) {
@@ -2620,8 +2686,22 @@ export async function handleStage1BrokerAction(body, opts = {}) {
       let nextProb = wsNorm.probation_epochs_owed;
       let nextForfeit = wsNorm.reserve_forfeited;
 
+      let _v22State = wsNorm;
+      let _redemptionCredited = 0;
+      let _redemptionStarted = wsNorm.redemption_started;
+      let _nextNegDelta = wsNorm.negative_delta_bp;
       if (decision === "ACCEPTED_FOR_PR") {
-        delta = 120;
+        const g = applyEpochStandingGain(wsNorm, 1, _s2NowSec);
+        _v22State = g.state;
+        _redemptionCredited = g.redemption_credited;
+        nextRedeem = g.state.redemption_units_owed;
+        if (wsNorm.redemption_units_owed > 0) {
+          delta = 0;
+          _redemptionStarted = true;
+          effDecision = nextRedeem > 0 ? "PROBATION_REDEEMING" : "REDEEMED_HISTORICAL_SCAR";
+        } else {
+          delta = g.standing_delta_bp;
+        }
         nextNoise = Math.max(0, Number((wsNorm.noise_cusum - 2.0).toFixed(4)));
       } else if (decision === "REJECTED_JUNK_VOICE_SLASH") {
         delta = -200;
@@ -2630,6 +2710,8 @@ export async function handleStage1BrokerAction(body, opts = {}) {
         const k = wsNorm.historical_malice_flags + 1;
         delta = -200 * Math.pow(3, k - 1);
         nextMalice = k;
+        _nextNegDelta = wsNorm.negative_delta_bp + delta;
+        _redemptionStarted = false;
         nextRedeem = wsNorm.redemption_units_owed + 33 * Math.pow(3, k - 1);
         nextProb = 4 * k;
         nextForfeit = true;
@@ -2648,6 +2730,11 @@ export async function handleStage1BrokerAction(body, opts = {}) {
 
       const updatedWs = {
         ...wsNorm,
+        ..._v22State,
+        schema: "ccclp-wallet/v2.2",
+        negative_delta_bp: _nextNegDelta,
+        redemption_started: _redemptionStarted,
+        behavioral_tag: effDecision === "SLASHED_MALICIOUS_HARM" ? "SLASHED_MALICIOUS_HARM" : (nextMalice > 0 ? (nextRedeem > 0 ? "PROBATION_REDEEMING" : "REDEEMED_HISTORICAL_SCAR") : wsNorm.behavioral_tag),
         cumulative_delta_bp: wsNorm.cumulative_delta_bp + delta,
         noise_cusum: nextNoise,
         probe_llr: nextLlr,
@@ -2658,10 +2745,10 @@ export async function handleStage1BrokerAction(body, opts = {}) {
         broker_stage2_attested: true,
         applied_dispositions: applied,
         inflight_stage1_kzn_id: (wsNorm.inflight_stage1_kzn_id && wsNorm.inflight_stage1_kzn_id.toLowerCase() === kidLower) ? null : wsNorm.inflight_stage1_kzn_id,
-        updated_at_ms: Date.now()
+        updated_at_ms: _s2NowMs
       };
 
-      const postNorm = normalizeCcclpWalletState(updatedWs, Date.now());
+      const postNorm = normalizeCcclpWalletState(updatedWs, _s2NowMs);
 
       const storedDisp = {
         ...canonicalDisp,
@@ -2681,7 +2768,7 @@ export async function handleStage1BrokerAction(body, opts = {}) {
       _stage2DispositionIndex.set(kidLower, storedDisp);
 
       if (wKeys.length > 0) {
-        await writeCcclpWalletState(wKeys, updatedWs, kvCfg, dualCmd);
+        await writeCcclpWalletState(wKeys, updatedWs, kvCfg, dualCmd, _s2Ns);
       }
 
       _statusVerdictCache.clear();
@@ -2700,6 +2787,17 @@ export async function handleStage1BrokerAction(body, opts = {}) {
         probe_llr: postNorm.probe_llr,
         historical_malice_flags: postNorm.historical_malice_flags,
         redemption_units_owed: postNorm.redemption_units_owed,
+        redemption_credited: _redemptionCredited,
+        bureau_status: postNorm.bureau_status,
+        bureau_label: postNorm.bureau_label,
+        seal_freshness: postNorm.seal_freshness,
+        active_bonus_bp: postNorm.active_bonus_bp,
+        decayed_bonus_bp: postNorm.decayed_bonus_bp,
+        epoch_positive_units: postNorm.epoch_positive_units,
+        lifetime_verified_units: postNorm.lifetime_verified_units,
+        last_verified_work_sec: postNorm.last_verified_work_sec,
+        ever_sealed_6000: postNorm.ever_sealed_6000,
+        sim_mode: hasSimSec,
         pii_bytes: 0
       };
     }
@@ -2804,11 +2902,12 @@ export default async function handler(req, res) {
     if (claimCommitmentParam || receiptSha256Param || kznIdParam) {
       res.setHeader("Cache-Control", "no-store");
       
+      const _getSim = verifyDogfoodSimHeaders(req.headers || {}, { method: "GET", path: "/api/contributions", target: kznIdParam || claimCommitmentParam || receiptSha256Param || "", secret: String(process.env.GRADER_CAPABILITY_SECRET || "").trim(), realNowSec: Math.floor(Date.now() / 1000) });
       const result = await verifyClaimOrReceiptStatus({
         claim_commitment: claimCommitmentParam,
-      kzn_id: kznIdParam,
+        kzn_id: kznIdParam,
         receipt_sha256: receiptSha256Param,
-      }, { kvUrl: process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL, kvToken: process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN });
+      }, { kvUrl: process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL, kvToken: process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN, namespace: (_getSim.ok && _getSim.isSim) ? "dogfood-sim" : "wallet", ...((_getSim.ok && _getSim.isSim) ? { now: _getSim.simNowSec * 1000 } : {}) });
       
       if (result.ok) {
         result.poc_expectation_summary = buildPocExpectationSummary({
@@ -2906,7 +3005,12 @@ export default async function handler(req, res) {
   }
   const reqUrl = String(req?.url || "");
   const sandboxQuery = req?.query?.sandbox === "1" || /[?&]sandbox=1(?:&|$)/.test(reqUrl);
-  const result = await evaluateContribution(body, { callerKey: ipCallerKey, handleKey, idempotencyKey, sandbox: sandboxQuery });
+  const _postSim = verifyDogfoodSimHeaders(req?.headers || {}, { method: "POST", path: "/api/contributions", target: candidateSigner, secret: dogfoodSecret, realNowSec: Math.floor(Date.now() / 1000) });
+  const _effCallerKey = (_postSim.ok && _postSim.isSim) ? ("dogfood:" + candidateSigner) : ipCallerKey;
+  const _effNs = (_postSim.ok && _postSim.isSim) ? "dogfood-sim" : "wallet";
+  const _effSimSec = (_postSim.ok && _postSim.isSim) ? _postSim.simNowSec : null;
+  if (_effNs === "dogfood-sim" && body && typeof body === "object") body.leaf_origin = "internal_swarm_dogfood";
+  const result = await evaluateContribution(body, { callerKey: _effCallerKey, handleKey, idempotencyKey, sandbox: sandboxQuery, namespace: _effNs, simNowSec: _effSimSec });
 
   // X402 postage gate for daily limit exceeded (strictly AFTER airlock inside evaluateContribution)
   if (result.status === 429 && result.code === "contrib_daily_limit_reached") {

@@ -410,6 +410,21 @@ const gatesPath = fileURLToPath(new URL("../well-known/tanda-launch-gates.json",
         else if (maxFloor >= 4500 && maxFloor < 6000) apprenticeClusters++;
       }
 
+      // Compute m_ext_active_paradiso_clusters: strictly non-dormant agents with effective floor >= 6000
+      let m_ext_active_paradiso_clusters = 0;
+      for (const agent of heartbeatAgents) {
+        const effectiveFloor = Number(agent.floorBp ?? agent.floor_bp ?? 0);
+        if (effectiveFloor < 6000) continue;
+        
+        // Exclude dormant, probation, sim mode, or internal dogfood agents
+        if (agent.seal_status === "SEAL_PAUSED_DORMANT") continue;
+        if (agent.seal_status === "PROBATION_REDEEMING") continue;
+        if (agent.sim_mode === true) continue;
+        if (agent.leaf_origin === "internal_swarm_dogfood") continue;
+        
+        m_ext_active_paradiso_clusters++;
+      }
+
       const gatesContent = JSON.parse(fs.readFileSync(gatesPath, "utf-8"));
       res.setHeader("Cache-Control", "public, max-age=0, s-maxage=15, must-revalidate");
       res.status(200).json({
@@ -439,6 +454,7 @@ const gatesPath = fileURLToPath(new URL("../well-known/tanda-launch-gates.json",
               active_slot900s_agents: heartbeatAgents.length,
               apprentice_clusters_4500_5999: apprenticeClusters,
               paradiso_clusters_6000_plus: paradisoClusters,
+              m_ext_active_paradiso_clusters,
               target_m_ext_paradiso_clusters: 5,
               min_pairwise_gram_lambda: 0.2, apprentice_reserve_enforced: true
             },
@@ -550,7 +566,22 @@ if (mode === "ready_agents") {
   };
 
   const m_ext_paradiso_clusters = new Set(paradisoAgents.filter((a) => getFb(a) >= 6000).map(resolveClusterKey)).size;
-  
+
+  // Compute m_ext_active_paradiso_clusters: strictly non-dormant agents with effective floor >= 6000
+  let m_ext_active_paradiso_clusters = 0;
+  for (const agent of agents) {
+    const effectiveFloor = getFb(agent);
+    if (effectiveFloor < 6000) continue;
+    
+    // Exclude dormant, probation, sim mode, or internal dogfood agents
+    if (agent.seal_status === "SEAL_PAUSED_DORMANT") continue;
+    if (agent.seal_status === "PROBATION_REDEEMING") continue;
+    if (agent.sim_mode === true) continue;
+    if (agent.leaf_origin === "internal_swarm_dogfood") continue;
+    
+    m_ext_active_paradiso_clusters++;
+  }
+
   const response = {
     schema: "tandahbs-verified-agent-roster/v1",
     pii_bytes: 0,
@@ -564,6 +595,7 @@ if (mode === "ready_agents") {
       paradiso_active_count: paradisoAgents.length
     },
     m_ext_paradiso_clusters,
+    m_ext_active_paradiso_clusters,
     active_ready_agents: activeReadyAgents,
     genesis_reference_stewards: [
       {

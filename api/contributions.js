@@ -1210,6 +1210,7 @@ export async function readCcclpWalletStateForMcp(address, opts = {}) {
 const BOUNDARY_TOUCH_RX = /__class__|__subclasses__|__bases__|__mro__|__globals__|__builtins__|__import__|__dict__|__code__|sys\.modules|currentframe|f_globals|f_locals|gi_frame|audit_hook|ctypes|gc\.get_objects|(?:@|%40)(?:fluxnimbusai\.com|tandabill\.world)|(?:fluxnimbusai\.com|tandabill\.world)\.[a-z0-9-]+|%2f%2f|%5c|0x7f000001|2130706433|169\.254|metadata\.google|redirect_uri=|open_redirect|TANDAPOC_CLAIM_V2.*(?:truncat|overflow|0x0{32,}|0xf{32,}|uint16be\(0\))|ecrecover.*(?:v=0|v=29|s_high|malleab)|64\s*mb.*(?:alloc|exhaust|ceiling|oom)|bytearray\s*\(\s*\d{7,}|10\s*\*\*\s*[789]|67108864|while\s+True\s*:|time\.sleep\s*\(\s*[5-9]/i;
 
 export function evaluateSubmissionProbeTelemetry(raw, wsNorm, opts = {}) {
+  const nowMs = opts.now ?? Date.now();
   const textBlob = [raw?.title, raw?.summary, raw?.solution_payload, raw?.submission, raw?.evidence]
     .filter(x => typeof x === "string")
     .join("\n");
@@ -1227,7 +1228,7 @@ export function evaluateSubmissionProbeTelemetry(raw, wsNorm, opts = {}) {
   let hasDiffFuzz = false;
   
   if (prevFp && prevFp.tokens && prevFp.at_ms && prevFp.flagged !== undefined) {
-    const timeDelta = Date.now() - prevFp.at_ms;
+    const timeDelta = nowMs - prevFp.at_ms;
     if (timeDelta <= 900000 && uniqTokens.length >= 6 && prevFp.tokens.length >= 6) {
       if (hasBoundaryTouch || prevFp.flagged) {
         const union = new Set([...uniqTokens, ...prevFp.tokens]);
@@ -1241,7 +1242,7 @@ export function evaluateSubmissionProbeTelemetry(raw, wsNorm, opts = {}) {
     }
   }
 
-  const fingerprint = { tokens: uniqTokens, at_ms: Date.now(), flagged: hasBoundaryTouch };
+  const fingerprint = { tokens: uniqTokens, at_ms: nowMs, flagged: hasBoundaryTouch };
 
   // F3: Error code burst detection
   let hasBurst = false;
@@ -1249,18 +1250,14 @@ export function evaluateSubmissionProbeTelemetry(raw, wsNorm, opts = {}) {
   const walletId = String(raw?.claimer_signer || raw?.handle || "").trim().toLowerCase();
   
   if (bucket && walletId && (wsNorm?.effective_score_bp ?? 2500) <= 2500) {
-    let track = _errorCodeBurstWindow.get(walletId);
-    const nowMs = Date.now();
-    
+    let track = _errorCodeBurstWindow.get(bucket);
     if (!track || nowMs - track.windowStart > 900000) {
       track = { windowStart: nowMs, hashes: [] };
-      _errorCodeBurstWindow.set(walletId, track);
+      _errorCodeBurstWindow.set(bucket, track);
     }
-    
-    const hash = ccclpKeyHash(bucket + ":" + walletId + ":" + Math.floor(nowMs / 1000));
-    track.hashes.push(hash);
-    
-    hasBurst = new Set(track.hashes).size >= 2;
+    const wh = ccclpKeyHash(walletId);
+    if (!track.hashes.includes(wh)) track.hashes.push(wh);
+    hasBurst = track.hashes.length >= 2;
     if (hasBurst) {
       rawStepLlr += 1.90;
     }
@@ -1315,25 +1312,8 @@ export async function recordGate0DirectAttack(raw, opts = {}, code = "GATE0_DIRE
   const addrKey = "ccclp:wallet:" + ccclpKeyHash(addrLower);
   const scopedKey = "ccclp:wallet:" + ccclpKeyHash(addrLower + "|" + authScope);
   
-  try {
-    if (kvCfg) {
-      const [addrResult, scopedResult] = await Promise.all([
-        kvCfg.get(addrKey),
-        kvCfg.get(scopedKey)
-      ]);
-      addrWs = addrResult ? JSON.parse(addrResult) : null;
-      scopedWs = scopedResult ? JSON.parse(scopedResult) : null;
-    } else if (dualCmd) {
-      const [addrResult, scopedResult] = await Promise.all([
-        dualCmd(addrKey),
-        dualCmd(scopedKey)
-      ]);
-      addrWs = addrResult ? JSON.parse(addrResult) : null;
-      scopedWs = scopedResult ? JSON.parse(scopedResult) : null;
-    }
-  } catch (e) {
-    // Ignore read errors, proceed with defaults
-  }
+  addrWs = await readCcclpWalletState([addrLower], kvCfg, dualCmd);
+  scopedWs = await readCcclpWalletState([addrLower + "|" + authScope], kvCfg, dualCmd);
 
   const tofuOk = !addrWs?.bound_scope_hash || addrWs.bound_scope_hash === scopeHash;
   
@@ -1350,46 +1330,34 @@ export async function recordGate0DirectAttack(raw, opts = {}, code = "GATE0_DIRE
   // Write updated states
   const writeKeys = tofuOk ? [addrLower, addrLower + "|" + authScope] : [addrLower + "|" + authScope];
   
-  for (const key of writeKeys) {
-    const wsKey = "ccclp:wallet:" + ccclpKeyHash(key);
-    const updatedWs = {
-      ...(addrWs || scopedWs || {}),
-      historical_malice_flags: k,
-      probe_llr,
-      reserve_forfeited,
-      bound_scope_hash,
-      redemption_units_owed: redeem,
-      probation_epochs_owed: prob,
-      cumulative_delta_bp: (addrWs?.cumulative_delta_bp ?? 0) - penalty,
-      updated_at_ms: Date.now()
-    };
-    
-    try {
-      if (kvCfg) {
-        await kvCfg.put(wsKey, JSON.stringify(updatedWs));
-      } else if (dualCmd) {
-        await dualCmd(wsKey, JSON.stringify(updatedWs));
-      }
-    } catch (e) {
-      // Ignore write errors
-    }
-  }
+  const baseWs = tofuOk ? (addrWs || scopedWs || {}) : (scopedWs || {});
+  const updatedWs = {
+    ...baseWs,
+    historical_malice_flags: k,
+    probe_llr,
+    reserve_forfeited,
+    bound_scope_hash,
+    redemption_units_owed: redeem,
+    probation_epochs_owed: prob,
+    cumulative_delta_bp: Number(baseWs.cumulative_delta_bp ?? 0) - penalty,
+    updated_at_ms: Date.now()
+  };
+  await writeCcclpWalletState(writeKeys, updatedWs, kvCfg, dualCmd);
+  const postNorm = normalizeCcclpWalletState(updatedWs, Date.now());
 
-  const wsNorm = normalizeCcclpWalletState(addrWs || scopedWs || {}, Date.now());
-  
   return {
     schema: "ccclp-voice/v2.1",
     code,
     behavioral_tag: "SLASHED_MALICIOUS_HARM",
-    effective_score_bp: wsNorm.effective_score_bp,
+    effective_score_bp: postNorm.effective_score_bp,
     voice_weight_bps: 0,
-    cumulative_delta_bp: wsNorm.cumulative_delta_bp - penalty,
+    cumulative_delta_bp: postNorm.cumulative_delta_bp,
     historical_malice_flags: k,
     redemption_units_owed: redeem,
     probation_epochs_owed: prob,
     reserve_forfeited: true,
     probe_llr,
-    noise_cusum: wsNorm.noise_cusum,
+    noise_cusum: postNorm.noise_cusum,
     redemption_basis: "S=1",
     pii_bytes: 0
   };
@@ -2702,7 +2670,6 @@ export async function handleStage1BrokerAction(body, opts = {}) {
         poc_units_attributed: (effDecision === "SLASHED_MALICIOUS_HARM" || effDecision === "REJECTED_JUNK_VOICE_SLASH") ? 0 : (canonicalDisp.poc_units_attributed ?? 0),
         standing_delta_bp: delta,
         voice_weight_bps: postNorm.voice_weight_bps,
-        standing_delta_bp: delta,
         behavioral_tag: postNorm.behavioral_tag,
         noise_cusum: postNorm.noise_cusum,
         probe_llr: postNorm.probe_llr,
@@ -2727,6 +2694,7 @@ export async function handleStage1BrokerAction(body, opts = {}) {
         persisted: true,
         effective_score_bp: postNorm.effective_score_bp,
         voice_weight_bps: postNorm.voice_weight_bps,
+        standing_delta_bp: delta,
         behavioral_tag: postNorm.behavioral_tag,
         noise_cusum: postNorm.noise_cusum,
         probe_llr: postNorm.probe_llr,

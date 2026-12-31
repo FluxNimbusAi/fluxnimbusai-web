@@ -2,6 +2,13 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 248,
+   "title": "fix(mcp): vendor r21.v2 KZN-START-001 sparse vec_keys grader contract",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/248",
+   "mergedAt": "2026-12-31T02:36:51Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 247,
    "title": "fix(contributions): hoist Stage-1 pendingObj before JWS Blob write",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/247",
@@ -76,14 +83,7 @@
    "title": "R16 Phase 1: Covenant stage and PoC summary",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/238",
    "mergedAt": "2026-12-30T19:46:19Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 237,
-   "title": "chore(r15): pin store_freeze_pr to tanda-miniapp#579 in launch gates",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/237",
-   "mergedAt": "2026-12-30T18:12:05Z"
   }
  ],
- "generatedAt": "2026-12-31T02:15:18.478346+00:00"
+ "generatedAt": "2026-12-31T02:37:01.798135+00:00"
 }

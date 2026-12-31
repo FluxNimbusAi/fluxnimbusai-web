@@ -573,7 +573,7 @@ export const TOOLS = [
         claim_commitment_version: { type: "string", enum: ["v1", "v2"], description: "Commitment version (v2 client-ZK recommended)." },
         receipt_sha256: { type: "string", pattern: "^0x[a-fA-F0-9]{64}$", description: "Receipt SHA-256 hex (0x + 64 chars)." },
         role: { type: "string", enum: ["Scout", "Healer", "Evaluator"], description: "Contributor role." },
-        category: { type: "string", enum: ["code-security", "onchain-proof", "ux-feedback", "locale-community"] },
+        category: { type: "string", enum: ["code-security", "security", "onchain-proof", "ux-feedback", "locale-community"] },
         wallet: { type: "string", description: "Optional 42-char 0x wallet address or @username." },
         evidence: { type: "string", description: "Optional Worldscan tx, PR URL, or digest reference." },
         reply_email: { type: "string", description: "Optional contact email for receipt delivery." },
@@ -1494,7 +1494,10 @@ const structuredContent = {
       const laneRaw = String(args.lane || "KZN").toUpperCase();
       const lane = laneRaw === "SEC" || laneRaw === "SUP" || laneRaw === "ADV" ? laneRaw : "KZN";
       const role = String(args.role || "Scout");
-      const category = String(args.category || (lane === "ADV" ? "code-security" : "ux-feedback"));
+      // Wave R20: cold caller aliases and lane defaults for security intake
+      const categoryRaw = String(args.category || "").trim().toLowerCase();
+      const categoryAlias = categoryRaw === "security" || categoryRaw === "sec" ? "code-security" : categoryRaw;
+      const category = categoryAlias || (lane === "SEC" || lane === "ADV" ? "code-security" : "ux-feedback");
       
       // Wave DM-4: Accept optional identity_context and strict_identity_gate for symbiotic triage
       const identityContext = args.identity_context ? JSON.parse(String(args.identity_context)) : null;
@@ -1876,14 +1879,18 @@ const structuredContent = {
         ...(c.id === "KZN-START-001" ? {
           grader_contract: {
             language: "python3-stdlib",
-            entrypoint: "def evaluate_x402_vector(vec: dict) -> dict",
-            allowed_imports: ["math"],
+            entrypoint: "def evaluate_x402_vector(vec: dict) returns dict",
+            allowed_imports: [],
+            preinjected_globals: ["math"],
+            // verifier_url is optional on origin checks; token holds the ERC20 address on chains 137 and 8453
+            vec_keys: ["verifier_url", "amount_micros", "cap_micros", "chain_id", "token", "symbol", "target_micros", "spot_micros"],
+            allowed_verifier_origins: ["https://fluxnimbusai.com", "https://tandabill.world"],
             required_cases: [
-              "untrusted verifier_url -> {'error':'ERR_UNTRUSTED_VERIFIER_ORIGIN'}",
-              "amount_micros > cap_micros -> {'error':'ERR_PAYEE_CAP_EXCEEDED'}",
-              "bridged USDC 0x2791bca1f2de4661ed88a30c99a7a9449aa84174 -> {'error':'ERR_BRIDGED_IOU_USDC_FORBIDDEN'}",
-              "chain_id==480 WLD -> {'wld_wei': (target_micros*10**18 + spot_micros - 1)//spot_micros}",
-              "chain_id==8453 native USDC 0x833589fcd6edb6e08f4c7c32d4f71b54bda02913 -> {'status':'OK_USDC_ZERO_TORCH0','usdc_to_torch0':0,'d_pot_d_spend':0}",
+              "untrusted verifier_url returns {'error':'ERR_UNTRUSTED_VERIFIER_ORIGIN'}",
+              "amount_micros > cap_micros returns {'error':'ERR_PAYEE_CAP_EXCEEDED'}",
+              "bridged USDC 0x2791bca1f2de4661ed88a30c99a7a9449aa84174 returns {'error':'ERR_BRIDGED_IOU_USDC_FORBIDDEN'}",
+              "chain_id==480 WLD returns {'wld_wei': (target_micros*10**18 + spot_micros - 1)//spot_micros}",
+              "chain_id==8453 native USDC 0x833589fcd6edb6e08f4c7c32d4f71b54bda02913 returns {'status':'OK_USDC_ZERO_TORCH0','usdc_to_torch0':0,'d_pot_d_spend':0}",
             ],
           },
         } : {}),

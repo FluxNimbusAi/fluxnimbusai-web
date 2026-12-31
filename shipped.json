@@ -2,6 +2,13 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 255,
+   "title": "feat(x402): zero-dep payment firewall starter, mcp ccclp_voice & agents.md S9 fixes",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/255",
+   "mergedAt": "2026-12-31T17:32:26Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 254,
    "title": "feat(ccclp): v1.1 voice weights, virgin cap & rescue-72h singleton guard",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/254",
@@ -76,14 +83,7 @@
    "title": "feat(security): sync v3.6.4 SDK pins, fail-closed 503 verdict writeback, import guard, and Sec 9 replay test",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/249",
    "mergedAt": "2026-12-31T04:48:12Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 248,
-   "title": "fix(mcp): vendor r21.v2 KZN-START-001 sparse vec_keys grader contract",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/248",
-   "mergedAt": "2026-12-31T02:36:51Z"
   }
  ],
- "generatedAt": "2026-12-31T17:26:55.640132+00:00"
+ "generatedAt": "2026-12-31T17:32:36.827066+00:00"
 }

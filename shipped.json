@@ -2,6 +2,27 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 253,
+   "title": "fix(api): route stage2_disposition mode through broker handler",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/253",
+   "mergedAt": "2026-12-31T15:56:11Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 196,
+   "title": "fix(invite): declare curLang before deeplink and localize guest summary",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/196",
+   "mergedAt": "2026-12-31T15:48:47Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 195,
+   "title": "feat(invite): make Open in World App (Zero Gas) primary CTA and warn 0 ETH browser wallets",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/195",
+   "mergedAt": "2026-12-31T15:07:22Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 252,
    "title": "feat(contributions): Stage-2 disposition pipeline and live Chain-480 rescue diagnostics",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/252",
@@ -62,28 +83,7 @@
    "title": "fix(r21): bundle KZN grader contract via static ESM import for Vercel NFT",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/246",
    "mergedAt": "2026-12-31T01:54:45Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 245,
-   "title": "feat(r21): vendored grader contract, stage1 HMAC verdict JWS, 422 import guard, raise-hand dry-run",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/245",
-   "mergedAt": "2026-12-31T01:48:51Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 244,
-   "title": "feat(r20): KZN grader contract hardening, category alias intake, 83B vector copy toolbar",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/244",
-   "mergedAt": "2026-12-31T00:57:30Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 243,
-   "title": "feat(r19): 83B keccak256 self-test, JWS poll fallback, custody regex, arrow scrub",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/243",
-   "mergedAt": "2026-12-30T23:43:49Z"
   }
  ],
- "generatedAt": "2026-12-31T15:01:11.575001+00:00"
+ "generatedAt": "2026-12-31T15:56:24.614344+00:00"
 }

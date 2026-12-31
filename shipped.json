@@ -2,6 +2,13 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 244,
+   "title": "feat(r20): KZN grader contract hardening, category alias intake, 83B vector copy toolbar",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/244",
+   "mergedAt": "2026-12-31T00:57:30Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 243,
    "title": "feat(r19): 83B keccak256 self-test, JWS poll fallback, custody regex, arrow scrub",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/243",
@@ -76,14 +83,7 @@
    "title": "feat(r13): env-gate Path-W emitter pin and align app_d3f03e8b parity",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/236",
    "mergedAt": "2026-12-30T15:35:19Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 194,
-   "title": "feat(tbw): R12 6/6 freeze fixes, whitepaper Law S0, and app_d3f03 + BN254 pin",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/194",
-   "mergedAt": "2026-12-30T14:36:32Z"
   }
  ],
- "generatedAt": "2026-12-30T23:44:01.772230+00:00"
+ "generatedAt": "2026-12-31T00:57:42.936804+00:00"
 }

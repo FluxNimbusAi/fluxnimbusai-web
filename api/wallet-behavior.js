@@ -3856,6 +3856,14 @@ const isFounder = lower === FOUNDER_EXCLUDED;
   });
 const verifiedFloorBp = (isQuarantined || degraded) ? 0 : isFounder ? 5000 : Math.round(Math.max(0, Number(score100 || 0) - Number(ci90Halfwidth || 0)) * 100);
 const hasAnyContract = Boolean(chain480.has_contract_code || multichain.networks.some((n) => n.has_contract_code));
+
+// CCCLP v1.1: clamp virgin zero-history EOAs to 2500bp floor
+const isVirginZeroHistoryEoa = !isFounder && !isQuarantined && !degraded && !hasAnyContract && !isEffectiveHumanVerified && multichain.totalVerifiedTxs === 0 && settled === 0;
+const clampedVerifiedFloorBp = isVirginZeroHistoryEoa ? Math.min(2500, verifiedFloorBp) : verifiedFloorBp;
+
+// CCCLP v1.1 voice weight computation: quadratic ramp from 2500bp to 6000bp
+const voiceWeightBps = clampedVerifiedFloorBp <= 2500 ? 0 : clampedVerifiedFloorBp >= 6000 ? 10000 : Math.floor(((clampedVerifiedFloorBp - 2500) ** 2 * 10000) / 12250000);
+
 const explicitVAcyc = typeof deps.vAcycQuot === "number" && Number.isFinite(deps.vAcycQuot) ? Math.max(0, deps.vAcycQuot) : null;
 const vAcycForWild = explicitVAcyc !== null ? explicitVAcyc : (cautionIndicators.length === 0 && multichain.totalVerifiedTxs >= 20 && (multichain.vintage30dActive > 0 || multichain.chainsActive >= 2) ? Math.min(5000, multichain.totalVerifiedTxs * 2.5 * Math.max(1, multichain.chainsActive)) : (chain480.has_contract_code ? 125 : 62.5));
 const wildPstiTier = verifiedFloorBp >= 6800 && (multichain.vintage90dActive > 0 || multichain.chainsActive >= 3) && vAcycForWild >= 1500 ? "B3_ANCHORED_SELLER" : verifiedFloorBp >= 5500 && (multichain.vintage30dActive > 0 || multichain.chainsActive >= 2) && vAcycForWild >= 250 ? "B2_VERIFIED_SELLER" : verifiedFloorBp >= 4500 && multichain.totalVerifiedTxs >= 10 && vAcycForWild >= 100 ? "B1_WARMING_SELLER" : "B1_COLD_UNPROVEN";
@@ -3957,7 +3965,8 @@ const effectiveCapUsdc = (isQuarantined || degraded) ? 0 : isFounder ? (isEffect
     veto_zero: isQuarantined,
     quarantined: Boolean(isQuarantined),
     effective_cap_usdc: effectiveCapUsdc,
-    verified_floor_bp: verifiedFloorBp,
+    verified_floor_bp: clampedVerifiedFloorBp,
+    voice_weight_bps: voiceWeightBps,
     wild_x402_calibration: wildX402Calibration,
     band: { id: previewBand, poh_band: previewBand, display_tier: isQuarantined ? "quarantined" : previewBand.toLowerCase(), lease_slice_usdc_micros: String(Math.round(effectiveCapUsdc * 1e6)), effective_cap_usdc: effectiveCapUsdc },
     canary_zero_tanda: canaryZeroTanda,

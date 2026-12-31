@@ -26,7 +26,7 @@ import {
 import { evaluateErc8183Triad } from "../lib/trust_guard.js";
 import { createDualStateCmd, resolveSigningSecret, hasSignedJwsBlobEnv, listActiveHeartbeatAgentsJws, listRecentHeartbeatAgentsJws } from "../lib/dual_driver_state.js";
 import { POT_POC_V54_SUMMARY, POT_POC_V54_VECTORS_TEXT } from "../lib/pot_poc_v54_vectors.js";
-import { evaluateContribution, verifyClaimOrReceiptStatus, buildPocExpectationSummary } from "./contributions.js";
+import {  evaluateContribution, verifyClaimOrReceiptStatus, buildPocExpectationSummary, readCcclpWalletStateForMcp } from "./contributions.js";
 import { evaluateAndVerifyPostage, resolve6ChainErc8004Agent } from "../lib/x402_postage_gate.js";
 import { applyNodeFloorContract } from "../lib/floorHeaders.js";
 import { resolveAgentBookHumanId } from "../lib/quotient_hodge_6chain.js";
@@ -2187,6 +2187,15 @@ const structuredContent = {
         const leaseCode = rawRes.x402_lease_attestation?.code;
         const isMandateRevoked = leaseCode === "ERR_MANDATE_REVOKED";
         const isInvalidNonce = leaseCode === "ERR_INVALID_MANDATE_NONCE" || leaseCode === "ERR_UNSUPPORTED_X402_NETWORK";
+const onchainFloorBp = floorBp;
+        const ccclpRaw = ADDRESS_RE.test(res.address || "") ? await readCcclpWalletStateForMcp(res.address, { kvUrl: process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL, kvToken: process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN, dualCmd: ctx.dualCmd }) : null;
+        const ccclp = (ccclpRaw && (onchainFloorBp <= 2500 || ccclpRaw.broker_stage2_attested)) ? ccclpRaw : null;
+        const effFloorBp = ccclp ? Math.max(0, onchainFloorBp + ccclp.cumulative_delta_bp) : onchainFloorBp;
+        const behavioralTag = ccclp ? ccclp.behavioral_tag : "NORMAL_IDEATION";
+        const maliceFlags = ccclp ? ccclp.historical_malice_flags : 0, redeemOwed = ccclp ? ccclp.redemption_units_owed : 0, probEpochs = ccclp ? ccclp.probation_epochs_owed : 0, noiseCusum = ccclp ? ccclp.noise_cusum : 0, probeLlr = ccclp ? ccclp.probe_llr : 0;
+        const effVoiceBps = (maliceFlags > 0 && redeemOwed > 0) ? 0 : (effFloorBp <= 2500 ? 0 : effFloorBp >= 6000 ? 10000 : Math.floor(((effFloorBp - 2500) ** 2 * 10000) / 12250000));
+        const rawCapUsdc = Number(res.effective_cap_usdc ?? 0);
+        const maxSafeEscrowUsdc = (res.quarantined || res.degraded || maliceFlags > 0 || behavioralTag === "SLASHED_MALICIOUS_HARM" || effFloorBp <= 2500) ? 0 : (behavioralTag === "CONCERN_PROBING_WATCH" ? Number((rawCapUsdc * 0.5).toFixed(2)) : rawCapUsdc);
         return {
           isNotification: false,
           ...(isMandateRevoked ? { httpStatus: 403 } : {}),
@@ -2200,7 +2209,7 @@ const structuredContent = {
                 ...res,
                 lease_slice_usdc_micros: leaseSliceUsdcMicros,
                 admissibility,
-                ccclp_voice: { schema: "ccclp-voice/v1.1", verified_floor_bp: floorBp, voice_weight_bps: voiceBps, max_safe_escrow_usdc: floorBp <= 2500 ? 0 : Number(res.effective_cap_usdc ?? 0), muted_zero_cap: floorBp <= 2500, poc_stage_split_pct: [6, 8, 38, 14, 12, 22] },
+                ccclp_voice: { schema: "ccclp-voice/v2.1", verified_floor_bp: effFloorBp, onchain_base_floor_bp: onchainFloorBp, voice_weight_bps: effVoiceBps, max_safe_escrow_usdc: maxSafeEscrowUsdc, muted_zero_cap: maxSafeEscrowUsdc === 0, concern_cap_halved: behavioralTag === "CONCERN_PROBING_WATCH", behavioral_tag: behavioralTag, noise_cusum: noiseCusum, probe_llr: probeLlr, historical_malice_flags: maliceFlags, redemption_units_owed: redeemOwed, probation_epochs_owed: probEpochs, poc_stage_split_pct: [6, 8, 38, 14, 12, 22], ...(behavioralTag === "CONCERN_PROBING_WATCH" ? { assigned_review_pod: "pod2_web3_cso" } : {}) },
                 ...(rawRes.x402_lease_attestation ? { x402_lease_attestation: rawRes.x402_lease_attestation } : {}),
                 ...(isMandateRevoked ? { code: "ERR_MANDATE_REVOKED" } : {}),
                 ...(isInvalidNonce ? { code: leaseCode } : {}),

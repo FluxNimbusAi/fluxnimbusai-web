@@ -47,8 +47,17 @@ export async function evaluateX402Firewall(target, opts = {}) {
     ? sc.ccclp_voice.voice_weight_bps
     : computeVoiceWeightBps(verifiedFloorBp);
 
-  const blocked = Boolean(sc.quarantined || sc.degraded || verifiedFloorBp <= 2500);
-  const maxSafeEscrowUsdc = blocked ? 0 : Number(sc.effective_cap_usdc ?? 0);
+  const behavioralTag = sc.ccclp_voice?.behavioral_tag || "NORMAL_IDEATION";
+  const maliceFlags = Number(sc.ccclp_voice?.historical_malice_flags || 0);
+  const redeemOwed = Number(sc.ccclp_voice?.redemption_units_owed || 0);
+  const probeLlr = Number(sc.ccclp_voice?.probe_llr || 0);
+  const noiseCusum = Number(sc.ccclp_voice?.noise_cusum || 0);
+
+  const slashed = maliceFlags > 0 || behavioralTag === "SLASHED_MALICIOUS_HARM";
+  const concern = !slashed && behavioralTag === "CONCERN_PROBING_WATCH";
+  const blocked = Boolean(sc.quarantined || sc.degraded || slashed || verifiedFloorBp <= 2500);
+  const baseCap = Number(sc.ccclp_voice?.max_safe_escrow_usdc ?? sc.effective_cap_usdc ?? 0);
+  const maxSafeEscrowUsdc = blocked ? 0 : (concern && sc.ccclp_voice?.concern_cap_halved !== true ? Number((baseCap * 0.5).toFixed(2)) : baseCap);
 
   const now = Math.floor(Date.now() / 1000);
   const replay_selftest_fail_closed = verifyInnerEip712Expiry(
@@ -61,9 +70,15 @@ export async function evaluateX402Firewall(target, opts = {}) {
     target,
     verified_floor_bp: verifiedFloorBp,
     voice_weight_bps: voiceWeightBps,
+    behavioral_tag: behavioralTag,
+    historical_malice_flags: maliceFlags,
+    redemption_units_owed: redeemOwed,
+    probe_llr: probeLlr,
+    noise_cusum: noiseCusum,
+    concern_cap_halved: concern,
     max_safe_escrow_usdc: maxSafeEscrowUsdc,
     allow_x402_spend: maxSafeEscrowUsdc > 0 && replay_selftest_fail_closed,
-    muted_zero_cap: verifiedFloorBp <= 2500,
+    muted_zero_cap: blocked,
     v364_pins: V364_PINS,
     replay_selftest_fail_closed
   };

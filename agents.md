@@ -28,7 +28,7 @@ Canonical interactive page: https://fluxnimbusai.com/tandabill/trust/compare/#pr
 - **Auth & x402 Guide:** `https://fluxnimbusai.com/auth.md`
 - **x402 / EIP-712 Receipt Verifier:** `POST https://fluxnimbusai.com/api/verify-receipt`
 - **All 12 Read-Only Tools:**
-  1. `tandahbs_check_wallet`: 6-chain zero-API behavioral scan & EIP-712 TrustAttestation
+  1. `tandahbs_check_wallet`: 6-chain zero-API behavioral scan returning keyless tandahbs-eip712-attestation/v3 (TandaHBS Trust Oracle v3.0 HMAC oracle_seal); signed 10-field EIP-712 TrustAttestationV2 v4 session-lease envelopes are separate
   2. `tandahbs_compare_wallets`: Pairwise counterparty standing comparison
   3. `tandabill_prepare_escrow_split`: Single-escrow vs. comfort-capped tranche plan
   4. `tandabill_code_is_code_facts`: Chain-480 contracts & `FounderExcluded()` neutrality proof
@@ -55,9 +55,9 @@ The TandaHBS badge system uses a 300-second TTL enforced via the `X-TandaHBS-Exp
 
 3. **Embedded stale policy:** The badge's embedded `tandahbs-ld-json` contains `staleCommercialPolicy: "MUST_REVERIFY_VIA_MCP_IF_EXPIRED"`. This is a hard gate: no local cache trust allowed post-expiry.
 
-4. **Live MCP re-verification:** POST to `https://fluxnimbusai.com/mcp` with tool `tandahbs_check_wallet`. Zero API keys required. Returns fresh EIP-712 TrustAttestation.
+4. **Live MCP re-verification:** POST to `https://fluxnimbusai.com/mcp` with tool `tandahbs_check_wallet`. Zero API keys required. Returns fresh keyless tandahbs-eip712-attestation/v3 (TandaHBS Trust Oracle v3.0 HMAC oracle_seal).
 
-5. **Offline secp256k1 ecrecover:** Independently verify the attestation signature against ratified Epoch-1 attester address `0x9a59fD7274084429fA11EA5575C509a7682062B3`. No RPC call needed: pure cryptographic verification.
+5. **Offline secp256k1 ecrecover:** Signed 10-field EIP-712 TrustAttestationV2 v4 session-lease envelopes are separate from the keyless v3 receipt and independently verified offline against the ratified Epoch-1 attester address `0x9a59fD7274084429fA11EA5575C509a7682062B3` via tandahbs_verify_trust_attestation or the v3.6.4 trust-guard packages. No RPC call needed: pure cryptographic verification.
 
 6. **Immutable release tarball:** Pin to `tandabill-langgraph-tandahbs-trust-guard-3.6.4.tgz` (18,806 bytes, SHA-256: `7bfa4603801d12aed9339a3118db54e07b3f944d3612754fddad40fa2cb9d0c4`). Verify checksum before execution.
 

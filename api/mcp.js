@@ -124,7 +124,7 @@ export const TOOLS = [
   {
     name: "tandahbs_check_wallet",
     description:
-      "Evaluate a World @username, ENS, or 0x wallet across 6 EVM chains at $0 keyless (60 free/hr, then x402 WLD lease). Returns score_100, preview_band, effective_cap_usdc, classification, and EIP-712 TrustAttestationV2; use tandahbs_compare_wallets for two wallets or tandahbs_evaluate_circle_readiness for 2 to 8 seats.",
+      "Evaluate a World @username, ENS, or 0x wallet across 6 EVM chains at $0 keyless (60 free/hr, then x402 WLD lease). Returns score_100, preview_band, effective_cap_usdc, classification, and tandahbs-eip712-attestation/v3 (TandaHBS Trust Oracle v3.0 HMAC oracle_seal); signed 10-field EIP-712 TrustAttestationV2 v4 session-lease envelopes are separate; use tandahbs_compare_wallets for two wallets or tandahbs_evaluate_circle_readiness for 2 to 8 seats.",
     outputSchema: {
       type: "object",
       description: "Standard structuredContent envelope for TandaHBS and TandaBill MCP tools.",
@@ -1788,6 +1788,8 @@ const structuredContent = {
     if (toolName === "kaizen_fetch_next_challenge") {
       if (String(args.action || "fetch").trim() === "check_submission_status") {
         const res = await verifyClaimOrReceiptStatus({ kzn_id: args.kzn_id, claim_commitment: args.claim_commitment, receipt_sha256: args.receipt_sha256 }, { kvUrl: process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL, kvToken: process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN, ipKey: ctx.ipKey || "mcp" });
+        // Wave R23: 100 percent REST parity, leaf_origin key always present on structuredContent
+        res.leaf_origin = res.leaf_origin ?? null;
         if (res.ok) {
           res.poc_expectation_summary = buildPocExpectationSummary({ stage: res.stage || null, claimCommitment: res.claim_commitment || null, isV2Zk: res.claim_commitment_version === "v2" });
         }
@@ -2149,6 +2151,9 @@ const structuredContent = {
         const res = sanitizeWalletReportForMcp(rawRes);
         // Lease slice and dollar-bounded admissibility derived strictly from
         // the existing attestation response (single math canon, no new formula).
+        // The keyless response carries tandahbs-eip712-attestation/v3 (TandaHBS Trust Oracle
+        // v3.0 HMAC oracle_seal); signed 10-field EIP-712 TrustAttestationV2 v4 session-lease
+        // envelopes are separate and verified offline via tandahbs_verify_trust_attestation.
         const attestation = res.trust_attestation || null;
         const attMessage =
           (attestation && attestation.typed_data && attestation.typed_data.message) || {};
@@ -2173,7 +2178,7 @@ const structuredContent = {
             attestation && typeof attestation.schema === "string"
               ? attestation.schema
               : null,
-          source: "tandahbs_check_wallet attestation response",
+          source: "tandahbs_check_wallet keyless tandahbs-eip712-attestation/v3 response (TandaHBS Trust Oracle v3.0 HMAC oracle_seal); signed 10-field EIP-712 TrustAttestationV2 v4 session-lease envelopes are separate",
         };
         const leaseCode = rawRes.x402_lease_attestation?.code;
         const isMandateRevoked = leaseCode === "ERR_MANDATE_REVOKED";

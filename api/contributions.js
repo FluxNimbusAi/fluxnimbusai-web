@@ -536,6 +536,26 @@ export async function verifyClaimOrReceiptStatus(params = {}, opts = {}) {
     effFeedback = stage1Verdict;
   }
 
+  // Wave R23: Cross-isolate leaf_origin hydration from the Stage-1 pending queue (zero-PII)
+  let effLeafOrigin = receipt.leaf_origin || null;
+  if (!effLeafOrigin && verdictKzn) {
+    let pendingItem = _stage1PendingIndex.get(verdictKzn) || null;
+    if (!pendingItem && kvCfg) {
+      try {
+        const pr = await kvReadJson(kvCfg, "contrib:pending:" + verdictKzn);
+        if (pr.ok && pr.value && typeof pr.value === "object") pendingItem = pr.value;
+      } catch {}
+    }
+    if (!pendingItem && dualCmd) {
+      try {
+        const rawP = await dualCmd("GET", "contrib:pending:" + verdictKzn);
+        const parsedP = typeof rawP === "string" ? JSON.parse(rawP) : rawP;
+        if (parsedP && typeof parsedP === "object") pendingItem = parsedP;
+      } catch {}
+    }
+    effLeafOrigin = receipt.leaf_origin || pendingItem?.leaf_origin || null;
+  }
+
   return _finish({
     ok: true,
     schema: "tandapoc-claim-status/v1",
@@ -546,7 +566,7 @@ export async function verifyClaimOrReceiptStatus(params = {}, opts = {}) {
     sla_target: receipt.sla_target,
     stage: effStage,
     stage_code: effStageCode,
-    leaf_origin: receipt.leaf_origin || null,
+    leaf_origin: effLeafOrigin,
     stage_index: effStageIndex,
     queue_weight: 0,
     immediate_hbs_points: 0,
@@ -1688,6 +1708,7 @@ export async function evaluateContribution(raw, opts = {}) {
       triage_lane: receipt.triage_lane,
       sla_target: receipt.sla_target,
       stage: receipt.stage,
+      leaf_origin: receipt.leaf_origin || null,
       queue_weight: 0,
       immediate_hbs_points: 0,
       pii_bytes: 0,
@@ -1705,6 +1726,7 @@ export async function evaluateContribution(raw, opts = {}) {
       triage_lane: receipt.triage_lane,
       sla_target: receipt.sla_target,
       stage: receipt.stage,
+      leaf_origin: receipt.leaf_origin || null,
       queue_weight: 0,
       immediate_hbs_points: 0,
       pii_bytes: 0,
@@ -1730,6 +1752,7 @@ export async function evaluateContribution(raw, opts = {}) {
         triage_lane: receipt.triage_lane,
         sla_target: receipt.sla_target,
         stage: receipt.stage,
+        leaf_origin: receipt.leaf_origin || null,
         queue_weight: 0,
         immediate_hbs_points: 0,
         pii_bytes: 0,

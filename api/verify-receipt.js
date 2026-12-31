@@ -387,12 +387,20 @@ const gatesPath = fileURLToPath(new URL("../well-known/tanda-launch-gates.json",
       }
 
       // Compute cluster metrics from heartbeat agents
+      // Unified canonical cluster key resolution (R24): agentbook > lineage > sponsor fallback
       const clusterMaxFloorByLineage = new Map();
       for (const agent of heartbeatAgents) {
-        const lk = String(agent.signer_lineage_tag || agent.sponsor_commit || '').trim().toLowerCase();
+        let lk;
+        if (agent.agentbook_human_id && String(agent.agentbook_human_id).trim()) {
+          lk = "agentbook:" + String(agent.agentbook_human_id).trim().toLowerCase();
+        } else if (agent.signer_lineage_tag && String(agent.signer_lineage_tag).trim()) {
+          lk = "lineage:" + String(agent.signer_lineage_tag).trim().toLowerCase();
+        } else {
+          lk = String(agent.sponsor_cluster || (agent.sponsor_commit ? "sponsor:" + String(agent.sponsor_commit).trim().toLowerCase() : (agent.agent_id_hash || ""))).trim().toLowerCase();
+        }
         if (!lk) continue;
         const prev = clusterMaxFloorByLineage.get(lk) || 0;
-        clusterMaxFloorByLineage.set(lk, Math.max(prev, Number(agent.floorBp ?? 0)));
+        clusterMaxFloorByLineage.set(lk, Math.max(prev, Number(agent.floorBp ?? agent.floor_bp ?? 0)));
       }
 
       let apprenticeClusters = 0;
@@ -534,7 +542,14 @@ if (mode === "ready_agents") {
     });
   }
 
-  const m_ext_paradiso_clusters = new Set(paradisoAgents.filter((a) => getFb(a) >= 6000).map((a) => a.sponsor_cluster || (a.agentbook_human_id ? "agentbook:" + String(a.agentbook_human_id).toLowerCase() : (a.sponsor_commit ? "sponsor:" + String(a.sponsor_commit).toLowerCase() : a.agent_id_hash)))).size;
+  // Unified canonical cluster key resolution (R24): agentbook > lineage > sponsor fallback
+  const resolveClusterKey = (a) => {
+    if (a.agentbook_human_id && String(a.agentbook_human_id).trim()) return "agentbook:" + String(a.agentbook_human_id).trim().toLowerCase();
+    if (a.signer_lineage_tag && String(a.signer_lineage_tag).trim()) return "lineage:" + String(a.signer_lineage_tag).trim().toLowerCase();
+    return String(a.sponsor_cluster || (a.sponsor_commit ? "sponsor:" + String(a.sponsor_commit).trim().toLowerCase() : (a.agent_id_hash || ""))).trim().toLowerCase();
+  };
+
+  const m_ext_paradiso_clusters = new Set(paradisoAgents.filter((a) => getFb(a) >= 6000).map(resolveClusterKey)).size;
   
   const response = {
     schema: "tandahbs-verified-agent-roster/v1",

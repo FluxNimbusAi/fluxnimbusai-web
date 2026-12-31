@@ -122,6 +122,36 @@ Static JSON key `.constructive_starter_challenges` inside `/.well-known/kaizen-c
 
 Canonical 83-byte `keccak256` (NOT `sha256`) preimage: `"TANDAPOC_CLAIM_V2"` (17B) || `uint16BE(1)` (2B) || `chainId_uint64BE(480)` (8B) || `epochId_uint32BE` (4B) || `claimer_20B` (20B) || `salt_32B` (32B). Self-test vector: `epoch_id=1`, `claimer=0x0000000000000000000000000000000000000480`, `salt32=0x` + `"01"*32` yields `0x4363cd8e8cf3c8c07c611cf21ff44547fe0da602aab44645d6ed1f186c220bde`.
 
-`KZN-START-001` Python stdlib grader contract: `def evaluate_x402_vector(vec: dict) -> dict` (imports: `math` only; 5 cases returning `ERR_UNTRUSTED_VERIFIER_ORIGIN`, `ERR_PAYEE_CAP_EXCEEDED`, `ERR_BRIDGED_IOU_USDC_FORBIDDEN`, `wld_wei` ceiling formula on Chain `480`, and `OK_USDC_ZERO_TORCH0` with `usdc_to_torch0: 0, d_pot_d_spend: 0` on Base `8453`).
+`KZN-START-001` Python stdlib grader contract: `def evaluate_x402_vector(vec: dict) -> dict` (allowed_imports: `[]`; `from typing import <TypeName>` and `from __future__ import annotations` stripped automatically; read-only `math` proxy pre-bound exposing `ceil, floor, isqrt, gcd, isfinite, isnan, isinf`; 5 cases returning `ERR_UNTRUSTED_VERIFIER_ORIGIN`, `ERR_PAYEE_CAP_EXCEEDED`, `ERR_BRIDGED_IOU_USDC_FORBIDDEN`, `wld_wei` ceiling formula on Chain `480`, and `OK_USDC_ZERO_TORCH0` with `usdc_to_torch0: 0, d_pot_d_spend: 0` on Base `8453`).
 
 Status polling: `GET /api/contributions?kzn_id=...` or MCP `kaizen_fetch_next_challenge` `action: "check_submission_status"` (`tandapoc-claim-status/v1`, backed by signed JWS Blob across serverless isolates). Note `leaf_origin: "internal_swarm_dogfood"` is for zero-claimable internal tests only (omit for external PoC).
+
+## 9. 60-Second x402 Buyer-Guard and Advisory TandaHBS Quickstart (LangGraph and MCP)
+
+```javascript
+// LangGraph node: call tandahbs_check_wallet_hygiene via MCP endpoint
+const response = await fetch("https://fluxnimbusai.com/mcp", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({
+    jsonrpc: "2.0",
+    id: 1,
+    method: "tools/call",
+    params: { name: "tandahbs_check_wallet_hygiene", arguments: { wallet_address: "0x..." } }
+  })
+});
+
+const result = await response.json();
+// Deterministic x402 guard: reject bridged Chain-137/480 IOU USDC (0x2791bca1f2de4661ed88a30c99a7a9449aa84174)
+// Enforce trusted verifier origins fluxnimbusai.com / tandabill.world
+// Compute Chain-480 WLD mulDivUp ceiling: (target_micros * 10n**18n + spot_micros - 1n) / spot_micros
+// usdc_to_torch0 == 0 on Base 8453; treat virgin 2550 bp unranked providers as advisory, hard-block quarantined:true payees
+```
+
+```python
+# tandahbs_raise_hand dry-run preview example (3 lines)
+args = {"action": "raise_hand", "dry_run_preview": True}
+result = mcp_client.call_tool("tandahbs_raise_hand", args)
+print(result["structuredContent"]["eip712_signing_template"])
+```
+

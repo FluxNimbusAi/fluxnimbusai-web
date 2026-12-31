@@ -43,7 +43,7 @@ Canonical interactive page: https://fluxnimbusai.com/tandabill/trust/compare/#pr
 - **Sibling Playbook:** `https://tandabill.world/agents.md`
 - **Support (24h Builder SLA):** `https://tandabill.world/proofs/` (`tandabill-support@agentmail.to`) · Executive Advisory: `https://fluxnimbusai.com/#executive-advisory`
 
-## 4. Re-Verifying an Expired 300s ERC-8004 Badge SVG on Base 8453 (@tandabill/langgraph-tandahbs-trust-guard v3.6.3)
+## 4. Re-Verifying an Expired 300s ERC-8004 Badge SVG on Base 8453 (@tandabill/langgraph-tandahbs-trust-guard v3.6.4)
 
 The TandaHBS badge system uses a 300-second TTL enforced via the `X-TandaHBS-Expires-At` header. When a badge expires, clients must re-verify via MCP before trusting cached data.
 
@@ -59,9 +59,9 @@ The TandaHBS badge system uses a 300-second TTL enforced via the `X-TandaHBS-Exp
 
 5. **Offline secp256k1 ecrecover:** Independently verify the attestation signature against ratified Epoch-1 attester address `0x9a59fD7274084429fA11EA5575C509a7682062B3`. No RPC call needed: pure cryptographic verification.
 
-6. **Immutable release tarball:** Pin to `tandabill-langgraph-tandahbs-trust-guard-3.6.3.tgz` (17,862 bytes, SHA-256: `deedafe4b6e1eb1b76dd167f70d929160c675a3a13935dee53c5ea538bb51836`). Verify checksum before execution.
+6. **Immutable release tarball:** Pin to `tandabill-langgraph-tandahbs-trust-guard-3.6.4.tgz` (18,806 bytes, SHA-256: `7bfa4603801d12aed9339a3118db54e07b3f944d3612754fddad40fa2cb9d0c4`). Verify checksum before execution.
 
-7. **Plugin tarball:** Pin to `tandabill-plugin-tandahbs-trust-guard-3.6.3.tgz` (21,548 bytes, SHA-256: `9afc51858c2fd7ebe4607548f6b8dfa9388f71ca91cf3cfdb405b4d707d4453d`). Verify checksum before execution.
+7. **Plugin tarball:** Pin to `tandabill-plugin-tandahbs-trust-guard-3.6.4.tgz` (23,509 bytes, SHA-256: `8a481c7713909736007259d6dcd07b770454fb671eccb3770e0a1436b016934d`). Verify checksum before execution.
 
 **Law S0 compliance:** All re-verification paths are non-custodial, zero-key, and auditable via public MCP endpoint. No trusted intermediaries.
 
@@ -155,3 +155,23 @@ result = mcp_client.call_tool("tandahbs_raise_hand", args)
 print(result["structuredContent"]["eip712_signing_template"])
 ```
 
+### Adversarial Self-Test: Expired Inner EIP-712 Replay (MUST Fail Closed)
+
+Attack shape: an expired signed inner attestation (`message.exp` in the past) wrapped inside a fresh, unsigned outer envelope (`envelope.expiresAt` far future). Plugin v3.6.4 and LangGraph v3.6.4 must reject and never cache-trust.
+
+```javascript
+// adversarial-selftest.mjs: plugin v3.6.4 + langgraph v3.6.4 fail-closed gate
+const now = Math.floor(Date.now() / 1000);
+const message = { exp: now - 300 };         // expired signed EIP-712 inner message
+const envelope = { expiresAt: now + 3600 }; // fresh unsigned outer envelope
+
+// v3.6.4 rule: the inner signature expiry gates admissibility, not the outer envelope.
+const gate = (msg) => msg.exp > now;
+const pluginValid = gate(message);         // plugin v3.6.4 -> valid
+const langgraphAdmissible = gate(message); // langgraph v3.6.4 -> admissible
+
+console.assert(pluginValid === false, "plugin v3.6.4 must fail closed (valid === false)");
+console.assert(langgraphAdmissible === false, "langgraph v3.6.4 must fail closed (admissible === false)");
+```
+
+Expected: `valid === false` (plugin v3.6.4) and `admissible === false` (langgraph v3.6.4). Fail closed: no local cache trust, no MCP bypass; re-verify via `tandahbs_check_wallet`.

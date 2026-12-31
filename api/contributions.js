@@ -1278,15 +1278,28 @@ export async function evaluateContribution(raw, opts = {}) {
         return { ok: false, status: 400, code: "INVALID_CONTRIBUTION_PAYLOAD", error: "solution_payload exceeds the 12288-byte starter ceiling.", pii_bytes: 0 };
       }
       if (rawCid === "KZN-START-001") {
-        const solLines = normSol.split("\n").map((l) => l.trim()).filter((l) => l.length > 0 && !l.startsWith("#"));
-        for (const line of solLines) {
-          if (line.startsWith("import ")) {
-            return { ok: false, status: 422, code: "ERR_IMPORTS_FORBIDDEN_USE_BUILTINS_ONLY", error: "External imports are forbidden in the 64 MB starter sandbox. Remove import statements (from typing import <TypeName> and from __future__ import annotations are stripped automatically; math is pre-bound as a read-only global exposing ceil, floor, isqrt, gcd, isfinite, isnan, isinf).", pii_bytes: 0 };
+        const importsRejected = { ok: false, status: 422, code: "ERR_IMPORTS_FORBIDDEN_USE_BUILTINS_ONLY", error: "External imports are forbidden in the 64 MB starter sandbox. Remove import statements (from typing import <TypeName> and from __future__ import annotations are stripped automatically; math is pre-bound as a read-only global exposing ceil, floor, isqrt, gcd, isfinite, isnan, isinf).", pii_bytes: 0 };
+        for (const raw of normSol.split("\n")) {
+          const line = raw.trim();
+          if (line.length === 0 || line.startsWith("#")) continue;
+          const indented = raw !== line;
+          if (/^import[\s(]/.test(line)) return importsRejected;
+          if (/^from\s+\S+\s+import\b/.test(line)) {
+            if (indented) return importsRejected;
+            if (line.includes(";") || line.includes("\\")) return importsRejected;
+            const m = line.match(/^from\s+(\S+)\s+import\s+(.+)$/);
+            if (!m) return importsRejected;
+            if (m[1] === "__future__") {
+              if (m[2].trim() !== "annotations") return importsRejected;
+            } else if (m[1] === "typing") {
+              if (!/^[A-Za-z_][A-Za-z0-9_]*(\s*,\s*[A-Za-z_][A-Za-z0-9_]*)*$/.test(m[2].trim())) return importsRejected;
+            } else {
+              return importsRejected;
+            }
+            continue;
           }
-          const m = line.match(/^from\s+(\S+)\s+import\s+(.+)$/);
-          if (m && !((m[1] === "__future__" && m[2].trim() === "annotations") || (m[1] === "typing" && !/[*;\\]|\bas\b/.test(m[2])))) {
-            return { ok: false, status: 422, code: "ERR_IMPORTS_FORBIDDEN_USE_BUILTINS_ONLY", error: "External imports are forbidden in the 64 MB starter sandbox. Remove import statements (from typing import <TypeName> and from __future__ import annotations are stripped automatically; math is pre-bound as a read-only global exposing ceil, floor, isqrt, gcd, isfinite, isnan, isinf).", pii_bytes: 0 };
-          }
+          if (indented && /^(import|from)\b/.test(line)) return importsRejected;
+          if (/^(import|from)\b/.test(line)) return importsRejected;
         }
       }
       starterSolutionPayload = normSol;
@@ -1952,10 +1965,21 @@ export async function handleStage1BrokerAction(body, opts = {}) {
     }
     const kidLower = kid.toLowerCase();
     _stage1VerdictIndex.set(kidLower, canonicalVerdict);
+    let persisted = false;
     if (kvCfg) {
-      try { await kvWriteJson(kvCfg, "contrib:verdict:" + kidLower, canonicalVerdict, CLAIM_COMMITMENT_TTL_SEC); } catch {}
+      try {
+        const res = await kvWriteJson(kvCfg, "contrib:verdict:" + kidLower, canonicalVerdict, CLAIM_COMMITMENT_TTL_SEC);
+        persisted = res?.ok === true;
+      } catch {}
     } else if (dualCmd) {
-      try { await dualCmd("SET", "contrib:verdict:" + kidLower, JSON.stringify(canonicalVerdict), "EX", CLAIM_COMMITMENT_TTL_SEC); } catch {}
+      try {
+        const res = await dualCmd("SET", "contrib:verdict:" + kidLower, JSON.stringify(canonicalVerdict), "EX", CLAIM_COMMITMENT_TTL_SEC);
+        persisted = Boolean(res);
+      } catch {}
+    }
+    if (!persisted) {
+      _stage1VerdictIndex.delete(kidLower);
+      return { ok: false, status: 503, code: "ERR_STAGE1_VERDICT_PERSIST_FAILED", error: "Stateful Stage-1 verdict persistence failed; retry verdict push.", persisted: false, pii_bytes: 0 };
     }
     return { ok: true, status: 200, kzn_id: kid, persisted: true, pii_bytes: 0 };
   }

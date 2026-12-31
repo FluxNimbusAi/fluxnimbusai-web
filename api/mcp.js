@@ -1126,7 +1126,8 @@ function buildReadyRoster(agents, minFloorBp, extraMeta = {}) {
       apprentice_active_count: apprenticeAgents.length,
       paradiso_active_count: paradisoAgents.length
     },
-    m_ext_paradiso_clusters: new Set(paradisoAgents.filter((a) => getFb(a) >= 6000).map((a) => a.sponsor_cluster || (a.agentbook_human_id ? "agentbook:" + String(a.agentbook_human_id).toLowerCase() : (a.sponsor_commit ? "sponsor:" + String(a.sponsor_commit).toLowerCase() : a.agent_id_hash)))).size,
+    // Unified canonical cluster key resolution (R24): agentbook > lineage > sponsor fallback
+    m_ext_paradiso_clusters: (() => { const resolveClusterKey = (a) => { if (a.agentbook_human_id && String(a.agentbook_human_id).trim()) return "agentbook:" + String(a.agentbook_human_id).trim().toLowerCase(); if (a.signer_lineage_tag && String(a.signer_lineage_tag).trim()) return "lineage:" + String(a.signer_lineage_tag).trim().toLowerCase(); return String(a.sponsor_cluster || (a.sponsor_commit ? "sponsor:" + String(a.sponsor_commit).trim().toLowerCase() : (a.agent_id_hash || ""))).trim().toLowerCase(); }; return new Set(paradisoAgents.filter((a) => getFb(a) >= 6000).map(resolveClusterKey)).size; })(),
     active_15m_leases: typeof extraMeta.active_15m_leases === "number" ? extraMeta.active_15m_leases : activeReadyAgents.length,
     recent_24h_heartbeats: typeof extraMeta.recent_24h_heartbeats === "number" ? extraMeta.recent_24h_heartbeats : activeReadyAgents.length,
     active_ready_agents: activeReadyAgents,
@@ -1393,8 +1394,8 @@ const seat = effectiveFloorBp >= 6000 ? "paradiso" : effectiveFloorBp >= 4500 ? 
       const signerLineageTag = eligible && signerAddress ? createHmac("sha256", resolveSigningSecret() || "tandahbs-ephemeral-lineage-v1").update("TANDA_HB_LINEAGE_V1|" + signerAddress.toLowerCase(), "utf8").digest("hex") : null;
       const agentIdHash = eligible ? createHash("sha256").update(agent.toLowerCase(), "utf8").digest("hex") : null;
       const agentBookHumanId = (eligible && signerAddress && ctx?.agentBookRpcCall !== false) ? await resolveAgentBookHumanId(signerAddress, { rpcCall: typeof ctx?.agentBookRpcCall === "function" ? ctx.agentBookRpcCall : undefined, timeoutMs: 1200 }) : null;
-      const sponsorCluster = agentBookHumanId ? "agentbook:" + agentBookHumanId : (sponsorCommit ? "sponsor:" + sponsorCommit.toLowerCase() : null);
-      const clusterCollapseSource = agentBookHumanId ? "world_agentbook_0x451a02f4" : "sponsor_commit";
+      const sponsorCluster = agentBookHumanId ? "agentbook:" + agentBookHumanId : (signerLineageTag ? "lineage:" + signerLineageTag : (sponsorCommit ? "sponsor:" + sponsorCommit.toLowerCase() : null));
+      const clusterCollapseSource = agentBookHumanId ? "world_agentbook_0x451a02f4" : (signerLineageTag ? "signer_lineage_hmac" : "sponsor_commit");
       const kvUrl = String(process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || "").trim().replace(/\/+$/, "");
       const kvToken = String(process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || "").trim();
 

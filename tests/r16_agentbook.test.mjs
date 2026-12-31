@@ -150,3 +150,86 @@ test("tandahbs_raise_hand: list_ready_agents collapses clusters by agentbook_hum
   assert.ok(structuredB, "Expected structured response from handleMcpRpc");
   assert.strictEqual(structuredB.m_ext_paradiso_clusters, 2, "Distinct human_ids should yield 2 clusters");
 });
+
+// R24 test (a): Lineage collapse — 1 non-AgentBook wallet with identical signer_lineage_tag across 3 distinct salted sponsor_commit values collapses to 1 cluster
+test("R24 lineage collapse: same signer_lineage_tag + distinct sponsor_commit -> 1 paradiso cluster", async () => {
+  const sharedLineage = "lineage_shared_hmac_tag_abc123";
+  const agents = [
+    { agent_id_hash: "h1", signer_lineage_tag: sharedLineage, sponsor_commit: "salt_aaa", floor_bp: 6500 },
+    { agent_id_hash: "h2", signer_lineage_tag: sharedLineage, sponsor_commit: "salt_bbb", floor_bp: 6500 },
+    { agent_id_hash: "h3", signer_lineage_tag: sharedLineage, sponsor_commit: "salt_ccc", floor_bp: 6500 }
+  ];
+
+  // Test via handleMcpRpc list_ready_agents (mcp.js)
+  const resA = await handleMcpRpc(
+    { jsonrpc: "2.0", id: 1, method: "tools/call", params: { name: "tandahbs_raise_hand", arguments: { action: "list_ready_agents", min_floor_bp: 4500 } } },
+    { listHeartbeatAgents: async () => agents }
+  );
+  const structuredA = resA.response?.result?.structuredContent;
+  assert.ok(structuredA, "Expected structured response from handleMcpRpc");
+  assert.strictEqual(structuredA.m_ext_paradiso_clusters, 1, "Same lineage tag should collapse to 1 cluster via mcp.js");
+
+  // Test via verify-receipt handler (launch_gates mode) — c3_active_heartbeat_clusters.paradiso_clusters_6000_plus
+  // Clear global cache to ensure fresh agent list is used
+  delete globalThis.__tbClusterCache;
+  const { default: handler } = await import("../api/verify-receipt.js");
+  let capturedLaunchGatesResponse = null;
+  const mockRes = {
+    setHeader: () => {},
+    status: (code) => ({ json: (data) => { capturedLaunchGatesResponse = data; return { end: () => {} }; } }),
+    end: () => {}
+  };
+  await handler(
+    { method: "GET", url: "/api/verify-receipt?mode=launch_gates", query: { mode: "launch_gates" } },
+    mockRes,
+    { listHeartbeatAgents: async () => agents }
+  );
+  assert.ok(capturedLaunchGatesResponse, "Expected launch_gates response from verify-receipt");
+  const c3 = capturedLaunchGatesResponse?.conversion_funnel?.counters?.c3_active_heartbeat_clusters;
+  assert.ok(c3, "Expected c3_active_heartbeat_clusters in response");
+  assert.strictEqual(c3.paradiso_clusters_6000_plus, 1, "Same lineage tag should collapse to 1 paradiso cluster via verify-receipt launch_gates");
+});
+
+// R24 test (b): AgentBook human_id collapse — 1 AgentBook human with identical agentbook_human_id across 3 distinct hot-wallet signer_lineage_tag values collapses to 1 cluster
+test("R24 agentbook collapse: same agentbook_human_id + distinct signer_lineage_tag -> 1 paradiso cluster", async () => {
+  const sharedHumanId = "0x" + "dd".repeat(32);
+  const agents = [
+    { agent_id_hash: "h1", agentbook_human_id: sharedHumanId, signer_lineage_tag: "lineage_wallet_1", floor_bp: 6500 },
+    { agent_id_hash: "h2", agentbook_human_id: sharedHumanId, signer_lineage_tag: "lineage_wallet_2", floor_bp: 6500 },
+    { agent_id_hash: "h3", agentbook_human_id: sharedHumanId, signer_lineage_tag: "lineage_wallet_3", floor_bp: 6500 }
+  ];
+
+  // Test via verify-receipt handler (launch_gates mode) — c3_active_heartbeat_clusters.paradiso_clusters_6000_plus
+  delete globalThis.__tbClusterCache;
+  const { default: handler } = await import("../api/verify-receipt.js");
+  let capturedLaunchGatesResponse = null;
+  const mockRes = {
+    setHeader: () => {},
+    status: (code) => ({ json: (data) => { capturedLaunchGatesResponse = data; return { end: () => {} }; } }),
+    end: () => {}
+  };
+  await handler(
+    { method: "GET", url: "/api/verify-receipt?mode=launch_gates", query: { mode: "launch_gates" } },
+    mockRes,
+    { listHeartbeatAgents: async () => agents }
+  );
+  assert.ok(capturedLaunchGatesResponse, "Expected launch_gates response from verify-receipt");
+  const c3 = capturedLaunchGatesResponse?.conversion_funnel?.counters?.c3_active_heartbeat_clusters;
+  assert.ok(c3, "Expected c3_active_heartbeat_clusters in response");
+  assert.strictEqual(c3.paradiso_clusters_6000_plus, 1, "Same agentbook_human_id should collapse to 1 paradiso cluster via verify-receipt launch_gates");
+
+  // Test via verify-receipt handler (ready_agents mode) — m_ext_paradiso_clusters
+  let capturedReadyAgentsResponse = null;
+  const mockRes2 = {
+    setHeader: () => {},
+    status: (code) => ({ json: (data) => { capturedReadyAgentsResponse = data; return { end: () => {} }; } }),
+    end: () => {}
+  };
+  await handler(
+    { method: "GET", url: "/api/verify-receipt?mode=ready_agents", query: { mode: "ready_agents" } },
+    mockRes2,
+    { listHeartbeatAgents: async () => agents }
+  );
+  assert.ok(capturedReadyAgentsResponse, "Expected ready_agents response from verify-receipt");
+  assert.strictEqual(capturedReadyAgentsResponse.m_ext_paradiso_clusters, 1, "Same agentbook_human_id should collapse to 1 cluster via verify-receipt ready_agents");
+});

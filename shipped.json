@@ -2,6 +2,13 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 247,
+   "title": "fix(contributions): hoist Stage-1 pendingObj before JWS Blob write",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/247",
+   "mergedAt": "2026-12-31T02:15:06Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 246,
    "title": "fix(r21): bundle KZN grader contract via static ESM import for Vercel NFT",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/246",
@@ -76,14 +83,7 @@
    "title": "chore(r15): pin store_freeze_pr to tanda-miniapp#579 in launch gates",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/237",
    "mergedAt": "2026-12-30T18:12:05Z"
-  },
-  {
-   "repo": "tanda-miniapp",
-   "number": 579,
-   "title": "feat(rc579): WCAG pink contrast, ENS strip, 8-axis radar truth, proportional itemized, single legal nav",
-   "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/579",
-   "mergedAt": "2026-12-30T16:32:52Z"
   }
  ],
- "generatedAt": "2026-12-31T01:54:57.980068+00:00"
+ "generatedAt": "2026-12-31T02:15:18.478346+00:00"
 }

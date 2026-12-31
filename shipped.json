@@ -2,6 +2,13 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 246,
+   "title": "fix(r21): bundle KZN grader contract via static ESM import for Vercel NFT",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/246",
+   "mergedAt": "2026-12-31T01:54:45Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 245,
    "title": "feat(r21): vendored grader contract, stage1 HMAC verdict JWS, 422 import guard, raise-hand dry-run",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/245",
@@ -76,14 +83,7 @@
    "title": "feat(rc579): WCAG pink contrast, ENS strip, 8-axis radar truth, proportional itemized, single legal nav",
    "url": "https://github.com/FluxNimbusAi/tanda-miniapp/pull/579",
    "mergedAt": "2026-12-30T16:32:52Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 495,
-   "title": "feat(r13): align app_d3f03e8b and BN254 externalNullifierHash_ in ssot and covenant model",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/495",
-   "mergedAt": "2026-12-30T15:52:28Z"
   }
  ],
- "generatedAt": "2026-12-31T01:49:05.768302+00:00"
+ "generatedAt": "2026-12-31T01:54:57.980068+00:00"
 }

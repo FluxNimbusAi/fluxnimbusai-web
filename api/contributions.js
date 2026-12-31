@@ -584,6 +584,36 @@ export async function verifyClaimOrReceiptStatus(params = {}, opts = {}) {
     effLeafOrigin = receipt.leaf_origin || pendingItem?.leaf_origin || null;
   }
 
+  // R26 CCCLP: Load wallet state and attach ccclp_voice projection
+  let pendingItemVoice = null;
+  if ((!effLeafOrigin || !receipt.claimer_key_hash) && verdictKzn) {
+    pendingItemVoice = _stage1PendingIndex.get(verdictKzn) || null;
+    if (!pendingItemVoice && kvCfg) {
+      try {
+        const pv = await kvReadJson(kvCfg, "contrib:pending:" + verdictKzn);
+        if (pv.ok && pv.value && typeof pv.value === "object") pendingItemVoice = pv.value;
+      } catch {}
+    }
+    if (!pendingItemVoice && dualCmd) {
+      try {
+        const rawPV = await dualCmd("GET", "contrib:pending:" + verdictKzn);
+        const parsedPV = typeof rawPV === "string" ? JSON.parse(rawPV) : rawPV;
+        if (parsedPV && typeof parsedPV === "object") pendingItemVoice = parsedPV;
+      } catch {}
+    }
+  }
+  
+  const ccclpKeys = [...new Set([receipt.claimer_key_hash, pendingItemVoice?.claimer_key_hash, receipt.claim_commitment].filter(Boolean))];
+  let ccclpWs = null;
+  if (ccclpKeys.length > 0) {
+    ccclpWs = await readCcclpWalletState(ccclpKeys, kvCfg, dualCmd);
+  }
+  
+  const baseFloorBp = Number.isFinite(Number(ccclpWs?.base_floor_bp)) ? Math.max(0, Math.trunc(Number(ccclpWs.base_floor_bp))) : 2500;
+  const cumDeltaBp = Number.isFinite(Number(ccclpWs?.cumulative_delta_bp)) ? Math.trunc(Number(ccclpWs.cumulative_delta_bp)) : 0;
+  const effScoreBp = Math.max(0, baseFloorBp + cumDeltaBp);
+  const voiceWeightBps = computeCcclpVoiceWeightBps(effScoreBp);
+  
   return _finish({
     ok: true,
     schema: "tandapoc-claim-status/v1",
@@ -609,6 +639,15 @@ export async function verifyClaimOrReceiptStatus(params = {}, opts = {}) {
     pii_bytes: 0,
     symbiotic_triage: symbioticTriage,
     wallet_untouched: true, // Rule D1 compliance
+    ccclp_voice: {
+      schema: "ccclp-voice/v1.1",
+      base_floor_bp: baseFloorBp,
+      cumulative_delta_bp: cumDeltaBp,
+      effective_score_bp: effScoreBp,
+      voice_weight_bps: voiceWeightBps,
+      inflight_stage1_kzn_id: ccclpWs?.inflight_stage1_kzn_id || null,
+      poc_stage_split_pct: [6, 8, 38, 14, 12, 22],
+    },
   });
 }
 
@@ -889,6 +928,7 @@ export function resetContributionsForTests() {
   _stage1PendingIndex.clear();
   _stage1VerdictIndex.clear();
   _stage2DispositionIndex.clear();
+  _ccclpWalletState.clear();
   for (const c of VALID_CATEGORIES) _categoryCounts[c] = 0;
 }
 
@@ -993,6 +1033,88 @@ const P0_RESCUE_OR_SEC_RE = /(\[RESCUE-72H\]|refundexpired|72\s*h(?:our)?\s+(?:r
 
 export function computeClaimCommitment(claimSecret) {
   return `0x${sha256Hex(`TANDAPOC_CLAIM_SECRET_V1|${String(claimSecret || "").trim()}`)}`;
+}
+
+// CCCLP v1.1: Voice weight computation for contribution scoring
+export function computeCcclpVoiceWeightBps(scoreBp) {
+  if (!Number.isFinite(scoreBp)) return 0;
+  const s = Math.trunc(scoreBp);
+  if (s <= 2500) return 0;
+  if (s >= 6000) return 10000;
+  return Math.floor(((s - 2500) ** 2 * 10000) / 12250000);
+}
+
+// CCCLP v1.1: Wallet state persistence helpers (zero-PII, SHA-256 hashed keys)
+const _ccclpWalletState = new Map();
+
+export function ccclpKeyHash(rawKey) {
+  const s = String(rawKey || "").trim().toLowerCase();
+  if (/^[0-9a-f]{32}$/.test(s)) return s;
+  const pepper = process.env.CCCLP_HMAC_PEPPER || process.env.GRADER_CAPABILITY_SECRET || process.env.HMAC_PEPPER || "tanda-ccclp-v11-dev-pepper";
+  return createHmac("sha256", pepper).update("CCCLP_V11|" + s).digest("hex").slice(0, 32);
+}
+
+async function readCcclpWalletState(keys, kvCfg, dualCmd) {
+  if (!keys || !Array.isArray(keys) || keys.length === 0) return null;
+  
+  // Try in-memory cache first
+  for (const key of keys) {
+    const hash = ccclpKeyHash(key);
+    const cached = _ccclpWalletState.get(hash);
+    if (cached) return cached;
+  }
+  
+  // Try KV/dualCmd persistence
+  if (kvCfg || dualCmd) {
+    for (const key of keys) {
+      const hash = ccclpKeyHash(key);
+      const kvKey = `ccclp:wallet:${hash}`;
+      
+      try {
+        let value = null;
+        if (kvCfg) {
+          const r = await kvReadJson(kvCfg, kvKey);
+          if (r.ok && r.value && typeof r.value === "object") value = r.value;
+        } else if (dualCmd) {
+          const rawV = await dualCmd("GET", kvKey);
+          const parsedV = typeof rawV === "string" ? JSON.parse(rawV) : rawV;
+          if (parsedV && typeof parsedV === "object") value = parsedV;
+        }
+        
+        if (value) {
+          _ccclpWalletState.set(hash, value);
+          return value;
+        }
+      } catch {}
+    }
+  }
+  
+  return null;
+}
+
+async function writeCcclpWalletState(keys, state, kvCfg, dualCmd) {
+  if (!keys || !Array.isArray(keys) || keys.length === 0 || !state || typeof state !== "object") return false;
+  
+  const hashes = [...new Set(keys.filter(Boolean).map((k) => ccclpKeyHash(k)))];
+  
+  for (const h of hashes) {
+    // Update in-memory cache
+    _ccclpWalletState.set(h, state);
+    
+    // Persist to KV/dualCmd
+    const kvKey = `ccclp:wallet:${h}`;
+    if (kvCfg) {
+      try {
+        await kvWriteJson(kvCfg, kvKey, state, CLAIM_COMMITMENT_TTL_SEC);
+      } catch {}
+    } else if (dualCmd) {
+      try {
+        await dualCmd("SET", kvKey, JSON.stringify(state), "EX", CLAIM_COMMITMENT_TTL_SEC);
+      } catch {}
+    }
+  }
+  
+  return true;
 }
 
 // Wave DM-5: classify client-ZK v2 intake mode and validate the caller-supplied commitment.
@@ -1733,6 +1855,79 @@ export async function evaluateContribution(raw, opts = {}) {
   // Wave R21: Stage-1 broker pending queue (zero-PII) for starter challenges
   // TDZ fix: initialize pendingObj before the kvCfg and dualCmd persist writes below.
   let pendingObj = null;
+  
+  const _ccclpDualCmd = !kvCfg ? getDualStateFallbackCmd(opts) : null;
+  let _ccclpAdmitKeys = [];
+  let _ccclpAdmitState = null;
+
+  // CCCLP v1.1: Virgin wallet inflight cap check for non-sandbox starter challenges
+  if (isStarterChallenge && starterSolutionPayload && !isSandbox && triage.triage_lane !== "P0_SECURITY_RESCUE") {
+    const walletKeys = [];
+    const claimerSignerRaw = typeof raw.claimer_signer === "string" ? raw.claimer_signer.trim().toLowerCase() : "";
+    if (/^0x[0-9a-fA-F]{40}$/.test(claimerSignerRaw)) {
+      const authScope = String(callerKey || handleKey || "anon");
+
+    walletKeys.push(claimerSignerRaw + "|" + authScope);
+    }
+    const claimCommitmentRaw = typeof receipt.claim_commitment === "string" ? receipt.claim_commitment.trim().toLowerCase() : "";
+    if (/^0x[0-9a-fA-F]{64}$/.test(claimCommitmentRaw)) {
+      walletKeys.push(claimCommitmentRaw);
+    }
+    
+    if (walletKeys.length > 0) {
+      const ws = await readCcclpWalletState(walletKeys, kvCfg, _ccclpDualCmd);
+      const baseFloorBp = Number.isFinite(Number(ws?.base_floor_bp)) ? Math.max(0, Math.trunc(Number(ws.base_floor_bp))) : 2500;
+      const cumulativeDeltaBp = Number.isFinite(Number(ws?.cumulative_delta_bp)) ? Math.trunc(Number(ws.cumulative_delta_bp)) : 0;
+      const effScore = baseFloorBp + cumulativeDeltaBp;
+      
+      // Check virgin inflight cap: if effScore <= 2500 and there's an active inflight Stage-1 submission
+      if (effScore <= 2500 && ws?.inflight_stage1_kzn_id) {
+        const inflightSinceMs = Number(ws.inflight_since_ms || 0);
+        const elapsedMs = now - inflightSinceMs;
+        
+        // Check if this kzn_id has already been graded (verdict or disposition exists)
+        const kidLower = ws.inflight_stage1_kzn_id.toLowerCase();
+        const hasVerdict = _stage1VerdictIndex.has(kidLower);
+        const hasDisposition = _stage2DispositionIndex.has(kidLower);
+        
+        // If no verdict/disposition and less than 15 minutes elapsed, reject with 429
+        if (!hasVerdict && !hasDisposition && elapsedMs < 900000) {
+          return {
+            ok: false,
+            status: 429,
+            code: "CCCLP_VIRGIN_INFLIGHT_CAP_REACHED",
+            error: "Virgin 2500 bp wallet is capped at 1 in-flight Stage-1 submission until graded.",
+            effective_score_bp: effScore,
+            voice_weight_bps: 0,
+            active_kzn_id: ws.inflight_stage1_kzn_id,
+            pii_bytes: 0,
+          };
+        }
+      }
+      
+      // Store claimer_key_hash on receipt and pendingObj for zero-PII tracking
+      const claimerKeyHash = walletKeys.length > 0 ? ccclpKeyHash(walletKeys[0]) : null;
+      if (claimerKeyHash) {
+        receipt.claimer_key_hash = claimerKeyHash;
+
+    // R26 CCCLP: Save admit keys and state for later persistence
+    if (walletKeys && walletKeys.length > 0) {
+      _ccclpAdmitKeys = walletKeys;
+      _ccclpAdmitState = {
+        base_floor_bp: baseFloorBp,
+        cumulative_delta_bp: cumulativeDeltaBp,
+        effective_score_bp: effScore,
+        voice_weight_bps: computeCcclpVoiceWeightBps(effScore),
+        inflight_stage1_kzn_id: receipt.kzn_id,
+        inflight_since_ms: now,
+        applied_dispositions: { ...(ws?.applied_dispositions || {}) },
+        updated_at_ms: now
+      };
+    }
+      }
+    }
+  }
+  
   if (isStarterChallenge && starterSolutionPayload && receipt.kzn_id && !isSandbox) {
     pendingObj = {
       kzn_id: receipt.kzn_id,
@@ -1741,11 +1936,16 @@ export async function evaluateContribution(raw, opts = {}) {
       claim_commitment: receipt.claim_commitment,
       claim_commitment_version: isV2Zk ? "v2" : "v1",
       claimer_signer: typeof raw.claimer_signer === "string" ? raw.claimer_signer.trim().toLowerCase() : "",
+      claimer_key_hash: receipt.claimer_key_hash || null,
       leaf_origin: receipt.leaf_origin || null,
       created_epoch: Math.floor(now / 1000),
       pii_bytes: 0,
     };
     _stage1PendingIndex.set(receipt.kzn_id.toLowerCase(), pendingObj);
+    if (_ccclpAdmitState && _ccclpAdmitKeys.length > 0 && receipt.kzn_id) {
+      _ccclpAdmitState.inflight_stage1_kzn_id = receipt.kzn_id;
+      await writeCcclpWalletState(_ccclpAdmitKeys, _ccclpAdmitState, kvCfg, _ccclpDualCmd);
+    }
   }
 
   if (kvCfg) {
@@ -1780,6 +1980,7 @@ export async function evaluateContribution(raw, opts = {}) {
       sla_target: receipt.sla_target,
       stage: receipt.stage,
       leaf_origin: receipt.leaf_origin || null,
+      claimer_key_hash: receipt.claimer_key_hash || null,
       queue_weight: 0,
       immediate_hbs_points: 0,
       pii_bytes: 0,
@@ -1792,7 +1993,7 @@ export async function evaluateContribution(raw, opts = {}) {
     await kvIncr(kvCfg, kvCatKey(category));
     await kvIncr(kvCfg, kvCatTotalKey);
   }
-  const dualCmd = !kvCfg ? getDualStateFallbackCmd(opts) : null;
+  const dualCmd = _ccclpDualCmd;
   if (dualCmd) {
     try {
       const kp = {
@@ -1806,6 +2007,7 @@ export async function evaluateContribution(raw, opts = {}) {
         sla_target: receipt.sla_target,
         stage: receipt.stage,
         leaf_origin: receipt.leaf_origin || null,
+        claimer_key_hash: receipt.claimer_key_hash || null,
         queue_weight: 0,
         immediate_hbs_points: 0,
         pii_bytes: 0,
@@ -2027,7 +2229,7 @@ export async function handleStage1BrokerAction(body, opts = {}) {
       return { ok: false, status: 400, code: "INVALID_KZN_ID", pii_bytes: 0 };
     }
     const decision = String(d?.decision || "").trim();
-    if (!["ACCEPTED_FOR_PR", "NEEDS_REPRO", "DUPLICATE"].includes(decision)) {
+    if (!["ACCEPTED_FOR_PR", "REJECTED_JUNK_VOICE_SLASH", "NEEDS_REPRO", "DUPLICATE"].includes(decision)) {
       return { ok: false, status: 400, code: "INVALID_DECISION", pii_bytes: 0 };
     }
     const owner_pod = String(d?.owner_pod || "").trim();
@@ -2052,6 +2254,16 @@ export async function handleStage1BrokerAction(body, opts = {}) {
       pr_ref,
       reason,
     };
+    
+    // R26 CCCLP: Add optional integer fields if present and valid
+    for (const k of ["effective_score_bp", "poc_units_attributed", "standing_delta_bp", "voice_weight_bps"]) {
+      if (d?.[k] !== undefined && d?.[k] !== null) {
+        const numVal = Number(d[k]);
+        if (Number.isInteger(numVal)) {
+          canonicalDisp[k] = numVal;
+        }
+      }
+    }
 
     // Verify HMAC over sorted-key JSON
     const sortedKeys = Object.keys(canonicalDisp).sort();
@@ -2063,7 +2275,28 @@ export async function handleStage1BrokerAction(body, opts = {}) {
       return { ok: false, status: 401, code: "ERR_STAGE2_HMAC_INVALID", pii_bytes: 0 };
     }
 
+    // R26 CCCLP: Load pendingItem and rcptItem for P0 rescue exemption check
     const kidLower = kid.toLowerCase();
+    let pendingItem = _stage1PendingIndex.get(kidLower) || null;
+    if (!pendingItem && kvCfg) {
+      try {
+        const r = await kvReadJson(kvCfg, "contrib:pending:" + kidLower);
+        if (r.ok && r.value && typeof r.value === "object") pendingItem = r.value;
+      } catch {}
+    }
+    if (!pendingItem && dualCmd) {
+      try {
+        const rawV = await dualCmd("GET", "contrib:pending:" + kidLower);
+        const parsedV = typeof rawV === "string" ? JSON.parse(rawV) : rawV;
+        if (parsedV && typeof parsedV === "object") pendingItem = parsedV;
+      } catch {}
+    }
+    const rcptItem = _kznIdIndex.get(kidLower)?.receipt || null;
+    
+    // P0 security rescue exemption from slash
+    if ((pendingItem?.triage_lane === "P0_SECURITY_RESCUE" || rcptItem?.triage_lane === "P0_SECURITY_RESCUE") && decision === "REJECTED_JUNK_VOICE_SLASH") {
+      return { ok: false, status: 400, code: "P0_RESCUE_EXEMPT_FROM_SLASH", pii_bytes: 0 };
+    }
     _stage2DispositionIndex.set(kidLower, canonicalDisp);
 
     let persisted = false;
@@ -2075,13 +2308,87 @@ export async function handleStage1BrokerAction(body, opts = {}) {
     } else if (dualCmd) {
       try {
         const res = await dualCmd("SET", "contrib:stage2:" + kidLower, JSON.stringify(canonicalDisp), "EX", CLAIM_COMMITMENT_TTL_SEC);
-        persisted = Boolean(res);
+        persisted = res === "OK" || res === true || res?.ok === true;
       } catch {}
     }
 
     if (!persisted) {
       _stage2DispositionIndex.delete(kidLower);
       return { ok: false, status: 503, code: "ERR_STAGE2_DISPOSITION_PERSIST_FAILED", error: "Stateful Stage-2 disposition persistence failed; retry.", persisted: false, pii_bytes: 0 };
+    }
+
+    // R26 CCCLP: Update wallet state with disposition effects
+    const wKeys = [...new Set([pendingItem?.claimer_key_hash, rcptItem?.claimer_key_hash, pendingItem?.claim_commitment, rcptItem?.claim_commitment].filter(Boolean))];
+    let ws = null;
+    if (wKeys.length > 0) {
+      ws = await readCcclpWalletState(wKeys, kvCfg, dualCmd);
+    }
+    
+    const baseFloor = Number.isFinite(Number(ws?.base_floor_bp)) ? Math.max(0, Math.trunc(Number(ws.base_floor_bp))) : 2500;
+    const applied = { ...(ws?.applied_dispositions || {}) };
+    const delta = decision === "ACCEPTED_FOR_PR" ? 120 : decision === "REJECTED_JUNK_VOICE_SLASH" ? -200 : 0;
+    
+    let cumDelta = Number.isFinite(Number(ws?.cumulative_delta_bp)) ? Math.trunc(Number(ws.cumulative_delta_bp)) : 0;
+    let effScore = baseFloor + cumDelta;
+    let voiceBps = computeCcclpVoiceWeightBps(effScore);
+    
+    if (!(kidLower in applied) && delta !== 0) {
+      applied[kidLower] = delta;
+      cumDelta += delta;
+      effScore = Math.max(0, baseFloor + cumDelta);
+      voiceBps = computeCcclpVoiceWeightBps(effScore);
+      
+      const storedDisp = {
+        ...canonicalDisp,
+        effective_score_bp: effScore,
+        poc_units_attributed: decision === "REJECTED_JUNK_VOICE_SLASH" ? 0 : (canonicalDisp.poc_units_attributed ?? 0),
+        standing_delta_bp: delta,
+        voice_weight_bps: voiceBps,
+      };
+      _stage2DispositionIndex.set(kidLower, storedDisp);
+      
+      // Persist updated disposition with wallet effects
+      if (kvCfg) {
+        try {
+          await kvWriteJson(kvCfg, "contrib:stage2:" + kidLower, storedDisp, CLAIM_COMMITMENT_TTL_SEC);
+        } catch {}
+      } else if (dualCmd) {
+        try {
+          await dualCmd("SET", "contrib:stage2:" + kidLower, JSON.stringify(storedDisp), "EX", CLAIM_COMMITMENT_TTL_SEC);
+        } catch {}
+      }
+      
+      // Update wallet state
+      if (wKeys.length > 0) {
+        const updatedWs = {
+          ...ws,
+          cumulative_delta_bp: cumDelta,
+          effective_score_bp: effScore,
+          voice_weight_bps: voiceBps,
+          applied_dispositions: applied,
+          updated_at_ms: Date.now(),
+        };
+        
+        // Clear inflight if matching this kzn_id
+        if (updatedWs.inflight_stage1_kzn_id && updatedWs.inflight_stage1_kzn_id.toLowerCase() === kidLower) {
+          updatedWs.inflight_stage1_kzn_id = null;
+        }
+        
+        await writeCcclpWalletState(wKeys, updatedWs, kvCfg, dualCmd);
+      }
+      
+      _statusVerdictCache.clear();
+      return { 
+        ok: true, 
+        status: 200, 
+        kzn_id: kid, 
+        decision: canonicalDisp.decision, 
+        persisted: true,
+        effective_score_bp: effScore,
+        voice_weight_bps: voiceBps,
+        standing_delta_bp: delta,
+        pii_bytes: 0 
+      };
     }
 
     _statusVerdictCache.clear();
@@ -2113,18 +2420,37 @@ export async function handleStage1BrokerAction(body, opts = {}) {
     if (kvCfg) {
       try {
         const res = await kvWriteJson(kvCfg, "contrib:verdict:" + kidLower, canonicalVerdict, CLAIM_COMMITMENT_TTL_SEC);
-        persisted = res?.ok === true;
+        persisted = res === "OK" || res === true || res?.ok === true;
       } catch {}
     } else if (dualCmd) {
       try {
         const res = await dualCmd("SET", "contrib:verdict:" + kidLower, JSON.stringify(canonicalVerdict), "EX", CLAIM_COMMITMENT_TTL_SEC);
-        persisted = Boolean(res);
+        persisted = res === "OK" || res === true || res?.ok === true;
       } catch {}
     }
     if (!persisted) {
       _stage1VerdictIndex.delete(kidLower);
       return { ok: false, status: 503, code: "ERR_STAGE1_VERDICT_PERSIST_FAILED", error: "Stateful Stage-1 verdict persistence failed; retry verdict push.", persisted: false, pii_bytes: 0 };
     }
+    
+    // R26 CCCLP: Clear inflight wallet state on verdict
+    let pendingItemV = _stage1PendingIndex.get(kidLower) || null;
+    if (!pendingItemV && kvCfg) {
+      try {
+        const r = await kvReadJson(kvCfg, "contrib:pending:" + kidLower);
+        if (r.ok && r.value && typeof r.value === "object") pendingItemV = r.value;
+      } catch {}
+    }
+    const rcptItemV = _kznIdIndex.get(kidLower)?.receipt || null;
+    const wKeysV = [...new Set([pendingItemV?.claimer_key_hash, rcptItemV?.claimer_key_hash, pendingItemV?.claim_commitment, rcptItemV?.claim_commitment].filter(Boolean))];
+    if (wKeysV.length > 0) {
+      const wsV = await readCcclpWalletState(wKeysV, kvCfg, dualCmd);
+      if (wsV && wsV.inflight_stage1_kzn_id && wsV.inflight_stage1_kzn_id.toLowerCase() === kidLower) {
+        const updatedWsV = { ...wsV, inflight_stage1_kzn_id: null, updated_at_ms: Date.now() };
+        await writeCcclpWalletState(wKeysV, updatedWsV, kvCfg, dualCmd);
+      }
+    }
+    
     return { ok: true, status: 200, kzn_id: kid, persisted: true, pii_bytes: 0 };
   }
 

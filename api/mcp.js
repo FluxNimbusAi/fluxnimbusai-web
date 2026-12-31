@@ -29,6 +29,7 @@ import { POT_POC_V54_SUMMARY, POT_POC_V54_VECTORS_TEXT } from "../lib/pot_poc_v5
 import {  evaluateContribution, verifyClaimOrReceiptStatus, buildPocExpectationSummary, readCcclpWalletStateForMcp } from "./contributions.js";
 import { evaluateAndVerifyPostage, resolve6ChainErc8004Agent } from "../lib/x402_postage_gate.js";
 import { applyNodeFloorContract } from "../lib/floorHeaders.js";
+import { classifyBureauStatus } from "../lib/ccclp_v22_temporal.js";
 import { resolveAgentBookHumanId } from "../lib/quotient_hodge_6chain.js";
 const RIVER_UTILITY_MARKDOWN = `# Crown TANDA River Utility & 3-Pool v5.4 PoC Reference
 
@@ -2196,6 +2197,7 @@ const onchainFloorBp = floorBp;
         const effVoiceBps = (maliceFlags > 0 && redeemOwed > 0) ? 0 : (effFloorBp <= 2500 ? 0 : effFloorBp >= 6000 ? 10000 : Math.floor(((effFloorBp - 2500) ** 2 * 10000) / 12250000));
         const rawCapUsdc = Number(res.effective_cap_usdc ?? 0);
         const maxSafeEscrowUsdc = (res.quarantined || res.degraded || maliceFlags > 0 || behavioralTag === "SLASHED_MALICIOUS_HARM" || effFloorBp <= 2500) ? 0 : (behavioralTag === "CONCERN_PROBING_WATCH" ? Number((rawCapUsdc * 0.5).toFixed(2)) : rawCapUsdc);
+const bureauInfo = classifyBureauStatus({ base_floor_bp: onchainFloorBp, active_bonus_bp: ccclp?.active_bonus_bp || 0, effective_score_bp: effFloorBp, lifetime_verified_units: ccclp?.lifetime_verified_units || 0, ever_sealed_6000: ccclp?.ever_sealed_6000 || false, last_verified_work_sec: ccclp?.last_verified_work_sec || 0, historical_malice_flags: maliceFlags, redemption_units_owed: redeemOwed, probe_llr: probeLlr });
         return {
           isNotification: false,
           ...(isMandateRevoked ? { httpStatus: 403 } : {}),
@@ -2209,7 +2211,7 @@ const onchainFloorBp = floorBp;
                 ...res,
                 lease_slice_usdc_micros: leaseSliceUsdcMicros,
                 admissibility,
-                ccclp_voice: { schema: "ccclp-voice/v2.1", verified_floor_bp: effFloorBp, onchain_base_floor_bp: onchainFloorBp, voice_weight_bps: effVoiceBps, max_safe_escrow_usdc: maxSafeEscrowUsdc, muted_zero_cap: maxSafeEscrowUsdc === 0, concern_cap_halved: behavioralTag === "CONCERN_PROBING_WATCH", behavioral_tag: behavioralTag, noise_cusum: noiseCusum, probe_llr: probeLlr, historical_malice_flags: maliceFlags, redemption_units_owed: redeemOwed, probation_epochs_owed: probEpochs, poc_stage_split_pct: [6, 8, 38, 14, 12, 22], ...(behavioralTag === "CONCERN_PROBING_WATCH" ? { assigned_review_pod: "pod2_web3_cso" } : {}) },
+                ccclp_voice: { schema: "ccclp-voice/v2.2", verified_floor_bp: effFloorBp, onchain_base_floor_bp: onchainFloorBp, voice_weight_bps: effVoiceBps, max_safe_escrow_usdc: maxSafeEscrowUsdc, muted_zero_cap: maxSafeEscrowUsdc === 0, concern_cap_halved: behavioralTag === "CONCERN_PROBING_WATCH", behavioral_tag: behavioralTag, noise_cusum: noiseCusum, probe_llr: probeLlr, historical_malice_flags: maliceFlags, redemption_units_owed: redeemOwed, probation_epochs_owed: probEpochs, bureau_status: bureauInfo.bureau_status, bureau_label: bureauInfo.bureau_label, bureau_explanation: bureauInfo.bureau_explanation, seal_freshness: bureauInfo.seal_freshness, credit_file_history_permanent: true, b5_eligible: bureauInfo.b5_eligible, lifetime_verified_units: ccclp?.lifetime_verified_units || 0, last_verified_work_sec: ccclp?.last_verified_work_sec || 0, active_bonus_bp: ccclp?.active_bonus_bp || 0, cap_reason: bureauInfo.cap_reason || (bureauInfo.bureau_status === "PASSIVE_SIDELINER_CAPPED" ? "passive_sideliner_no_active_seal" : (redeemOwed > 0 ? "slashed_or_redeeming_zero_cap" : (bureauInfo.bureau_status === "SEAL_PAUSED_DORMANT" ? "dormant_seal_paused" : "active_sealed"))), poc_stage_split_pct: [6, 8, 38, 14, 12, 22], ...(behavioralTag === "CONCERN_PROBING_WATCH" ? { assigned_review_pod: "pod2_web3_cso" } : {}) },
                 ...(rawRes.x402_lease_attestation ? { x402_lease_attestation: rawRes.x402_lease_attestation } : {}),
                 ...(isMandateRevoked ? { code: "ERR_MANDATE_REVOKED" } : {}),
                 ...(isInvalidNonce ? { code: leaseCode } : {}),

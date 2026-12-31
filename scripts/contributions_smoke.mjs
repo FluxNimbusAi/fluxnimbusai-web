@@ -736,6 +736,17 @@ resetContributionsForTests();
   assert.equal(graded.ok, true);
   assert.equal(graded.persisted, true);
 
+  // Fail-closed verdict writeback: a throwing dualCmd must surface 503, never a false persisted true.
+  const throwingDual = async () => { throw new Error("blob down"); };
+  const res503 = await handleStage1BrokerAction(
+    { mode: "stage1_verdict", ts: tsVerdict, hmac_sha256: verdictHmac, verdict: canonicalVerdict },
+    { dualCmd: throwingDual, graderSecret, kvUrl: "" },
+  );
+  assert.equal(res503.ok, false);
+  assert.equal(res503.status, 503);
+  assert.equal(res503.persisted, false);
+  assert.equal(res503.code, "ERR_STAGE1_VERDICT_PERSIST_FAILED");
+
   // Second cold isolate: status lookups resolve through the dualCmd JWS Blob fallback.
   resetContributionsForTests();
 
@@ -755,6 +766,35 @@ resetContributionsForTests();
   assert.equal(byCommitment.stage_code, "STAGE1_GRADED_PASS");
   assert.equal(byCommitment.stage1_verdict.ok, true);
   assert.equal(byCommitment.poc_expectation_summary.current_stage, "stage1_graded_pass");
+}
+
+// 10. KZN-START-001 submit-time import guard: tab and semicolon-chained imports must 422
+{
+  resetContributionsForTests();
+  const benignCmd = async (op) => (String(op).toUpperCase() === "GET" ? null : "OK");
+  const guardBase = {
+    category: "code-security",
+    lane: "KZN",
+    reply_email: "guard@example.org",
+    title: "Import guard adversarial check",
+    summary: "Verifies the KZN-START-001 submit-time import guard rejects tab and semicolon chained import statements before sandbox execution.",
+    challenge_id: "KZN-START-001",
+  };
+  const tabImport = await evaluateContribution(
+    { ...guardBase, solution_payload: "import\tos\n" },
+    { dualCmd: benignCmd, kvUrl: "", callerKey: "ip:198.51.100.240", disableRelay: true },
+  );
+  assert.equal(tabImport.ok, false);
+  assert.equal(tabImport.status, 422);
+  assert.equal(tabImport.code, "ERR_IMPORTS_FORBIDDEN_USE_BUILTINS_ONLY");
+
+  const semiChain = await evaluateContribution(
+    { ...guardBase, solution_payload: "from typing import Dict; import os\n" },
+    { dualCmd: benignCmd, kvUrl: "", callerKey: "ip:198.51.100.241", disableRelay: true },
+  );
+  assert.equal(semiChain.ok, false);
+  assert.equal(semiChain.status, 422);
+  assert.equal(semiChain.code, "ERR_IMPORTS_FORBIDDEN_USE_BUILTINS_ONLY");
 }
 
 console.log("CONTRIBUTIONS & REWARDS FLAGSHIP SMOKE GREEN");

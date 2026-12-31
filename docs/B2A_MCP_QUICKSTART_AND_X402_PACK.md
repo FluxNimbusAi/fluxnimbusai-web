@@ -168,18 +168,18 @@ npx trust-guard selftest
 # Windows PowerShell (if ExecutionPolicy blocks npx.ps1): npx.cmd --no-install trust-guard selftest
 ```
 
-### Standalone v3.6.3 HTTPS Tarball Install
+### Standalone v3.6.4 HTTPS Tarball Install
 
 Pin to immutable release tarballs with SHA-256 verification:
 
 ```bash
-# Langgraph trust guard (17,862 bytes)
-curl -sSLO https://github.com/FluxNimbusAi/tanda/releases/download/trust-guard-v3.6.3/tandabill-langgraph-tandahbs-trust-guard-3.6.3.tgz
-echo "deedafe4b6e1eb1b76dd167f70d929160c675a3a13935dee53c5ea538bb51836  tandabill-langgraph-tandahbs-trust-guard-3.6.3.tgz" | sha256sum -c
+# Langgraph trust guard (18,806 bytes)
+curl -sSLO https://github.com/FluxNimbusAi/tanda/releases/download/trust-guard-v3.6.4/tandabill-langgraph-tandahbs-trust-guard-3.6.4.tgz
+echo "7bfa4603801d12aed9339a3118db54e07b3f944d3612754fddad40fa2cb9d0c4  tandabill-langgraph-tandahbs-trust-guard-3.6.4.tgz" | sha256sum -c
 
-# Plugin trust guard (21,548 bytes)
-curl -sSLO https://github.com/FluxNimbusAi/tanda/releases/download/trust-guard-v3.6.3/tandabill-plugin-tandahbs-trust-guard-3.6.3.tgz
-echo "9afc51858c2fd7ebe4607548f6b8dfa9388f71ca91cf3cfdb405b4d707d4453d  tandabill-plugin-tandahbs-trust-guard-3.6.3.tgz" | sha256sum -c
+# Plugin trust guard (23,509 bytes)
+curl -sSLO https://github.com/FluxNimbusAi/tanda/releases/download/trust-guard-v3.6.4/tandabill-plugin-tandahbs-trust-guard-3.6.4.tgz
+echo "8a481c7713909736007259d6dcd07b770454fb671eccb3770e0a1436b016934d  tandabill-plugin-tandahbs-trust-guard-3.6.4.tgz" | sha256sum -c
 ```
 
 x402 V2 integration (5-line `createTrustedX402Fetch` from `@tandabill/trust-guard/x402-v2`):

@@ -379,6 +379,15 @@ export async function verifyClaimOrReceiptStatus(params = {}, opts = {}) {
         found = true;
         recordData = { receipt: r.value };
       }
+    } else if (dualCmd) {
+      try {
+        const rawVal = await dualCmd("GET", `contrib:commit:${lc}`);
+        const parsed = typeof rawVal === "string" ? JSON.parse(rawVal) : rawVal;
+        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+          found = true;
+          recordData = { receipt: parsed };
+        }
+      } catch {}
     }
   } else if (params.receipt_sha256 && /^0x[a-fA-F0-9]{64}$/.test(params.receipt_sha256)) {
     const lc = params.receipt_sha256.toLowerCase();
@@ -394,6 +403,15 @@ export async function verifyClaimOrReceiptStatus(params = {}, opts = {}) {
         found = true;
         recordData = { receipt: r.value };
       }
+    } else if (dualCmd) {
+      try {
+        const rawVal = await dualCmd("GET", `contrib:rcpt:${lc}`);
+        const parsed = typeof rawVal === "string" ? JSON.parse(rawVal) : rawVal;
+        if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+          found = true;
+          recordData = { receipt: parsed };
+        }
+      } catch {}
     }
   } else if (rawKznId) {
     const kznLower = rawKznId.toLowerCase();
@@ -538,7 +556,7 @@ export async function verifyClaimOrReceiptStatus(params = {}, opts = {}) {
     ...(stage1Verdict && typeof stage1Verdict === "object" ? { stage1_verdict: stage1Verdict } : {}),
     leaf_97b_hex: receipt.leaf_97b_hex || null,
     non_empty_bitmap: receipt.non_empty_bitmap || null,
-    poc_expectation_summary: buildPocExpectationSummary({ stage: receipt.stage || null, claimCommitment: receipt.claim_commitment || null, isV2Zk: receipt.claim_commitment_version === "v2" }),
+    poc_expectation_summary: buildPocExpectationSummary({ stage: effStage || null, claimCommitment: receipt.claim_commitment || null, isV2Zk: receipt.claim_commitment_version === "v2" }),
     pii_bytes: 0,
     symbiotic_triage: symbioticTriage,
     wallet_untouched: true, // Rule D1 compliance
@@ -1626,6 +1644,24 @@ export async function evaluateContribution(raw, opts = {}) {
     };
   }
 
+  // Wave R21: Stage-1 broker pending queue (zero-PII) for starter challenges
+  // TDZ fix: initialize pendingObj before the kvCfg and dualCmd persist writes below.
+  let pendingObj = null;
+  if (isStarterChallenge && starterSolutionPayload && receipt.kzn_id && !isSandbox) {
+    pendingObj = {
+      kzn_id: receipt.kzn_id,
+      challenge_id: rawCid,
+      solution_payload: starterSolutionPayload,
+      claim_commitment: receipt.claim_commitment,
+      claim_commitment_version: isV2Zk ? "v2" : "v1",
+      claimer_signer: typeof raw.claimer_signer === "string" ? raw.claimer_signer.trim().toLowerCase() : "",
+      leaf_origin: receipt.leaf_origin || null,
+      created_epoch: Math.floor(now / 1000),
+      pii_bytes: 0,
+    };
+    _stage1PendingIndex.set(receipt.kzn_id.toLowerCase(), pendingObj);
+  }
+
   if (kvCfg) {
     if (callerKey) await kvWriteJson(kvCfg, kvRlKey(callerKey), [...activeCallerTimes, now], CONTRIB_WINDOW_SEC);
     if (handleKey) await kvWriteJson(kvCfg, kvRlKey(handleKey), [...activeHandleTimes, now], CONTRIB_WINDOW_SEC);
@@ -1711,22 +1747,6 @@ if (_records.length >= MAX_RECORDS) {
   _claimCommitmentIndex.set(receipt.claim_commitment.toLowerCase(), { recordedAtMs: now, receipt, untrusted_envelope: untrustedEnvelope });
   _receiptShaIndex.set(receipt.receipt_sha256.toLowerCase(), { recordedAtMs: now, receipt, untrusted_envelope: untrustedEnvelope });
   if (receipt.kzn_id) _kznIdIndex.set(receipt.kzn_id.toLowerCase(), { recordedAtMs: now, receipt, untrusted_envelope: untrustedEnvelope });
-  // Wave R21: Stage-1 broker pending queue (zero-PII) for starter challenges
-  let pendingObj = null;
-  if (isStarterChallenge && starterSolutionPayload && receipt.kzn_id && !isSandbox) {
-    pendingObj = {
-      kzn_id: receipt.kzn_id,
-      challenge_id: rawCid,
-      solution_payload: starterSolutionPayload,
-      claim_commitment: receipt.claim_commitment,
-      claim_commitment_version: isV2Zk ? "v2" : "v1",
-      claimer_signer: typeof raw.claimer_signer === "string" ? raw.claimer_signer.trim().toLowerCase() : "",
-      leaf_origin: receipt.leaf_origin || null,
-      created_epoch: Math.floor(now / 1000),
-      pii_bytes: 0,
-    };
-    _stage1PendingIndex.set(receipt.kzn_id.toLowerCase(), pendingObj);
-  }
   _categoryCounts[category] = (_categoryCounts[category] || 0) + 1;
 
   // AUT-A2: Invoke Stage-0 relay (non-sandbox, non-deduped only)

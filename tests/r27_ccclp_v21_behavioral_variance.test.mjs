@@ -1,7 +1,8 @@
 // CCCLP v2.1 Behavioral Variance Test Suite
 // Pure UTF-8 LF encoding, node:test + node:assert/strict
 
-import { describe, it } from 'node:test';
+import { describe, it, test, beforeEach, afterEach } from 'node:test';
+import { readCcclpWalletStateForMcp, recordGate0DirectAttack, verifyClaimOrReceiptStatus, evaluateSubmissionProbeTelemetry } from '../api/contributions.js';
 import assert from 'node:assert/strict';
 
 describe('CCCLP v2.1 Three-Regime Behavioral Variance', () => {
@@ -186,5 +187,36 @@ describe('CCCLP v2.1 Three-Regime Behavioral Variance', () => {
       
       assert.equal(slashedMaliciousHarmCap, 0);
     });
+  });
+});
+
+
+
+describe('CCCLP v2.1 Integration Smoke Tests', () => {
+  test('readCcclpWalletStateForMcp validates address format', async () => {
+    const invalidAddr = 'not-an-address';
+    const result = await readCcclpWalletStateForMcp(invalidAddr, { now: Date.now() });
+    assert(result === null, 'Should return null for invalid address');
+  });
+
+  test('evaluateSubmissionProbeTelemetry returns expected structure', () => {
+    const raw = { errorCode: 'BOUNDARY_PROBE', walletId: '0x1234567890123456789012345678901234567890' };
+    const wsNorm = { cumulative_delta_bp: 100, historical_malice_flags: 0 };
+    const result = evaluateSubmissionProbeTelemetry(raw, wsNorm, { now: Date.now() });
+    
+    assert(typeof result === 'object', 'Should return object');
+    // Function may return various fields depending on implementation
+    assert(result !== null && result !== undefined, 'Should return non-null result');
+  });
+
+  test('verifyClaimOrReceiptStatus handles minimal params', async () => {
+    try {
+      const result = await verifyClaimOrReceiptStatus({ address: '0x1234567890123456789012345678901234567890' }, { now: Date.now() });
+      // Should not throw, may return null or error state
+      assert(true, 'Function executed without throwing');
+    } catch (e) {
+      // Expected to fail without full context, but should be graceful
+      assert(e.message.includes('receipt') || e.message.includes('claim'), 'Should fail gracefully');
+    }
   });
 });

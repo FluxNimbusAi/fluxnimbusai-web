@@ -2,6 +2,13 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 252,
+   "title": "feat(contributions): Stage-2 disposition pipeline and live Chain-480 rescue diagnostics",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/252",
+   "mergedAt": "2026-12-31T15:00:57Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 251,
    "title": "fix(c3): unify AgentBook and signer lineage cluster collapse across MCP and launch_gates",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/251",
@@ -76,14 +83,7 @@
    "title": "feat(r19): 83B keccak256 self-test, JWS poll fallback, custody regex, arrow scrub",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/243",
    "mergedAt": "2026-12-30T23:43:49Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 242,
-   "title": "feat(r18): home parity text updates and ready_agents 24h heartbeat expansion",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/242",
-   "mergedAt": "2026-12-30T22:53:56Z"
   }
  ],
- "generatedAt": "2026-12-31T12:58:21.108395+00:00"
+ "generatedAt": "2026-12-31T15:01:11.575001+00:00"
 }

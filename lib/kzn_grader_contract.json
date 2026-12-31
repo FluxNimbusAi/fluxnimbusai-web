@@ -1,6 +1,6 @@
 {
   "schema": "tanda-kzn-grader-contract/v1",
-  "grader_version": "r21.v1",
+  "grader_version": "r21.v2",
   "challenge_id": "KZN-START-001",
   "language": "python3-stdlib",
   "entrypoint": "def evaluate_x402_vector(vec: dict) returns dict",
@@ -31,6 +31,8 @@
     "target_micros",
     "spot_micros"
   ],
+  "sparse_vec_dicts": true,
+  "vec_access_rule": "Each test vector is a sparse dict containing only the keys relevant to that case; every key in vec_keys is optional and MUST be accessed via vec.get(...) rather than bare vec[key].",
   "allowed_verifier_origins": [
     "https://fluxnimbusai.com",
     "https://tandabill.world"
@@ -48,5 +50,5 @@
     "ERR_BANNED_NAME",
     "ERR_IMPORTS_FORBIDDEN_USE_BUILTINS_ONLY"
   ],
-  "contract_sha256": "d7ed9ea5a59cbb4daabb513efb72e21acb3cde7d5ae437535019417fd6f54b85"
+  "contract_sha256": "ed0dd5aa052105064e3c430b18fa938e5625afc41e84b2fab6a0cc8f54634020"
 }

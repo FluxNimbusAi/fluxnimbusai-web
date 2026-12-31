@@ -2207,7 +2207,7 @@ export default async function handler(req, res) {
   }
 
   // Wave R21: Stage-1 broker actions (HMAC-gated) routed before verify_claim
-  if (body && (body.mode === "stage1_pull_pending" || body.mode === "stage1_verdict")) {
+  if (body && (body.mode === "stage1_pull_pending" || body.mode === "stage1_verdict" || body.mode === "stage2_disposition")) {
     const s1Result = await handleStage1BrokerAction(body, {
       kvUrl: process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL,
       kvToken: process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN,

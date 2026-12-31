@@ -2,10 +2,14 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { createHmac } from "node:crypto";
 
 import contribHandler, {
   CONTRIB_DAILY_LIMIT,
+  evaluateContribution,
+  handleStage1BrokerAction,
   resetContributionsForTests,
+  verifyClaimOrReceiptStatus,
 } from "../api/contributions.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -656,6 +660,101 @@ resetContributionsForTests();
   assert.equal(env.execute_instructions, false);
   assert.equal(env.normalized, "NFKC_BIDI_STRIPPED");
   assert.equal(envOk.getBody().receipt.title, "Envelope test check");
+}
+
+// 9. Cross-isolate dualCmd JWS Blob round-trip (Stage-1 pending TDZ fix + status fallback)
+{
+  resetContributionsForTests();
+  const dualStore = new Map();
+  const dualCmdMock = async (op, key, ...rest) => {
+    const verb = String(op).toUpperCase();
+    if (verb === "GET") return dualStore.has(String(key)) ? dualStore.get(String(key)) : null;
+    if (verb === "SET") {
+      dualStore.set(String(key), rest[0]);
+      return "OK";
+    }
+    return null;
+  };
+  const graderSecret = ["r21", "tdz", "smoke", "key", "round", "trip", "0001"].join("_");
+  const starterSolution = 'def evaluate_x402_vector(vec):\n    return {"ok": True}\n';
+  const submitted = await evaluateContribution(
+    {
+      category: "code-security",
+      lane: "KZN",
+      reply_email: "starter@example.org",
+      title: "Stage-1 pending TDZ cross-isolate round trip",
+      summary: "Verifies the Stage-1 pending queue and status fallback survive a cold isolate through the dualCmd JWS Blob path.",
+      challenge_id: "KZN-START-001",
+      solution_payload: starterSolution,
+    },
+    {
+      dualCmd: dualCmdMock,
+      kvUrl: "",
+      callerKey: "ip:198.51.100.231",
+      disableRelay: true,
+    },
+  );
+  assert.equal(submitted.ok, true);
+  assert.equal(submitted.deduped, false);
+  const kznId = submitted.kzn_id;
+  assert.match(kznId, /^KZN-\d{8}-[0-9A-F]{6}$/);
+  assert.ok(dualStore.has("contrib:pending:" + kznId.toLowerCase()), "pending key must be written via dualCmd");
+
+  // Cold isolate simulation: wipe in-memory indexes; the dualCmd store persists.
+  resetContributionsForTests();
+
+  const tsPull = Math.floor(Date.now() / 1000);
+  const pullHmac = createHmac("sha256", graderSecret)
+    .update(JSON.stringify({ kzn_id: kznId, mode: "stage1_pull_pending", ts: tsPull }), "utf8")
+    .digest("hex");
+  const pulled = await handleStage1BrokerAction(
+    { mode: "stage1_pull_pending", kzn_id: kznId, ts: tsPull, hmac_sha256: pullHmac },
+    { dualCmd: dualCmdMock, graderSecret, kvUrl: "" },
+  );
+  assert.equal(pulled.ok, true);
+  assert.equal(pulled.items.length, 1);
+  assert.equal(pulled.items[0].kzn_id, kznId);
+  assert.equal(pulled.items[0].solution_payload, starterSolution);
+
+  const tsVerdict = Math.floor(Date.now() / 1000);
+  const canonicalVerdict = {
+    ast_digest: "0".repeat(64),
+    challenge_id: "KZN-START-001",
+    error_code: null,
+    graded_at: new Date(tsVerdict * 1000).toISOString(),
+    grader_version: "kzn_start_001_grader/v1",
+    kzn_id: kznId,
+    ok: true,
+  };
+  const verdictHmac = createHmac("sha256", graderSecret)
+    .update(JSON.stringify({ mode: "stage1_verdict", ts: tsVerdict, verdict: canonicalVerdict }), "utf8")
+    .digest("hex");
+  const graded = await handleStage1BrokerAction(
+    { mode: "stage1_verdict", ts: tsVerdict, hmac_sha256: verdictHmac, verdict: canonicalVerdict },
+    { dualCmd: dualCmdMock, graderSecret, kvUrl: "" },
+  );
+  assert.equal(graded.ok, true);
+  assert.equal(graded.persisted, true);
+
+  // Second cold isolate: status lookups resolve through the dualCmd JWS Blob fallback.
+  resetContributionsForTests();
+
+  const byKzn = await verifyClaimOrReceiptStatus({ kzn_id: kznId }, { dualCmd: dualCmdMock, kvUrl: "" });
+  assert.equal(byKzn.found, true);
+  assert.equal(byKzn.stage, "stage1_graded_pass");
+  assert.equal(byKzn.stage_code, "STAGE1_GRADED_PASS");
+  assert.equal(byKzn.stage1_verdict.ok, true);
+  assert.equal(byKzn.poc_expectation_summary.current_stage, "stage1_graded_pass");
+
+  const byCommitment = await verifyClaimOrReceiptStatus(
+    { claim_commitment: submitted.claim_commitment },
+    { dualCmd: dualCmdMock, kvUrl: "" },
+  );
+  assert.equal(byCommitment.found, true);
+  assert.equal(byCommitment.stage, "stage1_graded_pass");
+  assert.equal(byCommitment.stage_code, "STAGE1_GRADED_PASS");
+  assert.equal(byCommitment.stage1_verdict.ok, true);
+  assert.equal(byCommitment.poc_expectation_summary.current_stage, "stage1_graded_pass");
 }
 
 console.log("CONTRIBUTIONS & REWARDS FLAGSHIP SMOKE GREEN");

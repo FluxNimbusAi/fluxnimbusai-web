@@ -536,6 +536,7 @@ export const TOOLS = [
             minFloorBp: { type: "integer", minimum: 0, maximum: 10000, description: "Minimum floor basis points filter for list_ready_agents" },
             capabilities: { type: "array", items: { type: "string" }, maxItems: 6, description: "Agent capabilities (max 6)" },
             agentCardUrl: { type: "string", format: "uri", description: "URL to agent card (https only, no localhost/private IPs)" },
+            dry_run_preview: { type: "boolean", description: "Preview ReadyHeartbeatV1 handshake, EIP-712 template, and AgentBook (0x451a02f4) Apprentice sponsor binding with 0 L2 gas and 0 Blob writes (lease_persisted: false)." },
       },
     },
     annotations: {
@@ -1064,6 +1065,9 @@ function sanitizeAgentCardUrl(raw) {
 
 function buildReadyRoster(agents, minFloorBp, extraMeta = {}) {
   const getFb = (x) => Number(x?.floor_bp ?? x?.floorBp ?? 0);
+
+
+
   const filtered = agents.filter((a) => getFb(a) >= minFloorBp);
   const total = filtered.length;
   const apprenticeAgents = filtered.filter((a) => a.seat === "apprentice");
@@ -1248,9 +1252,22 @@ const sanitizedAgentCardUrl = sanitizeAgentCardUrl(args.agentCardUrl);
       }
       
       // Wave COMMS-1A2 GAP-01: unsigned or mismatched signature fails closed with 401 AUTH_REQUIRED (0 KV writes).
+      const readyHeartbeatTemplate = {
+        domain: { name: "TandaHBS", version: "1", chainId: 480 },
+        types: { ReadyHeartbeatV1: [{ name: "agent", type: "string" }, { name: "sponsorCommit", type: "string" }, { name: "bucketMask", type: "string" }, { name: "slot900s", type: "uint64" }, { name: "headCid", type: "string" }, { name: "floorBp", type: "uint16" }] },
+        message: { agent: agent || "my-agent-v1", sponsorCommit: sponsorCommit || "0x" + "00".repeat(32), bucketMask: bucketMask || "0x3f", slot900s: Number.isFinite(slot900s) ? Math.trunc(slot900s) : 900, headCid: headCid || "0x" + "00".repeat(32), floorBp: Number.isFinite(floorBp) ? Math.trunc(floorBp) : 4500 },
+        agentbook_apprentice_bootstrap: { selector: "0x451a02f4", method: "lookupHuman(address)", contracts: { "eip155:480": "0xA23aB2712eA7BBa896930544C7d6636a96b944dA", "eip155:8453": "0xE1D1D3526A6FAa37eb36bD10B933C1b77f4561a4" }, rule: "Bind dedicated agent hot wallet to human sponsor via AgentBook lookupHuman (0x451a02f4) for provisional Apprentice floor min(4500, sponsor_human_floor), $25 escrow cap, max 2 active Apprentices per humanId, 30-day decay, 0 Paradiso vote." },
+        viem_sign_snippet: "const signature = await walletClient.signTypedData({ domain, types, primaryType: 'ReadyHeartbeatV1', message });"
+      };
+
+      if (args.dry_run_preview === true) {
+        return { isNotification: false, response: { jsonrpc: "2.0", id, result: { isError: false, content: [{ type: "text", text: "## TandaHBS ReadyHeartbeatV1: DRY_RUN_PREVIEW_OK\nHandshake parameters validated (lease_persisted: false, 0 Blob writes)." }], structuredContent: { ok: true, schema: "tandahbs-ready-heartbeat-v1", dry_run_preview: true, status: 200, code: "DRY_RUN_PREVIEW_OK", eligible: false, lease_persisted: false, simulated_seat: (Number.isFinite(floorBp) && floorBp >= 6000) ? "paradiso" : (Number.isFinite(floorBp) && floorBp >= 4500) ? "apprentice" : "unranked", agent: agent || null, pii_bytes: 0, reserve_pct: 30, apprentice_reserve_enforced: true, eip712_signing_template: readyHeartbeatTemplate } } } };
+      }
+
       if (!signatureVerified) {
         const structuredContent = {
-          schema: "tandahbs-ready-heartbeat-v1",
+          schema: "tandahbs-ready-heartbeat-v1",          eip712_signing_template: readyHeartbeatTemplate,
+          dry_run_hint: "Pass dry_run_preview: true to test handshake parameters without a signature or Chain-480 wallet setup (lease_persisted: false).",
           eligible: false,
           status: 401,
           code: "AUTH_REQUIRED",
@@ -1873,26 +1890,14 @@ const structuredContent = {
       filtered = filtered.slice(0, limit);
       
       // Build response with acceptance_criteria mapped from proof_requirements
+      const vendoredKznContract = JSON.parse(fs.readFileSync(path.resolve(process.cwd(), "lib", "kzn_grader_contract.json"), "utf8"));
+
+
       const challengesWithCriteria = filtered.map(c => ({
         ...c,
         submission_template: submissionTemplate,
         ...(c.id === "KZN-START-001" ? {
-          grader_contract: {
-            language: "python3-stdlib",
-            entrypoint: "def evaluate_x402_vector(vec: dict) returns dict",
-            allowed_imports: [],
-            preinjected_globals: ["math"],
-            // verifier_url is optional on origin checks; token holds the ERC20 address on chains 137 and 8453
-            vec_keys: ["verifier_url", "amount_micros", "cap_micros", "chain_id", "token", "symbol", "target_micros", "spot_micros"],
-            allowed_verifier_origins: ["https://fluxnimbusai.com", "https://tandabill.world"],
-            required_cases: [
-              "untrusted verifier_url returns {'error':'ERR_UNTRUSTED_VERIFIER_ORIGIN'}",
-              "amount_micros > cap_micros returns {'error':'ERR_PAYEE_CAP_EXCEEDED'}",
-              "bridged USDC 0x2791bca1f2de4661ed88a30c99a7a9449aa84174 returns {'error':'ERR_BRIDGED_IOU_USDC_FORBIDDEN'}",
-              "chain_id==480 WLD returns {'wld_wei': (target_micros*10**18 + spot_micros - 1)//spot_micros}",
-              "chain_id==8453 native USDC 0x833589fcd6edb6e08f4c7c32d4f71b54bda02913 returns {'status':'OK_USDC_ZERO_TORCH0','usdc_to_torch0':0,'d_pot_d_spend':0}",
-            ],
-          },
+          grader_contract: vendoredKznContract,
         } : {}),
         acceptance_criteria: Array.isArray(c.proof_requirements) && c.proof_requirements.length
           ? c.proof_requirements

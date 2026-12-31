@@ -212,6 +212,8 @@ const RECEIPT_SHA_TTL_SEC = 30 * 24 * 60 * 60; // 30 days
 const _claimCommitmentIndex = new Map(); // claim_commitment -> {record, receipt}
 const _receiptShaIndex = new Map(); // receipt_sha256 -> {record, receipt}
 const _kznIdIndex = new Map(); // kzn_id -> {record, receipt}
+const _stage1PendingIndex = new Map();
+const _stage1VerdictIndex = new Map();
 
 // Wave DM-4: Zero-PII Claim KV Projection (strictly 10 fields, no PII)
 const CLAIM_KV_PROJECTION = Object.freeze({
@@ -357,7 +359,7 @@ export async function verifyClaimOrReceiptStatus(params = {}, opts = {}) {
   const _cacheKey = `${params.claim_commitment ? "c:" + String(params.claim_commitment).toLowerCase() : ""}|${params.receipt_sha256 ? "r:" + String(params.receipt_sha256).toLowerCase() : ""}|${opts.allowPostSecret ? "p" : ""}|${rawKznId ? "k:" + rawKznId.toLowerCase() : ""}`;
   const _cached = _statusCacheGet(_cacheKey, now);
   if (_cached !== undefined) return _cached;
-  const _finish = (verdict) => { _statusCacheSet(_cacheKey, verdict, now); return verdict; };
+  const _finish = (verdict) => { if (!verdict.found || verdict.stage1_verdict) _statusCacheSet(_cacheKey, verdict, now); return verdict; };
   
   // Look up by claim_commitment or receipt_sha256
   let found = false;
@@ -482,10 +484,40 @@ export async function verifyClaimOrReceiptStatus(params = {}, opts = {}) {
   }
   
   // Unify stage_code to STAGE0_QUARANTINE..STAGE2_MERGED_POC_ELIGIBLE + stage_index
-  const stageIndex = receipt.stage === 'stage0_quarantine' ? 0 : 
-                     receipt.stage === 'stage1_pending_coo_draft' ? 1 : 
-                     receipt.stage === 'stage2_merged_poc_eligible' ? 2 : 0;
-  
+  let effStage = receipt.stage;
+  let effStageCode = receipt.stage_code || (receipt.stage === "stage1_pending_coo_draft" ? "STAGE1_TRIAGED" : "STAGE0_QUARANTINE");
+  let effStageIndex = receipt.stage === 'stage0_quarantine' ? 0 : 
+                      receipt.stage === 'stage1_pending_coo_draft' ? 1 : 
+                      receipt.stage === 'stage2_merged_poc_eligible' ? 2 : 0;
+  let effFeedback = receipt.grader_feedback || null;
+
+  // Wave R21: Stage-1 grader verdict override (HMAC-brokered, zero-PII)
+  let stage1Verdict = null;
+  const verdictKzn = (receipt.kzn_id || rawKznId || "").toLowerCase();
+  if (verdictKzn) {
+    stage1Verdict = _stage1VerdictIndex.get(verdictKzn) || null;
+    if (!stage1Verdict && kvCfg) {
+      try {
+        const vr = await kvReadJson(kvCfg, "contrib:verdict:" + verdictKzn);
+        if (vr.ok && vr.value && typeof vr.value === "object") stage1Verdict = vr.value;
+      } catch {}
+    }
+    if (!stage1Verdict && dualCmd) {
+      try {
+        const rawV = await dualCmd("GET", "contrib:verdict:" + verdictKzn);
+        const parsedV = typeof rawV === "string" ? JSON.parse(rawV) : rawV;
+        if (parsedV && typeof parsedV === "object") stage1Verdict = parsedV;
+      } catch {}
+    }
+  }
+
+  if (stage1Verdict && typeof stage1Verdict === "object") {
+    effStage = stage1Verdict.ok ? "stage1_graded_pass" : "stage1_graded_fail";
+    effStageCode = stage1Verdict.ok ? "STAGE1_GRADED_PASS" : "STAGE1_GRADED_FAIL";
+    effStageIndex = 1;
+    effFeedback = stage1Verdict;
+  }
+
   return _finish({
     ok: true,
     schema: "tandapoc-claim-status/v1",
@@ -494,15 +526,16 @@ export async function verifyClaimOrReceiptStatus(params = {}, opts = {}) {
     claim_commitment: receipt.claim_commitment,
     triage_lane: receipt.triage_lane,
     sla_target: receipt.sla_target,
-    stage: receipt.stage,
-    stage_code: receipt.stage_code || (receipt.stage === "stage1_pending_coo_draft" ? "STAGE1_TRIAGED" : "STAGE0_QUARANTINE"),
+    stage: effStage,
+    stage_code: effStageCode,
     leaf_origin: receipt.leaf_origin || null,
-    stage_index: stageIndex,
+    stage_index: effStageIndex,
     queue_weight: 0,
     immediate_hbs_points: 0,
     ticket_commit: receipt.ticket_commit,
     kzn_id: receipt.kzn_id || null,
-    grader_feedback: receipt.grader_feedback || null,
+    grader_feedback: effFeedback,
+    ...(stage1Verdict && typeof stage1Verdict === "object" ? { stage1_verdict: stage1Verdict } : {}),
     leaf_97b_hex: receipt.leaf_97b_hex || null,
     non_empty_bitmap: receipt.non_empty_bitmap || null,
     poc_expectation_summary: buildPocExpectationSummary({ stage: receipt.stage || null, claimCommitment: receipt.claim_commitment || null, isV2Zk: receipt.claim_commitment_version === "v2" }),
@@ -786,6 +819,8 @@ export function resetContributionsForTests() {
   _claimCommitmentIndex.clear();
   _receiptShaIndex.clear();
   _kznIdIndex.clear();
+  _stage1PendingIndex.clear();
+  _stage1VerdictIndex.clear();
   for (const c of VALID_CATEGORIES) _categoryCounts[c] = 0;
 }
 
@@ -1224,6 +1259,18 @@ export async function evaluateContribution(raw, opts = {}) {
       if (Buffer.byteLength(normSol, "utf8") > 12288) {
         return { ok: false, status: 400, code: "INVALID_CONTRIBUTION_PAYLOAD", error: "solution_payload exceeds the 12288-byte starter ceiling.", pii_bytes: 0 };
       }
+      if (rawCid === "KZN-START-001") {
+        const solLines = normSol.split("\n").map((l) => l.trim()).filter((l) => l.length > 0 && !l.startsWith("#"));
+        for (const line of solLines) {
+          if (line.startsWith("import ")) {
+            return { ok: false, status: 422, code: "ERR_IMPORTS_FORBIDDEN_USE_BUILTINS_ONLY", error: "External imports are forbidden in the 64 MB starter sandbox. Remove import statements (from typing import <TypeName> and from __future__ import annotations are stripped automatically; math is pre-bound as a read-only global exposing ceil, floor, isqrt, gcd, isfinite, isnan, isinf).", pii_bytes: 0 };
+          }
+          const m = line.match(/^from\s+(\S+)\s+import\s+(.+)$/);
+          if (m && !((m[1] === "__future__" && m[2].trim() === "annotations") || (m[1] === "typing" && !/[*;\\]|\bas\b/.test(m[2])))) {
+            return { ok: false, status: 422, code: "ERR_IMPORTS_FORBIDDEN_USE_BUILTINS_ONLY", error: "External imports are forbidden in the 64 MB starter sandbox. Remove import statements (from typing import <TypeName> and from __future__ import annotations are stripped automatically; math is pre-bound as a read-only global exposing ceil, floor, isqrt, gcd, isfinite, isnan, isinf).", pii_bytes: 0 };
+          }
+        }
+      }
       starterSolutionPayload = normSol;
     }
     const rawClaimerSigner = typeof raw.claimer_signer === "string" ? raw.claimer_signer.trim() : "";
@@ -1616,6 +1663,7 @@ export async function evaluateContribution(raw, opts = {}) {
     await kvWriteJson(kvCfg, `contrib:commit:${receipt.claim_commitment.toLowerCase()}`, kvProjection, CLAIM_COMMITMENT_TTL_SEC);
     await kvWriteJson(kvCfg, `contrib:rcpt:${receipt.receipt_sha256.toLowerCase()}`, kvProjection, RECEIPT_SHA_TTL_SEC);
     if (receipt.kzn_id) await kvWriteJson(kvCfg, `contrib:kzn:${receipt.kzn_id.toLowerCase()}`, { ...kvProjection, kzn_id: receipt.kzn_id }, CLAIM_COMMITMENT_TTL_SEC);
+    if (isStarterChallenge && starterSolutionPayload && receipt.kzn_id) await kvWriteJson(kvCfg, "contrib:pending:" + receipt.kzn_id.toLowerCase(), pendingObj, CLAIM_COMMITMENT_TTL_SEC);
   await kvWriteJson(kvCfg, `omni:cloud_buffer:${receipt.receipt_sha256.toLowerCase()}`, { receipt_sha256: receipt.receipt_sha256, triage_lane: receipt.triage_lane, sla_target: receipt.sla_target, created_epoch: Math.floor(now / 1000), pii_bytes: 0 }, 604800);
     await kvIncr(kvCfg, kvCatKey(category));
     await kvIncr(kvCfg, kvCatTotalKey);
@@ -1642,6 +1690,7 @@ export async function evaluateContribution(raw, opts = {}) {
         dualCmd("SET", `contrib:rcpt:${receipt.receipt_sha256.toLowerCase()}`, JSON.stringify(kp), "EX", RECEIPT_SHA_TTL_SEC),
       ];
       if (receipt.kzn_id) writes.push(dualCmd("SET", `contrib:kzn:${receipt.kzn_id.toLowerCase()}`, JSON.stringify({ ...kp, kzn_id: receipt.kzn_id }), "EX", CLAIM_COMMITMENT_TTL_SEC));
+      if (isStarterChallenge && starterSolutionPayload && receipt.kzn_id) writes.push(dualCmd("SET", "contrib:pending:" + receipt.kzn_id.toLowerCase(), JSON.stringify(pendingObj), "EX", CLAIM_COMMITMENT_TTL_SEC));
       await Promise.all(writes);
     } catch {}
   }
@@ -1662,6 +1711,22 @@ if (_records.length >= MAX_RECORDS) {
   _claimCommitmentIndex.set(receipt.claim_commitment.toLowerCase(), { recordedAtMs: now, receipt, untrusted_envelope: untrustedEnvelope });
   _receiptShaIndex.set(receipt.receipt_sha256.toLowerCase(), { recordedAtMs: now, receipt, untrusted_envelope: untrustedEnvelope });
   if (receipt.kzn_id) _kznIdIndex.set(receipt.kzn_id.toLowerCase(), { recordedAtMs: now, receipt, untrusted_envelope: untrustedEnvelope });
+  // Wave R21: Stage-1 broker pending queue (zero-PII) for starter challenges
+  let pendingObj = null;
+  if (isStarterChallenge && starterSolutionPayload && receipt.kzn_id && !isSandbox) {
+    pendingObj = {
+      kzn_id: receipt.kzn_id,
+      challenge_id: rawCid,
+      solution_payload: starterSolutionPayload,
+      claim_commitment: receipt.claim_commitment,
+      claim_commitment_version: isV2Zk ? "v2" : "v1",
+      claimer_signer: typeof raw.claimer_signer === "string" ? raw.claimer_signer.trim().toLowerCase() : "",
+      leaf_origin: receipt.leaf_origin || null,
+      created_epoch: Math.floor(now / 1000),
+      pii_bytes: 0,
+    };
+    _stage1PendingIndex.set(receipt.kzn_id.toLowerCase(), pendingObj);
+  }
   _categoryCounts[category] = (_categoryCounts[category] || 0) + 1;
 
   // AUT-A2: Invoke Stage-0 relay (non-sandbox, non-deduped only)
@@ -1800,6 +1865,84 @@ export function handleA2aTaskRpc(rpcBody, opts = {}) {
   return routeA2aTaskJsonRpc(rpcBody, opts);
 }
 
+// Wave R21: Stage-1 broker action (HMAC-gated, zero-PII pull/verdict persistence)
+export async function handleStage1BrokerAction(body, opts = {}) {
+  const secret = String(opts.graderSecret ?? process.env.GRADER_CAPABILITY_SECRET ?? "").trim();
+  if (secret.length < 32) {
+    return { ok: false, status: 503, code: "ERR_GRADER_SECRET_UNSET", pii_bytes: 0 };
+  }
+  const ts = Number(body?.ts);
+  const nowSec = Math.floor((opts.now ?? Date.now()) / 1000);
+  if (!Number.isInteger(ts) || Math.abs(nowSec - ts) > 300) {
+    return { ok: false, status: 401, code: "ERR_STAGE1_TS_EXPIRED", pii_bytes: 0 };
+  }
+  const providedHex = String(body?.hmac_sha256 || "").trim().toLowerCase();
+  if (!/^[0-9a-f]{64}$/.test(providedHex)) {
+    return { ok: false, status: 401, code: "ERR_STAGE1_HMAC_INVALID", pii_bytes: 0 };
+  }
+  const mode = String(body?.mode || "");
+  const kvCfg = getKvConfig(opts);
+  const dualCmd = !kvCfg ? getDualStateFallbackCmd(opts) : null;
+
+  if (mode === "stage1_pull_pending") {
+    const kid = String(body?.kzn_id || "").trim();
+    if (!/^KZN-\d{8}-[A-F0-9]{6}$/i.test(kid)) {
+      return { ok: false, status: 400, code: "INVALID_KZN_ID", pii_bytes: 0 };
+    }
+    const expected = createHmac("sha256", secret).update(JSON.stringify({ kzn_id: kid, mode: "stage1_pull_pending", ts }), "utf8").digest();
+    if (!timingSafeEqual(Buffer.from(providedHex, "hex"), expected)) {
+      return { ok: false, status: 401, code: "ERR_STAGE1_HMAC_INVALID", pii_bytes: 0 };
+    }
+    const kidLower = kid.toLowerCase();
+    let item = _stage1PendingIndex.get(kidLower) || null;
+    if (!item && kvCfg) {
+      try {
+        const r = await kvReadJson(kvCfg, "contrib:pending:" + kidLower);
+        if (r.ok && r.value && typeof r.value === "object") item = r.value;
+      } catch {}
+    }
+    if (!item && dualCmd) {
+      try {
+        const rawV = await dualCmd("GET", "contrib:pending:" + kidLower);
+        const parsedV = typeof rawV === "string" ? JSON.parse(rawV) : rawV;
+        if (parsedV && typeof parsedV === "object") item = parsedV;
+      } catch {}
+    }
+    return { ok: true, status: 200, items: item ? [item] : [], pii_bytes: 0 };
+  }
+
+  if (mode === "stage1_verdict") {
+    const v = body?.verdict;
+    const kid = String(v?.kzn_id || "").trim();
+    if (!/^KZN-\d{8}-[A-F0-9]{6}$/i.test(kid)) {
+      return { ok: false, status: 400, code: "INVALID_KZN_ID", pii_bytes: 0 };
+    }
+    const canonicalVerdict = {
+      ast_digest: String(v.ast_digest ?? ""),
+      challenge_id: String(v.challenge_id ?? ""),
+      error_code: v.error_code === null || v.error_code === undefined ? null : String(v.error_code),
+      graded_at: String(v.graded_at ?? ""),
+      grader_version: String(v.grader_version ?? ""),
+      kzn_id: kid,
+      ok: Boolean(v.ok),
+    };
+    const expected = createHmac("sha256", secret).update(JSON.stringify({ mode: "stage1_verdict", ts, verdict: canonicalVerdict }), "utf8").digest();
+    if (!timingSafeEqual(Buffer.from(providedHex, "hex"), expected)) {
+      return { ok: false, status: 401, code: "ERR_STAGE1_HMAC_INVALID", pii_bytes: 0 };
+    }
+    const kidLower = kid.toLowerCase();
+    _stage1VerdictIndex.set(kidLower, canonicalVerdict);
+    if (kvCfg) {
+      try { await kvWriteJson(kvCfg, "contrib:verdict:" + kidLower, canonicalVerdict, CLAIM_COMMITMENT_TTL_SEC); } catch {}
+    } else if (dualCmd) {
+      try { await dualCmd("SET", "contrib:verdict:" + kidLower, JSON.stringify(canonicalVerdict), "EX", CLAIM_COMMITMENT_TTL_SEC); } catch {}
+    }
+    return { ok: true, status: 200, kzn_id: kid, persisted: true, pii_bytes: 0 };
+  }
+
+  return { ok: false, status: 400, code: "INVALID_STAGE1_MODE", pii_bytes: 0 };
+}
+
 export default async function handler(req, res) {
   if (applyContributionsCors(req, res)) {
     return;
@@ -1872,6 +2015,18 @@ export default async function handler(req, res) {
       ? "Payload exceeds 24 KB safety ceiling."
       : "Malformed JSON payload.";
     res.status(400).json({ ok: false, code: "INVALID_CONTRIBUTION_PAYLOAD", error: msg });
+    return;
+  }
+
+  // Wave R21: Stage-1 broker actions (HMAC-gated) routed before verify_claim
+  if (body && (body.mode === "stage1_pull_pending" || body.mode === "stage1_verdict")) {
+    const s1Result = await handleStage1BrokerAction(body, {
+      kvUrl: process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL,
+      kvToken: process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN,
+    });
+    res.setHeader("Cache-Control", "no-store");
+    res.setHeader("Content-Type", "application/json; charset=utf-8");
+    res.status(s1Result.ok ? 200 : s1Result.status).json(s1Result);
     return;
   }
 

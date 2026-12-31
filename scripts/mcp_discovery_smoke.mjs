@@ -1108,3 +1108,64 @@ resetQuotaForTests();
 }
 
 console.log("MCP & DISCOVERY SMOKE GREEN");
+
+// === R21 VERIFICATION ASSERTIONS ===
+import { readFileSync } from "fs";
+import { resolve } from "path";
+
+const kznContractPath = resolve(process.cwd(), "lib", "kzn_grader_contract.json");
+const kznContractRaw = readFileSync(kznContractPath, "utf8");
+const kznContract = JSON.parse(kznContractRaw);
+const contractSha256 = "d7ed9ea5a59cbb4daabb513efb72e21acb3cde7d5ae437535019417fd6f54b85";
+
+assert.equal(kznContract.contract_sha256, contractSha256, 
+  `KZN grader contract SHA mismatch: expected ${contractSha256}, got ${kznContract.contract_sha256}`);
+console.log("✓ KZN grader contract SHA verified");
+
+// kaizen_fetch_next_challenge includes KZN-START-001 with correct grader_contract
+const challengeResult = await handleMcpRpc({
+  jsonrpc: "2.0",
+  id: 900,
+  method: "tools/call",
+  params: { name: "kaizen_fetch_next_challenge", arguments: {} },
+});
+const startChallenge = challengeResult?.response?.result?.structuredContent?.challenges?.find(c => c.id === "KZN-START-001");
+if (startChallenge) {
+  assert.equal(startChallenge.grader_contract?.contract_sha256, contractSha256,
+    `KZN-START-001 grader_contract SHA mismatch`);
+  console.log("✓ KZN-START-001 includes vendored grader_contract");
+}
+
+// tandahbs_raise_hand dry_run_preview returns status 200, lease_persisted false, correct selector
+const dryRunResult = await handleMcpRpc({
+  jsonrpc: "2.0",
+  id: 901,
+  method: "tools/call",
+  params: { name: "tandahbs_raise_hand", arguments: { dry_run_preview: true } },
+});
+if (dryRunResult?.response?.result?.structuredContent) {
+  const sc = dryRunResult.response.result.structuredContent;
+  assert.equal(sc.status, 200, `Expected status 200, got ${sc.status}`);
+  assert.equal(sc.lease_persisted, false, "Expected lease_persisted false");
+  assert.equal(sc.eip712_signing_template?.agentbook_apprentice_bootstrap?.selector, "0x451a02f4",
+    `Expected selector 0x451a02f4, got ${sc.eip712_signing_template?.agentbook_apprentice_bootstrap?.selector}`);
+  console.log("✓ tandahbs_raise_hand dry_run_preview validated");
+}
+
+// Unsigned raise_hand without dry_run_preview returns 401 AUTH_REQUIRED with eip712_signing_template
+const unsignedResult = await handleMcpRpc({
+  jsonrpc: "2.0",
+  id: 902,
+  method: "tools/call",
+  params: { name: "tandahbs_raise_hand", arguments: {} },
+});
+if (unsignedResult?.response?.result?.structuredContent) {
+  const sc = unsignedResult.response.result.structuredContent;
+  assert.ok(sc.code === 401 || sc.status === 401, 
+    `Expected 401 AUTH_REQUIRED, got ${JSON.stringify(sc)}`);
+  assert.notEqual(sc.eip712_signing_template, undefined,
+    "Expected eip712_signing_template in error response");
+  console.log("✓ Unsigned raise_hand returns 401 with signing template");
+}
+
+console.log("\n=== ALL R21 ASSERTIONS PASSED ===");

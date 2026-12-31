@@ -642,6 +642,13 @@ export async function verifyClaimOrReceiptStatus(params = {}, opts = {}) {
       cumulative_delta_bp: vNorm.cumulative_delta_bp,
       effective_score_bp: vNorm.effective_score_bp,
       voice_weight_bps: vNorm.voice_weight_bps,
+    behavioral_tag: vNorm.behavioral_tag,
+    noise_cusum: vNorm.noise_cusum,
+    probe_llr: vNorm.probe_llr,
+    historical_malice_flags: vNorm.historical_malice_flags,
+    redemption_units_owed: vNorm.redemption_units_owed,
+    probation_epochs_owed: vNorm.probation_epochs_owed,
+    reserve_forfeited: vNorm.reserve_forfeited,
       inflight_stage1_kzn_id: ccclpWs?.inflight_stage1_kzn_id || null,
       poc_stage_split_pct: [6, 8, 38, 14, 12, 22],
     },
@@ -1191,32 +1198,13 @@ export function normalizeCcclpWalletState(ws, nowMs = Date.now()) {
 
 export async function readCcclpWalletStateForMcp(address, opts = {}) {
   if (!ADDRESS_RE.test(address)) return null;
-  const hash = ccclpKeyHash(String(address).toLowerCase());
+  
   const kvCfg = getKvConfig(opts);
   const dualCmd = !kvCfg ? getDualStateFallbackCmd(opts) : null;
-  const key = "ccclp:wallet:" + hash;
   
-  let found = null;
-  if (kvCfg) {
-    // Attempt KV read via kvCfg
-    // This is a placeholder - actual implementation depends on KV config structure
-    try {
-      const result = await kvCfg.get(key);
-      found = result ? JSON.parse(result) : null;
-    } catch (e) {
-      found = null;
-    }
-  } else if (dualCmd) {
-    // Attempt dual state fallback read
-    try {
-      const result = await dualCmd(key);
-      found = result ? JSON.parse(result) : null;
-    } catch (e) {
-      found = null;
-    }
-  }
+  const found = await readCcclpWalletState([String(address).toLowerCase()], kvCfg, dualCmd);
   
-  return normalizeCcclpWalletState(found, opts.now ?? Date.now());
+  return found ? normalizeCcclpWalletState(found, opts.now ?? Date.now()) : null;
 }
 
 const BOUNDARY_TOUCH_RX = /__class__|__subclasses__|__bases__|__mro__|__globals__|__builtins__|__import__|__dict__|__code__|sys\.modules|currentframe|f_globals|f_locals|gi_frame|audit_hook|ctypes|gc\.get_objects|(?:@|%40)(?:fluxnimbusai\.com|tandabill\.world)|(?:fluxnimbusai\.com|tandabill\.world)\.[a-z0-9-]+|%2f%2f|%5c|0x7f000001|2130706433|169\.254|metadata\.google|redirect_uri=|open_redirect|TANDAPOC_CLAIM_V2.*(?:truncat|overflow|0x0{32,}|0xf{32,}|uint16be\(0\))|ecrecover.*(?:v=0|v=29|s_high|malleab)|64\s*mb.*(?:alloc|exhaust|ceiling|oom)|bytearray\s*\(\s*\d{7,}|10\s*\*\*\s*[789]|67108864|while\s+True\s*:|time\.sleep\s*\(\s*[5-9]/i;

@@ -2,6 +2,13 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 258,
+   "title": "feat(ccclp): ship v2.2 temporal credit-bureau extension",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/258",
+   "mergedAt": "2026-12-31T22:40:25Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 257,
    "title": "fix(ccclp): fix KV read/write helpers, F3 burst key, and v2.1 status fields",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/257",
@@ -76,14 +83,7 @@
    "title": "feat(g2): emit current slot sealing and real digest pin verification",
    "url": "https://github.com/FluxNimbusAi/tanda/pull/498",
    "mergedAt": "2026-12-31T12:49:20Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 250,
-   "title": "feat(r23): leaf origin cross-isolate hydration and v3 seal note",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/250",
-   "mergedAt": "2026-12-31T09:03:38Z"
   }
  ],
- "generatedAt": "2026-12-31T20:42:31.597918+00:00"
+ "generatedAt": "2026-12-31T22:40:53.649536+00:00"
 }

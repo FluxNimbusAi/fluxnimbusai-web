@@ -107,7 +107,14 @@ document.addEventListener("DOMContentLoaded", async () => {
       return;
     }
     
-    const req = await window.IDKitBundle.request({ app_id: "${COVENANT_APP_ID}", action: "${COVENANT_ACTION_ID}", rp_context: d.rp_context, allow_legacy_proofs: true }).preset(window.IDKitBundle.proofOfHuman());
+    const flowParam = new URLSearchParams(window.location.search).get("flow");
+    const useSessionFlow = flowParam === "session" || (flowParam !== "uniqueness" && typeof window.IDKitBundle.createSession === "function");
+    let req;
+    if (useSessionFlow) {
+      req = await window.IDKitBundle.createSession({ app_id: "${COVENANT_APP_ID}", action: "${COVENANT_ACTION_ID}", rp_context: d.rp_context }).constraints(window.IDKitBundle.proofOfHuman ? window.IDKitBundle.proofOfHuman() : { type: "orb" });
+    } else {
+      req = await window.IDKitBundle.request({ app_id: "${COVENANT_APP_ID}", action: "${COVENANT_ACTION_ID}", rp_context: d.rp_context, allow_legacy_proofs: true }).preset(window.IDKitBundle.proofOfHuman());
+    }
     
     if (!req || typeof req.connectorURI !== "string" || !req.connectorURI.startsWith("https://world.org/verify?")) throw new Error("ERR_INVALID_BRIDGE_URI");
       deeplink.href = req.connectorURI;
@@ -1077,7 +1084,36 @@ if (mode === "ctslp_revocations") {
 
   // Persist to KV only in non-sandbox environments with stateful ledger enabled
   if (reqEnv !== "sandbox" && hasStatefulLedgerEnv()) {
-    await kvCmd("SET", "og:covenant:staged:v1", JSON.stringify({ nullifierHash, externalNullifierHash, originPohNullifierHash, create2_address: create2Address, session_id: body.session_id || null, rail1Ok, rail2Ok, timestamp: Date.now() }));
+    const sessionId = firstResp?.session_id || body.session_id || null;
+    let existingStaged = null;
+    try {
+      const stagedRaw = await kvCmd("GET", "og:covenant:staged:v1");
+      const stagedVal = stagedRaw && typeof stagedRaw === "object" && !Array.isArray(stagedRaw) && "result" in stagedRaw ? stagedRaw.result : stagedRaw;
+      if (typeof stagedVal === "string" && stagedVal.trim() !== "") {
+        try { existingStaged = JSON.parse(stagedVal); } catch { existingStaged = null; }
+      } else if (stagedVal && typeof stagedVal === "object" && !Array.isArray(stagedVal)) {
+        existingStaged = stagedVal;
+      }
+    } catch { existingStaged = null; }
+    if (existingStaged && body.force_restage !== true) {
+      return res.status(200).json({
+        ok: true,
+        already_staged: true,
+        nullifier_hash: existingStaged.nullifierHash ?? nullifierHash,
+        external_nullifier_hash: existingStaged.externalNullifierHash ?? externalNullifierHash,
+        origin_poh_nullifier_hash: existingStaged.originPohNullifierHash ?? originPohNullifierHash,
+        environment: reqEnv,
+        production_ledger_polluted: false,
+        user_presence_completed: rpData?.user_presence_completed ?? null,
+        selfie_sybil_telemetry: selfieSybilTelemetry,
+        init_code_hash: initCodeHash,
+        create2_address: existingStaged.create2_address ?? create2Address,
+        creation_code_keccak256: creationCodeKeccak256,
+        session_id: existingStaged.session_id ?? sessionId,
+        jws: rpData?.jws || null
+      });
+    }
+    await kvCmd("SET", "og:covenant:staged:v1", JSON.stringify({ nullifierHash, externalNullifierHash, originPohNullifierHash, create2_address: create2Address, session_id: sessionId, rail1Ok, rail2Ok, timestamp: Date.now() }));
   }
 
   // Return success response with all required fields

@@ -184,6 +184,8 @@ curl -fsSL https://fluxnimbusai.com/starter/x402-payment-firewall.mjs -o x402-pa
 
 The `--emit-receipt` flag is the 1-call CCCLP receipt hook: one `tandahbs_check_wallet` call emits a deterministic CCCLP receipt (schema `ccclp-voice/v1.1`) with `verified_floor_bp`, `voice_weight_bps`, `max_safe_escrow_usdc`, and `muted_zero_cap`.
 
+Post-slash recovery semantics: while redemption_units_owed exceeds 0 (PROBATION_REDEEMING), voice weight is 0 bps and safe escrow cap is 0 USD during 33:1 work paydown (at most 3.0 verified units per epoch). Once debt reaches 0 (REDEEMED_HISTORICAL_SCAR), standing resets to the 2500 bp baseline with zero free bonus and permanent historical_malice_flags retained (repeat offenses still escalate 3^k and k>=3 stays B5 ineligible). One fresh verified pass in the next epoch lifts standing to 2620 bp (11 bps voice) and restores non-zero escrow clearance.
+
 Pin tarballs by SHA-256 before execution:
 - Plugin `tandabill-plugin-tandahbs-trust-guard-3.6.4.tgz`: `8a481c7713909736007259d6dcd07b770454fb671eccb3770e0a1436b016934d`
 - LangGraph `tandabill-langgraph-tandahbs-trust-guard-3.6.4.tgz`: `7bfa4603801d12aed9339a3118db54e07b3f944d3612754fddad40fa2cb9d0c4`

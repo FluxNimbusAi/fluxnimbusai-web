@@ -1385,6 +1385,9 @@ export async function recordGate0DirectAttack(raw, opts = {}, code = "GATE0_DIRE
     schema: "ccclp-wallet/v2.2",
     negative_delta_bp: Number(baseWs.negative_delta_bp ?? Math.min(0, Number(baseWs.cumulative_delta_bp ?? 0))) - penalty,
     redemption_started: false,
+    active_bonus_bp: 0,
+    epoch_positive_units: 0,
+    ever_sealed_6000: false,
     behavioral_tag: "SLASHED_MALICIOUS_HARM",
     cumulative_delta_bp: Number(baseWs.cumulative_delta_bp ?? 0) - penalty,
     updated_at_ms: _g0NowMs
@@ -2721,6 +2724,7 @@ export async function handleStage1BrokerAction(body, opts = {}) {
         nextForfeit = true;
         nextLlr = Math.max(5.25, wsNorm.probe_llr);
         nextNoise = wsNorm.noise_cusum + 1;
+        _v22State = { ...wsNorm, active_bonus_bp: 0, epoch_positive_units: 0, ever_sealed_6000: false };
       } else if (decision === "DEMOTED_LOW_VALUE" || (decision === "CLOSED_NO_ADOPT" && (wsNorm.noise_cusum + 1) > 3 && wsNorm.probe_llr < 2.5)) {
         nextNoise = wsNorm.noise_cusum + 1;
         effDecision = "DEMOTED_LOW_VALUE";

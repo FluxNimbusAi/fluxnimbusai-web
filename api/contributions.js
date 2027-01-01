@@ -13,7 +13,7 @@ import { safePinnedPost } from "../lib/pinned_callback_dialer.js";
 import { inspectChain480BillRescue, inspectChain480BillRescueLive, diagnoseManifestOrHeader } from "../lib/p0_p1_diagnostics.js";
 import { routeA2aTaskJsonRpc } from "../lib/a2a_task_router.js";
 import { verifyAgentIdOidcProof } from "../lib/agentid_oidc.js";
-import { createDualStateCmd, hasSignedJwsBlobEnv } from "../lib/dual_driver_state.js";
+import { createDualStateCmd, hasSignedJwsBlobEnv, listStage1PendingQueueIdsJws } from "../lib/dual_driver_state.js";
 import { epochIdFromSec, applyEpochStandingGain, computeDecayedBonusBp, classifyBureauStatus, verifyDogfoodSimHeaders, namespaceCacheKey } from "../lib/ccclp_v22_temporal.js";
 
 // --- AUT-A2: Stage-0 Relay to AgentMail (zero-PII, zero-secret) ---
@@ -635,6 +635,33 @@ export async function verifyClaimOrReceiptStatus(params = {}, opts = {}) {
     grader_feedback: effFeedback,
     ...(stage1Verdict && typeof stage1Verdict === "object" ? { stage1_verdict: stage1Verdict } : {}),
     ...(stage2Disposition && typeof stage2Disposition === "object" ? { stage2_disposition: stage2Disposition } : {}),
+    developer_guidance: (() => {
+      if (effStageCode === "STAGE1_GRADED_FAIL") {
+        return {
+          code: stage1Verdict?.error_code || "ERR_ORACLE_MISMATCH",
+          summary: "Stage-1 deterministic sandbox check did not pass.",
+          reproduction_hint: "Verify sparse dict access (.get), pure stdlib builtins only (no imports), and exact schema keys from kaizen_fetch_next_challenge.",
+          safe_harbor_applied: true,
+          standing_penalty_bp: 0
+        };
+      }
+      if (effStageCode === "STAGE2_CLOSED_NO_ADOPT") {
+        return {
+          code: "SAFE_HARBOR_NO_PENALTY",
+          summary: "Safe Harbor applied: 0 bp penalty and 0 malice flags recorded; your wallet standing is unharmed.",
+          safe_harbor_applied: true,
+          standing_penalty_bp: 0,
+          malice_flags_added: 0
+        };
+      }
+      // Other stages: concise guidance
+      return {
+        code: effStageCode,
+        summary: "Submission received and queued for review.",
+        safe_harbor_applied: true,
+        standing_penalty_bp: 0
+      };
+    })(),
     leaf_97b_hex: receipt.leaf_97b_hex || null,
     non_empty_bitmap: receipt.non_empty_bitmap || null,
     poc_expectation_summary: buildPocExpectationSummary({ stage: effStage || null, claimCommitment: receipt.claim_commitment || null, isV2Zk: receipt.claim_commitment_version === "v2" }),
@@ -808,6 +835,28 @@ function _stage1PendingQueueSanitize(ids) {
 }
 
 async function readStage1PendingQueue(kvCfg, dualCmd) {
+  // Wave R34: Union from blob ledger, Upstash set, legacy KV, and in-memory queue
+  const allIds = new Set();
+  
+  // 1. Blob ledger (signed JWS)
+  if (hasSignedJwsBlobEnv()) {
+    try {
+      const blobIds = await listStage1PendingQueueIdsJws(STAGE1_PENDING_QUEUE_MAX);
+      for (const id of blobIds) allIds.add(String(id).toUpperCase());
+    } catch {}
+  }
+  
+  // 2. Upstash set (contrib:pending_set:v2)
+  if (kvCfg) {
+    try {
+      const r = await kvCommand(kvCfg, ["SMEMBERS", "contrib:pending_set:v2"]);
+      if (r.ok && Array.isArray(r.result)) {
+        for (const id of r.result) allIds.add(String(id).toUpperCase());
+      }
+    } catch {}
+  }
+  
+  // 3. Legacy KV key (read-only fallback)
   let stored = null;
   if (kvCfg) {
     try {
@@ -822,11 +871,50 @@ async function readStage1PendingQueue(kvCfg, dualCmd) {
       if (parsedV && typeof parsedV === "object") stored = parsedV;
     } catch {}
   }
-  let ids = _stage1PendingQueueSanitize(Array.isArray(stored?.ids) ? stored.ids : []);
-  if (ids.length === 0 && _stage1PendingQueue.length > 0) {
-    ids = _stage1PendingQueueSanitize(_stage1PendingQueue);
+  if (stored && Array.isArray(stored.ids)) {
+    for (const id of stored.ids) allIds.add(String(id).toUpperCase());
   }
-  return { ids, updated_at_ms: Date.now(), pii_bytes: 0 };
+  
+  // 4. In-memory queue
+  for (const id of _stage1PendingQueue) allIds.add(String(id).toUpperCase());
+  
+  // Filter out any kid that already has a verdict or disposition
+  const filtered = [];
+  for (const kidUpper of allIds) {
+    const kidLower = kidUpper.toLowerCase();
+    if (_stage1VerdictIndex.has(kidLower)) continue;
+    if (_stage2DispositionIndex.has(kidLower)) continue;
+    
+    // Also check KV/dual for verdict/disposition keys
+    let hasVerdict = false;
+    let hasDisposition = false;
+    if (kvCfg) {
+      try {
+        const vr = await kvCommand(kvCfg, ["EXISTS", "contrib:verdict:" + kidLower]);
+        if (vr.ok && vr.result > 0) hasVerdict = true;
+      } catch {}
+      try {
+        const dr = await kvCommand(kvCfg, ["EXISTS", "contrib:stage2:" + kidLower]);
+        if (dr.ok && dr.result > 0) hasDisposition = true;
+      } catch {}
+    } else if (dualCmd) {
+      try {
+        const v = await dualCmd("GET", "contrib:verdict:" + kidLower);
+        if (v) hasVerdict = true;
+      } catch {}
+      try {
+        const d = await dualCmd("GET", "contrib:stage2:" + kidLower);
+        if (d) hasDisposition = true;
+      } catch {}
+    }
+    
+    if (!hasVerdict && !hasDisposition) {
+      filtered.push(kidUpper);
+      if (filtered.length >= STAGE1_PENDING_QUEUE_MAX) break;
+    }
+  }
+  
+  return { ids: filtered, updated_at_ms: Date.now(), pii_bytes: 0 };
 }
 
 async function writeStage1PendingQueue(ids, kvCfg, dualCmd) {
@@ -844,20 +932,58 @@ async function writeStage1PendingQueue(ids, kvCfg, dualCmd) {
 async function enqueueStage1PendingId(kid, kvCfg, dualCmd) {
   const upper = String(kid ?? "").trim().toUpperCase();
   if (!STAGE1_PENDING_ID_RE.test(upper)) return { ok: false, code: "INVALID_KZN_ID", pii_bytes: 0 };
-  const q = await readStage1PendingQueue(kvCfg, dualCmd);
-  if (!q.ids.includes(upper)) {
-    await writeStage1PendingQueue([...q.ids, upper], kvCfg, dualCmd);
+  
+  // Wave R34: Lock-free per-ticket write to blob ledger
+  const itemKey = "contrib:pending_q_item:" + upper;
+  const itemVal = JSON.stringify({ kid: upper, active: true, updated_at_ms: Date.now() });
+  
+  if (dualCmd) {
+    try {
+      await dualCmd("SET", itemKey, itemVal);
+    } catch {}
   }
+  
+  // Also update Upstash set if configured
+  if (kvCfg) {
+    try {
+      await kvCommand(kvCfg, ["SADD", "contrib:pending_set:v2", upper]);
+    } catch {}
+  }
+  
+  // Update in-memory queue
+  if (!_stage1PendingQueue.includes(upper)) {
+    _stage1PendingQueue.push(upper);
+    if (_stage1PendingQueue.length > STAGE1_PENDING_QUEUE_MAX) {
+      _stage1PendingQueue = _stage1PendingQueue.slice(-STAGE1_PENDING_QUEUE_MAX);
+    }
+  }
+  
   return { ok: true, pii_bytes: 0 };
 }
 
 async function dequeueStage1PendingId(kid, kvCfg, dualCmd) {
   const upper = String(kid ?? "").trim().toUpperCase();
-  const q = await readStage1PendingQueue(kvCfg, dualCmd);
-  const next = q.ids.filter((x) => x !== upper);
-  if (next.length !== q.ids.length) {
-    await writeStage1PendingQueue(next, kvCfg, dualCmd);
+  
+  // Wave R34: Mark as inactive in blob ledger with 60s TTL
+  const itemKey = "contrib:pending_q_item:" + upper;
+  const itemVal = JSON.stringify({ kid: upper, active: false, updated_at_ms: Date.now() });
+  
+  if (dualCmd) {
+    try {
+      await dualCmd("SET", itemKey, itemVal, "EX", 60);
+    } catch {}
   }
+  
+  // Remove from Upstash set
+  if (kvCfg) {
+    try {
+      await kvCommand(kvCfg, ["SREM", "contrib:pending_set:v2", upper]);
+    } catch {}
+  }
+  
+  // Filter out of in-memory queue
+  _stage1PendingQueue = _stage1PendingQueue.filter((x) => x !== upper);
+  
   return { ok: true, pii_bytes: 0 };
 }
 

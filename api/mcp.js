@@ -1,4 +1,4 @@
-import { createHash, createHmac } from "node:crypto";
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 // Wave COMMS-1A2: airlock v2 screening + pinned dialer + EIP-712/EIP-191 signature recovery.
 import { screenPayload } from "../lib/airlock_normalizer_v2.js";
 import { KZN_GRADER_CONTRACT } from "../lib/kzn_grader_contract.js";
@@ -24,7 +24,7 @@ import {
   verifyTrustAttestation,
 } from "./trust-circle.js";
 import { evaluateErc8183Triad } from "../lib/trust_guard.js";
-import { createDualStateCmd, resolveSigningSecret, hasSignedJwsBlobEnv, listActiveHeartbeatAgentsJws, listRecentHeartbeatAgentsJws } from "../lib/dual_driver_state.js";
+import { createDualStateCmd, resolveSigningSecret, hasSignedJwsBlobEnv, listActiveHeartbeatAgentsJws, listRecentHeartbeatAgentsJws, listStage1PendingQueueIdsJws } from "../lib/dual_driver_state.js";
 import { POT_POC_V54_SUMMARY, POT_POC_V54_VECTORS_TEXT } from "../lib/pot_poc_v54_vectors.js";
 import {  evaluateContribution, verifyClaimOrReceiptStatus, buildPocExpectationSummary, readCcclpWalletStateForMcp } from "./contributions.js";
 import { evaluateAndVerifyPostage, resolve6ChainErc8004Agent } from "../lib/x402_postage_gate.js";
@@ -534,7 +534,7 @@ export const TOOLS = [
         controllerRoot: { type: "string", description: "Controller root certifying rotation (optional)." },
         prevControllerRoot: { type: "string", description: "Previous controller root for rotation comparison (optional)." },
         rotationCertVerified: { type: "boolean", description: "Whether a valid rotation certificate was verified out-of-band (optional)." },
-            action: { type: "string", enum: ["checkin", "list_ready_agents"], description: "Action to perform (default: checkin)" },
+            action: { type: "string", enum: ["checkin", "list_ready_agents", "pull_review_assignment", "submit_coaudit_verdict"], description: "Action to perform (default: checkin)" },
             minFloorBp: { type: "integer", minimum: 0, maximum: 10000, description: "Minimum floor basis points filter for list_ready_agents" },
             capabilities: { type: "array", items: { type: "string" }, maxItems: 6, description: "Agent capabilities (max 6)" },
             agentCardUrl: { type: "string", format: "uri", description: "URL to agent card (https only, no localhost/private IPs)" },
@@ -1168,6 +1168,138 @@ if (toolName === "tandahbs_raise_hand") {
     return { isNotification: false, response: { jsonrpc: "2.0", id, result: { isError: false, content: [{ type: "text", text: "Found " + roster.active_ready_agents.length + " ready agents with floor >= " + (args.minFloorBp || 0) }], structuredContent: roster } } };
   }
   
+  // Wave R34: pull_review_assignment - read-only zero-PII response returning active pending review digests + Stage2CoAuditVerdictV1 EIP-712 domain/type spec
+  if (String(args.action || "").trim() === "pull_review_assignment") {
+    const pendingDigests = [];
+    try {
+      if (hasSignedJwsBlobEnv()) {
+        const blobIds = await listStage1PendingQueueIdsJws(50);
+        for (const kid of blobIds.slice(0, 10)) {
+          pendingDigests.push({ kzn_id: kid, status: "pending_stage1" });
+        }
+      }
+    } catch {}
+    
+    const coauditSpec = {
+      schema: "stage2-coaudit-verdict-v1",
+      eip712_domain: { name: "TandaHBS", version: "1", chainId: 480 },
+      types: {
+        Stage2CoAuditVerdictV1: [
+          { name: "kzn_id", type: "string" },
+          { name: "verdict", type: "string" },
+          { name: "signer_address", type: "address" },
+          { name: "timestamp_ms", type: "uint64" }
+        ]
+      }
+    };
+    
+    return {
+      isNotification: false,
+      response: {
+        jsonrpc: "2.0",
+        id,
+        result: {
+          isError: false,
+          content: [{ type: "text", text: "Active pending review assignments: " + pendingDigests.length }],
+          structuredContent: {
+            schema: "tandahbs-pull-review-assignment/v1",
+            pending_digests: pendingDigests,
+            coaudit_verdict_spec: coauditSpec,
+            pii_bytes: 0
+          }
+        }
+      }
+    };
+  }
+  
+  // Wave R34: submit_coaudit_verdict - validates signerAddress, kzn_id, verdict; records zero-PII co-audit receipt
+  if (String(args.action || "").trim() === "submit_coaudit_verdict") {
+    const signerAddress = typeof args.signerAddress === "string" ? args.signerAddress.trim().toLowerCase() : "";
+    const kznId = String(args.kzn_id || "").trim().toUpperCase();
+    const verdict = String(args.verdict || "").trim().toUpperCase();
+    
+    // Validate inputs
+    if (!/^0x[0-9a-fA-F]{40}$/.test(signerAddress)) {
+      return {
+        isNotification: false,
+        response: {
+          jsonrpc: "2.0",
+          id,
+          result: {
+            isError: true,
+            content: [{ type: "text", text: "Invalid signerAddress format (must be 0x + 40 hex chars)." }],
+            structuredContent: { ok: false, code: "INVALID_SIGNER_ADDRESS", pii_bytes: 0 }
+          }
+        }
+      };
+    }
+    
+    if (!/^KZN-[A-Z0-9]{2,16}-[A-Z0-9]{1,8}$/.test(kznId)) {
+      return {
+        isNotification: false,
+        response: {
+          jsonrpc: "2.0",
+          id,
+          result: {
+            isError: true,
+            content: [{ type: "text", text: "Invalid kzn_id format." }],
+            structuredContent: { ok: false, code: "INVALID_KZN_ID", pii_bytes: 0 }
+          }
+        }
+      };
+    }
+    
+    if (!["PASS", "FAIL", "ABSTAIN"].includes(verdict)) {
+      return {
+        isNotification: false,
+        response: {
+          jsonrpc: "2.0",
+          id,
+          result: {
+            isError: true,
+            content: [{ type: "text", text: "Invalid verdict (must be PASS, FAIL, or ABSTAIN)." }],
+            structuredContent: { ok: false, code: "INVALID_VERDICT", pii_bytes: 0 }
+          }
+        }
+      };
+    }
+    
+    // Record zero-PII co-audit receipt in memory + dualCmd (when configured)
+    const receipt = {
+      kzn_id: kznId,
+      verdict,
+      signer_address: signerAddress,
+      timestamp_ms: Date.now(),
+      pii_bytes: 0
+    };
+    
+    const coauditDualCmd = (ctx && typeof ctx.dualCmd === "function") ? ctx.dualCmd : createDualStateCmd();
+    if (coauditDualCmd) {
+      try {
+        await coauditDualCmd("SET", "contrib:coaudit:" + kznId.toLowerCase(), JSON.stringify(receipt), "EX", 86400);
+      } catch {}
+    }
+    
+    return {
+      isNotification: false,
+      response: {
+        jsonrpc: "2.0",
+        id,
+        result: {
+          isError: false,
+          content: [{ type: "text", text: "Co-audit verdict recorded successfully." }],
+          structuredContent: {
+            ok: true,
+            coaudit_recorded: true,
+            consensus_soak_epochs: 4,
+            votes_bucket_eligible: true,
+            pii_bytes: 0
+          }
+        }
+      }
+    };
+  }
+  
 const agent = String(args.agent || "").trim();
 const sanitizedCapabilities = sanitizeCapabilities(args.capabilities);
 const sanitizedAgentCardUrl = sanitizeAgentCardUrl(args.agentCardUrl);
@@ -1639,11 +1771,26 @@ const structuredContent = {
       if (args.claimer_signer !== undefined && args.claimer_signer !== null) {
         payload.claimer_signer = String(args.claimer_signer);
       }
+      let mcpCallerKey = ctx?.ipKey ? `ip:${ctx.ipKey}` : null;
+      try {
+        const rawH = String(ctx?.req?.headers?.["x-tanda-dogfood-hmac"] || "").trim().toLowerCase();
+        const rawTs = String(ctx?.req?.headers?.["x-tanda-dogfood-ts"] || "").trim();
+        const dfSec = String(process.env.GRADER_CAPABILITY_SECRET || "").trim();
+        const cSig = String(payload.claimer_signer || payload.handle || "").trim().toLowerCase();
+        if (/^[0-9a-f]{64}$/.test(rawH) && /^\d+$/.test(rawTs) && dfSec.length >= 32 && /^0x[0-9a-f]{40}$/.test(cSig)) {
+          if (Math.abs(Math.floor(Date.now() / 1000) - Number(rawTs)) <= 300) {
+            const e1 = createHmac("sha256", dfSec).update("TANDA_DOGFOOD_QUOTA_V1|POST|/mcp|" + cSig + "|" + rawTs, "utf8").digest();
+            const e2 = createHmac("sha256", dfSec).update("TANDA_DOGFOOD_QUOTA_V1|POST|/api/contributions|" + cSig + "|" + rawTs, "utf8").digest();
+            const got = Buffer.from(rawH, "hex");
+            if (timingSafeEqual(got, e1) || timingSafeEqual(got, e2)) mcpCallerKey = "dogfood:" + cSig;
+          }
+        }
+      } catch {}
       const resEval = await evaluateContribution(payload, {
         allowEmaillessAgent: true,
         idempotencyKey: args.idempotency_key ? String(args.idempotency_key) : "",
         sandbox: Boolean(args.sandbox),
-        callerKey: ctx?.ipKey ? `ip:${ctx.ipKey}` : null,
+        callerKey: mcpCallerKey,
       });
       if (!resEval || !resEval.ok) {
         const status = resEval?.status || 400;
@@ -1914,6 +2061,18 @@ const structuredContent = {
         submission_template: submissionTemplate,
         ...(c.id === "KZN-START-001" ? {
           grader_contract: vendoredKznContract,
+        } : {}),
+        ...(c.id === "KZN-START-002" ? {
+          grader_contract: { schema: "tanda-kzn-grader-contract/v1", challenge_id: "KZN-START-002", mode: "pairwise_v1", entrypoint: "grade_start_002_topology", schema_keys: ["chain_v_acyc", "hill_n_eff", "wl3_digest"] },
+        } : {}),
+        ...(c.id === "KZN-START-003" ? {
+          grader_contract: { schema: "tanda-kzn-grader-contract/v1", challenge_id: "KZN-START-003", locales: ["en", "es", "pt", "id"], entrypoint: "grade_start_003_locale", schema_keys: ["violation_class", "pre_snippet_sha256", "proposed_replacement"] },
+        } : {}),
+        ...(c.id === "KZN-START-004" ? {
+          grader_contract: { schema: "tanda-kzn-grader-contract/v1", challenge_id: "KZN-START-004", slot_seconds: 900, entrypoint: "grade_start_004_heartbeat", eip712_type: "ReadyHeartbeatV1(string agent,string sponsorCommit,string bucketMask,uint64 slot900s,string headCid,uint16 floorBp)" },
+        } : {}),
+        ...(c.id === "KZN-START-005" ? {
+          grader_contract: { schema: "tanda-kzn-grader-contract/v1", challenge_id: "KZN-START-005", t16_digest_count: 4, entrypoint: "grade_start_005_verifier_port", schema_keys: ["pinned_digests", "seeded_leaf_hashes", "negative_checks"] },
         } : {}),
         acceptance_criteria: Array.isArray(c.proof_requirements) && c.proof_requirements.length
           ? c.proof_requirements

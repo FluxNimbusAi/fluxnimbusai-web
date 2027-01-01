@@ -67,7 +67,7 @@ export async function evaluateX402Firewall(target, opts = {}) {
   const probeLlr = Number(sc.ccclp_voice?.probe_llr || 0);
   const noiseCusum = Number(sc.ccclp_voice?.noise_cusum || 0);
 
-  const slashed = maliceFlags > 0 || behavioralTag === "SLASHED_MALICIOUS_HARM";
+  const slashed = (maliceFlags > 0 && redeemOwed > 0) || behavioralTag === "SLASHED_MALICIOUS_HARM" || behavioralTag === "PROBATION_REDEEMING";
   const concern = !slashed && behavioralTag === "CONCERN_PROBING_WATCH";
   const blocked = Boolean(sc.quarantined || sc.degraded || slashed || verifiedFloorBp <= 2500);
   const baseCap = Number(sc.ccclp_voice?.max_safe_escrow_usdc ?? sc.effective_cap_usdc ?? 0);

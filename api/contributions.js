@@ -2699,6 +2699,10 @@ export async function handleStage1BrokerAction(body, opts = {}) {
           delta = 0;
           _redemptionStarted = true;
           effDecision = nextRedeem > 0 ? "PROBATION_REDEEMING" : "REDEEMED_HISTORICAL_SCAR";
+          if (nextRedeem === 0) {
+            _nextNegDelta = 0;
+            _v22State = { ..._v22State, active_bonus_bp: 0 };
+          }
         } else {
           delta = g.standing_delta_bp;
         }
@@ -2735,7 +2739,7 @@ export async function handleStage1BrokerAction(body, opts = {}) {
         negative_delta_bp: _nextNegDelta,
         redemption_started: _redemptionStarted,
         behavioral_tag: effDecision === "SLASHED_MALICIOUS_HARM" ? "SLASHED_MALICIOUS_HARM" : (nextMalice > 0 ? (nextRedeem > 0 ? "PROBATION_REDEEMING" : "REDEEMED_HISTORICAL_SCAR") : wsNorm.behavioral_tag),
-        cumulative_delta_bp: wsNorm.cumulative_delta_bp + delta,
+        cumulative_delta_bp: (wsNorm.redemption_units_owed > 0 && nextRedeem === 0) ? 0 : (wsNorm.cumulative_delta_bp + delta),
         noise_cusum: nextNoise,
         probe_llr: nextLlr,
         historical_malice_flags: nextMalice,

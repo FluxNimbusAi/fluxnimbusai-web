@@ -66,8 +66,8 @@
     "chainId": 480,
     "deployer": "0x4e59b44847b379578588920cA78FbF26c0B4956C",
     "salt": "0x2a34e1b8d5d82fdf5ae0ebb98d8e854ac8190aadf776f082d96a8a8587d6a969",
-    "creationCodeKeccak256": "0xdd4d98907c5c0816691172cbd6f8193622523b99290accdde7646130ce85fec4",
-    "deployedBytecodeBytes": 9649,
+    "creationCodeKeccak256": "0xe9a0faa1222a492d498f77902e441aac401d39b7a24ed8566a5e99a7a15a4fcd",
+    "deployedBytecodeBytes": 10650,
     "wldToken": "0x2cFc85d8E48F8EAB294be644d9E25C3030863003",
     "worldIdRouter": "0x17B354dD2595411ff79041f930e491A4Df39A278",
     "worldAppId": "app_d3f03e8bce15b7c4580069bf4ea882c2",
@@ -75,7 +75,8 @@
     "externalNullifierHash": "0x0020011ed2e47715dfa57b14b6af095a211301c98fe4a4b9d98d3e2d6f9fbb99",
     "remainingDeployInput": "originPohNullifierHash_",
     "worldIdV4Supported": true,
-    "guardianTimelockDays": 7
+    "guardianTimelockDays": 7,
+    "worldIdV4Verifier": "0x00000000009E00F9FE82CfeeBB4556686da094d7"
   },
   "activeKid": "chain480-epoch1-9a59fd72",
   "standbyKids": [

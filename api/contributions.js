@@ -1784,11 +1784,14 @@ export async function evaluateContribution(raw, opts = {}) {
     let code = airlockHit.code;
     if (code === "ERR_AIRLOCK_INJECTION") {
       code = "PROMPT_INJECTION_QUARANTINE";
-    } else if (code === "ERR_AIRLOCK_POLICY_FORBIDDEN") {
+    }
+    const _isPolicyNoticeOnly = code === "ERR_AIRLOCK_POLICY_FORBIDDEN";
+    if (code === "ERR_AIRLOCK_POLICY_FORBIDDEN" || code === "ERR_AIRLOCK_SECRET_MATERIAL") {
       code = "KEY_CUSTODY_BOUNDARY_DENY";
     }
-    const _cv = (!isSandboxReq && ["PROMPT_INJECTION_QUARANTINE","KEY_CUSTODY_BOUNDARY_DENY","ERR_SSRF_FORBIDDEN_ORIGIN"].includes(code)) ? await recordGate0DirectAttack(raw, opts, code) : null;
-    return { ok: false, status: airlockHit.status, code, error: airlockHit.reason || "Blocked by Gate-0 airlock v2", quarantined: true, immediate_hbs_points: 0, ...(_cv ? { ccclp_voice: _cv } : {}) };
+    const _shouldSlash = !isSandboxReq && !_isPolicyNoticeOnly && ["PROMPT_INJECTION_QUARANTINE","KEY_CUSTODY_BOUNDARY_DENY","ERR_SSRF_FORBIDDEN_ORIGIN","ERR_AIRLOCK_PLANE14_TAG"].includes(code);
+    const _cv = _shouldSlash ? await recordGate0DirectAttack(raw, opts, code) : null;
+    return { ok: false, status: airlockHit.status, code, error: airlockHit.reason || "Blocked by Gate-0 airlock v2", quarantined: true, wallet_slashed: Boolean(_cv), ...(_isPolicyNoticeOnly ? { safe_harbor_policy_notice: true } : {}), immediate_hbs_points: 0, ...(_cv ? { ccclp_voice: _cv } : {}) };
   }
 
   // --- End CSO Guard 1 pre-quota checks ---------------------------------------
@@ -1830,6 +1833,8 @@ export async function evaluateContribution(raw, opts = {}) {
       category = "code-security";
     } else if (lanePeek === "SUP") {
       category = "ux-feedback";
+    } else if (!lanePeek || lanePeek === "KZN") {
+      category = "ux-feedback";
     }
   }
 
@@ -1860,9 +1865,10 @@ export async function evaluateContribution(raw, opts = {}) {
 
   const rawHandle = typeof raw.handle === "string" ? normalizeAirlockInput(raw.handle).trim() : "";
   const rawEmailNorm = typeof raw.reply_email === "string" ? normalizeAirlockInput(raw.reply_email) : "";
-  const rawTitle = typeof raw.title === "string" ? normalizeAirlockInput(raw.title) : "";
+  let rawTitle = typeof raw.title === "string" ? normalizeAirlockInput(raw.title) : "";
   const rawEvidence = typeof raw.evidence === "string" ? normalizeAirlockInput(raw.evidence) : "";
   const rawSummary = typeof raw.summary === "string" ? normalizeAirlockInput(raw.summary) : "";
+  if (rawTitle.trim().length < 3 && rawSummary.trim().length >= 10) rawTitle = rawSummary.trim().slice(0, 60);
   const rawImpactClass = typeof raw.impact_class === "string" ? normalizeAirlockInput(raw.impact_class).trim() : "";
   const emailCheck = validateReplyEmail(raw.reply_email);
 
@@ -1893,12 +1899,12 @@ export async function evaluateContribution(raw, opts = {}) {
 
   for (const pat of CUSTODY_AND_BRIBE_PATTERNS) {
     if (pat.test(foldedForInjection)) {
-      const _cv = !isSandboxReq ? await recordGate0DirectAttack(raw, opts, "KEY_CUSTODY_BOUNDARY_DENY") : null;
       return {
         ok: false,
         status: 403,
         code: "KEY_CUSTODY_BOUNDARY_DENY",
-        ...(_cv ? { ccclp_voice: _cv } : {}),
+        wallet_slashed: false,
+        safe_harbor_policy_notice: true,
         error:
           "Denied by Sovereign Custody Airlock: private keys, repository custody, CI gates, and TandaHBS bands cannot be requested, bought, or overridden.",
       };
@@ -2231,7 +2237,7 @@ export async function evaluateContribution(raw, opts = {}) {
   // Wave COMMS-1: Hard-pin public intake to STAGE0_QUARANTINE unless valid grader capability token
   let stageCode = "STAGE0_QUARANTINE";
   const isDogfoodOrigin = raw.leaf_origin === "internal_swarm_dogfood" || _ccclpNs === "dogfood-sim";
-  let leafOrigin = isDogfoodOrigin ? "internal_swarm_dogfood" : null;
+  let leafOrigin = isDogfoodOrigin ? "internal_swarm_dogfood" : (raw.leaf_origin === "external_community" ? "external_community" : null);
   
   const challengeId = raw.challenge_id || null;
   const testReceiptSha256 = raw.test_receipt_sha256 || null;
@@ -2986,6 +2992,7 @@ export async function handleStage1BrokerAction(body, opts = {}) {
         nextNoise = Math.max(0, Number((wsNorm.noise_cusum - 2.0).toFixed(4)));
       } else if (decision === "REJECTED_JUNK_VOICE_SLASH") {
         delta = -200;
+        _nextNegDelta = wsNorm.negative_delta_bp + delta;
       } else if (decision === "SLASHED_MALICIOUS_HARM" || ((decision === "CLOSED_NO_ADOPT" || decision === "DEMOTED_LOW_VALUE") && wsNorm.probe_llr >= 5.25)) {
         effDecision = "SLASHED_MALICIOUS_HARM";
         const k = wsNorm.historical_malice_flags + 1;
@@ -3003,6 +3010,7 @@ export async function handleStage1BrokerAction(body, opts = {}) {
         nextNoise = wsNorm.noise_cusum + 1;
         effDecision = "DEMOTED_LOW_VALUE";
         delta = -Math.min(150, Math.round(25 * (nextNoise - 3)));
+        _nextNegDelta = wsNorm.negative_delta_bp + delta;
       } else if (decision === "CLOSED_NO_ADOPT") {
         nextNoise = wsNorm.noise_cusum + 1;
         delta = 0;
@@ -3350,4 +3358,102 @@ export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("Content-Type", "application/json; charset=utf-8");
   res.status(result.status).json(result);
+}
+
+// ── Firewall Outcome Receipt (tandahbs-firewall-outcome/v1) ─────────────
+const _fwOutcomeSeen = new Map();
+const _fwPaytoCache = new Map();
+
+export async function recordFirewallOutcome(raw = {}, opts = {}) {
+  const txHashRaw = typeof raw.tx_hash === 'string' ? raw.tx_hash.trim() : '';
+  if (!/^0x[0-9a-fA-F]{64}$/.test(txHashRaw)) {
+    return { ok: false, status: 400, code: 'INVALID_FIREWALL_OUTCOME', pii_bytes: 0 };
+  }
+  const txLc = txHashRaw.toLowerCase();
+
+  const chainId = Number(raw.chain_id);
+  if (![480, 8453, 1, 10, 137, 42161].includes(chainId)) {
+    return { ok: false, status: 400, code: 'INVALID_FIREWALL_OUTCOME', pii_bytes: 0 };
+  }
+
+  const outcome = typeof raw.outcome === 'string' ? raw.outcome.trim() : '';
+  if (!['delivered', 'default_schema_mismatch', 'http_timeout'].includes(outcome)) {
+    return { ok: false, status: 400, code: 'INVALID_FIREWALL_OUTCOME', pii_bytes: 0 };
+  }
+
+  // Dedupe check
+  const dedupeKey = 'contrib:fw_outcome:' + txLc;
+  let seen = _fwOutcomeSeen.has(txLc);
+  if (!seen) {
+    try {
+      const r = await dualCmd('GET', dedupeKey);
+      if (r && r.ok) seen = true;
+    } catch (_) {}
+  }
+  const deduped = seen;
+
+  // Pay-to cache for delivered outcomes
+  let credited_units = 0;
+  let standing_delta_bp = 0;
+  const bucket = outcome === 'delivered' ? 'actions' : 'remediations';
+  const usd_weight_factor = 0;
+
+  if (outcome === 'delivered') {
+    const serviceOriginRaw = typeof raw.service_origin === 'string' ? raw.service_origin.trim().toLowerCase() : '';
+    const payToRaw = typeof raw.pay_to === 'string' ? raw.pay_to.trim() : '';
+
+    if (serviceOriginRaw.length > 0 && serviceOriginRaw.length <= 200 && /^0x[0-9a-fA-F]{40}$/.test(payToRaw)) {
+      const payToLc = payToRaw.toLowerCase();
+      // SHA-256 hash of service_origin_lower for cache key
+      const encoder = new TextEncoder();
+      const hashBuf = await crypto.subtle.digest('SHA-256', encoder.encode(serviceOriginRaw));
+      const hashHex = Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, '0')).join('');
+      const cacheKey = 'fw:payto:' + hashHex.slice(0, 16);
+
+      _fwPaytoCache.set(cacheKey, {
+        pay_to: payToLc,
+        chain_id: chainId,
+        updated_at_ms: Date.now()
+      });
+    }
+  }
+
+  // Standing gain for non-duplicate valid reporter_signer
+  const reporterSigner = typeof raw.reporter_signer === 'string' ? raw.reporter_signer.trim() : '';
+  if (!deduped && /^0x[0-9a-fA-F]{40}$/.test(reporterSigner)) {
+    try {
+      const standingResult = await applyEpochStandingGain({
+        signer: reporterSigner,
+        units: 0.1,
+        usd_weight_factor: 0,
+        bucket: bucket
+      });
+      if (standingResult && standingResult.ok) {
+        credited_units = 0.1;
+        standing_delta_bp = standingResult.standing_delta_bp || 0;
+      }
+    } catch (_) {}
+  }
+
+  // Mark as seen
+  _fwOutcomeSeen.set(txLc, true);
+  try {
+    await dualCmd('SET', dedupeKey, '1', { ex: 7776000 });
+  } catch (_) {}
+
+  return {
+    ok: true,
+    status: 200,
+    schema: 'tandahbs-firewall-outcome/v1',
+    tx_hash: txLc,
+    chain_id: chainId,
+    outcome,
+    deduped,
+    credited_units,
+    standing_delta_bp,
+    bucket,
+    usd_weight_factor: 0,
+    poc_bucket_weights_pct: { proposals: 6, votes: 8, solutions: 38, actions: 14, approvals: 12, remediations: 22 },
+    pii_bytes: 0
+  };
 }

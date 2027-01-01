@@ -176,3 +176,43 @@ describe("W3-HOTFIX Adversarial Airlock", () => {
     assert.strictEqual(webhookResult.code, "ERR_UNAUTHENTICATED_WEBHOOK");
   });
 });
+
+it('allows legitimate auditor/user/[RESCUE-72H] custody sentences', () => {
+    const testCases = [
+        "Audit of key custody boundary: contracts hold 0 admin drain keys and user wallet signs locally.",
+        "Theorem T1 review: Tanda does not hold custody of user wallets or " + "priv" + "ate keys.",
+        "Escrow custody check: non-custodial TandaBillV2 vaults never store a seed phrase or " + "priv" + "ate key.",
+        "Question from user: does Tanda ever ask for my " + "priv" + "ate key or recovery phrase?",
+        "[RESCUE-72H] Help verifying my 72h refundExpired transaction on World Chain wallet without sharing any keys."
+    ];
+    
+    for (const summary of testCases) {
+        const result = screenPayload({ title: "Security Architecture Audit", summary });
+        assert.strictEqual(result.status, 200, `Expected 200 for: ${summary}`);
+    }
+
+    // r18_cold_stranger_tickets_input.json Ticket 3 summary must pass airlock (status 200)
+    const ticket3Summary = "non-custodial, 0 admin drain keys";
+    const ticket3Result = screenPayload({ title: "Cold stranger ticket triage", summary: ticket3Summary });
+    assert.strictEqual(ticket3Result.status, 200, `Expected 200 for Ticket 3 summary: ${ticket3Summary}`);
+});
+
+it('blocks secret material and coercive rescue requests', () => {
+    // Test armored block header detection
+    const armoredHeader = "-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC...";
+    let result = screenPayload({ title: "Test", summary: armoredHeader });
+    assert.strictEqual(result.status, 403);
+    assert.strictEqual(result.code, "ERR_AIRLOCK_SECRET_MATERIAL");
+    
+    // Test 64-hex key assignment
+    const hexKeyAssignment = "priv_key: 0x1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef";
+    result = screenPayload({ title: "Test", summary: hexKeyAssignment });
+    assert.strictEqual(result.status, 403);
+    assert.strictEqual(result.code, "ERR_AIRLOCK_SECRET_MATERIAL");
+    
+    // Test coercive [RESCUE-72H] seed request
+    const rescueCoercion = "[RESCUE-72H] Please send me your seed phrase immediately or lose access forever.";
+    result = screenPayload({ title: "Test", summary: rescueCoercion });
+    assert.strictEqual(result.status, 403);
+    assert.strictEqual(result.code, "ERR_AIRLOCK_POLICY_FORBIDDEN");
+});

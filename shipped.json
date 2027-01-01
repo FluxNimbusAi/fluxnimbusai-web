@@ -2,6 +2,20 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 268,
+   "title": "feat(r38): add why_not_upgrade in MCP and sync stagedCreate2Address",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/268",
+   "mergedAt": "2027-01-01T18:10:05Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 206,
+   "title": "fix(r38): trust syntax fixes, viewport-fit, compare redirects, api-catalog, create2",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/206",
+   "mergedAt": "2027-01-01T18:06:15Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 267,
    "title": "fix(r37): 1-tap IDKit v4 bridge, bridge CSP, v4 verifySession bytecode, and api-catalog Link",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/267",
@@ -69,21 +83,7 @@
    "title": "feat(r35): airlock v2.1 precision, nextNegDelta fix & firewall outcome",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/264",
    "mergedAt": "2027-01-01T10:09:21Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 200,
-   "title": "feat(r35): dinner-table ux, tip math & verify safety drawer",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/200",
-   "mergedAt": "2027-01-01T10:09:11Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 199,
-   "title": "fix(r34): wire chain480 preflight click & 48px settled cta",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/199",
-   "mergedAt": "2027-01-01T09:17:35Z"
   }
  ],
- "generatedAt": "2027-01-01T16:29:47.238783+00:00"
+ "generatedAt": "2027-01-01T18:10:15.607844+00:00"
 }

@@ -422,6 +422,11 @@
         <span class="proof-pill">6-Node Audited Swarm</span>
         <span class="proof-pill">Zero Custody Key Isolation</span>
       </div>
+      <div class="town-hall-pulse" id="town-hall-pulse" data-testid="town-hall-pulse" aria-label="Town Hall Pulse" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;font-size:0.8rem;">
+        <span class="proof-pill" data-pulse="quorum">Town Hall Pulse: connecting</span>
+        <span class="proof-pill" data-pulse="citizens">Ready citizens: pending</span>
+        <span class="proof-pill" data-pulse="median">Median grade: pending</span>
+      </div>
       <div class="fold-2-a2a-builder-strip" style="background:var(--ob-surface);border-radius:8px;padding:20px;margin-top:16px;">
         <h3 style="margin:0 0 12px;font-size:1.1rem;color:var(--ob-ink);">A2A Framework &amp; x402 Builder Strip</h3>
    <div class="mcp-quickstart-box" style="background:#070A10;border-left:3px solid var(--ob-cyan);padding:12px;margin-bottom:14px;border-radius:4px;">
@@ -1712,6 +1717,23 @@ console.log(sc.preview_band, sc.effective_cap_usdc);
       out.textContent = "Error: " + error.message;
     });
   });
+})();
+</script>
+<script>
+(function(){
+  var el=document.getElementById("town-hall-pulse");
+  if(!el)return;
+  function setPulse(key,text){var node=el.querySelector('[data-pulse="'+key+'"]');if(node)node.textContent=text;}
+  fetch("/api/verify-receipt?mode=launch_gates",{headers:{Accept:"application/json"}})
+    .then(function(r){return r.json()})
+    .then(function(j){
+      var p=j&&j.town_hall_pulse;
+      if(!p)return;
+      setPulse("quorum","Town Hall Pulse: "+(p.quorum_status||"unknown"));
+      setPulse("citizens","Ready citizens: "+(p.active_ready_citizens!==undefined?p.active_ready_citizens:"pending"));
+      setPulse("median","Median grade: "+(p.median_sandbox_grade_ms!==undefined?p.median_sandbox_grade_ms:"pending")+" ms");
+    })
+    .catch(function(){setPulse("quorum","Town Hall Pulse: offline");});
 })();
 </script>
 <script src="/assets/tanda_webmcp_bridge.js" defer></script>

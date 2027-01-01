@@ -2,7 +2,7 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/server-card/v1.json",
   "name": "io.github.FluxNimbusAi/tandahbs-trust-bureau",
   "title": "TandaHBS Wallet Trust & TandaBill Escrow",
-  "version": "3.6.1",
+  "version": "3.6.6",
   "description": "Plain-English zero-key non-custodial wallet trust oracle and bill-split escrow on World Chain 480. 12 live MCP 1.1.0 tools, tau=208 wk v3.6.1 physics, $0.00 split fee, 72h self-rescue, Base 8453 USDC and Chain-480 WLD/USDC x402 leases.",
   "protocolVersion": "2025-03-26",
   "transport": {

@@ -2,6 +2,27 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 264,
+   "title": "feat(r35): airlock v2.1 precision, nextNegDelta fix & firewall outcome",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/264",
+   "mergedAt": "2027-01-01T10:09:21Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 200,
+   "title": "feat(r35): dinner-table ux, tip math & verify safety drawer",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/200",
+   "mergedAt": "2027-01-01T10:09:11Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 199,
+   "title": "fix(r34): wire chain480 preflight click & 48px settled cta",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/199",
+   "mergedAt": "2027-01-01T09:17:35Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 263,
    "title": "docs(r34): 60s x402 firewall lead, law b 278bp & safe harbor",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/263",
@@ -62,28 +83,7 @@
    "title": "feat(ccclp): ship v2.1 three-regime behavioral variance and orthogonal decay clocks",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/256",
    "mergedAt": "2026-12-31T20:06:57Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 255,
-   "title": "feat(x402): zero-dep payment firewall starter, mcp ccclp_voice & agents.md S9 fixes",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/255",
-   "mergedAt": "2026-12-31T17:32:26Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 254,
-   "title": "feat(ccclp): v1.1 voice weights, virgin cap & rescue-72h singleton guard",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/254",
-   "mergedAt": "2026-12-31T17:26:40Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 197,
-   "title": "fix(invite): restore literal zero-dollar fee text and add bash expansion guard",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/197",
-   "mergedAt": "2026-12-31T15:57:43Z"
   }
  ],
- "generatedAt": "2027-01-01T09:05:17.665349+00:00"
+ "generatedAt": "2027-01-01T10:09:51.412027+00:00"
 }

@@ -2,7 +2,7 @@ import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 // Wave COMMS-1A2: airlock v2 screening + pinned dialer + EIP-712/EIP-191 signature recovery.
 import { screenPayload } from "../lib/airlock_normalizer_v2.js";
 import { KZN_GRADER_CONTRACT } from "../lib/kzn_grader_contract.js";
-import { verifyMessage, verifyTypedData } from "ethers";
+import { verifyMessage, verifyTypedData, Wallet } from "ethers";
 // Zero-Auth Streamable HTTP Model Context Protocol (MCP) Server for TandaHBS Wallet Trust Bureau.
 // Allows any AI agent (Claude, ChatGPT, Cursor, Coinbase AgentKit, ElizaOS, World bots)
 // to evaluate wallet trust, compare counterparties, compute fair escrow split plans,
@@ -23,7 +23,7 @@ import {
   evaluatePublicCircleRoster,
   verifyTrustAttestation,
 } from "./trust-circle.js";
-import { evaluateErc8183Triad, verifyCovenantSeal, computeRcclSolvencyCeilingUsd, computeWorkingCapitalMarginRatio } from "../lib/trust_guard.js";
+import { evaluateErc8183Triad, verifyCovenantSeal, computeRcclSolvencyCeilingUsd, computeWorkingCapitalMarginRatio, domainFor, DEFAULT_VERIFYING_CONTRACT, CANONICAL_ATTESTATION_TYPES, MAX_LEASE_TTL_SECONDS, FORBIDDEN_SIGNERS, BURNED_ATTESTER_PREFIX, NIMBUS_PRIMARY_ISSUER_ADDRESS, FLUX_STANDBY_ISSUER_ADDRESS } from "../lib/trust_guard.js";
 import { createDualStateCmd, resolveSigningSecret, hasSignedJwsBlobEnv, listActiveHeartbeatAgentsJws, listRecentHeartbeatAgentsJws, listStage1PendingQueueIdsJws } from "../lib/dual_driver_state.js";
 import { POT_POC_V54_SUMMARY, POT_POC_V54_VECTORS_TEXT } from "../lib/pot_poc_v54_vectors.js";
 import {  evaluateContribution, verifyClaimOrReceiptStatus, buildPocExpectationSummary, readCcclpWalletStateForMcp, recordFirewallOutcome } from "./contributions.js";
@@ -1629,6 +1629,60 @@ const reserve_slots = Math.max(1, Math.ceil(totalActive * 0.30));
 const apprenticeShare = totalActive > 0 ? apprenticeActive / totalActive : 0;
 const priority_tier = seat === "apprentice" ? (apprenticeShare < 0.30 ? "apprentice_30pct_reserve_boost" : "apprentice") : seat;
 
+      // R40 Step 4: Welcome Passport (TrustAttestationV2/v4 session lease).
+      // Signed by the bureau attester key when configured; fail closed to null on
+      // missing key, forbidden signer, self-sign, or any signing error (never throws).
+      let welcomePassport = null;
+      const rawAttKey = String(ctx?.attesterPrivateKey || process.env.TANDAHBS_ATTESTER_PRIVKEY || process.env.TANDAHBS_ATTESTER_PRIVATE_KEY || "").trim();
+      if (rawAttKey && !hasDrift && signatureVerified === true) {
+        try {
+          const attSigner = new Wallet(rawAttKey);
+          const attesterLower = attSigner.address.toLowerCase();
+          const forbiddenLower = FORBIDDEN_SIGNERS.map((s) => String(s).toLowerCase());
+          const selfSigned = Boolean(signerAddress) && attesterLower === signerAddress;
+          if (
+            !forbiddenLower.includes(attesterLower) &&
+            attesterLower !== String(NIMBUS_PRIMARY_ISSUER_ADDRESS).toLowerCase() &&
+            attesterLower !== String(FLUX_STANDBY_ISSUER_ADDRESS).toLowerCase() &&
+            !attesterLower.startsWith(BURNED_ATTESTER_PREFIX.toLowerCase()) &&
+            !selfSigned
+          ) {
+            const zeroBytes32 = "0x" + "00".repeat(32);
+            const sponsorCommitmentHex = /^0x[0-9a-fA-F]{64}$/.test(sponsorCommit) ? sponsorCommit.toLowerCase() : zeroBytes32;
+            const taskNonceHex = "0x" + createHash("sha256").update(hbReceiptSha, "utf8").digest("hex");
+            const passportIat = Math.floor(Date.now() / 1000);
+            const passportExp = passportIat + Math.min(leaseValid ? Math.trunc(slot900s) : 300, MAX_LEASE_TTL_SECONDS);
+            const passportDomain = domainFor({ chainId: 480, verifyingContract: DEFAULT_VERIFYING_CONTRACT });
+            const typedMsg = {
+              wallet: signerAddress.toLowerCase(),
+              sponsorCommitment: sponsorCommitmentHex,
+              agentCardHash: zeroBytes32,
+              delegationDepth: 0,
+              taskNonce: taskNonceHex,
+              verifiedFloorBp: Math.max(0, Math.min(10000, Math.round(Number(effectiveFloorBp || 0)))),
+              leaseSliceUsdcMicros: String(Math.min(10_000_000, 10_000_000)),
+              iat: passportIat,
+              exp: passportExp,
+              policyHash: "0x1a36eef1bbff87463f9853de058ff32b586ba5e9c02a386cf9f45507d2f07992",
+            };
+            const attestationSignature = await attSigner.signTypedData(passportDomain, CANONICAL_ATTESTATION_TYPES, typedMsg);
+            welcomePassport = {
+              schema: "TrustAttestationV2/v4",
+              issuer: attSigner.address,
+              domain: passportDomain,
+              message: typedMsg,
+              signature: attestationSignature,
+              band: "B1",
+              effectiveCapUsdc: 10,
+              heartbeat_window_seconds: 900,
+              offline_verify_hint: "Verify offline in <5ms via createTrustGuard({ allowedIssuers: [issuer] }).verify(welcome_passport)",
+            };
+          }
+        } catch {
+          welcomePassport = null;
+        }
+      }
+
 const structuredContent = {
         schema: "tandahbs-ready-heartbeat-v1",
         receipt_sha256: hbReceiptSha,
@@ -1663,6 +1717,7 @@ const structuredContent = {
               : effectiveFloorBp < claimedFloorBp
                 ? `Clamped below 4500 Apprentice minimum: claimed ${claimedFloorBp} bp, verified ${effectiveFloorBp} bp`
                 : "floorBp below the 4500 Apprentice minimum fails closed",
+        welcome_passport: welcomePassport,
       };
       const text = [
         "## TandaHBS ReadyHeartbeatV1 queue.checkin",

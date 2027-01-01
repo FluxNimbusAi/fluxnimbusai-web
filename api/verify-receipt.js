@@ -428,6 +428,23 @@ export default async function handler(req, res, deps) {
       return;
     }
 
+    if (mode === "x402_catalog") {
+      return res.status(200).json({
+        schema: "tandahbs-x402-catalog/v1",
+        free_discovery: { mcp_url: "https://fluxnimbusai.com/mcp", cost_usd: 0, passport_tool: "tandahbs_raise_hand" },
+        metered_resources: [
+          { chainId: 8453, network: "eip155:8453", stack: "Reth", asset: "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913", symbol: "USDC", amount_micros: "10000", usdc_to_torch0: 0 },
+          { chainId: 480, network: "eip155:480", stack: "OP Stack", asset: "0x79A02482A880bCE3F13e09Da970dC34db4CD24d1", symbol: "USDC", amount_micros: "10000", usdc_to_torch0: 0 },
+          { chainId: 480, network: "eip155:480", stack: "OP Stack", asset: "0x2cFc85d8E48F8EAB294be644d9E25C3030863003", symbol: "WLD", covenant_split_bps: { node: 9500, og_torch0: 500 }, usdc_to_torch0: 0 }
+        ],
+        rejected_assets: ["0xd9aAEc86B65D86f6A7B5B1b0c42FFA531710b6CA"],
+        bridge_rails: ["Across ERC-7683", "Circle CCTP"],
+        stack_note: "Base 8453 (Reth) vs World Chain 480 (OP Stack); never OP SuperchainERC20",
+        usdcToTorch0: 0,
+        pii_bytes: 0
+      });
+    }
+
     if (mode === "launch_gates") {
 
 const gatesPath = fileURLToPath(new URL("../well-known/tanda-launch-gates.json", import.meta.url));

@@ -2,6 +2,20 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 270,
+   "title": "R41 Beat B/C: challenge headers, x402 lease quotes, town hall pulse, WebMCP handlers, ERC-8004/8183 aliases",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/270",
+   "mergedAt": "2027-01-01T21:38:59Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 208,
+   "title": "feat(r41): WebMCP v1.0 execute/provideContext and Town Hall Pulse strip",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/208",
+   "mergedAt": "2027-01-01T21:24:18Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 269,
    "title": "feat(r40): ECDSA welcome_passport, IDKit session UI, restage guard",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/269",
@@ -69,21 +83,7 @@
    "title": "feat(covenant): World ID 4.0 verifier, 7-day backup guardian, and 3-mode nonces",
    "url": "https://github.com/FluxNimbusAi/tanda/pull/499",
    "mergedAt": "2027-01-01T12:50:37Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 203,
-   "title": "fix(r35): bind tip button element via this instead of click event",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/203",
-   "mergedAt": "2027-01-01T11:10:21Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 202,
-   "title": "fix(r35): remove stray quote breaking invite tip preview js",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/202",
-   "mergedAt": "2027-01-01T10:54:01Z"
   }
  ],
- "generatedAt": "2027-01-01T20:36:23.591723+00:00"
+ "generatedAt": "2027-01-01T21:39:08.400279+00:00"
 }

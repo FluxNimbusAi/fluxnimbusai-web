@@ -2,6 +2,34 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 273,
+   "title": "feat(r42): Base+World dual-chain, zero-email KZN, PoH hardening, ERC-8004, AgentKit v3.6.7",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/273",
+   "mergedAt": "2027-01-01T23:14:37Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 211,
+   "title": "feat(r42): Base to World CCTP ramp, ERC-8004 agent card, scroll-margin, and llms v2.1",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/211",
+   "mergedAt": "2027-01-01T23:07:10Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 502,
+   "title": "feat(r42): add Base 8453 ERC-8004 Sybil benchmark (4500 trials)",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/502",
+   "mergedAt": "2027-01-01T22:56:12Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 210,
+   "title": "fix(r41): use valid code-security category in markdown Call 3 example",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/210",
+   "mergedAt": "2027-01-01T22:30:22Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 272,
    "title": "fix(r41): unwrap attestation/passport in erc8004VerifyAgent",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/272",
@@ -55,35 +83,7 @@
    "title": "fix(r38): trust syntax fixes, viewport-fit, compare redirects, api-catalog, create2",
    "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/206",
    "mergedAt": "2027-01-01T18:06:15Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 267,
-   "title": "fix(r37): 1-tap IDKit v4 bridge, bridge CSP, v4 verifySession bytecode, and api-catalog Link",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/267",
-   "mergedAt": "2027-01-01T16:29:38Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 205,
-   "title": "fix(keys): sync tandahbs-issuer-keys.json to Covenant v4 verifySession",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/205",
-   "mergedAt": "2027-01-01T16:25:28Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 500,
-   "title": "feat(covenant): World ID 4.0 verifySession upgrade removing calldata preimage",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/500",
-   "mergedAt": "2027-01-01T16:21:55Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 266,
-   "title": "feat(r36): RPC quorum, Town Hall MCP, 1-tap IDKit v4 stager, WebMCP & issuer keys v1.1.0",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/266",
-   "mergedAt": "2027-01-01T13:30:45Z"
   }
  ],
- "generatedAt": "2027-01-01T22:30:09.977759+00:00"
+ "generatedAt": "2027-01-01T23:14:59.155808+00:00"
 }

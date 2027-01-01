@@ -22,13 +22,6 @@
    "mergedAt": "2027-01-01T20:36:13Z"
   },
   {
-   "repo": "tandabill-website",
-   "number": 207,
-   "title": "fix(r40): fold inline scripts to 1 per page and remove APY literal",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/207",
-   "mergedAt": "2027-01-01T20:24:47Z"
-  },
-  {
    "repo": "tanda",
    "number": 501,
    "title": "feat(switchboard): add TandaSwitchboard RCCL 0.80 and Lock-2 key sacrifice",

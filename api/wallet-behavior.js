@@ -3667,6 +3667,35 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
   const resetDelta = isQuarantined ? 0 : Math.max(0, caps.human - BAND_CAPS.B1.human);
 const isFounder = lower === FOUNDER_EXCLUDED;
   const degraded = multichain.chainsReachable === 0;
+  const chainsScanned = multichain.networks.length;
+  const activityState =
+    multichain.chainsReachable === 0
+      ? "rpc_unreachable"
+      : multichain.totalVerifiedTxs === 0 && !multichain.anyNativeNonzero && !multichain.anyStableNonzero
+        ? "verified_zero_activity"
+        : "verified_active";
+  const rpcQuorumState =
+    multichain.chainsReachable === 0
+      ? "ZERO_QUORUM_UNAVAILABLE"
+      : multichain.chainsReachable >= chainsScanned
+        ? "FULL_6OF6_FRESH"
+        : multichain.chainsReachable >= 4
+          ? "PARTIAL_CACHED"
+          : "PARTIAL_DEGRADED";
+  const sigmaQuorumBp = Math.max(0, (Math.max(6, chainsScanned) - multichain.chainsReachable) * 50);
+  const isBound = Boolean(
+    isEffectiveHumanVerified ||
+      (profile && (profile.agentBookVerified === true || profile.agentbook_verified === true)) ||
+      Number(profile?.kznPasses || profile?.kzn_passes || 0) >= 1,
+  );
+  const microSandboxHbaUsdc =
+    !isBound || isQuarantined || degraded
+      ? 0
+      : previewBand === "B2"
+        ? 25
+        : previewBand === "B1"
+          ? 10
+          : 0;
   const accessFill =
     previewBand === "B5" ? 100 : previewBand === "B4" ? 92 : previewBand === "B3" ? 86 : previewBand === "B2" ? 80 : 60;
 
@@ -4025,6 +4054,9 @@ const effectiveCapUsdc = (isQuarantined || degraded) ? 0 : isFounder ? (isEffect
       chains_reachable: multichain.chainsReachable,
       chains_active: multichain.chainsActive,
       hill_effective_chains: multichain.hillEffectiveChains,
+      activity_state: activityState,
+      rpc_quorum_state: rpcQuorumState,
+      sigma_quorum_bp: sigmaQuorumBp,
       economic_hill_preview: computeRpcPreviewEconomicHill(multichain.networks, settled),
 
       total_verified_txs: multichain.totalVerifiedTxs,
@@ -4059,7 +4091,11 @@ const effectiveCapUsdc = (isQuarantined || degraded) ? 0 : isFounder ? (isEffect
     },
     behavior_indicators: behaviorIndicators,
     caution_indicators: cautionIndicators,
-    caps_usdc: caps,
+    caps_usdc: isQuarantined ? caps : { ...caps, micro_sandbox_hba_usdc: microSandboxHbaUsdc },
+    activity_state: activityState,
+    rpc_quorum_state: rpcQuorumState,
+    sigma_quorum_bp: sigmaQuorumBp,
+    micro_sandbox_hba_usdc: microSandboxHbaUsdc,
     fair_escrow_guideline_usdc: fairEscrowGuideline,
     background_check: backgroundCheck,
     swarm_evaluation: swarmEvaluation,
@@ -4162,6 +4198,7 @@ export default async function handler(req, res, deps = {}) {
   let rawRequester = "";
   let rawSource = "api";
   let rawCsoTelemetry = "";
+  let strictQuorum = false;
   if (req?.query && typeof req.query === "object") {
     rawAddress = String(
       req.query.address ||
@@ -4203,6 +4240,9 @@ export default async function handler(req, res, deps = {}) {
       if (!rawCsoTelemetry && parsed.searchParams.get("cso_telemetry") !== null) {
         rawCsoTelemetry = String(parsed.searchParams.get("cso_telemetry") || "").trim();
       }
+      if (parsed.searchParams.get("strict_quorum") === "1") {
+        strictQuorum = true;
+      }
     } catch {
       rawAddress = rawAddress || "";
     }
@@ -4242,6 +4282,19 @@ export default async function handler(req, res, deps = {}) {
       ...(deps.fetch ? { fetch: deps.fetch } : {}),
       ...(deps.useCache !== undefined ? { useCache: deps.useCache } : {}),
     });
+    if (strictQuorum && data && data.rpc_quorum_state !== "FULL_6OF6_FRESH") {
+      res.setHeader("Content-Type", "application/json; charset=utf-8");
+      res.setHeader("Cache-Control", "no-store");
+      res.setHeader("Retry-After", "5");
+      res.status(503).json({
+        ok: false,
+        error: "ERR_RPC_QUORUM_INCOMPLETE",
+        rpc_quorum_state: data.rpc_quorum_state,
+        chains_reachable: data.multichain_scan?.chains_reachable ?? 0,
+        sigma_quorum_bp: data.sigma_quorum_bp,
+      });
+      return;
+    }
     const addrLower = String(data && data.address ? data.address : "").toLowerCase();
     const isFounder = addrLower === FOUNDER_EXCLUDED_ADDRESS;
     const isQuar = !isFounder && Boolean(data && (data.quarantined === true || data.posture === "quarantined_contract" || (data.trust_score && data.trust_score.reason === "REASON_QUARANTINED")));

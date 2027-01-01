@@ -130,6 +130,10 @@
       "destination": "/api/verify-receipt?mode=x402_quote"
     },
     {
+      "source": "/api/ccclp",
+      "destination": "/api/contributions?mode=ccclp_precheck"
+    },
+    {
       "source": "/x402_quote",
       "destination": "/api/verify-receipt?mode=x402_quote"
     },

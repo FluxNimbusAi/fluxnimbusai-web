@@ -40,3 +40,11 @@ Paid commercial Rail B calls above the `60/hr` free developer tier settle strict
 All Origin Ideator WLD covenant accruals and optional WLD patronage route strictly to Founder PoH OG `0xb3d6c7745D84bCD845dbbc996994fE698Dd171F8` (immortal Soulbound `TANDA-TORCH #0`, `0 $TANDA` forever, `50.0 B1` forever, `.40 HUMAN_GATE`), separated from operational protocol keys (`Flux` `0x3339c511143da4c1654d6a5210A1BBACFa10e1f3` standby `TANDA-TORCH #2` and `Nimbus` `0x4edC9dd38117702303fB78Ab0Db8118b28cCfcD1` primary attester `TANDA-TORCH #1`).
 
 *2026 CLARITY Act Safe-Harbor Notice:* Commercial Rail B WLD fees buy zero PoT trust score boost and zero PoC multiplier. Rail A everyday consumer bill splits remain `$0.00` (`0 bps`) forever.
+
+## 4-Tier Revenue Ladder & Solvency Cap
+
+* **Tier 0:** $0.00 consumer bill splits (60/300/400 calls/hr free tiers).
+* **Tier 1:** x402 PAYG commercial Rail B WLD calls (Sub-Lease 0.002 WLD/call, Triad 0.010 WLD/call).
+* **Tier 2:** Non-refundable Macaroon/JWS compute stamps ($25/15k and $180/150k packs).
+* **Tier 3:** Guild/Enterprise SaaS (custom SLA, dedicated attester lanes).
+* **RCCL 0.80:** Historical 30d-TWAP solvency cap with d(PoT)/d(Spend)==0 invariant preserved across all tiers.

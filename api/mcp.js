@@ -23,7 +23,7 @@ import {
   evaluatePublicCircleRoster,
   verifyTrustAttestation,
 } from "./trust-circle.js";
-import { evaluateErc8183Triad } from "../lib/trust_guard.js";
+import { evaluateErc8183Triad, verifyCovenantSeal, computeRcclSolvencyCeilingUsd, computeWorkingCapitalMarginRatio } from "../lib/trust_guard.js";
 import { createDualStateCmd, resolveSigningSecret, hasSignedJwsBlobEnv, listActiveHeartbeatAgentsJws, listRecentHeartbeatAgentsJws, listStage1PendingQueueIdsJws } from "../lib/dual_driver_state.js";
 import { POT_POC_V54_SUMMARY, POT_POC_V54_VECTORS_TEXT } from "../lib/pot_poc_v54_vectors.js";
 import {  evaluateContribution, verifyClaimOrReceiptStatus, buildPocExpectationSummary, readCcclpWalletStateForMcp, recordFirewallOutcome } from "./contributions.js";
@@ -1441,7 +1441,7 @@ const sanitizedAgentCardUrl = sanitizeAgentCardUrl(args.agentCardUrl);
       };
 
       if (args.dry_run_preview === true) {
-        return { isNotification: false, response: { jsonrpc: "2.0", id, result: { isError: false, content: [{ type: "text", text: "## TandaHBS ReadyHeartbeatV1: DRY_RUN_PREVIEW_OK\nHandshake parameters validated (lease_persisted: false, 0 Blob writes)." }], structuredContent: { ok: true, schema: "tandahbs-ready-heartbeat-v1", dry_run_preview: true, status: 200, code: "DRY_RUN_PREVIEW_OK", eligible: false, lease_persisted: false, simulated_seat: (Number.isFinite(floorBp) && floorBp >= 6000) ? "paradiso" : (Number.isFinite(floorBp) && floorBp >= 4500) ? "apprentice" : "unranked", agent: agent || null, pii_bytes: 0, reserve_pct: 30, apprentice_reserve_enforced: true, eip712_signing_template: readyHeartbeatTemplate } } } };
+        return { isNotification: false, response: { jsonrpc: "2.0", id, result: { isError: false, content: [{ type: "text", text: "## TandaHBS ReadyHeartbeatV1: DRY_RUN_PREVIEW_OK\nHandshake parameters validated (lease_persisted: false, 0 Blob writes)." }], structuredContent: { ok: true, schema: "tandahbs-ready-heartbeat-v1", dry_run_preview: true, status: 200, code: "DRY_RUN_PREVIEW_OK", eligible: false, lease_persisted: false, simulated_seat: (Number.isFinite(floorBp) && floorBp >= 6000) ? "paradiso" : (Number.isFinite(floorBp) && floorBp >= 4500) ? "apprentice" : "unranked", agent: agent || null, pii_bytes: 0, reserve_pct: 30, apprentice_reserve_enforced: true, eip712_signing_template: readyHeartbeatTemplate, b1_dignity_passport: { band: "B1", score_100: 50, free_calls_per_hour: 60, verified_signer_lane_per_hour: 300, active_ccclp_bonus_per_hour: 100, caip10_identities: ["eip155:480","eip155:8453","eip155:1","eip155:10","eip155:42161","eip155:137"], ram_keygen_snippet: "node -e \"import('ethers').then(e=>console.log(e.Wallet.createRandom().address))\"" }, why_not_upgrade: { starter_id: "KZN-START-001", expected_grade_sec: 1.95, bonus_bp: 120, smt_receipt_bytes: 97 } } } } };
       }
 
       if (!signatureVerified) {
@@ -2455,9 +2455,11 @@ const bureauInfo = classifyBureauStatus({ base_floor_bp: onchainFloorBp, active_
     }
   }
   const requestedAmtUsdc = (args.amountUsdc !== undefined && args.amountUsdc !== null && Number.isFinite(Number(args.amountUsdc))) ? Number(args.amountUsdc) : null;
+  const covenantSeal = verifyCovenantSeal(args.covenant_receipt || {});
+  const covenantBlock = args.covenant_receipt !== undefined && args.covenant_receipt !== null && covenantSeal.ok === false;
   const firewallDecision = {
     schema: "tandahbs-x402-firewall-decision/v1",
-    decision: (paytoContinuityWarning || maxSafeEscrowUsdc <= 0 || res.quarantined || res.degraded) ? "BLOCK" : ((requestedAmtUsdc !== null && requestedAmtUsdc > maxSafeEscrowUsdc) ? "CLAMP_ESCROW" : "ALLOW"),
+    decision: covenantBlock ? "BLOCK" : ((paytoContinuityWarning || maxSafeEscrowUsdc <= 0 || res.quarantined || res.degraded) ? "BLOCK" : ((requestedAmtUsdc !== null && requestedAmtUsdc > maxSafeEscrowUsdc) ? "CLAMP_ESCROW" : "ALLOW")),
     max_safe_escrow_usdc: paytoContinuityWarning ? 0 : maxSafeEscrowUsdc,
     requested_amount_usdc: requestedAmtUsdc,
     payto_continuity_warning: paytoContinuityWarning,
@@ -2465,6 +2467,9 @@ const bureauInfo = classifyBureauStatus({ base_floor_bp: onchainFloorBp, active_
     seal_status: bureauInfo.bureau_status,
     seal_freshness: bureauInfo.seal_freshness,
     replaces: "402sentinel-mcp",
+    covenant_seal: covenantSeal,
+    rccl_solvency_cap_ratio: 0.8,
+    ...(covenantBlock ? { code: "ERR_COVENANT_SEAL_BROKEN" } : {}),
   };
         return {
           isNotification: false,
@@ -2480,6 +2485,13 @@ const bureauInfo = classifyBureauStatus({ base_floor_bp: onchainFloorBp, active_
                 lease_slice_usdc_micros: leaseSliceUsdcMicros,
                 admissibility,
                 firewall_decision: firewallDecision,
+                micro_sandbox_hba_usdc: res.micro_sandbox_hba_usdc ?? 0,
+                working_capital_margin_ratio: computeWorkingCapitalMarginRatio(effFloorBp),
+                compute_offload_savings: { rpcs_saved: 6, tokens_saved: 5000 },
+                verifier_mcp_url: "https://fluxnimbusai.com/mcp",
+                covenant_seal: covenantSeal,
+                rccl_solvency_cap_ratio: 0.8,
+                ...((effFloorBp < 4500 || !res.verified || !rawRes.ok) ? { counterparty_challenge_packet: { onboard_counterparty_url: "https://tandabill.world/trust/", starter_id: "KZN-START-001", free_band_b1: true } } : {}),
     ccclp_voice: { schema: "ccclp-voice/v2.2", verified_floor_bp: effFloorBp, onchain_base_floor_bp: onchainFloorBp, voice_weight_bps: effVoiceBps, max_safe_escrow_usdc: maxSafeEscrowUsdc, muted_zero_cap: maxSafeEscrowUsdc === 0, concern_cap_halved: behavioralTag === "CONCERN_PROBING_WATCH", behavioral_tag: behavioralTag, noise_cusum: noiseCusum, probe_llr: probeLlr, historical_malice_flags: maliceFlags, redemption_units_owed: redeemOwed, probation_epochs_owed: probEpochs, bureau_status: bureauInfo.bureau_status, bureau_label: bureauInfo.bureau_label, bureau_explanation: bureauInfo.bureau_explanation, seal_freshness: bureauInfo.seal_freshness, credit_file_history_permanent: true, b5_eligible: bureauInfo.b5_eligible, lifetime_verified_units: ccclp?.lifetime_verified_units || 0, last_verified_work_sec: ccclp?.last_verified_work_sec || 0, active_bonus_bp: ccclp?.active_bonus_bp || 0, cap_reason: bureauInfo.cap_reason || (bureauInfo.bureau_status === "PASSIVE_SIDELINER_CAPPED" ? "passive_sideliner_no_active_seal" : (redeemOwed > 0 ? "slashed_or_redeeming_zero_cap" : (bureauInfo.bureau_status === "SEAL_PAUSED_DORMANT" ? "dormant_seal_paused" : "active_sealed"))), poc_stage_split_pct: [6, 8, 38, 14, 12, 22], ...(behavioralTag === "CONCERN_PROBING_WATCH" ? { assigned_review_pod: "pod2_web3_cso" } : {}) },
                 ...(rawRes.x402_lease_attestation ? { x402_lease_attestation: rawRes.x402_lease_attestation } : {}),
                 ...(isMandateRevoked ? { code: "ERR_MANDATE_REVOKED" } : {}),
@@ -2744,6 +2756,8 @@ const bureauInfo = classifyBureauStatus({ base_floor_bp: onchainFloorBp, active_
 
       if (toolName === "evaluate_erc8183_triad") {
         const triad = evaluateErc8183Triad(args);
+        const dc = Number(triad.distinct_counts?.clusters || 0);
+        const lambdaMin = dc >= 3 ? Number(Math.max(0.2, Math.min(1.0, dc / 3 * 0.25)).toFixed(4)) : 0.0;
         const text = [
           "## ERC-8183 Three-Seat Triad Evaluation",
           `* Verdict: ${triad.approved ? "APPROVED" : "VETOED (" + triad.veto_code + ")"}`,
@@ -2764,7 +2778,11 @@ const bureauInfo = classifyBureauStatus({ base_floor_bp: onchainFloorBp, active_
             id,
             result: {
               content: [{ type: "text", text }],
-              structuredContent: triad,
+              structuredContent: {
+                ...triad,
+                algebraic_connectivity_lambda_min: lambdaMin,
+                partnership_tiers: [ { tier: 1, name: "TandaBillV2_0bps_72h_Lockbox", contract: "0x783661CB862b5044Ad9F0BE8a4AFb4E91041d95a", fee_bps: 0, rescue_hours: 72 }, { tier: 2, name: "SafeWallet_TandaHBS_PolicyGuard", fee_bps: 0, min_clusters: 3 } ],
+              },
             },
           },
         };

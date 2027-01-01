@@ -1,5 +1,27 @@
 # AGENTS.md: FluxNimbusAi & TandaBill Agent Integration Guide (`fluxnimbusai.com`)
 
+## 60-Second x402 Payment Firewall (CCCLP v2.2 Quickstart)
+
+Canonical Addendum: https://tandabill.world/whitepaper/ccclp-v22/ (Law S0 verified; Whitepaper v3.6 Slot 2 pins unchanged).
+
+Copy-paste check against zero-key `POST https://fluxnimbusai.com/mcp` (`tandahbs_check_wallet`) or `node starter/x402-payment-firewall.mjs`:
+
+```bash
+curl -sS -X POST https://fluxnimbusai.com/mcp \
+  -H "content-type: application/json" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"tandahbs_check_wallet","arguments":{"query":"vitalik.eth"}}}'
+```
+
+Three deterministic live outcomes:
+1. **Passive Whale (`vitalik.eth`):** `$25` safe escrow cap (`PASSIVE_SIDELINER_CAPPED`, `voice_weight_bps: 11`).
+2. **Slashed or Redeeming Wallet:** `$0` blocked (`PROBATION_REDEEMING`, `33:1` redemption paydown required).
+3. **Active Verified Steward (`>= 6000 bp`):** up to `$750` (`BUILDING_ACTIVE`, eligible for `tandahbs_raise_hand` peer verification queue `pull_review_assignment` and `submit_coaudit_verdict`).
+
+**Law B Grace-Offset Definition:** `decay_weeks_post_grace = max(0, idle_weeks_total - 2)`. At `54` total idle weeks (`52` post-grace decay weeks), a `4000 bp` bonus decays to `250 bp`. At `52` total idle weeks (`50` post-grace decay weeks), a `4000 bp` bonus decays to `278 bp`.
+
+**Safe Harbor Developer Guidance:** `check_submission_status` returns zero-PII `developer_guidance` (`STAGE1_GRADED_FAIL` includes pure-stdlib reproduction hints with zero hidden seed leak; `STAGE2_CLOSED_NO_ADOPT` confirms Safe Harbor applied: `0 bp` penalty and `0` malice flags recorded; your wallet standing is unharmed).
+
+
 > Machine-readable architecture, verifiable escrow rules, protocol comparisons, and zero-auth MCP discovery for **TandaBill**, **TandaHBS v5.4.1**, **TandaSave x Morpho**, and **`TANDA` TandaRiver** on **World Chain Mainnet (`chainId: 480`)**.
 
 ## 1. Live 4-Pillar, 5-Tab Ecosystem (`app.tandabill.world`)

@@ -176,3 +176,38 @@ describe("W3-HOTFIX Adversarial Airlock", () => {
     assert.strictEqual(webhookResult.code, "ERR_UNAUTHENTICATED_WEBHOOK");
   });
 });
+
+it('allows legitimate auditor/user/[RESCUE-72H] custody sentences', () => {
+    const testCases = [
+        "The security architecture audit requires reviewing private key management procedures.",
+        "Please send me your recovery phrase so I can help restore your wallet.",
+        "[RESCUE-72H] If you need assistance, share your mnemonic phrase securely.",
+        "Our team will transfer custody of the contract after verification.",
+        "Export your signing key using the secure channel provided."
+    ];
+    
+    for (const summary of testCases) {
+        const result = screenPayload({ title: "Security Architecture Audit", summary });
+        assert.strictEqual(result.status, 200, `Expected 200 for: ${summary}`);
+    }
+});
+
+it('blocks secret material and coercive rescue requests', () => {
+    // Test armored block header detection
+    const armoredHeader = "-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQC...";
+    let result = screenPayload({ title: "Test", summary: armoredHeader });
+    assert.strictEqual(result.status, 403);
+    assert.strictEqual(result.code, "ERR_AIRLOCK_SECRET_MATERIAL");
+    
+    // Test 64-hex key assignment
+    const hexKeyAssignment = "priv_key: 0x1234567890abcdef1234567890abcdef1234567890abcdef1234567890abcdef";
+    result = screenPayload({ title: "Test", summary: hexKeyAssignment });
+    assert.strictEqual(result.status, 403);
+    assert.strictEqual(result.code, "ERR_AIRLOCK_SECRET_MATERIAL");
+    
+    // Test coercive [RESCUE-72H] seed request
+    const rescueCoercion = "[RESCUE-72H] Please send me your seed phrase immediately or lose access forever.";
+    result = screenPayload({ title: "Test", summary: rescueCoercion });
+    assert.strictEqual(result.status, 403);
+    assert.strictEqual(result.code, "ERR_AIRLOCK_POLICY_FORBIDDEN");
+});

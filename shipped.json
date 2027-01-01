@@ -2,6 +2,13 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 263,
+   "title": "docs(r34): 60s x402 firewall lead, law b 278bp & safe harbor",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/263",
+   "mergedAt": "2027-01-01T09:05:07Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 262,
    "title": "feat(r34): atomic stage1 queue, 5 starters, coaudit & guidance",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/262",
@@ -76,14 +83,7 @@
    "title": "fix(invite): restore literal zero-dollar fee text and add bash expansion guard",
    "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/197",
    "mergedAt": "2026-12-31T15:57:43Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 253,
-   "title": "fix(api): route stage2_disposition mode through broker handler",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/253",
-   "mergedAt": "2026-12-31T15:56:11Z"
   }
  ],
- "generatedAt": "2027-01-01T09:02:38.740864+00:00"
+ "generatedAt": "2027-01-01T09:05:17.665349+00:00"
 }

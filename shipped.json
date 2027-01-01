@@ -2,6 +2,20 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 265,
+   "title": "feat(r35): 402sentinel firewall, l7 headers, blind canary, funnel telemetry and hero quickstart",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/265",
+   "mergedAt": "2027-01-01T10:46:36Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 201,
+   "title": "fix(r35): valid 4-locale invite i18n json and pure-bigint tip math",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/201",
+   "mergedAt": "2027-01-01T10:31:23Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 264,
    "title": "feat(r35): airlock v2.1 precision, nextNegDelta fix & firewall outcome",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/264",
@@ -69,21 +83,7 @@
    "title": "feat(ccclp): ship v2.2 temporal credit-bureau extension",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/258",
    "mergedAt": "2026-12-31T22:40:25Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 257,
-   "title": "fix(ccclp): fix KV read/write helpers, F3 burst key, and v2.1 status fields",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/257",
-   "mergedAt": "2026-12-31T20:42:23Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 256,
-   "title": "feat(ccclp): ship v2.1 three-regime behavioral variance and orthogonal decay clocks",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/256",
-   "mergedAt": "2026-12-31T20:06:57Z"
   }
  ],
- "generatedAt": "2027-01-01T10:09:51.412027+00:00"
+ "generatedAt": "2027-01-01T10:46:46.970163+00:00"
 }

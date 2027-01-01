@@ -2,6 +2,13 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 259,
+   "title": "fix(ccclp): restore post-redemption baseline and escrow clearance",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/259",
+   "mergedAt": "2027-01-01T01:40:13Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 258,
    "title": "feat(ccclp): ship v2.2 temporal credit-bureau extension",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/258",
@@ -76,14 +83,7 @@
    "title": "fix(c3): unify AgentBook and signer lineage cluster collapse across MCP and launch_gates",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/251",
    "mergedAt": "2026-12-31T12:58:09Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 498,
-   "title": "feat(g2): emit current slot sealing and real digest pin verification",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/498",
-   "mergedAt": "2026-12-31T12:49:20Z"
   }
  ],
- "generatedAt": "2026-12-31T22:40:53.649536+00:00"
+ "generatedAt": "2027-01-01T01:40:22.142888+00:00"
 }

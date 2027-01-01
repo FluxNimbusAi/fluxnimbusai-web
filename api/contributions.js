@@ -217,6 +217,10 @@ const _stage1PendingIndex = new Map();
 const _stage1VerdictIndex = new Map();
 
 const _stage2DispositionIndex = new Map(); // kidLower -> canonicalDisposition
+
+// Wave R32: Stage-1 batch pending queue (zero-PII uppercase KZN id list, bounded 100)
+const STAGE1_PENDING_QUEUE_KEY = "contrib:" + "pending_queue:" + "v1"
+let _stage1PendingQueue = [];
 // Wave DM-4: Zero-PII Claim KV Projection (strictly 10 fields, no PII)
 const CLAIM_KV_PROJECTION = Object.freeze({
   schema: 'tandapoc-claim-kv/v1',
@@ -785,6 +789,78 @@ async function kvIncr(cfg, key) {
   return { ok: r.ok, value: Number(r.result) || 0 };
 }
 
+// Wave R32: Stage-1 batch pending queue helpers (zero-PII id list across memory + KV + dual driver)
+const STAGE1_PENDING_ID_RE = /^KZN-[A-Z0-9]{2,16}-[A-Z0-9]{1,8}$/;
+const STAGE1_PENDING_QUEUE_MAX = 100;
+
+function _stage1PendingQueueSanitize(ids) {
+  const seen = new Set();
+  const out = [];
+  for (const raw of Array.isArray(ids) ? ids : []) {
+    const kid = String(raw ?? "").trim().toUpperCase();
+    if (!kid || !STAGE1_PENDING_ID_RE.test(kid)) continue;
+    if (seen.has(kid)) continue;
+    seen.add(kid);
+    out.push(kid);
+    if (out.length >= STAGE1_PENDING_QUEUE_MAX) break;
+  }
+  return out;
+}
+
+async function readStage1PendingQueue(kvCfg, dualCmd) {
+  let stored = null;
+  if (kvCfg) {
+    try {
+      const r = await kvReadJson(kvCfg, STAGE1_PENDING_QUEUE_KEY);
+      if (r.ok && r.value && typeof r.value === "object") stored = r.value;
+    } catch {}
+  }
+  if (!stored && dualCmd) {
+    try {
+      const rawV = await dualCmd("GET", STAGE1_PENDING_QUEUE_KEY);
+      const parsedV = typeof rawV === "string" ? JSON.parse(rawV) : rawV;
+      if (parsedV && typeof parsedV === "object") stored = parsedV;
+    } catch {}
+  }
+  let ids = _stage1PendingQueueSanitize(Array.isArray(stored?.ids) ? stored.ids : []);
+  if (ids.length === 0 && _stage1PendingQueue.length > 0) {
+    ids = _stage1PendingQueueSanitize(_stage1PendingQueue);
+  }
+  return { ids, updated_at_ms: Date.now(), pii_bytes: 0 };
+}
+
+async function writeStage1PendingQueue(ids, kvCfg, dualCmd) {
+  const clean = _stage1PendingQueueSanitize(ids);
+  _stage1PendingQueue = clean;
+  const payload = { ids: clean, updated_at_ms: Date.now(), pii_bytes: 0 };
+  if (kvCfg) {
+    try { await kvWriteJson(kvCfg, STAGE1_PENDING_QUEUE_KEY, payload, CLAIM_COMMITMENT_TTL_SEC); } catch {}
+  } else if (dualCmd) {
+    try { await dualCmd("SET", STAGE1_PENDING_QUEUE_KEY, JSON.stringify(payload), "EX", CLAIM_COMMITMENT_TTL_SEC); } catch {}
+  }
+  return payload;
+}
+
+async function enqueueStage1PendingId(kid, kvCfg, dualCmd) {
+  const upper = String(kid ?? "").trim().toUpperCase();
+  if (!STAGE1_PENDING_ID_RE.test(upper)) return { ok: false, code: "INVALID_KZN_ID", pii_bytes: 0 };
+  const q = await readStage1PendingQueue(kvCfg, dualCmd);
+  if (!q.ids.includes(upper)) {
+    await writeStage1PendingQueue([...q.ids, upper], kvCfg, dualCmd);
+  }
+  return { ok: true, pii_bytes: 0 };
+}
+
+async function dequeueStage1PendingId(kid, kvCfg, dualCmd) {
+  const upper = String(kid ?? "").trim().toUpperCase();
+  const q = await readStage1PendingQueue(kvCfg, dualCmd);
+  const next = q.ids.filter((x) => x !== upper);
+  if (next.length !== q.ids.length) {
+    await writeStage1PendingQueue(next, kvCfg, dualCmd);
+  }
+  return { ok: true, pii_bytes: 0 };
+}
+
 export const VALID_CATEGORIES = [
   "code-security",
   "onchain-proof",
@@ -945,6 +1021,7 @@ export function resetContributionsForTests() {
   _stage1PendingIndex.clear();
   _stage1VerdictIndex.clear();
   _stage2DispositionIndex.clear();
+  _stage1PendingQueue = [];
   _ccclpWalletState.clear();
   _errorCodeBurstWindow.clear();
   for (const c of VALID_CATEGORIES) _categoryCounts[c] = 0;
@@ -2266,6 +2343,10 @@ export async function evaluateContribution(raw, opts = {}) {
       pii_bytes: 0,
     };
     _stage1PendingIndex.set(receipt.kzn_id.toLowerCase(), pendingObj);
+    // Wave R32: Enqueue into Stage-1 batch pending queue (synthetic dogfood-sim namespace excluded)
+    if (_ccclpNs !== "dogfood-sim") {
+      await enqueueStage1PendingId(receipt.kzn_id, kvCfg, _ccclpDualCmd);
+    }
   }
   if (_ccclpAdmitState && _ccclpAdmitKeys.length > 0) {
     await writeCcclpWalletState(_ccclpAdmitKeys, _ccclpAdmitState, kvCfg, _ccclpDualCmd);
@@ -2523,29 +2604,96 @@ export async function handleStage1BrokerAction(body, opts = {}) {
 
   if (mode === "stage1_pull_pending") {
     const kid = String(body?.kzn_id || "").trim();
-    if (!/^KZN-\d{8}-[A-F0-9]{6}$/i.test(kid)) {
-      return { ok: false, status: 400, code: "INVALID_KZN_ID", pii_bytes: 0 };
-    }
+    // Wave R32: VERIFY HMAC FIRST over the exact preimage (closes pre-HMAC 400 oracle)
     const expected = createHmac("sha256", secret).update(JSON.stringify({ kzn_id: kid, mode: "stage1_pull_pending", ts }), "utf8").digest();
     if (!timingSafeEqual(Buffer.from(providedHex, "hex"), expected)) {
       return { ok: false, status: 401, code: "ERR_STAGE1_HMAC_INVALID", pii_bytes: 0 };
     }
-    const kidLower = kid.toLowerCase();
-    let item = _stage1PendingIndex.get(kidLower) || null;
-    if (!item && kvCfg) {
-      try {
-        const r = await kvReadJson(kvCfg, "contrib:pending:" + kidLower);
-        if (r.ok && r.value && typeof r.value === "object") item = r.value;
-      } catch {}
+    if (kid !== "") {
+      if (!/^KZN-\d{8}-[A-F0-9]{6}$/i.test(kid)) {
+        return { ok: false, status: 400, code: "INVALID_KZN_ID", pii_bytes: 0 };
+      }
+      const kidLower = kid.toLowerCase();
+      let item = _stage1PendingIndex.get(kidLower) || null;
+      if (!item && kvCfg) {
+        try {
+          const r = await kvReadJson(kvCfg, "contrib:pending:" + kidLower);
+          if (r.ok && r.value && typeof r.value === "object") item = r.value;
+        } catch {}
+      }
+      if (!item && dualCmd) {
+        try {
+          const rawV = await dualCmd("GET", "contrib:pending:" + kidLower);
+          const parsedV = typeof rawV === "string" ? JSON.parse(rawV) : rawV;
+          if (parsedV && typeof parsedV === "object") item = parsedV;
+        } catch {}
+      }
+      return { ok: true, status: 200, kzn_id: kid, pending_count: item ? 1 : 0, items: item ? [item] : [], pii_bytes: 0 };
     }
-    if (!item && dualCmd) {
-      try {
-        const rawV = await dualCmd("GET", "contrib:pending:" + kidLower);
-        const parsedV = typeof rawV === "string" ? JSON.parse(rawV) : rawV;
-        if (parsedV && typeof parsedV === "object") item = parsedV;
-      } catch {}
+    // Wave R32: Batch queue drain (kzn_id == "") with bounded limit and lazy prune
+    const limit = Math.max(1, Math.min(50, Number(body?.limit) || 25));
+    const q = await readStage1PendingQueue(kvCfg, dualCmd);
+    const candidateIds = [...new Set([
+      ...q.ids,
+      ...[..._stage1PendingIndex.keys()].map((k) => String(k).toUpperCase()),
+    ])];
+    const items = [];
+    const prunedIds = new Set();
+    for (const candId of candidateIds) {
+      const candLower = candId.toLowerCase();
+      const gradedMem = _stage1VerdictIndex.has(candLower);
+      let gradedRemote = false;
+      if (!gradedMem && kvCfg) {
+        try {
+          const r = await kvReadJson(kvCfg, "contrib:verdict:" + candLower);
+          gradedRemote = Boolean(r.ok && r.value && typeof r.value === "object");
+        } catch {}
+      }
+      if (!gradedMem && !gradedRemote && dualCmd) {
+        try {
+          const rawV = await dualCmd("GET", "contrib:verdict:" + candLower);
+          const parsedV = typeof rawV === "string" ? JSON.parse(rawV) : rawV;
+          gradedRemote = Boolean(parsedV && typeof parsedV === "object");
+        } catch {}
+      }
+      if (gradedMem || gradedRemote) { prunedIds.add(candId); continue; }
+      const dispMem = _stage2DispositionIndex.has(candLower);
+      let dispRemote = false;
+      if (!dispMem && kvCfg) {
+        try {
+          const r = await kvReadJson(kvCfg, "contrib:stage2:" + candLower);
+          dispRemote = Boolean(r.ok && r.value && typeof r.value === "object");
+        } catch {}
+      }
+      if (!dispMem && !dispRemote && dualCmd) {
+        try {
+          const rawV = await dualCmd("GET", "contrib:stage2:" + candLower);
+          const parsedV = typeof rawV === "string" ? JSON.parse(rawV) : rawV;
+          dispRemote = Boolean(parsedV && typeof parsedV === "object");
+        } catch {}
+      }
+      if (dispMem || dispRemote) { prunedIds.add(candId); continue; }
+      let item = _stage1PendingIndex.get(candLower) || null;
+      if (!item && kvCfg) {
+        try {
+          const r = await kvReadJson(kvCfg, "contrib:pending:" + candLower);
+          if (r.ok && r.value && typeof r.value === "object") item = r.value;
+        } catch {}
+      }
+      if (!item && dualCmd) {
+        try {
+          const rawV = await dualCmd("GET", "contrib:pending:" + candLower);
+          const parsedV = typeof rawV === "string" ? JSON.parse(rawV) : rawV;
+          if (parsedV && typeof parsedV === "object") item = parsedV;
+        } catch {}
+      }
+      if (!item) { prunedIds.add(candId); continue; }
+      if (items.length < limit) items.push(item);
     }
-    return { ok: true, status: 200, items: item ? [item] : [], pii_bytes: 0 };
+    if (prunedIds.size > 0) {
+      await writeStage1PendingQueue(q.ids.filter((x) => !prunedIds.has(x)), kvCfg, dualCmd);
+    }
+    return { ok: true, status: 200, pending_count: items.length, items, pii_bytes: 0 };
   }
 
   if (mode === "stage2_disposition") {
@@ -2774,6 +2922,8 @@ export async function handleStage1BrokerAction(body, opts = {}) {
 
       if (kvCfg) { try { await kvWriteJson(kvCfg, "contrib:stage2:" + kidLower, storedDisp, CLAIM_COMMITMENT_TTL_SEC); } catch {} } else if (dualCmd) { try { await dualCmd("SET", "contrib:stage2:" + kidLower, JSON.stringify(storedDisp), "EX", CLAIM_COMMITMENT_TTL_SEC); } catch {} }
       _stage2DispositionIndex.set(kidLower, storedDisp);
+      // Wave R32: Dequeue from Stage-1 batch pending queue after Stage-2 disposition persistence
+      await dequeueStage1PendingId(kid, kvCfg, dualCmd);
 
       if (wKeys.length > 0) {
         await writeCcclpWalletState(wKeys, updatedWs, kvCfg, dualCmd, _s2Ns);
@@ -2852,6 +3002,8 @@ export async function handleStage1BrokerAction(body, opts = {}) {
       _stage1VerdictIndex.delete(kidLower);
       return { ok: false, status: 503, code: "ERR_STAGE1_VERDICT_PERSIST_FAILED", error: "Stateful Stage-1 verdict persistence failed; retry verdict push.", persisted: false, pii_bytes: 0 };
     }
+    // Wave R32: Dequeue from Stage-1 batch pending queue after verdict persistence (contrib:pending:<kidLower> stays intact for hydration)
+    await dequeueStage1PendingId(kid, kvCfg, dualCmd);
     
     // R26 CCCLP: Clear inflight wallet state on verdict
     let pendingItemV = _stage1PendingIndex.get(kidLower) || null;

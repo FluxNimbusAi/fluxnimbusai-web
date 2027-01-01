@@ -15,6 +15,7 @@ import { routeA2aTaskJsonRpc } from "../lib/a2a_task_router.js";
 import { verifyAgentIdOidcProof } from "../lib/agentid_oidc.js";
 import { createDualStateCmd, hasSignedJwsBlobEnv, listStage1PendingQueueIdsJws } from "../lib/dual_driver_state.js";
 import { epochIdFromSec, applyEpochStandingGain, computeDecayedBonusBp, classifyBureauStatus, verifyDogfoodSimHeaders, namespaceCacheKey } from "../lib/ccclp_v22_temporal.js";
+import { precheckCcclpStarterPayload, getCcclpEdgeDescriptor } from "../lib/ccclp_edge_precheck.js";
 
 // --- AUT-A2: Stage-0 Relay to AgentMail (zero-PII, zero-secret) ---
 
@@ -2477,6 +2478,25 @@ export async function evaluateContribution(raw, opts = {}) {
     _stage1PendingIndex.set(receipt.kzn_id.toLowerCase(), pendingObj);
     // Wave R32: Enqueue into Stage-1 batch pending queue (synthetic dogfood-sim namespace excluded)
     if (_ccclpNs !== "dogfood-sim") {
+    // CCCLP Edge Precheck: validate starter challenge payload before enqueue
+    if (isStarterChallenge && starterSolutionPayload) {
+      const edgePrecheck = precheckCcclpStarterPayload({
+        challenge_id: rawCid,
+        solution_payload: starterSolutionPayload,
+        claimer_signer: typeof raw.claimer_signer === "string" ? raw.claimer_signer.trim() : ""
+      });
+      if (!edgePrecheck.ok) {
+        return {
+          ok: false,
+          status: 422,
+          code: "ERR_CCCLP_EDGE_SCHEMA_PRECHECK",
+          error: "CCCLP edge precheck failed",
+          precheck_details: edgePrecheck,
+          pii_bytes: 0
+        };
+      }
+    }
+
       await enqueueStage1PendingId(receipt.kzn_id, kvCfg, _ccclpDualCmd);
     }
   }
@@ -3192,6 +3212,16 @@ export default async function handler(req, res) {
     const claimCommitmentParam = queryParams.get('claim_commitment');
     const receiptSha256Param = queryParams.get('receipt_sha256');
     const kznIdParam = queryParams.get('kzn_id');
+
+    // CCCLP Edge Precheck: GET mode=ccclp_precheck returns descriptor
+    const modeParam = queryParams.get('mode');
+    if (modeParam === 'ccclp_precheck') {
+      res.setHeader("Cache-Control", "no-store");
+      res.setHeader("Content-Type", "application/json; charset=utf-8");
+      res.status(200).json(getCcclpEdgeDescriptor());
+      return;
+    }
+
     
     if (claimCommitmentParam || receiptSha256Param || kznIdParam) {
       res.setHeader("Cache-Control", "no-store");
@@ -3238,6 +3268,21 @@ export default async function handler(req, res) {
     res.status(400).json({ ok: false, code: "INVALID_CONTRIBUTION_PAYLOAD", error: msg });
     return;
   }
+
+  // CCCLP Edge Precheck: POST mode=ccclp_precheck runs validator
+  const urlQueryMode = new URL(req.url, `http://${req.headers.host || 'localhost'}`).searchParams.get('mode');
+  if (urlQueryMode === 'ccclp_precheck' || body?.mode === 'ccclp_precheck') {
+    const precheckResult = precheckCcclpStarterPayload({
+      challenge_id: body?.challenge_id,
+      solution_payload: body?.solution_payload ?? body?.submission,
+      claimer_signer: body?.claimer_signer
+    });
+    res.setHeader("Cache-Control", "no-store");
+    res.setHeader("Content-Type", "application/json; charset=utf-8");
+    res.status(precheckResult.ok ? 200 : 422).json(precheckResult);
+    return;
+  }
+
 
   // Wave R21: Stage-1 broker actions (HMAC-gated) routed before verify_claim
   if (body && (body.mode === "stage1_pull_pending" || body.mode === "stage1_verdict" || body.mode === "stage2_disposition")) {

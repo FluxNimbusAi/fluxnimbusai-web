@@ -2,6 +2,34 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 266,
+   "title": "feat(r36): RPC quorum, Town Hall MCP, 1-tap IDKit v4 stager, WebMCP & issuer keys v1.1.0",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/266",
+   "mergedAt": "2027-01-01T13:30:45Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 499,
+   "title": "feat(covenant): World ID 4.0 verifier, 7-day backup guardian, and 3-mode nonces",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/499",
+   "mergedAt": "2027-01-01T12:50:37Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 203,
+   "title": "fix(r35): bind tip button element via this instead of click event",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/203",
+   "mergedAt": "2027-01-01T11:10:21Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 202,
+   "title": "fix(r35): remove stray quote breaking invite tip preview js",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/202",
+   "mergedAt": "2027-01-01T10:54:01Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 265,
    "title": "feat(r35): 402sentinel firewall, l7 headers, blind canary, funnel telemetry and hero quickstart",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/265",
@@ -55,35 +83,7 @@
    "title": "feat(r34): Chain-480 guest preflight, settled ProofCard, and CCCLP v2.2 addendum",
    "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/198",
    "mergedAt": "2027-01-01T08:36:26Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 261,
-   "title": "fix(stage1): HMAC-first batch pending queue drain on /api/contributions",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/261",
-   "mergedAt": "2027-01-01T05:46:06Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 260,
-   "title": "feat(mcp): Glama connector badge, Law S0 docs, and check_submission_status alias",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/260",
-   "mergedAt": "2027-01-01T04:08:02Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 259,
-   "title": "fix(ccclp): restore post-redemption baseline and escrow clearance",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/259",
-   "mergedAt": "2027-01-01T01:40:13Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 258,
-   "title": "feat(ccclp): ship v2.2 temporal credit-bureau extension",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/258",
-   "mergedAt": "2026-12-31T22:40:25Z"
   }
  ],
- "generatedAt": "2027-01-01T10:46:46.970163+00:00"
+ "generatedAt": "2027-01-01T13:30:53.677477+00:00"
 }

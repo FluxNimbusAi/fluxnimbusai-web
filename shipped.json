@@ -76,7 +76,14 @@
    "title": "feat(covenant): World ID 4.0 verifier, 7-day backup guardian, and 3-mode nonces",
    "url": "https://github.com/FluxNimbusAi/tanda/pull/499",
    "mergedAt": "2027-01-01T12:50:37Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 203,
+   "title": "fix(r35): bind tip button element via this instead of click event",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/203",
+   "mergedAt": "2027-01-01T11:10:21Z"
   }
  ],
- "generatedAt": "2027-01-01T21:39:08.400279+00:00"
+ "generatedAt": "2027-01-01T21:45:21.472338+00:00"
 }

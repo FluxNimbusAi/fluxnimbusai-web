@@ -2,6 +2,20 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 262,
+   "title": "feat(r34): atomic stage1 queue, 5 starters, coaudit & guidance",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/262",
+   "mergedAt": "2027-01-01T09:02:30Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 198,
+   "title": "feat(r34): Chain-480 guest preflight, settled ProofCard, and CCCLP v2.2 addendum",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/198",
+   "mergedAt": "2027-01-01T08:36:26Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 261,
    "title": "fix(stage1): HMAC-first batch pending queue drain on /api/contributions",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/261",
@@ -69,21 +83,7 @@
    "title": "fix(api): route stage2_disposition mode through broker handler",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/253",
    "mergedAt": "2026-12-31T15:56:11Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 196,
-   "title": "fix(invite): declare curLang before deeplink and localize guest summary",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/196",
-   "mergedAt": "2026-12-31T15:48:47Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 195,
-   "title": "feat(invite): make Open in World App (Zero Gas) primary CTA and warn 0 ETH browser wallets",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/195",
-   "mergedAt": "2026-12-31T15:07:22Z"
   }
  ],
- "generatedAt": "2027-01-01T05:46:15.878952+00:00"
+ "generatedAt": "2027-01-01T09:02:38.740864+00:00"
 }

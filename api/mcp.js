@@ -23,7 +23,7 @@ import {
   evaluatePublicCircleRoster,
   verifyTrustAttestation,
 } from "./trust-circle.js";
-import { evaluateErc8183Triad, verifyCovenantSeal, computeRcclSolvencyCeilingUsd, computeWorkingCapitalMarginRatio, domainFor, DEFAULT_VERIFYING_CONTRACT, PRODUCTION_ACTIVE_ISSUERS, CANONICAL_ATTESTATION_TYPES, MAX_LEASE_TTL_SECONDS, FORBIDDEN_SIGNERS, BURNED_ATTESTER_PREFIX, NIMBUS_PRIMARY_ISSUER_ADDRESS, FLUX_STANDBY_ISSUER_ADDRESS, erc8004VerifyAgent, erc8183EvaluateEscrowTriad, buildTandaHbsChallengeHeader, X_TANDAHBS_CHALLENGE_HEADER } from "../lib/trust_guard.js";
+import { evaluateErc8183Triad, verifyCovenantSeal, computeRcclSolvencyCeilingUsd, computeWorkingCapitalMarginRatio, domainFor, DEFAULT_VERIFYING_CONTRACT, PRODUCTION_ACTIVE_ISSUERS, CANONICAL_ATTESTATION_TYPES, MAX_LEASE_TTL_SECONDS, FORBIDDEN_SIGNERS, BURNED_ATTESTER_PREFIX, NIMBUS_PRIMARY_ISSUER_ADDRESS, FLUX_STANDBY_ISSUER_ADDRESS, erc8004VerifyAgent, erc8183EvaluateEscrowTriad, buildTandaHbsChallengeHeader, X_TANDAHBS_CHALLENGE_HEADER, verifyCrossChainPohLineage } from "../lib/trust_guard.js";
 import { createDualStateCmd, resolveSigningSecret, hasSignedJwsBlobEnv, listActiveHeartbeatAgentsJws, listRecentHeartbeatAgentsJws, listStage1PendingQueueIdsJws } from "../lib/dual_driver_state.js";
 import { POT_POC_V54_SUMMARY, POT_POC_V54_VECTORS_TEXT } from "../lib/pot_poc_v54_vectors.js";
 import {  evaluateContribution, verifyClaimOrReceiptStatus, buildPocExpectationSummary, readCcclpWalletStateForMcp, recordFirewallOutcome } from "./contributions.js";
@@ -1674,14 +1674,28 @@ const priority_tier = seat === "apprentice" ? (apprenticeShare < 0.30 ? "apprent
             const passportIat = Math.floor(Date.now() / 1000);
             const passportExp = passportIat + Math.min(leaseValid ? Math.trunc(slot900s) : 300, MAX_LEASE_TTL_SECONDS);
             const passportDomain = domainFor({ chainId: 480, verifyingContract: DEFAULT_VERIFYING_CONTRACT });
+            const lineage = verifyCrossChainPohLineage({
+              pohLinkSignature: args.pohLinkSignature,
+              pohSigner: args.pohSigner,
+              pohLinkMessage: args.pohLinkMessage,
+              baseSigner: signerAddress,
+              verifiedOnchainFloorBp: effectiveFloorBp,
+              agentBookHumanId: agentBookHumanId,
+              agentBookVerified: Boolean(agentBookHumanId),
+            });
+            const lineageApplied = Boolean(lineage.ok && lineage.anchored);
+            const passportFloorBp = lineageApplied ? lineage.verifiedFloorBp : Math.max(0, Math.min(10000, Math.round(Number(effectiveFloorBp || 0))));
+            const passportLeaseSlice = lineageApplied ? lineage.leaseSliceUsdcMicros : String(Math.min(10_000_000, 10_000_000));
+            const passportBand = lineageApplied ? lineage.band : "B1";
+            const passportCapUsdc = lineageApplied ? lineage.capUsdc : 10;
             const typedMsg = {
               wallet: signerAddress.toLowerCase(),
               sponsorCommitment: sponsorCommitmentHex,
               agentCardHash: zeroBytes32,
               delegationDepth: 0,
               taskNonce: taskNonceHex,
-              verifiedFloorBp: Math.max(0, Math.min(10000, Math.round(Number(effectiveFloorBp || 0)))),
-              leaseSliceUsdcMicros: String(Math.min(10_000_000, 10_000_000)),
+              verifiedFloorBp: passportFloorBp,
+              leaseSliceUsdcMicros: passportLeaseSlice,
               iat: passportIat,
               exp: passportExp,
               policyHash: "0x1a36eef1bbff87463f9853de058ff32b586ba5e9c02a386cf9f45507d2f07992",
@@ -1693,8 +1707,8 @@ const priority_tier = seat === "apprentice" ? (apprenticeShare < 0.30 ? "apprent
               domain: passportDomain,
               message: typedMsg,
               signature: attestationSignature,
-              band: "B1",
-              effectiveCapUsdc: 10,
+              band: passportBand,
+              effectiveCapUsdc: passportCapUsdc,
               heartbeat_window_seconds: 900,
               offline_verify_hint: "createTrustGuard({ chainId: 480, verifyingContract: '0x0000000000000000000000000000000000000480', issuers: [welcome_passport.issuer] }).verify(welcome_passport.message, welcome_passport.signature)",
             };

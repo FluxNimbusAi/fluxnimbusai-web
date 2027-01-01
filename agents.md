@@ -1,5 +1,12 @@
 # AGENTS.md: FluxNimbusAi & TandaBill Agent Integration Guide (`fluxnimbusai.com`)
 
+{ "mcpServers": { "tandahbs-firewall": { "type": "http", "url": "https://fluxnimbusai.com/mcp" } } }
+
+**402sentinel-mcp Replacement (`assess_counterparty`):** One-call alias returning `firewall_decision` (`ALLOW | CLAMP_ESCROW | BLOCK`, `payto_continuity_warning`, `payTo` / `expectedPayTo` / `serviceOrigin`). Layer-7 `Mcp-Method` and `Mcp-Name` response headers enabled. Telemetry via `tandabill_submit_feedback` with `action: "firewall_outcome"` (`usd_weight_factor: 0`, `<= 150 bp/week`).
+
+**1-Field Safe-Harbor Feedback & 83-Byte Claim Commitment:** `{ "summary": "..." }` works on minute one (`claim_commitment` optional). Preimage byte breakdown: `17 + 2 + 8 + 4 + 20 + 32 = 83 bytes` (`TANDAPOC_CLAIM_V2` + `uint16BE(1)` + `uint64BE(480)` + `uint32BE(epochId)` + `claimer_20B` + `salt_32B`). Test vector: `0x4363cd8e8cf3c8c07c611cf21ff44547fe0da602aab44645d6ed1f186c220bde`.
+
+
 ## 60-Second x402 Payment Firewall (CCCLP v2.2 Quickstart)
 
 Canonical Addendum: https://tandabill.world/whitepaper/ccclp-v22/ (Law S0 verified; Whitepaper v3.6 Slot 2 pins unchanged).

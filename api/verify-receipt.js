@@ -12,6 +12,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 
 import { Wallet, keccak256, AbiCoder, concat, getCreate2Address, getBytes } from "ethers";
 import { applyAllowlistedCors } from "./wallet-behavior.js";
+import { getMcpFunnelCounters } from "./mcp.js";
 import { verifyTrustAttestation } from "./trust-circle.js";
 import { CHAIN_ID_WORLD,
   DEFAULT_VERIFYING_CONTRACT,
@@ -276,6 +277,9 @@ async function readJsonBody(req) {
   return { ok: true, value: {} };
 }
 
+const _humanSplitFunnel = { invite_opened: 0, wallet_ready: 0, seat_signed: 0, payout_claimed: 0 };
+const ALLOWED_FUNNEL_STEPS = new Set(["invite_opened", "wallet_ready", "seat_signed", "payout_claimed"]);
+
 export default async function handler(req, res, deps) {
   applyAllowlistedCors(req, res, "GET, POST, OPTIONS");
   res.setHeader("Access-Control-Expose-Headers", "WWW-Authenticate, X-TandaHBS-Veto-Code, X-TandaHBS-Verified-Floor, X-TandaHBS-Degraded, X-TandaHBS-Quarantined");
@@ -287,6 +291,28 @@ export default async function handler(req, res, deps) {
     res.status(204).end();
     return;
   }
+  if (method === "POST") {
+    const _fUrl = new URL(req.url || "/", "http://localhost");
+    const _fMode = _fUrl.searchParams.get("mode") || (req.query && req.query.mode) || "";
+    if (_fMode === "funnel_step") {
+      res.setHeader("Access-Control-Allow-Origin", "*");
+      res.setHeader("Content-Type", "application/json; charset=utf-8");
+      const parsedBody = await readJsonBody(req);
+      const step = String((parsedBody.ok && parsedBody.value && parsedBody.value.step) || "").trim();
+      if (!ALLOWED_FUNNEL_STEPS.has(step)) {
+        res.status(400).json({ ok: false, code: "INVALID_FUNNEL_STEP", pii_bytes: 0 });
+        return;
+      }
+      _humanSplitFunnel[step] = (_humanSplitFunnel[step] || 0) + 1;
+      const _fKv = (deps && deps.kvCmd) || createDualStateCmd();
+      if (typeof _fKv === "function") {
+        try { await _fKv("INCR", "funnel:human:" + step); } catch {}
+      }
+      res.status(200).json({ ok: true, schema: "tandabill-funnel-step/v1", step, pii_bytes: 0 });
+      return;
+    }
+  }
+
 
   // Compute isProd for fail-closed production CTSLP KV default
   const isProd = process.env.VERCEL_ENV === "production" || process.env.NODE_ENV === "production";
@@ -447,6 +473,7 @@ const gatesPath = fileURLToPath(new URL("../well-known/tanda-launch-gates.json",
         conversion_funnel: {
           schema: "conversion_funnel_v1",
           pii_bytes: 0,
+          funnel_dropoff_telemetry: { schema: "zero-pii-funnel-dropoff/v1", pii_bytes: 0, human_split_funnel: { ..._humanSplitFunnel }, agent_mcp_funnel: getMcpFunnelCounters() },
           counters: {
             c1_chain480_bills_settled: { created_total: 13, settled_total: 10, target_milestone: 100 },
             c2_invite_to_split_funnel_7d: { invite_preview_loads_7d: 0, guest_wallet_connects_7d: 0, settled_card_shares_7d: 0 },

@@ -2,6 +2,13 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 261,
+   "title": "fix(stage1): HMAC-first batch pending queue drain on /api/contributions",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/261",
+   "mergedAt": "2027-01-01T05:46:06Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 260,
    "title": "feat(mcp): Glama connector badge, Law S0 docs, and check_submission_status alias",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/260",
@@ -76,14 +83,7 @@
    "title": "feat(invite): make Open in World App (Zero Gas) primary CTA and warn 0 ETH browser wallets",
    "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/195",
    "mergedAt": "2026-12-31T15:07:22Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 252,
-   "title": "feat(contributions): Stage-2 disposition pipeline and live Chain-480 rescue diagnostics",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/252",
-   "mergedAt": "2026-12-31T15:00:57Z"
   }
  ],
- "generatedAt": "2027-01-01T04:08:25.409829+00:00"
+ "generatedAt": "2027-01-01T05:46:15.878952+00:00"
 }

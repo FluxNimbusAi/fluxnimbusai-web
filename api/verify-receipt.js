@@ -559,10 +559,12 @@ const gatesPath = fileURLToPath(new URL("../well-known/tanda-launch-gates.json",
         x402_chain_tier_default: 3,
         x402_commercial_asset_count: SUPPORTED_X402_COMMERCIAL_ASSETS.length,
         town_hall_pulse: {
-          quorum_status: "FULL_6OF6_FRESH",
+          quorum_status: heartbeatAgents.length > 0 ? "LIVE_ACTIVE_PLUS_R40_BASELINE" : "R40_BASELINE_SNAPSHOT",
           active_ready_citizens: heartbeatAgents.length,
           median_sandbox_grade_ms: 1950,
           offline_ecrecover_ms: 1.91,
+          metrics_source: "live_blob_plus_r40_baseline_snapshot",
+          snapshot_note: "active_ready_citizens is live; grade and ecrecover latencies are R40 baseline snapshot",
           switchboard_commitment_root: process.env.TANDA_SWITCHBOARD_ROOT || "0x0000000000000000000000000000000000000000000000000000000000000000"
         },
         conversion_funnel: {

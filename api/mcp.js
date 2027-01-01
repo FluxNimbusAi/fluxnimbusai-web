@@ -23,7 +23,7 @@ import {
   evaluatePublicCircleRoster,
   verifyTrustAttestation,
 } from "./trust-circle.js";
-import { evaluateErc8183Triad, verifyCovenantSeal, computeRcclSolvencyCeilingUsd, computeWorkingCapitalMarginRatio, domainFor, DEFAULT_VERIFYING_CONTRACT, CANONICAL_ATTESTATION_TYPES, MAX_LEASE_TTL_SECONDS, FORBIDDEN_SIGNERS, BURNED_ATTESTER_PREFIX, NIMBUS_PRIMARY_ISSUER_ADDRESS, FLUX_STANDBY_ISSUER_ADDRESS, erc8004VerifyAgent, erc8183EvaluateEscrowTriad, buildTandaHbsChallengeHeader, X_TANDAHBS_CHALLENGE_HEADER } from "../lib/trust_guard.js";
+import { evaluateErc8183Triad, verifyCovenantSeal, computeRcclSolvencyCeilingUsd, computeWorkingCapitalMarginRatio, domainFor, DEFAULT_VERIFYING_CONTRACT, PRODUCTION_ACTIVE_ISSUERS, CANONICAL_ATTESTATION_TYPES, MAX_LEASE_TTL_SECONDS, FORBIDDEN_SIGNERS, BURNED_ATTESTER_PREFIX, NIMBUS_PRIMARY_ISSUER_ADDRESS, FLUX_STANDBY_ISSUER_ADDRESS, erc8004VerifyAgent, erc8183EvaluateEscrowTriad, buildTandaHbsChallengeHeader, X_TANDAHBS_CHALLENGE_HEADER } from "../lib/trust_guard.js";
 import { createDualStateCmd, resolveSigningSecret, hasSignedJwsBlobEnv, listActiveHeartbeatAgentsJws, listRecentHeartbeatAgentsJws, listStage1PendingQueueIdsJws } from "../lib/dual_driver_state.js";
 import { POT_POC_V54_SUMMARY, POT_POC_V54_VECTORS_TEXT } from "../lib/pot_poc_v54_vectors.js";
 import {  evaluateContribution, verifyClaimOrReceiptStatus, buildPocExpectationSummary, readCcclpWalletStateForMcp, recordFirewallOutcome } from "./contributions.js";
@@ -1003,10 +1003,13 @@ export async function handleMcpRpc(msg, ctx = {}) {
     // Wave R41: ERC-8004 and ERC-8183 callable aliases (TOOLS.length stays 12)
     if (toolName === "erc8004_verify_agent" || toolName === "erc8183_evaluate_escrow_triad") {
       const aliasResult = toolName === "erc8004_verify_agent"
-        ? erc8004VerifyAgent(args)
+        ? erc8004VerifyAgent(args, { chainId: 480, verifyingContract: DEFAULT_VERIFYING_CONTRACT, issuers: PRODUCTION_ACTIVE_ISSUERS })
         : erc8183EvaluateEscrowTriad(args);
       return {
         isNotification: false,
+        ...(toolName === "erc8004_verify_agent" && aliasResult.ok === false
+          ? { headers: { [X_TANDAHBS_CHALLENGE_HEADER]: buildTandaHbsChallengeHeader({ reasonCode: aliasResult.code || "ERR_COUNTERPARTY_UNVERIFIED" }) } }
+          : {}),
         response: {
           jsonrpc: "2.0",
           id,

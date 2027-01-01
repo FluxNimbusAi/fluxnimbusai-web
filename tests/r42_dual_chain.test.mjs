@@ -22,8 +22,8 @@ test("valid real Wallet.createRandom() PoH link -> B3/B4/B5", async () => {
     pohSigner: pohWallet.address,
     baseSigner: baseWallet.address,
     verifiedOnchainFloorBp: 6000,
-    agentBookHumanId: null,
-    agentBookVerified: false,
+    agentBookHumanId: "0xabc123",
+    agentBookVerified: true,
   });
   
   assert.equal(res.ok, true);
@@ -46,6 +46,79 @@ test("forged/unanchored claiming floorBp 9500 -> clamped <6000 B1 cap 10", () =>
   assert.equal(res.band, "B1");
   assert.equal(res.capUsdc, 10);
   assert.equal(res.leaseSliceUsdcMicros, "10000000");
+});
+
+test("arbitrary signed string hello fails canonical check -> B1 unanchored", async () => {
+  const pohWallet = Wallet.createRandom();
+  const baseWallet = Wallet.createRandom();
+  const { hashMessage } = await import("ethers");
+  const digest = hashMessage("hello");
+  const sig = pohWallet.signingKey.sign(digest).serialized;
+  
+  const res = verifyCrossChainPohLineage({
+    pohLinkSignature: sig,
+    pohLinkMessage: "hello",
+    pohSigner: pohWallet.address,
+    baseSigner: baseWallet.address,
+    verifiedOnchainFloorBp: 9500,
+    agentBookHumanId: "0xabc123",
+    agentBookVerified: true,
+  });
+  
+  assert.equal(res.sig_verified, false);
+  assert.equal(res.anchored, false);
+  assert.equal(res.band, "B1");
+  assert.equal(res.capUsdc, 10);
+  assert.equal(res.leaseSliceUsdcMicros, "10000000");
+});
+
+test("valid canonical signature from unverified random EOA stays clamped B1", async () => {
+  const pohWallet = Wallet.createRandom();
+  const baseWallet = Wallet.createRandom();
+  const msg = "TandaHBS:PoHLink:v1:480:" + pohWallet.address.toLowerCase() + ":8453:" + baseWallet.address.toLowerCase();
+  const { hashMessage } = await import("ethers");
+  const digest = hashMessage(msg);
+  const sig = pohWallet.signingKey.sign(digest).serialized;
+  
+  const res = verifyCrossChainPohLineage({
+    pohLinkSignature: sig,
+    pohSigner: pohWallet.address,
+    baseSigner: baseWallet.address,
+    verifiedOnchainFloorBp: 9500,
+    agentBookHumanId: null,
+    agentBookVerified: false,
+  });
+  
+  assert.equal(res.sig_verified, true);
+  assert.equal(res.anchored, false);
+  assert.ok(res.verifiedFloorBp < 6000);
+  assert.equal(res.band, "B1");
+  assert.equal(res.capUsdc, 10);
+  assert.equal(res.leaseSliceUsdcMicros, "10000000");
+});
+
+test("spoofed caller pohFloorBp 9500 ignored when anchored -> stays at serverFloor", async () => {
+  const pohWallet = Wallet.createRandom();
+  const baseWallet = Wallet.createRandom();
+  const msg = "TandaHBS:PoHLink:v1:480:" + pohWallet.address.toLowerCase() + ":8453:" + baseWallet.address.toLowerCase();
+  const { hashMessage } = await import("ethers");
+  const digest = hashMessage(msg);
+  const sig = pohWallet.signingKey.sign(digest).serialized;
+  
+  const res = verifyCrossChainPohLineage({
+    pohLinkSignature: sig,
+    pohSigner: pohWallet.address,
+    baseSigner: baseWallet.address,
+    verifiedOnchainFloorBp: 7500,
+    pohFloorBp: 9500,
+    agentBookHumanId: "0xabc123",
+    agentBookVerified: true,
+  });
+  
+  assert.equal(res.anchored, true);
+  assert.equal(res.verifiedFloorBp, 7500);
+  assert.equal(res.band, "B4");
+  assert.equal(res.capUsdc, 250);
 });
 
 test("USDbC rejection in verifyCrossChainPohLineage", () => {

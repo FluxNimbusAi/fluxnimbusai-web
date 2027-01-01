@@ -280,6 +280,14 @@
     {
       "source": "/.well-known/security.txt",
       "destination": "/well-known/security.txt"
+    },
+    {
+      "source": "/.well-known/x402-resources.json",
+      "destination": "/api/verify-receipt?mode=x402_catalog"
+    },
+    {
+      "source": "/.well-known/erc8004-agent-card.json",
+      "destination": "/well-known/erc8004-agent-card.json"
     }
   ],
   "functions": {
@@ -719,6 +727,28 @@
         {
           "key": "Cache-Control",
           "value": "public, max-age=300"
+        }
+      ]
+    },
+    {
+      "source": "/.well-known/x402-resources.json",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/json; charset=utf-8"
+        }
+      ]
+    },
+    {
+      "source": "/.well-known/(x402-resources|erc8004-agent-card).json",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/json; charset=utf-8"
+        },
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
         }
       ]
     }

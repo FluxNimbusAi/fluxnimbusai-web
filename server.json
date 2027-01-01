@@ -3,7 +3,7 @@
   "name": "io.github.FluxNimbusAi/tandahbs-trust-bureau",
   "title": "TandaHBS Wallet Trust & TandaBill Escrow",
   "description": "Zero-key 12-tool 6-chain wallet trust, non-custodial $0.00 splits, x402 leases, tau=208wk v3.6.1.",
-  "version": "3.6.6",
+  "version": "3.6.7",
   "repository": {
     "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web",
     "source": "github",

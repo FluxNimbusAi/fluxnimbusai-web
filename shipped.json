@@ -2,6 +2,27 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 267,
+   "title": "fix(r37): 1-tap IDKit v4 bridge, bridge CSP, v4 verifySession bytecode, and api-catalog Link",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/267",
+   "mergedAt": "2027-01-01T16:29:38Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 205,
+   "title": "fix(keys): sync tandahbs-issuer-keys.json to Covenant v4 verifySession",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/205",
+   "mergedAt": "2027-01-01T16:25:28Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 500,
+   "title": "feat(covenant): World ID 4.0 verifySession upgrade removing calldata preimage",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/500",
+   "mergedAt": "2027-01-01T16:21:55Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 266,
    "title": "feat(r36): RPC quorum, Town Hall MCP, 1-tap IDKit v4 stager, WebMCP & issuer keys v1.1.0",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/266",
@@ -62,28 +83,7 @@
    "title": "fix(r34): wire chain480 preflight click & 48px settled cta",
    "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/199",
    "mergedAt": "2027-01-01T09:17:35Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 263,
-   "title": "docs(r34): 60s x402 firewall lead, law b 278bp & safe harbor",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/263",
-   "mergedAt": "2027-01-01T09:05:07Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 262,
-   "title": "feat(r34): atomic stage1 queue, 5 starters, coaudit & guidance",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/262",
-   "mergedAt": "2027-01-01T09:02:30Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 198,
-   "title": "feat(r34): Chain-480 guest preflight, settled ProofCard, and CCCLP v2.2 addendum",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/198",
-   "mergedAt": "2027-01-01T08:36:26Z"
   }
  ],
- "generatedAt": "2027-01-01T13:30:53.677477+00:00"
+ "generatedAt": "2027-01-01T16:29:47.238783+00:00"
 }

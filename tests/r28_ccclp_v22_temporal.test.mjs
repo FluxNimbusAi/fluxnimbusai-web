@@ -497,4 +497,63 @@ test("firewall: PROBATION_REDEEMING -> max_safe_escrow_usdc=0", async () => {
   assert.equal(result.cap_reason, "slashed_or_redeeming_zero_cap");
 });
 
+test("firewall R29: PROBATION_REDEEMING maliceFlags=1 redeemOwed=3 -> blocked zero cap", async () => {
+  const mockFetch = async (url, opts) => {
+    return {
+      ok: true,
+      json: async () => ({
+        result: {
+          structuredContent: {
+            ccclp_voice: {
+              verified_floor_bp: 2300,
+              voice_weight_bps: 0,
+              behavioral_tag: "PROBATION_REDEEMING",
+              historical_malice_flags: 1,
+              redemption_units_owed: 3
+            },
+            effective_cap_usdc: 25
+          }
+        }
+      })
+    };
+  };
+
+  const result = await evaluateX402Firewall("0xTest", { fetchFn: mockFetch });
+
+  assert.equal(result.behavioral_tag, "PROBATION_REDEEMING");
+  assert.equal(result.muted_zero_cap, true); // blocked flag: zero cap enforced while debt is owed
+  assert.equal(result.max_safe_escrow_usdc, 0);
+  assert.equal(result.allow_x402_spend, false);
+  assert.equal(result.cap_reason, "slashed_or_redeeming_zero_cap");
+});
+
+test("firewall R29: REDEEMED_HISTORICAL_SCAR epoch 12 recovery -> unblocked cap 25 voice 11 bps", async () => {
+  const mockFetch = async (url, opts) => {
+    return {
+      ok: true,
+      json: async () => ({
+        result: {
+          structuredContent: {
+            ccclp_voice: {
+              verified_floor_bp: 2620,
+              behavioral_tag: "REDEEMED_HISTORICAL_SCAR",
+              historical_malice_flags: 1,
+              redemption_units_owed: 0
+            },
+            effective_cap_usdc: 25
+          }
+        }
+      })
+    };
+  };
+
+  const result = await evaluateX402Firewall("0xTest", { fetchFn: mockFetch });
+
+  assert.equal(result.behavioral_tag, "REDEEMED_HISTORICAL_SCAR");
+  assert.equal(result.muted_zero_cap, false); // not blocked: historical scar no longer zeroes the cap
+  assert.equal(result.max_safe_escrow_usdc, 25);
+  assert.equal(result.voice_weight_bps, 11); // computed from (2620 - 2500)^2 curve, floor 11
+  assert.equal(result.historical_malice_flags, 1); // credit file history stays permanent
+});
+
 console.log("All R28 CCCLP v2.2 temporal tests passed!");

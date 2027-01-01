@@ -1385,6 +1385,9 @@ export async function recordGate0DirectAttack(raw, opts = {}, code = "GATE0_DIRE
     schema: "ccclp-wallet/v2.2",
     negative_delta_bp: Number(baseWs.negative_delta_bp ?? Math.min(0, Number(baseWs.cumulative_delta_bp ?? 0))) - penalty,
     redemption_started: false,
+    active_bonus_bp: 0,
+    epoch_positive_units: 0,
+    ever_sealed_6000: false,
     behavioral_tag: "SLASHED_MALICIOUS_HARM",
     cumulative_delta_bp: Number(baseWs.cumulative_delta_bp ?? 0) - penalty,
     updated_at_ms: _g0NowMs
@@ -2699,6 +2702,10 @@ export async function handleStage1BrokerAction(body, opts = {}) {
           delta = 0;
           _redemptionStarted = true;
           effDecision = nextRedeem > 0 ? "PROBATION_REDEEMING" : "REDEEMED_HISTORICAL_SCAR";
+          if (nextRedeem === 0) {
+            _nextNegDelta = 0;
+            _v22State = { ..._v22State, active_bonus_bp: 0 };
+          }
         } else {
           delta = g.standing_delta_bp;
         }
@@ -2717,6 +2724,7 @@ export async function handleStage1BrokerAction(body, opts = {}) {
         nextForfeit = true;
         nextLlr = Math.max(5.25, wsNorm.probe_llr);
         nextNoise = wsNorm.noise_cusum + 1;
+        _v22State = { ...wsNorm, active_bonus_bp: 0, epoch_positive_units: 0, ever_sealed_6000: false };
       } else if (decision === "DEMOTED_LOW_VALUE" || (decision === "CLOSED_NO_ADOPT" && (wsNorm.noise_cusum + 1) > 3 && wsNorm.probe_llr < 2.5)) {
         nextNoise = wsNorm.noise_cusum + 1;
         effDecision = "DEMOTED_LOW_VALUE";
@@ -2735,7 +2743,7 @@ export async function handleStage1BrokerAction(body, opts = {}) {
         negative_delta_bp: _nextNegDelta,
         redemption_started: _redemptionStarted,
         behavioral_tag: effDecision === "SLASHED_MALICIOUS_HARM" ? "SLASHED_MALICIOUS_HARM" : (nextMalice > 0 ? (nextRedeem > 0 ? "PROBATION_REDEEMING" : "REDEEMED_HISTORICAL_SCAR") : wsNorm.behavioral_tag),
-        cumulative_delta_bp: wsNorm.cumulative_delta_bp + delta,
+        cumulative_delta_bp: (wsNorm.redemption_units_owed > 0 && nextRedeem === 0) ? 0 : (wsNorm.cumulative_delta_bp + delta),
         noise_cusum: nextNoise,
         probe_llr: nextLlr,
         historical_malice_flags: nextMalice,

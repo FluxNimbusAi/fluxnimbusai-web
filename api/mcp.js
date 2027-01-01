@@ -2191,12 +2191,12 @@ const structuredContent = {
 const onchainFloorBp = floorBp;
         const ccclpRaw = ADDRESS_RE.test(res.address || "") ? await readCcclpWalletStateForMcp(res.address, { kvUrl: process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL, kvToken: process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN, dualCmd: ctx.dualCmd }) : null;
         const ccclp = (ccclpRaw && (onchainFloorBp <= 2500 || ccclpRaw.broker_stage2_attested)) ? ccclpRaw : null;
-        const effFloorBp = ccclp ? Math.max(0, onchainFloorBp + ccclp.cumulative_delta_bp) : onchainFloorBp;
+        const effFloorBp = ccclp ? Math.max(0, onchainFloorBp + (ccclp.schema === "ccclp-wallet/v2.2" ? (Number(ccclp.negative_delta_bp ?? 0) + Number(ccclp.decayed_bonus_bp ?? 0)) : Number(ccclp.cumulative_delta_bp ?? 0))) : onchainFloorBp;
         const behavioralTag = ccclp ? ccclp.behavioral_tag : "NORMAL_IDEATION";
         const maliceFlags = ccclp ? ccclp.historical_malice_flags : 0, redeemOwed = ccclp ? ccclp.redemption_units_owed : 0, probEpochs = ccclp ? ccclp.probation_epochs_owed : 0, noiseCusum = ccclp ? ccclp.noise_cusum : 0, probeLlr = ccclp ? ccclp.probe_llr : 0;
         const effVoiceBps = (maliceFlags > 0 && redeemOwed > 0) ? 0 : (effFloorBp <= 2500 ? 0 : effFloorBp >= 6000 ? 10000 : Math.floor(((effFloorBp - 2500) ** 2 * 10000) / 12250000));
         const rawCapUsdc = Number(res.effective_cap_usdc ?? 0);
-        const maxSafeEscrowUsdc = (res.quarantined || res.degraded || maliceFlags > 0 || behavioralTag === "SLASHED_MALICIOUS_HARM" || effFloorBp <= 2500) ? 0 : (behavioralTag === "CONCERN_PROBING_WATCH" ? Number((rawCapUsdc * 0.5).toFixed(2)) : rawCapUsdc);
+        const maxSafeEscrowUsdc = (res.quarantined || res.degraded || (maliceFlags > 0 && redeemOwed > 0) || behavioralTag === "SLASHED_MALICIOUS_HARM" || behavioralTag === "PROBATION_REDEEMING" || effFloorBp <= 2500) ? 0 : (behavioralTag === "CONCERN_PROBING_WATCH" ? Number((rawCapUsdc * 0.5).toFixed(2)) : rawCapUsdc);
 const bureauInfo = classifyBureauStatus({ base_floor_bp: onchainFloorBp, active_bonus_bp: ccclp?.active_bonus_bp || 0, effective_score_bp: effFloorBp, lifetime_verified_units: ccclp?.lifetime_verified_units || 0, ever_sealed_6000: ccclp?.ever_sealed_6000 || false, last_verified_work_sec: ccclp?.last_verified_work_sec || 0, historical_malice_flags: maliceFlags, redemption_units_owed: redeemOwed, probe_llr: probeLlr });
         return {
           isNotification: false,

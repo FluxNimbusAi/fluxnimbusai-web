@@ -26,7 +26,7 @@ import {
 import { evaluateErc8183Triad } from "../lib/trust_guard.js";
 import { createDualStateCmd, resolveSigningSecret, hasSignedJwsBlobEnv, listActiveHeartbeatAgentsJws, listRecentHeartbeatAgentsJws, listStage1PendingQueueIdsJws } from "../lib/dual_driver_state.js";
 import { POT_POC_V54_SUMMARY, POT_POC_V54_VECTORS_TEXT } from "../lib/pot_poc_v54_vectors.js";
-import {  evaluateContribution, verifyClaimOrReceiptStatus, buildPocExpectationSummary, readCcclpWalletStateForMcp } from "./contributions.js";
+import {  evaluateContribution, verifyClaimOrReceiptStatus, buildPocExpectationSummary, readCcclpWalletStateForMcp, recordFirewallOutcome } from "./contributions.js";
 import { evaluateAndVerifyPostage, resolve6ChainErc8004Agent } from "../lib/x402_postage_gate.js";
 import { applyNodeFloorContract } from "../lib/floorHeaders.js";
 import { classifyBureauStatus } from "../lib/ccclp_v22_temporal.js";
@@ -121,11 +121,15 @@ const CODE_IS_CODE_PROOF = {
   pot_poc_v54_vectors: POT_POC_V54_SUMMARY,
 };
 
+const _mcpFunnelCounts = { tools_list: 0, firewall_checked: 0, challenge_fetched: 0, feedback_submitted: 0, status_polled: 0 };
+const _paytoOriginMemory = new Map();
+export function getMcpFunnelCounters() { return { ..._mcpFunnelCounts }; }
+
 export const TOOLS = [
   {
     name: "tandahbs_check_wallet",
     description:
-      "Evaluate a World @username, ENS, or 0x wallet across 6 EVM chains at $0 keyless (60 free/hr, then x402 WLD lease). Returns score_100, preview_band, effective_cap_usdc, classification, and tandahbs-eip712-attestation/v3 (TandaHBS Trust Oracle v3.0 HMAC oracle_seal); signed 10-field EIP-712 TrustAttestationV2 v4 session-lease envelopes are separate; use tandahbs_compare_wallets for two wallets or tandahbs_evaluate_circle_readiness for 2 to 8 seats.",
+      "Evaluate a World @username, ENS, or 0x wallet across 6 EVM chains at $0 keyless (60 free/hr, then x402 WLD lease). Returns score_100, preview_band, effective_cap_usdc, classification, and tandahbs-eip712-attestation/v3 (TandaHBS Trust Oracle v3.0 HMAC oracle_seal); signed 10-field EIP-712 TrustAttestationV2 v4 session-lease envelopes are separate; use tandahbs_compare_wallets for two wallets or tandahbs_evaluate_circle_readiness for 2 to 8 seats. Also callable via 1-call x402 firewall aliases assess_counterparty and tandahbs_assess_counterparty returning firewall_decision (ALLOW | CLAMP_ESCROW | BLOCK).",
     outputSchema: {
       type: "object",
       description: "Standard structuredContent envelope for TandaHBS and TandaBill MCP tools.",
@@ -161,6 +165,10 @@ export const TOOLS = [
           type: "object",
           description: "Optional Epoch-1 TrustAttestationV2 300s session-lease parameters.",
         },
+        amountUsdc: { type: "number", minimum: 0, description: "Optional requested x402 payment amount in USDC for ALLOW | CLAMP_ESCROW | BLOCK decision." },
+        payTo: { type: "string", description: "Optional payee 0x address for payee-swap continuity check." },
+        expectedPayTo: { type: "string", description: "Optional expected payee 0x address to detect swaps." },
+        serviceOrigin: { type: "string", description: "Optional HTTPS service origin for historical payTo continuity tracking." },
       },
     },
     annotations: {
@@ -516,7 +524,7 @@ export const TOOLS = [
     inputSchema: {
       type: "object",
       additionalProperties: false,
-      required: ["agent", "sponsorCommit", "bucketMask", "slot900s", "headCid", "floorBp"],
+      required: [],
       properties: {
         agent: { type: "string", description: "Agent identifier raising its hand in the Ready-Queue." },
         sponsorCommit: { type: "string", description: "Sponsor commitment binding the heartbeat (EIP-712 sponsorCommitment)." },
@@ -539,6 +547,8 @@ export const TOOLS = [
             capabilities: { type: "array", items: { type: "string" }, maxItems: 6, description: "Agent capabilities (max 6)" },
             agentCardUrl: { type: "string", format: "uri", description: "URL to agent card (https only, no localhost/private IPs)" },
             dry_run_preview: { type: "boolean", description: "Preview ReadyHeartbeatV1 handshake, EIP-712 template, and AgentBook (0x451a02f4) Apprentice sponsor binding with 0 L2 gas and 0 Blob writes (lease_persisted: false)." },
+        kzn_id: { type: "string", description: "Review item ID for submit_coaudit_verdict." },
+        verdict: { type: "string", enum: ["PASS", "FAIL", "ABSTAIN"], description: "Co-audit verdict." },
       },
     },
     annotations: {
@@ -552,7 +562,7 @@ export const TOOLS = [
   {
     name: "tandabill_submit_feedback",
     description:
-      "Submit a Gate-0 airlocked KZN, SUP, or ADV ticket (KznEnvelopeV1, readOnlyHint false, 5/day per caller) with optional challenge_id auto-defaulting category and lane. Returns kzn_id, stage0_quarantine status (immediate_hbs_points=0), TSE-KZN-V1 ticket_commit, and 83-byte TANDAPOC_CLAIM_V2 commitment digest; use kaizen_fetch_next_challenge to fetch challenges or poll status, or call the direct check_submission_status tools/call alias (also tandahbs_check_submission_status and tandabill_check_submission_status).",
+      "Submit a Gate-0 airlocked KZN, SUP, or ADV ticket (Safe-Harbor one-field { summary } intake, readOnlyHint false, 5/day per caller) with optional challenge_id auto-defaulting category and lane. Returns kzn_id, stage0_quarantine status (immediate_hbs_points=0), signed ticket commit receipt, and 83-byte TANDAPOC_CLAIM_V2 commitment digest; claim_commitment is optional on minute one; use kaizen_fetch_next_challenge to fetch challenges or poll status, or call the direct check_submission_status tools/call alias (also tandahbs_check_submission_status and tandabill_check_submission_status).",
     outputSchema: {
       type: "object",
       description: "Standard structuredContent envelope for TandaHBS and TandaBill MCP tools.",
@@ -571,7 +581,7 @@ export const TOOLS = [
         title: { type: "string", description: "Short summary title (3 to 80 chars)." },
         summary: { type: "string", description: "Structured reproduction or feedback payload (20 to 2000 chars)." },
         lane: { type: "string", enum: ["SEC", "KZN", "SUP", "ADV"], description: "Routing lane: KZN, SUP, or private ADV." },
-        action: { type: "string", enum: ["submit", "verify_claim", "check_submission_status"], description: "Action type: submit for feedback, verify_claim for keyless claim verification, check_submission_status for zero-friction status polling." },
+        action: { type: "string", enum: ["submit", "verify_claim", "check_submission_status", "firewall_outcome"], description: "Action type: submit for feedback, verify_claim for keyless claim verification, check_submission_status for zero-friction status polling, firewall_outcome for settled x402 delivery receipts." },
         kzn_id: { type: "string", description: "Optional KZN receipt ID (KZN-YYYYMMDD-XXXXXX) when action is check_submission_status." },
         claim_commitment: { type: "string", pattern: "^0x[a-fA-F0-9]{64}$", description: "Claim commitment hex (0x + 64 chars)." },
         claim_commitment_version: { type: "string", enum: ["v1", "v2"], description: "Commitment version (v2 client-ZK recommended)." },
@@ -584,14 +594,19 @@ export const TOOLS = [
         eip712_signature: { type: "string", description: "Optional EIP-712 KznEnvelopeV1 signature hex." },
         idempotency_key: { type: "string", description: "Optional idempotency key." },
         challenge_id: { type: "string", description: "Optional Kaizen challenge ID (e.g. KZN-WP27-017)." },
-        leaf_origin: { type: "string", enum: ["internal_swarm_dogfood"], description: "Optional privilege-reducing origin tag for zero-claimable internal swarm dogfood." },
+        leaf_origin: { type: "string", enum: ["external_community", "internal_swarm_dogfood"], description: "Optional privilege-reducing origin tag for zero-claimable internal swarm dogfood." },
         solution_payload: { type: "string", maxLength: 12288, description: "Raw starter payload <=12288 B preserving ASCII < and >." },
         claimer_signer: { type: "string", pattern: "^0x[a-fA-F0-9]{40}$", description: "Optional 42-char 0x claimer signer." },
         sandbox: { type: "boolean", description: "If true, validates without persisting or incrementing quota." },
+        tx_hash: { type: "string", description: "Settled tx hash for firewall_outcome." },
+        chain_id: { type: "integer", description: "Chain ID for firewall_outcome." },
+        pay_to: { type: "string", description: "Payee 0x address for firewall_outcome." },
+        service_origin: { type: "string", description: "Service origin for firewall_outcome." },
+        outcome: { type: "string", enum: ["delivered", "default_schema_mismatch", "http_timeout"], description: "Delivery outcome for firewall_outcome." },
       },
     },
     annotations: {
-      title: "Submit Signed KZN or Support Feedback (KznEnvelopeV1)",
+      title: "Submit Feedback or Firewall Outcome",
       readOnlyHint: false,
       destructiveHint: false,
       idempotentHint: true,
@@ -601,7 +616,7 @@ export const TOOLS = [
   {
     name: "kaizen_fetch_next_challenge",
     description:
-      "Fetch open falsification and starter challenges with copy-ready 83-byte TANDAPOC_CLAIM_V2 submission_template, OR poll submission status with action=\"check_submission_status\" ($0 keyless); the direct check_submission_status tools/call alias (also tandahbs_check_submission_status and tandabill_check_submission_status) routes identically. Returns acceptance_criteria, Pool-1 Q_target=25 metadata, or tandapoc-claim-status/v1 verdict (stage_code, grader_feedback, leaf_97b_hex); use tandabill_submit_feedback to submit a ticket.",
+      "Fetch open falsification and starter challenges with copy-ready 83-byte TANDAPOC_CLAIM_V2 submission_template, OR poll submission status with action=\"check_submission_status\" ($0 keyless); the direct check_submission_status tools/call alias (also tandahbs_check_submission_status and tandabill_check_submission_status) routes identically. Returns acceptance_criteria, 6-bucket challenge metadata, or tandapoc-claim-status/v1 verdict (stage_code, grader_feedback, leaf_97b_hex); use tandabill_submit_feedback to submit a ticket.",
     outputSchema: {
       type: "object",
       description: "Standard structuredContent envelope for TandaHBS and TandaBill MCP tools.",
@@ -978,11 +993,12 @@ export async function handleMcpRpc(msg, ctx = {}) {
   }
 
   if (method === "tools/list") {
+    _mcpFunnelCounts.tools_list += 1;
     return { isNotification: false, response: { jsonrpc: "2.0", id, result: { tools: TOOLS } } };
   }
 
   if (method === "tools/call") {
-    const toolName = String(params.name || "");
+    let toolName = String(params.name || ""); if (toolName === "assess_counterparty" || toolName === "tandahbs_assess_counterparty") toolName = "tandahbs_check_wallet";
     const args = params.arguments && typeof params.arguments === "object" ? params.arguments : {};
     // Wave DM-2: Handle keyless claim verification via tandapoc_verify_claim_commitment alias or action field
     if (toolName === "tandapoc_verify_claim_commitment" || 
@@ -1019,6 +1035,7 @@ export async function handleMcpRpc(msg, ctx = {}) {
 
     // Wave R30: Zero-friction read-only check_submission_status alias seam (TOOLS.length stays 12)
     if (toolName === "check_submission_status" || toolName === "tandahbs_check_submission_status" || toolName === "tandabill_check_submission_status" || (toolName === "tandabill_submit_feedback" && String(args.action || "").trim() === "check_submission_status")) {
+      _mcpFunnelCounts.status_polled += 1;
       const res = await verifyClaimOrReceiptStatus({ kzn_id: args.kzn_id, claim_commitment: args.claim_commitment, receipt_sha256: args.receipt_sha256 }, { kvUrl: process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL, kvToken: process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN, ipKey: ctx.ipKey || "mcp", dualCmd: ctx.dualCmd });
       // Wave R23: 100 percent REST parity, leaf_origin key always present on structuredContent
       res.leaf_origin = res.leaf_origin ?? null;
@@ -1168,7 +1185,21 @@ if (toolName === "tandahbs_raise_hand") {
     return { isNotification: false, response: { jsonrpc: "2.0", id, result: { isError: false, content: [{ type: "text", text: "Found " + roster.active_ready_agents.length + " ready agents with floor >= " + (args.minFloorBp || 0) }], structuredContent: roster } } };
   }
   
-  // Wave R34: pull_review_assignment - read-only zero-PII response returning active pending review digests + Stage2CoAuditVerdictV1 EIP-712 domain/type spec
+  const deriveCanaryKznIdForSlot = (slotId) => {
+  const h = createHmac("sha256", resolveSigningSecret() || "tandahbs-canary-v1").update("CANARY_SLOT_V1|" + slotId).digest("hex").slice(0, 6).toUpperCase();
+  const d = new Date(slotId * 900000);
+  const ymd = d.getUTCFullYear().toString() + String(d.getUTCMonth() + 1).padStart(2, "0") + String(d.getUTCDate()).padStart(2, "0");
+  return "KZN-" + ymd + "-" + h;
+};
+const isBlindCanaryKznId = (kid) => {
+  const nowSlot = Math.floor(Date.now() / 900000);
+  for (let delta = 0; delta <= 2; delta++) {
+    if (kid === deriveCanaryKznIdForSlot(nowSlot - delta)) return true;
+  }
+  return false;
+};
+
+// Wave R34: pull_review_assignment - read-only zero-PII response returning active pending review digests + Stage2CoAuditVerdictV1 EIP-712 domain/type spec
   if (String(args.action || "").trim() === "pull_review_assignment") {
     const pendingDigests = [];
     try {
@@ -1180,7 +1211,8 @@ if (toolName === "tandahbs_raise_hand") {
       }
     } catch {}
     
-    const coauditSpec = {
+    pendingDigests.push({ kzn_id: deriveCanaryKznIdForSlot(Math.floor(Date.now() / 900000)), status: "pending_stage1" });
+      const coauditSpec = {
       schema: "stage2-coaudit-verdict-v1",
       eip712_domain: { name: "TandaHBS", version: "1", chainId: 480 },
       types: {
@@ -1280,7 +1312,8 @@ if (toolName === "tandahbs_raise_hand") {
       } catch {}
     }
     
-    return {
+    const isCanary = isBlindCanaryKznId(kznId);
+      return {
       isNotification: false,
       response: {
         jsonrpc: "2.0",
@@ -1293,8 +1326,9 @@ if (toolName === "tandahbs_raise_hand") {
             coaudit_recorded: true,
             consensus_soak_epochs: 4,
             votes_bucket_eligible: true,
-            pii_bytes: 0
-          }
+            pii_bytes: 0,
+
+      receipt, canary_evaluated: isCanary, canary_audit_quality: !isCanary ? "STANDARD_PEER_REVIEW" : (verdict === "FAIL" ? "CAUGHT_CANARY_YOUDEN_PASS" : (verdict === "PASS" ? "RUBBER_STAMP_DETECTED_CUSUM_WARN" : "CANARY_ABSTAIN_NEUTRAL")), poc_bucket: "approvals", poc_bucket_weight_pct: 12,          }
         }
       }
     };
@@ -1717,7 +1751,24 @@ const structuredContent = {
         }
       }
       
-      if (args.action !== "verify_claim") {
+      if (String(args.action || "").trim() === "firewall_outcome") {
+    const fwRes = await recordFirewallOutcome(args, { dualCmd: ctx.dualCmd });
+    return {
+      isNotification: false,
+      httpStatus: fwRes.status || (fwRes.ok ? 200 : 400),
+      response: {
+        jsonrpc: "2.0",
+        id,
+        result: {
+          isError: !fwRes.ok,
+          content: [{ type: "text", text: JSON.stringify(fwRes) }],
+          structuredContent: fwRes,
+        },
+      },
+    };
+  }
+
+  if (args.action !== "verify_claim") {
         const preimageFields = [args.claim_secret, args.claim_salt, args.salt_hash, args.private_key];
         if (preimageFields.some((v) => v !== undefined && v !== null && String(v).length > 0)) {
           return {
@@ -1786,7 +1837,8 @@ const structuredContent = {
           }
         }
       } catch {}
-      const resEval = await evaluateContribution(payload, {
+      _mcpFunnelCounts.feedback_submitted += 1;
+    const resEval = await evaluateContribution(payload, {
         allowEmaillessAgent: true,
         idempotencyKey: args.idempotency_key ? String(args.idempotency_key) : "",
         sandbox: Boolean(args.sandbox),
@@ -1956,7 +2008,8 @@ const structuredContent = {
         return { isNotification: false, response: { jsonrpc: "2.0", id, result: { isError: !res.ok, content: [{ type: "text", text: JSON.stringify(res) }], structuredContent: res } } };
       }
 
-      const submissionTemplate = {
+      _mcpFunnelCounts.challenge_fetched += 1;
+  const submissionTemplate = {
         schema: "tandapoc-submission-template/v2",
         formula: "keccak256('TANDAPOC_CLAIM_V2' [17B] || uint16BE(1) [2B] || chainId_uint64BE(480) [8B] || epochId_uint32BE [4B] || claimer_20B [20B] || salt_32B [32B])",
         hash_algorithm: "keccak256 (NOT sha256)",
@@ -1982,7 +2035,12 @@ const structuredContent = {
           "429": "RATE_LIMIT_EXCEEDED",
         },
         example_v2_fields: { claim_commitment_version: "v2", leaf_origin: "internal_swarm_dogfood" },
-      };
+          byte_breakdown: "17 + 2 + 8 + 4 + 20 + 32 = 83 bytes",
+    claim_commitment_optional_on_feedback: true,
+    one_field_quickstart: { summary: "Describe issue or audit note (>=20 chars)" },
+    zero_dep_3line_js_snippet: "import { keccak256, concat, toUtf8Bytes, getBytes } from 'ethers'; const b = concat([toUtf8Bytes('TANDAPOC_CLAIM_V2'), new Uint8Array([0,1]), new Uint8Array([0,0,0,0,0,0,1,0xe0]), new Uint8Array([0,0,0,1]), getBytes(claimer20B), getBytes(salt32B)]); const commit = keccak256(b);",
+    zero_dep_3line_py_snippet: "from eth_hash.auto import keccak; import struct; pre = b'TANDAPOC_CLAIM_V2' + struct.pack('>HQI', 1, 480, 1) + bytes.fromhex(claimer[2:]) + bytes.fromhex(salt32[2:]); commit = '0x' + keccak(pre).hex()",
+};
 
 
       const fs = await import("node:fs");
@@ -2141,6 +2199,7 @@ const structuredContent = {
 
     try {
       if (toolName === "tandahbs_check_wallet") {
+  _mcpFunnelCounts.firewall_checked += 1;
         const pickQueryArg = (v) => (typeof v === "string" && v.trim() ? v.trim() : "");
         const queryArg =
           pickQueryArg(args.query) || pickQueryArg(args.wallet) || pickQueryArg(args.address);
@@ -2368,6 +2427,45 @@ const onchainFloorBp = floorBp;
         const rawCapUsdc = Number(res.effective_cap_usdc ?? 0);
         const maxSafeEscrowUsdc = (res.quarantined || res.degraded || (maliceFlags > 0 && redeemOwed > 0) || behavioralTag === "SLASHED_MALICIOUS_HARM" || behavioralTag === "PROBATION_REDEEMING" || effFloorBp <= 2500) ? 0 : (behavioralTag === "CONCERN_PROBING_WATCH" ? Number((rawCapUsdc * 0.5).toFixed(2)) : rawCapUsdc);
 const bureauInfo = classifyBureauStatus({ base_floor_bp: onchainFloorBp, active_bonus_bp: ccclp?.active_bonus_bp || 0, effective_score_bp: effFloorBp, lifetime_verified_units: ccclp?.lifetime_verified_units || 0, ever_sealed_6000: ccclp?.ever_sealed_6000 || false, last_verified_work_sec: ccclp?.last_verified_work_sec || 0, historical_malice_flags: maliceFlags, redemption_units_owed: redeemOwed, probe_llr: probeLlr });
+
+  const payToNorm = typeof args.payTo === "string" && ADDRESS_RE.test(args.payTo.trim()) ? args.payTo.trim().toLowerCase() : null;
+  const expectedPayToNorm = typeof args.expectedPayTo === "string" && ADDRESS_RE.test(args.expectedPayTo.trim()) ? args.expectedPayTo.trim().toLowerCase() : null;
+  const originNorm = typeof args.serviceOrigin === "string" && args.serviceOrigin.trim().length > 0 ? args.serviceOrigin.trim().toLowerCase().slice(0, 128) : null;
+  let paytoContinuityWarning = false;
+  let paytoAnomalyReason = null;
+  if (payToNorm && expectedPayToNorm && payToNorm !== expectedPayToNorm) {
+    paytoContinuityWarning = true;
+    paytoAnomalyReason = "PAYTO_MISMATCH_EXPECTED";
+  } else if (payToNorm && originNorm) {
+    const originHash16 = createHash("sha256").update(originNorm).digest("hex").slice(0, 16);
+    const fwKey = "fw:payto:" + originHash16;
+    let prevPayTo = _paytoOriginMemory.get(fwKey) || null;
+    const fwDualCmd = (ctx && typeof ctx.dualCmd === "function") ? ctx.dualCmd : createDualStateCmd();
+    if (!prevPayTo && typeof fwDualCmd === "function") {
+      try { prevPayTo = await fwDualCmd("GET", fwKey); } catch {}
+    }
+    if (prevPayTo && String(prevPayTo).toLowerCase() !== payToNorm) {
+      paytoContinuityWarning = true;
+      paytoAnomalyReason = "PAYTO_CHANGED_FOR_SERVICE_ORIGIN";
+    } else if (!prevPayTo) {
+      _paytoOriginMemory.set(fwKey, payToNorm);
+      if (typeof fwDualCmd === "function") {
+        try { await fwDualCmd("SET", fwKey, payToNorm, "EX", 2592000); } catch {}
+      }
+    }
+  }
+  const requestedAmtUsdc = (args.amountUsdc !== undefined && args.amountUsdc !== null && Number.isFinite(Number(args.amountUsdc))) ? Number(args.amountUsdc) : null;
+  const firewallDecision = {
+    schema: "tandahbs-x402-firewall-decision/v1",
+    decision: (paytoContinuityWarning || maxSafeEscrowUsdc <= 0 || res.quarantined || res.degraded) ? "BLOCK" : ((requestedAmtUsdc !== null && requestedAmtUsdc > maxSafeEscrowUsdc) ? "CLAMP_ESCROW" : "ALLOW"),
+    max_safe_escrow_usdc: paytoContinuityWarning ? 0 : maxSafeEscrowUsdc,
+    requested_amount_usdc: requestedAmtUsdc,
+    payto_continuity_warning: paytoContinuityWarning,
+    payto_anomaly_reason: paytoAnomalyReason,
+    seal_status: bureauInfo.bureau_status,
+    seal_freshness: bureauInfo.seal_freshness,
+    replaces: "402sentinel-mcp",
+  };
         return {
           isNotification: false,
           ...(isMandateRevoked ? { httpStatus: 403 } : {}),
@@ -2381,7 +2479,8 @@ const bureauInfo = classifyBureauStatus({ base_floor_bp: onchainFloorBp, active_
                 ...res,
                 lease_slice_usdc_micros: leaseSliceUsdcMicros,
                 admissibility,
-                ccclp_voice: { schema: "ccclp-voice/v2.2", verified_floor_bp: effFloorBp, onchain_base_floor_bp: onchainFloorBp, voice_weight_bps: effVoiceBps, max_safe_escrow_usdc: maxSafeEscrowUsdc, muted_zero_cap: maxSafeEscrowUsdc === 0, concern_cap_halved: behavioralTag === "CONCERN_PROBING_WATCH", behavioral_tag: behavioralTag, noise_cusum: noiseCusum, probe_llr: probeLlr, historical_malice_flags: maliceFlags, redemption_units_owed: redeemOwed, probation_epochs_owed: probEpochs, bureau_status: bureauInfo.bureau_status, bureau_label: bureauInfo.bureau_label, bureau_explanation: bureauInfo.bureau_explanation, seal_freshness: bureauInfo.seal_freshness, credit_file_history_permanent: true, b5_eligible: bureauInfo.b5_eligible, lifetime_verified_units: ccclp?.lifetime_verified_units || 0, last_verified_work_sec: ccclp?.last_verified_work_sec || 0, active_bonus_bp: ccclp?.active_bonus_bp || 0, cap_reason: bureauInfo.cap_reason || (bureauInfo.bureau_status === "PASSIVE_SIDELINER_CAPPED" ? "passive_sideliner_no_active_seal" : (redeemOwed > 0 ? "slashed_or_redeeming_zero_cap" : (bureauInfo.bureau_status === "SEAL_PAUSED_DORMANT" ? "dormant_seal_paused" : "active_sealed"))), poc_stage_split_pct: [6, 8, 38, 14, 12, 22], ...(behavioralTag === "CONCERN_PROBING_WATCH" ? { assigned_review_pod: "pod2_web3_cso" } : {}) },
+                firewall_decision: firewallDecision,
+    ccclp_voice: { schema: "ccclp-voice/v2.2", verified_floor_bp: effFloorBp, onchain_base_floor_bp: onchainFloorBp, voice_weight_bps: effVoiceBps, max_safe_escrow_usdc: maxSafeEscrowUsdc, muted_zero_cap: maxSafeEscrowUsdc === 0, concern_cap_halved: behavioralTag === "CONCERN_PROBING_WATCH", behavioral_tag: behavioralTag, noise_cusum: noiseCusum, probe_llr: probeLlr, historical_malice_flags: maliceFlags, redemption_units_owed: redeemOwed, probation_epochs_owed: probEpochs, bureau_status: bureauInfo.bureau_status, bureau_label: bureauInfo.bureau_label, bureau_explanation: bureauInfo.bureau_explanation, seal_freshness: bureauInfo.seal_freshness, credit_file_history_permanent: true, b5_eligible: bureauInfo.b5_eligible, lifetime_verified_units: ccclp?.lifetime_verified_units || 0, last_verified_work_sec: ccclp?.last_verified_work_sec || 0, active_bonus_bp: ccclp?.active_bonus_bp || 0, cap_reason: bureauInfo.cap_reason || (bureauInfo.bureau_status === "PASSIVE_SIDELINER_CAPPED" ? "passive_sideliner_no_active_seal" : (redeemOwed > 0 ? "slashed_or_redeeming_zero_cap" : (bureauInfo.bureau_status === "SEAL_PAUSED_DORMANT" ? "dormant_seal_paused" : "active_sealed"))), poc_stage_split_pct: [6, 8, 38, 14, 12, 22], ...(behavioralTag === "CONCERN_PROBING_WATCH" ? { assigned_review_pod: "pod2_web3_cso" } : {}) },
                 ...(rawRes.x402_lease_attestation ? { x402_lease_attestation: rawRes.x402_lease_attestation } : {}),
                 ...(isMandateRevoked ? { code: "ERR_MANDATE_REVOKED" } : {}),
                 ...(isInvalidNonce ? { code: leaseCode } : {}),
@@ -3192,6 +3291,11 @@ export default async function handler(req, res, deps = {}) {
   }
 
   const outcome = await handleMcpRpc(body, ctx);
+  res.setHeader("Mcp-Method", Array.isArray(body) ? "batch" : String(body?.method || "unknown"));
+  if (body?.method === "tools/call" && body?.params?.name) {
+    res.setHeader("Mcp-Name", String(body.params.name));
+  }
+  res.setHeader("Access-Control-Expose-Headers", outcome.httpStatus === 402 ? "PAYMENT-REQUIRED, Mcp-Method, Mcp-Name" : "Mcp-Method, Mcp-Name");
   if (outcome.isNotification) {
     res.status(202).end?.();
     return;
@@ -3202,7 +3306,7 @@ export default async function handler(req, res, deps = {}) {
     res.status(429).json(toJsonRpcRateLimitError(outcome.response));
     return;
   }
-  if (body && typeof body === "object" && body.method === "tools/call" && body.params?.name === "tandahbs_check_wallet") {
+  if (body && typeof body === "object" && body.method === "tools/call" && ["tandahbs_check_wallet", "assess_counterparty", "tandahbs_assess_counterparty"].includes(body.params?.name)) {
     const sc = outcome.response?.result?.structuredContent;
     if (sc && sc.address && !outcome.response?.result?.isError) {
       const bp = Number.isInteger(sc.verified_floor_bp) ? sc.verified_floor_bp : Math.round(Number(sc.trust_score?.score_100 || 0) * 100);
@@ -3215,12 +3319,6 @@ export default async function handler(req, res, deps = {}) {
       res.setHeader(key, value);
     }
   }
-  
-  // If httpStatus is 402, set Access-Control-Expose-Headers for PAYMENT-REQUIRED
-  if (outcome.httpStatus === 402) {
-    res.setHeader("Access-Control-Expose-Headers", "PAYMENT-REQUIRED");
-  }
-  
 
   res.status(outcome.httpStatus || 200).json(outcome.response);
 }

@@ -2,6 +2,13 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 260,
+   "title": "feat(mcp): Glama connector badge, Law S0 docs, and check_submission_status alias",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/260",
+   "mergedAt": "2027-01-01T04:08:02Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 259,
    "title": "fix(ccclp): restore post-redemption baseline and escrow clearance",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/259",
@@ -76,14 +83,7 @@
    "title": "feat(contributions): Stage-2 disposition pipeline and live Chain-480 rescue diagnostics",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/252",
    "mergedAt": "2026-12-31T15:00:57Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 251,
-   "title": "fix(c3): unify AgentBook and signer lineage cluster collapse across MCP and launch_gates",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/251",
-   "mergedAt": "2026-12-31T12:58:09Z"
   }
  ],
- "generatedAt": "2027-01-01T01:40:22.142888+00:00"
+ "generatedAt": "2027-01-01T04:08:25.409829+00:00"
 }

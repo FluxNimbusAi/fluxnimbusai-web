@@ -2462,23 +2462,8 @@ export async function evaluateContribution(raw, opts = {}) {
 
 
   if (isStarterChallenge && starterSolutionPayload && receipt.kzn_id && !isSandbox) {
-    pendingObj = {
-      kzn_id: receipt.kzn_id,
-      challenge_id: rawCid,
-      solution_payload: starterSolutionPayload,
-      claim_commitment: receipt.claim_commitment,
-      claim_commitment_version: isV2Zk ? "v2" : "v1",
-      claimer_signer: typeof raw.claimer_signer === "string" ? raw.claimer_signer.trim().toLowerCase() : "",
-      claimer_key_hash: receipt.claimer_key_hash || null,
-      claimer_address: _tofuBoundAddr || null,
-      leaf_origin: receipt.leaf_origin || null,
-      created_epoch: Math.floor(now / 1000),
-      pii_bytes: 0,
-    };
-    _stage1PendingIndex.set(receipt.kzn_id.toLowerCase(), pendingObj);
-    // Wave R32: Enqueue into Stage-1 batch pending queue (synthetic dogfood-sim namespace excluded)
-    if (_ccclpNs !== "dogfood-sim") {
-    // CCCLP Edge Precheck: validate starter challenge payload before enqueue
+    // CCCLP Edge Precheck: validate starter challenge payload before any Stage-1 state mutation
+    // so a failed precheck never pollutes the in-memory Stage-1 pending index either
     if (isStarterChallenge && starterSolutionPayload) {
       const edgePrecheck = precheckCcclpStarterPayload({
         challenge_id: rawCid,
@@ -2496,7 +2481,22 @@ export async function evaluateContribution(raw, opts = {}) {
         };
       }
     }
-
+    pendingObj = {
+      kzn_id: receipt.kzn_id,
+      challenge_id: rawCid,
+      solution_payload: starterSolutionPayload,
+      claim_commitment: receipt.claim_commitment,
+      claim_commitment_version: isV2Zk ? "v2" : "v1",
+      claimer_signer: typeof raw.claimer_signer === "string" ? raw.claimer_signer.trim().toLowerCase() : "",
+      claimer_key_hash: receipt.claimer_key_hash || null,
+      claimer_address: _tofuBoundAddr || null,
+      leaf_origin: receipt.leaf_origin || null,
+      created_epoch: Math.floor(now / 1000),
+      pii_bytes: 0,
+    };
+    _stage1PendingIndex.set(receipt.kzn_id.toLowerCase(), pendingObj);
+    // Wave R32: Enqueue into Stage-1 batch pending queue (synthetic dogfood-sim namespace excluded)
+    if (_ccclpNs !== "dogfood-sim") {
       await enqueueStage1PendingId(receipt.kzn_id, kvCfg, _ccclpDualCmd);
     }
   }

@@ -1926,6 +1926,7 @@ export async function evaluateContribution(raw, opts = {}) {
     let kznV2Exempt = false;
     // Wave R20: SEC lane exempt from reply_email on REST intake
     const secLaneExempt = effLane === 'SEC';
+    const starterWalletExempt = isStarterChallenge && /^0x[0-9a-fA-F]{40}$/.test(String(raw.claimer_signer || "").trim());
     if (effLane === 'KZN') {
       if (CLAIM_COMMITMENT_V2_RE.test(String(raw.claim_commitment || ""))) {
         kznV2Exempt = true;
@@ -1940,7 +1941,7 @@ export async function evaluateContribution(raw, opts = {}) {
         }
       }
     }
-    if (!kznV2Exempt && !secLaneExempt) {
+    if (!kznV2Exempt && !secLaneExempt && !starterWalletExempt) {
       return {
         ok: false,
         status: 400,

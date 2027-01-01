@@ -50,7 +50,9 @@ jobs:
           
           if [ -n "$REMOTE_SHA" ] && [ "$LOCAL_SHA" != "$REMOTE_SHA" ]; then
             # Check if local is descendant of remote (normal push) or not (force-push)
-            if ! git merge-base --is-ancestor "$REMOTE_SHA" "$LOCAL_SHA"; then
+            if git merge-base --is-ancestor "$LOCAL_SHA" "$REMOTE_SHA"; then
+              echo "Fast-forwarded past this commit by newer push (OK)."
+            elif ! git merge-base --is-ancestor "$REMOTE_SHA" "$LOCAL_SHA"; then
               echo "ERROR: Force-push detected on main. This is not allowed." >&2
               exit 1
             fi

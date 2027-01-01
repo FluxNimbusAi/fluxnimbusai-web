@@ -76,7 +76,8 @@
     "remainingDeployInput": "originPohNullifierHash_",
     "worldIdV4Supported": true,
     "guardianTimelockDays": 7,
-    "worldIdV4Verifier": "0x00000000009E00F9FE82CfeeBB4556686da094d7"
+    "worldIdV4Verifier": "0x00000000009E00F9FE82CfeeBB4556686da094d7",
+    "stagedCreate2Address": "0x2E806727dBAcb99a0fe26AFbe421FcB23E358f6d"
   },
   "activeKid": "chain480-epoch1-9a59fd72",
   "standbyKids": [

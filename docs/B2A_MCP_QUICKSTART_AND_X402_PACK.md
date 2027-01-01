@@ -144,12 +144,32 @@ curl -sS -X POST https://fluxnimbusai.com/mcp \
   }'
 ```
 
+### check_submission_status (Zero-Friction Alias & Canonical Poll)
+
+Poll submission status keylessly via the direct JSON-RPC 2.0 `tools/call` alias (routes identically to `kaizen_fetch_next_challenge` `action: "check_submission_status"`; also available as `tandahbs_check_submission_status` and `tandabill_check_submission_status`):
+
+```bash
+curl -sS -X POST https://fluxnimbusai.com/mcp \
+  -H "Content-Type: application/json" \
+  -d '{
+    "jsonrpc": "2.0",
+    "id": 1,
+    "method": "tools/call",
+    "params": {
+      "name": "check_submission_status",
+      "arguments": {"kzn_id":"KZN-20270101-XXXXXX"}
+    }
+  }'
+```
+
 ## C. Zero-CAC Directory Discovery & Supply-Chain Pinning
 
 * Official MCP Registry: `io.github.FluxNimbusAi/tandahbs-trust-bureau` (`3.3.4`, `status: active`) published via keyless `github-oidc` (`id-token: write`).
 * Pinned Publisher Binary: `mcp-publisher v1.8.41` tarball SHA-256 `19c312e8ca959461cdcd66dd64439a0cbfba0ba0ad546faf9ab2b69d66955821` (fail-closed `sha256sum` verification). Never invoke the unrelated npm or npx `mcp-publisher` collision package.
 * Server Card: `https://fluxnimbusai.com/.well-known/mcp/server-card.json` (`version: "3.3.4"`, `TandaHBS v5.4.1`, `12` tools).
 * Glama Manifest: `https://fluxnimbusai.com/glama.json` and `https://fluxnimbusai.com/.well-known/glama.json` (`$0` free claim only).
+* Canonical Glama Connector URL: `https://glama.ai/mcp/connectors/io.github.FluxNimbusAi/tandahbs-trust-bureau`
+* Glama Score Badge URL: `https://glama.ai/mcp/connectors/io.github.FluxNimbusAi/tandahbs-trust-bureau/badges/score.svg`
 * Discovery Text: `https://fluxnimbusai.com/llms-full.txt`, `https://tandabill.world/llms-full.txt`, and `context7.json` (`tandabill/trust-guard`).
 
 ## D. Chain-480 WLD x402 `tandabill/trust-guard` v3.6 Pre-Escrow Recipe (Live `signed_jws_blob_ledger`)
@@ -201,10 +221,10 @@ const res = await trustedFetch("https://fluxnimbusai.com/mcp", { method: "POST" 
   * `PAYMENT-REQUIRED` (initial HTTP `402` challenge)
   * `PAYMENT-SIGNATURE` (signed payment proof)
   * `PAYMENT-RESPONSE` (settlement confirmation)
-* Consumer Rail A split fee: `$0.00` (`0 bps`) forever in `USDC` or `WLD` only (`0 $TANDA` at checkout, unpausable `72h` zero-penalty `refundExpired()`).
+* Consumer Rail A split fee: `$0.00` (`0 bps`) forever in `USDC` or `WLD` only (`0 TANDA` at checkout, unpausable `72h` zero-penalty `refundExpired()`).
 * Strict orthogonality: `d(PoT)/d(Balance) == 0`, `d(HBS)/d(Tip) == 0`, `d(TANDA)/d(Tip) == 0`, `d(PoC)/d(Band) == 0`.
-* Sole `WLD` covenant beneficiary (`9500/500 bps` pull-split, `500 bps` Origin Ideator share): Founder PoH OG `0xb3d6c7745D84bCD845dbbc996994fE698Dd171F8` (`0 $TANDA` forever, `50.0 B1` neutral standing baseline with `0` financial stake, excluded from operational signing).
-* Ratified Epoch-1 hot attester: `0x9a59fD7274084429fA11EA5575C509a7682062B3` (`0 $TANDA`).
+* Sole `WLD` covenant beneficiary (`9500/500 bps` pull-split, `500 bps` Origin Ideator share): Founder PoH OG `0xb3d6c7745D84bCD845dbbc996994fE698Dd171F8` (`0 TANDA` forever, `50.0 B1` neutral standing baseline with `0` financial stake, excluded from operational signing).
+* Ratified Epoch-1 hot attester: `0x9a59fD7274084429fA11EA5575C509a7682062B3` (`0 TANDA`).
 
 ## E. M_ext >= 5 Independent Evaluator Cluster Onboarding
 

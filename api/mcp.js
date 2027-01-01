@@ -552,7 +552,7 @@ export const TOOLS = [
   {
     name: "tandabill_submit_feedback",
     description:
-      "Submit a Gate-0 airlocked KZN, SUP, or ADV ticket (KznEnvelopeV1, readOnlyHint false, 5/day per caller) with optional challenge_id auto-defaulting category and lane. Returns kzn_id, stage0_quarantine status (immediate_hbs_points=0), TSE-KZN-V1 ticket_commit, and 83-byte TANDAPOC_CLAIM_V2 commitment digest; use kaizen_fetch_next_challenge to fetch challenges or poll status.",
+      "Submit a Gate-0 airlocked KZN, SUP, or ADV ticket (KznEnvelopeV1, readOnlyHint false, 5/day per caller) with optional challenge_id auto-defaulting category and lane. Returns kzn_id, stage0_quarantine status (immediate_hbs_points=0), TSE-KZN-V1 ticket_commit, and 83-byte TANDAPOC_CLAIM_V2 commitment digest; use kaizen_fetch_next_challenge to fetch challenges or poll status, or call the direct check_submission_status tools/call alias (also tandahbs_check_submission_status and tandabill_check_submission_status).",
     outputSchema: {
       type: "object",
       description: "Standard structuredContent envelope for TandaHBS and TandaBill MCP tools.",
@@ -566,12 +566,13 @@ export const TOOLS = [
     inputSchema: {
       type: "object",
       additionalProperties: false,
-      required: ["summary"],
+      required: [],
       properties: {
         title: { type: "string", description: "Short summary title (3 to 80 chars)." },
         summary: { type: "string", description: "Structured reproduction or feedback payload (20 to 2000 chars)." },
         lane: { type: "string", enum: ["SEC", "KZN", "SUP", "ADV"], description: "Routing lane: KZN, SUP, or private ADV." },
-        action: { type: "string", enum: ["submit", "verify_claim"], description: "Action type: submit for feedback, verify_claim for keyless claim verification." },
+        action: { type: "string", enum: ["submit", "verify_claim", "check_submission_status"], description: "Action type: submit for feedback, verify_claim for keyless claim verification, check_submission_status for zero-friction status polling." },
+        kzn_id: { type: "string", description: "Optional KZN receipt ID (KZN-YYYYMMDD-XXXXXX) when action is check_submission_status." },
         claim_commitment: { type: "string", pattern: "^0x[a-fA-F0-9]{64}$", description: "Claim commitment hex (0x + 64 chars)." },
         claim_commitment_version: { type: "string", enum: ["v1", "v2"], description: "Commitment version (v2 client-ZK recommended)." },
         receipt_sha256: { type: "string", pattern: "^0x[a-fA-F0-9]{64}$", description: "Receipt SHA-256 hex (0x + 64 chars)." },
@@ -600,7 +601,7 @@ export const TOOLS = [
   {
     name: "kaizen_fetch_next_challenge",
     description:
-      "Fetch open falsification and starter challenges with copy-ready 83-byte TANDAPOC_CLAIM_V2 submission_template, OR poll submission status with action=\"check_submission_status\" ($0 keyless). Returns acceptance_criteria, Pool-1 Q_target=25 metadata, or tandapoc-claim-status/v1 verdict (stage_code, grader_feedback, leaf_97b_hex); use tandabill_submit_feedback to submit a ticket.",
+      "Fetch open falsification and starter challenges with copy-ready 83-byte TANDAPOC_CLAIM_V2 submission_template, OR poll submission status with action=\"check_submission_status\" ($0 keyless); the direct check_submission_status tools/call alias (also tandahbs_check_submission_status and tandabill_check_submission_status) routes identically. Returns acceptance_criteria, Pool-1 Q_target=25 metadata, or tandapoc-claim-status/v1 verdict (stage_code, grader_feedback, leaf_97b_hex); use tandabill_submit_feedback to submit a ticket.",
     outputSchema: {
       type: "object",
       description: "Standard structuredContent envelope for TandaHBS and TandaBill MCP tools.",
@@ -1016,6 +1017,16 @@ export async function handleMcpRpc(msg, ctx = {}) {
       };
     }
 
+    // Wave R30: Zero-friction read-only check_submission_status alias seam (TOOLS.length stays 12)
+    if (toolName === "check_submission_status" || toolName === "tandahbs_check_submission_status" || toolName === "tandabill_check_submission_status" || (toolName === "tandabill_submit_feedback" && String(args.action || "").trim() === "check_submission_status")) {
+      const res = await verifyClaimOrReceiptStatus({ kzn_id: args.kzn_id, claim_commitment: args.claim_commitment, receipt_sha256: args.receipt_sha256 }, { kvUrl: process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL, kvToken: process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN, ipKey: ctx.ipKey || "mcp", dualCmd: ctx.dualCmd });
+      // Wave R23: 100 percent REST parity, leaf_origin key always present on structuredContent
+      res.leaf_origin = res.leaf_origin ?? null;
+      if (res.ok) {
+        res.poc_expectation_summary = buildPocExpectationSummary({ stage: res.stage || null, claimCommitment: res.claim_commitment || null, isV2Zk: res.claim_commitment_version === "v2" });
+      }
+      return { isNotification: false, response: { jsonrpc: "2.0", id, result: { isError: !res.ok, content: [{ type: "text", text: JSON.stringify(res) }], structuredContent: res } } };
+    }
 
     const validTool = TOOLS.some((t) => t.name === toolName);
     if (!validTool) {
@@ -1789,7 +1800,7 @@ const structuredContent = {
     // Wave DM-8: Zero-key read-only Kaizen challenge fetcher
     if (toolName === "kaizen_fetch_next_challenge") {
       if (String(args.action || "fetch").trim() === "check_submission_status") {
-        const res = await verifyClaimOrReceiptStatus({ kzn_id: args.kzn_id, claim_commitment: args.claim_commitment, receipt_sha256: args.receipt_sha256 }, { kvUrl: process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL, kvToken: process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN, ipKey: ctx.ipKey || "mcp" });
+        const res = await verifyClaimOrReceiptStatus({ kzn_id: args.kzn_id, claim_commitment: args.claim_commitment, receipt_sha256: args.receipt_sha256 }, { kvUrl: process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL, kvToken: process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN, ipKey: ctx.ipKey || "mcp", dualCmd: ctx.dualCmd });
         // Wave R23: 100 percent REST parity, leaf_origin key always present on structuredContent
         res.leaf_origin = res.leaf_origin ?? null;
         if (res.ok) {

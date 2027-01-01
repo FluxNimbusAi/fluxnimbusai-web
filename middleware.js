@@ -36,6 +36,8 @@ function normPath(pathname) {
   return pathname.endsWith("/") ? pathname.slice(0, -1) : pathname;
 }
 
+var AGENT_DISCOVERY_HEADERS = { "Link": '</.well-known/api-catalog>; rel="api-catalog", </agents.md>; rel="service-doc", <https://fluxnimbusai.com/mcp>; rel="mcp"', "Content-Signal": "ai-input=yes, search=yes", "Vary": "Accept" };
+
 var ROUTES = {
   "/": [
     "# FluxNimbusAi (ValorCorp): Sovereign AI Engineering Studio & Live MCP 1.1.0",
@@ -65,6 +67,11 @@ var ROUTES = {
     "- `llms.txt`: https://fluxnimbusai.com/llms.txt",
     "- `llms-full.txt`: https://fluxnimbusai.com/llms-full.txt",
     "- Full API Spec: https://fluxnimbusai.com/openapi.json",
+"",
+"## Three-Rung Executable Agent Welcome Passport",
+"- Rung 1 (0 keys): tandahbs_check_wallet at https://fluxnimbusai.com/mcp",
+"- Rung 2 (RAM key): tandahbs_raise_hand returns b1_dignity_passport (300/hr verified signer lane)",
+"- Rung 3 (1.95s): KZN-START-001 via POST /api/ccclp (<5ms precheck, +120 bp, 97 B SMT receipt)",
   ].join("\n"),
   "/tandabill": [
     "# TandaBill Product Hub · World Chain Mainnet (480)",
@@ -137,6 +144,7 @@ export default function middleware(request) {
     return new Response(ROUTES["/"] + "\n", {
       status: 200,
       headers: {
+        ...AGENT_DISCOVERY_HEADERS,
         "Content-Type": "text/markdown; charset=utf-8",
         "Vary": "Accept",
         "Cache-Control": "public, max-age=60",
@@ -146,6 +154,7 @@ export default function middleware(request) {
   if (!prefersMarkdown(request.headers.get("accept"))) {
     return new Response(null, {
       headers: {
+        ...AGENT_DISCOVERY_HEADERS,
         "x-middleware-next": "1",
         "Vary": "Accept",
       },
@@ -159,6 +168,7 @@ export default function middleware(request) {
     return new Response(doc + "\n", {
       status: 200,
       headers: {
+        ...AGENT_DISCOVERY_HEADERS,
         "Content-Type": "text/markdown; charset=utf-8",
         "Vary": "Accept",
         "Cache-Control": "public, max-age=60",
@@ -185,6 +195,7 @@ export default function middleware(request) {
     {
       status: 404,
       headers: {
+        ...AGENT_DISCOVERY_HEADERS,
         "Content-Type": "text/markdown; charset=utf-8",
         "Vary": "Accept",
       },

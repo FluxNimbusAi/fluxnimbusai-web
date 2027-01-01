@@ -219,3 +219,11 @@ Post-slash recovery semantics: while redemption_units_owed exceeds 0 (PROBATION_
 Pin tarballs by SHA-256 before execution:
 - Plugin `tandabill-plugin-tandahbs-trust-guard-3.6.4.tgz`: `8a481c7713909736007259d6dcd07b770454fb671eccb3770e0a1436b016934d`
 - LangGraph `tandabill-langgraph-tandahbs-trust-guard-3.6.4.tgz`: `7bfa4603801d12aed9339a3118db54e07b3f944d3612754fddad40fa2cb9d0c4`
+
+## 4-Tier Revenue Ladder & Solvency Cap
+
+* **Tier 0:** $0.00 consumer bill splits (60/300/400 calls/hr free tiers).
+* **Tier 1:** x402 PAYG commercial Rail B WLD calls (Sub-Lease 0.002 WLD/call, Triad 0.010 WLD/call).
+* **Tier 2:** Non-refundable Macaroon/JWS compute stamps ($25/15k and $180/150k packs).
+* **Tier 3:** Guild/Enterprise SaaS (custom SLA, dedicated attester lanes).
+* **RCCL 0.80:** Historical 30d-TWAP solvency cap with d(PoT)/d(Spend)==0 invariant preserved across all tiers.

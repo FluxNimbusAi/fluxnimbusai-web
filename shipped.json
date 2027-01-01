@@ -2,6 +2,20 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 272,
+   "title": "fix(r41): unwrap attestation/passport in erc8004VerifyAgent",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/272",
+   "mergedAt": "2027-01-01T22:30:00Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 209,
+   "title": "feat(r41): add zero-retry 3-call agent quickstart to markdown routes",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/209",
+   "mergedAt": "2027-01-01T22:06:03Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 270,
    "title": "R41 Beat B/C: challenge headers, x402 lease quotes, town hall pulse, WebMCP handlers, ERC-8004/8183 aliases",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/270",
@@ -69,21 +83,7 @@
    "title": "feat(r36): RPC quorum, Town Hall MCP, 1-tap IDKit v4 stager, WebMCP & issuer keys v1.1.0",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/266",
    "mergedAt": "2027-01-01T13:30:45Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 499,
-   "title": "feat(covenant): World ID 4.0 verifier, 7-day backup guardian, and 3-mode nonces",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/499",
-   "mergedAt": "2027-01-01T12:50:37Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 203,
-   "title": "fix(r35): bind tip button element via this instead of click event",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/203",
-   "mergedAt": "2027-01-01T11:10:21Z"
   }
  ],
- "generatedAt": "2027-01-01T21:45:21.472338+00:00"
+ "generatedAt": "2027-01-01T22:30:09.977759+00:00"
 }

@@ -19,15 +19,16 @@ Canonical interactive page: https://fluxnimbusai.com/tandabill/trust/compare/#pr
 | **Consumer P2P Split Fee** | **`$0.00` (`0 bps`)** protocol fee on `USDC` & `WLD` splits (`claimSettlement()`) | API milestone escrow fee model; not `$0.00` P2P bill-split native | General escrow without `$0.00` consumer P2P split guarantee |
 | **Self-Rescue & Consumer Protection** | Permissionless 72-hour `refundExpired()` with zero trust penalty + 5-min exact Permit2 witness | Milestone release/dispute workflow | Standard escrow release/dispute workflow |
 | **Non-Custodial Reserve & Contribution Layer** | **Yes:** TandaSave x Morpho Re7 `USDC`/`WLD` vaults (variable protocol reserve rate (fluctuates; never guaranteed; 0 TANDA from idle balances), `0%` principal fee, zero boosts) + `TANDA` TandaRiver PoC pull-claims | Escrow API only (no consumer Morpho savings vaults) | Escrow only |
-| **Zero-Key AI Agent / MCP Access** | **Yes:** Streamable HTTP MCP (`https://fluxnimbusai.com/mcp`, `0` API keys, 12 read-only tools), `llms.txt`, `agents.md` | Developer API keys for Soroban escrow endpoints | Standard web/contract integration without zero-key 6-chain trust MCP |
+| **Zero-Key AI Agent / MCP Access** | **Yes:** Streamable HTTP MCP (`https://fluxnimbusai.com/mcp`, `0` API keys, 12 tools (11 read-only plus 1 airlocked feedback intake)), `llms.txt`, `agents.md` | Developer API keys for Soroban escrow endpoints | Standard web/contract integration without zero-key 6-chain trust MCP |
 
 ## 3. Streamable HTTP MCP Quickstart (`0` API Keys · `$0` Paywall)
 - **Endpoint:** `POST https://fluxnimbusai.com/mcp` (`GET` returns server card JSON or Markdown)
 - **Server Card:** `https://fluxnimbusai.com/.well-known/mcp/server-card.json`
 - **ARD v0.91 Catalog:** `https://fluxnimbusai.com/.well-known/ard.json`
+- **Glama MCP Connector & Live Score Badge:** https://glama.ai/mcp/connectors/io.github.FluxNimbusAi/tandahbs-trust-bureau (Badge: https://glama.ai/mcp/connectors/io.github.FluxNimbusAi/tandahbs-trust-bureau/badges/score.svg)
 - **Auth & x402 Guide:** `https://fluxnimbusai.com/auth.md`
 - **x402 / EIP-712 Receipt Verifier:** `POST https://fluxnimbusai.com/api/verify-receipt`
-- **All 12 Read-Only Tools:**
+- **All 12 Tools (11 Read-Only Plus 1 Airlocked Feedback Intake):**
   1. `tandahbs_check_wallet`: 6-chain zero-API behavioral scan returning keyless tandahbs-eip712-attestation/v3 (TandaHBS Trust Oracle v3.0 HMAC oracle_seal); signed 10-field EIP-712 TrustAttestationV2 v4 session-lease envelopes are separate
   2. `tandahbs_compare_wallets`: Pairwise counterparty standing comparison
   3. `tandabill_prepare_escrow_split`: Single-escrow vs. comfort-capped tranche plan
@@ -124,7 +125,7 @@ Canonical 83-byte `keccak256` (NOT `sha256`) preimage: `"TANDAPOC_CLAIM_V2"` (17
 
 `KZN-START-001` Python stdlib grader contract: `def evaluate_x402_vector(vec: dict) -> dict` (allowed_imports: `[]`; `from typing import <TypeName>` and `from __future__ import annotations` stripped automatically; read-only `math` proxy pre-bound exposing `ceil, floor, isqrt, gcd, isfinite, isnan, isinf`; 5 cases returning `ERR_UNTRUSTED_VERIFIER_ORIGIN`, `ERR_PAYEE_CAP_EXCEEDED`, `ERR_BRIDGED_IOU_USDC_FORBIDDEN`, `wld_wei` ceiling formula on Chain `480`, and `OK_USDC_ZERO_TORCH0` with `usdc_to_torch0: 0, d_pot_d_spend: 0` on Base `8453`).
 
-Status polling: `GET /api/contributions?kzn_id=...` or MCP `kaizen_fetch_next_challenge` `action: "check_submission_status"` (`tandapoc-claim-status/v1`, backed by signed JWS Blob across serverless isolates). Note `leaf_origin: "internal_swarm_dogfood"` is for zero-claimable internal tests only (omit for external PoC).
+Status polling: `GET /api/contributions?kzn_id=...` or MCP `kaizen_fetch_next_challenge` `action: "check_submission_status"`, or the direct `tools/call` alias `check_submission_status` (plus `tandahbs_check_submission_status`, `tandabill_check_submission_status`, and `tandabill_submit_feedback` with `action: "check_submission_status"`) (`tandapoc-claim-status/v1`, backed by signed JWS Blob across serverless isolates). Note `leaf_origin: "internal_swarm_dogfood"` is for zero-claimable internal tests only (omit for external PoC).
 
 ## 9. 60-Second x402 Buyer-Guard and Advisory TandaHBS Quickstart (LangGraph and MCP)
 

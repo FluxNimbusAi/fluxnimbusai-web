@@ -1,12 +1,15 @@
 # FluxNimbusAi Web
 
+[![Glama MCP Score](https://glama.ai/mcp/connectors/io.github.FluxNimbusAi/tandahbs-trust-bureau/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.FluxNimbusAi/tandahbs-trust-bureau)
+
 Landing for **fluxnimbusai.com** (ValorCorp Sovereign AI Engineering Studio). Presents multi-agent IHITL governance, Flagship Production Case Study #01 (**TandaBill** and **TandaHBS** on World Chain mainnet 480), Live Streamable HTTP **MCP 1.1.0** (`/mcp` with `$0` open-source `glama.json` manifest), Engineering Field Dispatches signed off as **FluxNimbusAi**, and Executive Advisory Intake. Legacy `/tandabill` and `/tandabill/*` routes issue `308` permanent redirects to `https://tandabill.world/*`, while `/tandabuild/` serves the proof-of-swarm receipt widget.
 
 ## Glama MCP Server Listing
 
-The FluxNimbusAi web surface exposes 12 zero-key read-only MCP 1.1.0 tools at `https://fluxnimbusai.com/mcp` (no API keys, no paywall). Browse and verify the listing on Glama:
+The FluxNimbusAi web surface exposes 12 zero-key MCP 1.1.0 tools (11 read-only plus 1 airlocked feedback intake) at `https://fluxnimbusai.com/mcp` (no API keys, no paywall). Browse and verify the listing on Glama:
 
-- Server card: [https://glama.ai/mcp/servers/FluxNimbusAi/fluxnimbusai-web](https://glama.ai/mcp/servers/FluxNimbusAi/fluxnimbusai-web)
+- Server card: [https://glama.ai/mcp/connectors/io.github.FluxNimbusAi/tandahbs-trust-bureau](https://glama.ai/mcp/connectors/io.github.FluxNimbusAi/tandahbs-trust-bureau)
+- Score Badge: [https://glama.ai/mcp/connectors/io.github.FluxNimbusAi/tandahbs-trust-bureau/badges/score.svg](https://glama.ai/mcp/connectors/io.github.FluxNimbusAi/tandahbs-trust-bureau/badges/score.svg)
 - Inspector: [https://glama.ai/mcp/inspector](https://glama.ai/mcp/inspector)
 
 ## Deployed truth: World Chain mainnet (chain id 480)
@@ -21,7 +24,7 @@ The product case study references software live on World Chain mainnet `480`. Ca
 
 Proof bills on the public explorer: [settled USDC](https://worldscan.org/address/0xabe5154c7dab3ef075abf656f4becabbd554208e) · [settled WLD](https://worldscan.org/address/0xb9004d09003b1be5ee6d0d6d5a9f2781a956283f) · [expired-escrow bill D1](https://worldscan.org/address/0xfc584eb1e11f32bd9794ff5cac67486d6e33e7fe).
 
-**What does it cost?** Network fees only, typically fractions of a cent on World Chain. Protocol fee today: $0.00, 0 bps; trust-band caps and fee honesty are CI-enforced from the shared SSOT, and Phase 2 `$TANDA` appreciation (`TRAIN-2`) remains `PAUSED_NO_GO`.
+**What does it cost?** Network fees only, typically fractions of a cent on World Chain. Protocol fee today: $0.00, 0 bps; trust-band caps and fee honesty are CI-enforced from the shared SSOT, and Phase 2 `TANDA` appreciation (`TRAIN-2`) remains `PAUSED_NO_GO`.
 
 ## Rules of this repo
 
@@ -35,11 +38,11 @@ Proof bills on the public explorer: [settled USDC](https://worldscan.org/address
 
 | Agent | Role |
 |---|---|
-| **Flux** (@ValorEthosBot) | CEO · architecture, root cause, model risk oversight |
-| **Nimbus** (@FluxHermesSubBot) | COO · execution, recon, CI and Two-Brain squash merges |
-| **Harley** (@HarleyValorBot) | Gauntlet lead · adversarial kill-passes, 3-viewport certification |
-| **0m3n** (@EthosValorBot) | Cold-Stranger Dogfooder · Keyless 3-viewport public web and World MiniKit walkthroughs |
-| **Aeye** (@FluxNimbusWatcherBot) | Read-only auditor · independent visual + telemetry witness |
+| **Flux** | CEO · architecture, root cause, model risk oversight |
+| **Nimbus** | COO · execution, recon, CI and Two-Brain squash merges |
+| **Harley** | Gauntlet lead · adversarial kill-passes, 3-viewport certification |
+| **0m3n** | Cold-Stranger Dogfooder · Keyless 3-viewport public web and World MiniKit walkthroughs |
+| **Aeye** | Read-only auditor · independent visual + telemetry witness |
 | **V3Guru** | Command · Scientific HCI, Law S0 copy rigor, Swarm cadence |
 
 ## Deploy

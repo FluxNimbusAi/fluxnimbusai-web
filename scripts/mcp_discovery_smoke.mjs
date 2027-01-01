@@ -1179,3 +1179,29 @@ if (JSON.stringify(CONTRACT) !== JSON.stringify(jsonSource)) {
   process.exit(1);
 }
 console.log('PASS: KZN_GRADER_CONTRACT parity verified');
+
+// Wave R30: TOOLS.length stays 12 and check_submission_status alias routes without -32602 Unknown tool
+{
+  assert.equal(TOOLS.length, 12, `Expected TOOLS.length === 12, got ${TOOLS.length}`);
+  console.log("✓ TOOLS.length === 12 verified");
+
+  const aliasCalls = [
+    { name: "check_submission_status", arguments: { kzn_id: "KZN-20270101-ABCDEF" } },
+    { name: "tandahbs_check_submission_status", arguments: { kzn_id: "KZN-20270101-ABCDEF" } },
+    { name: "tandabill_submit_feedback", arguments: { action: "check_submission_status", kzn_id: "KZN-20270101-ABCDEF" } },
+  ];
+  for (const call of aliasCalls) {
+    const r = await handleMcpRpc(
+      { jsonrpc: "2.0", id: 950, method: "tools/call", params: call },
+      { fetch: mockFetch, ipKey: "mcp-r30-status-ip" },
+    );
+    assert.equal(r.response?.error?.code, undefined,
+      `Expected no JSON-RPC error for ${call.name}, got ${JSON.stringify(r.response?.error)}`);
+    assert.notEqual(r.response?.error?.code, -32602,
+      `${call.name} must never return -32602 Unknown tool`);
+    const sc = r.response?.result?.structuredContent;
+    assert.ok(sc && typeof sc === "object", `Expected structuredContent object for ${call.name}`);
+    assert.ok("leaf_origin" in sc, `Expected leaf_origin key present in structuredContent for ${call.name}`);
+    console.log(`✓ ${call.name} returns structuredContent with leaf_origin key`);
+  }
+  console.log("\n=== ALL R30 ASSERTIONS PASSED ===");}

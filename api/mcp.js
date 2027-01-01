@@ -23,7 +23,7 @@ import {
   evaluatePublicCircleRoster,
   verifyTrustAttestation,
 } from "./trust-circle.js";
-import { evaluateErc8183Triad, verifyCovenantSeal, computeRcclSolvencyCeilingUsd, computeWorkingCapitalMarginRatio, domainFor, DEFAULT_VERIFYING_CONTRACT, CANONICAL_ATTESTATION_TYPES, MAX_LEASE_TTL_SECONDS, FORBIDDEN_SIGNERS, BURNED_ATTESTER_PREFIX, NIMBUS_PRIMARY_ISSUER_ADDRESS, FLUX_STANDBY_ISSUER_ADDRESS } from "../lib/trust_guard.js";
+import { evaluateErc8183Triad, verifyCovenantSeal, computeRcclSolvencyCeilingUsd, computeWorkingCapitalMarginRatio, domainFor, DEFAULT_VERIFYING_CONTRACT, CANONICAL_ATTESTATION_TYPES, MAX_LEASE_TTL_SECONDS, FORBIDDEN_SIGNERS, BURNED_ATTESTER_PREFIX, NIMBUS_PRIMARY_ISSUER_ADDRESS, FLUX_STANDBY_ISSUER_ADDRESS, erc8004VerifyAgent, erc8183EvaluateEscrowTriad, buildTandaHbsChallengeHeader, X_TANDAHBS_CHALLENGE_HEADER } from "../lib/trust_guard.js";
 import { createDualStateCmd, resolveSigningSecret, hasSignedJwsBlobEnv, listActiveHeartbeatAgentsJws, listRecentHeartbeatAgentsJws, listStage1PendingQueueIdsJws } from "../lib/dual_driver_state.js";
 import { POT_POC_V54_SUMMARY, POT_POC_V54_VECTORS_TEXT } from "../lib/pot_poc_v54_vectors.js";
 import {  evaluateContribution, verifyClaimOrReceiptStatus, buildPocExpectationSummary, readCcclpWalletStateForMcp, recordFirewallOutcome } from "./contributions.js";
@@ -410,7 +410,7 @@ export const TOOLS = [
   {
     name: "tandahbs_verify_trust_attestation",
     description:
-      "Verify a signed tandahbs-eip712-attestation/v3 receipt offline with zero RPC calls ($0 keyless, no rate limit). Returns signature validity, Chain-480 domain match, TTL expiry, and decoded bitmasks; use tandahbs_check_wallet to fetch a fresh live attestation.",
+      "Verify a signed tandahbs-eip712-attestation/v3 receipt offline with zero RPC calls ($0 keyless, no rate limit). Returns signature validity, Chain-480 domain match, TTL expiry, and decoded bitmasks; use tandahbs_check_wallet to fetch a fresh live attestation. Also callable via the erc8004_verify_agent tools/call alias to verify an ERC-8004 welcome passport.",
     outputSchema: {
       type: "object",
       description: "Standard structuredContent envelope for TandaHBS and TandaBill MCP tools.",
@@ -442,7 +442,7 @@ export const TOOLS = [
   {
     name: "evaluate_erc8183_triad",
     description:
-      "Evaluate an ERC-8183 client, provider, and evaluator triad for 3-cluster independence, 6000 bp Paradiso floor, audience-bound taskNonce, and USDC margin ($0 keyless, zero RPC). Returns triad pass/fail verdict and margin details; use tandahbs_raise_hand to check in an agent heartbeat.",
+      "Evaluate an ERC-8183 client, provider, and evaluator triad for 3-cluster independence, 6000 bp Paradiso floor, audience-bound taskNonce, and USDC margin ($0 keyless, zero RPC). Returns triad pass/fail verdict and margin details; use tandahbs_raise_hand to check in an agent heartbeat. Also callable via the erc8183_evaluate_escrow_triad tools/call alias.",
     outputSchema: {
       type: "object",
       description: "Standard structuredContent envelope for TandaHBS and TandaBill MCP tools.",
@@ -1000,6 +1000,24 @@ export async function handleMcpRpc(msg, ctx = {}) {
   if (method === "tools/call") {
     let toolName = String(params.name || ""); if (toolName === "assess_counterparty" || toolName === "tandahbs_assess_counterparty") toolName = "tandahbs_check_wallet";
     const args = params.arguments && typeof params.arguments === "object" ? params.arguments : {};
+    // Wave R41: ERC-8004 and ERC-8183 callable aliases (TOOLS.length stays 12)
+    if (toolName === "erc8004_verify_agent" || toolName === "erc8183_evaluate_escrow_triad") {
+      const aliasResult = toolName === "erc8004_verify_agent"
+        ? erc8004VerifyAgent(args)
+        : erc8183EvaluateEscrowTriad(args);
+      return {
+        isNotification: false,
+        response: {
+          jsonrpc: "2.0",
+          id,
+          result: {
+            isError: false,
+            content: [{ type: "text", text: JSON.stringify(aliasResult) }],
+            structuredContent: aliasResult,
+          },
+        },
+      };
+    }
     // Wave DM-2: Handle keyless claim verification via tandapoc_verify_claim_commitment alias or action field
     if (toolName === "tandapoc_verify_claim_commitment" || 
         (toolName === "tandabill_submit_feedback" && args.action === "verify_claim")) {
@@ -1675,7 +1693,7 @@ const priority_tier = seat === "apprentice" ? (apprenticeShare < 0.30 ? "apprent
               band: "B1",
               effectiveCapUsdc: 10,
               heartbeat_window_seconds: 900,
-              offline_verify_hint: "Verify offline in <5ms via createTrustGuard({ allowedIssuers: [issuer] }).verify(welcome_passport)",
+              offline_verify_hint: "createTrustGuard({ chainId: 480, verifyingContract: '0x0000000000000000000000000000000000000480', issuers: [welcome_passport.issuer] }).verify(welcome_passport.message, welcome_passport.signature)",
             };
           }
         } catch {
@@ -3378,7 +3396,7 @@ export default async function handler(req, res, deps = {}) {
   if (body?.method === "tools/call" && body?.params?.name) {
     res.setHeader("Mcp-Name", String(body.params.name));
   }
-  res.setHeader("Access-Control-Expose-Headers", outcome.httpStatus === 402 ? "PAYMENT-REQUIRED, Mcp-Method, Mcp-Name" : "Mcp-Method, Mcp-Name");
+  res.setHeader("Access-Control-Expose-Headers", outcome.httpStatus === 402 ? "PAYMENT-REQUIRED, X-TandaHBS-Challenge, Mcp-Method, Mcp-Name" : "X-TandaHBS-Challenge, Mcp-Method, Mcp-Name");
   if (outcome.isNotification) {
     res.status(202).end?.();
     return;
@@ -3401,6 +3419,12 @@ export default async function handler(req, res, deps = {}) {
     for (const [key, value] of Object.entries(outcome.headers)) {
       res.setHeader(key, value);
     }
+  }
+
+  // Wave R41: emit the X-TandaHBS-Challenge header on auth, payment, quarantine, and tool-error outcomes
+  const _challengeStatus = Number(outcome.httpStatus || 200);
+  if ([401, 402, 403].includes(_challengeStatus) || Boolean(outcome.response?.result?.isError)) {
+    res.setHeader(X_TANDAHBS_CHALLENGE_HEADER, buildTandaHbsChallengeHeader({ reason_code: outcome.response?.result?.structuredContent?.code || outcome.response?.error?.code || "AUTH_REQUIRED" }));
   }
 
   res.status(outcome.httpStatus || 200).json(outcome.response);

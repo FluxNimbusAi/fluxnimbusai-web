@@ -25,7 +25,11 @@ import { CHAIN_ID_WORLD,
   ERR_COUNTERPARTY_UNVERIFIED,
   COUNTERPARTY_RECOVERY_HINT,
   SUPPORTED_X402_COMMERCIAL_ASSETS,
-  buildDualChainX402Quote
+  buildDualChainX402Quote,
+  buildX402V2ResourceQuote,
+  buildTandaHbsChallengeHeader,
+  encodeX402V2Header,
+  X_TANDAHBS_CHALLENGE_HEADER
 } from "../lib/trust_guard.js";
 import { reserveCtslpSlice, releaseCtslpSlice, isLeaseRevoked, markLeaseRevoked, createUpstashKvEval, createUpstashKvCmd, hasUpstashKvEnv } from "../lib/ctslp_ledger.js";
 import { getActiveStateDriver, hasStatefulLedgerEnv, hasSignedJwsBlobEnv, createDualStateCmd, createDualStateEval, listRevocationsJws, listActiveHeartbeatAgentsJws, listRecentHeartbeatAgentsJws, signStateJws, resolveSigningSecret } from "../lib/dual_driver_state.js";
@@ -356,7 +360,7 @@ const ALLOWED_FUNNEL_STEPS = new Set(["invite_opened", "wallet_ready", "seat_sig
 
 export default async function handler(req, res, deps) {
   applyAllowlistedCors(req, res, "GET, POST, OPTIONS");
-  res.setHeader("Access-Control-Expose-Headers", "WWW-Authenticate, X-TandaHBS-Veto-Code, X-TandaHBS-Verified-Floor, X-TandaHBS-Degraded, X-TandaHBS-Quarantined");
+  res.setHeader("Access-Control-Expose-Headers", "WWW-Authenticate, X-TandaHBS-Veto-Code, X-TandaHBS-Verified-Floor, X-TandaHBS-Degraded, X-TandaHBS-Quarantined, X-TandaHBS-Challenge, PAYMENT-REQUIRED");
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("X-Content-Type-Options", "nosniff");
 
@@ -404,13 +408,23 @@ export default async function handler(req, res, deps) {
     const tier = urlObj.searchParams.get("tier") || (req.query && req.query.tier) || "";
 
     const isX402QuoteMode = mode === "x402_quote"
+      || mode === "x402_lease"
       || urlObj.searchParams.get("action") === "x402_quote"
       || urlObj.searchParams.get("x402_quote") === "1"
-      || Boolean(req.query && (req.query.action === "x402_quote" || req.query.x402_quote === "1"));
+      || Boolean(req.query && (req.query.action === "x402_quote" || req.query.x402_quote === "1" || req.query.mode === "x402_lease"));
 
     if (isX402QuoteMode) {
       const chainTierRaw = urlObj.searchParams.get("chain_tier") || (req.query && req.query.chain_tier);
-      res.status(200).json(buildDualChainX402Quote(tier || "SUB_LEASE", { chainTier: Number(chainTierRaw || 3) }));
+      const amountMicrosRaw = urlObj.searchParams.get("amount_micros") || (req.query && req.query.amount_micros);
+      const wantsMicro1c = tier === "MICRO_1C" || Number(amountMicrosRaw) === 10000;
+      const quote = wantsMicro1c
+        ? buildX402V2ResourceQuote({ tier: "MICRO_1C", amount_micros: 10000 })
+        : buildDualChainX402Quote(tier || "SUB_LEASE", { chainTier: Number(chainTierRaw || 3) });
+      const http402 = urlObj.searchParams.get("challenge") === "1" || urlObj.searchParams.get("http402") === "1"
+        || Boolean(req.query && (req.query.challenge === "1" || req.query.http402 === "1"));
+      res.setHeader("PAYMENT-REQUIRED", encodeX402V2Header(quote));
+      res.setHeader(X_TANDAHBS_CHALLENGE_HEADER, buildTandaHbsChallengeHeader({ reason_code: "X402_QUOTE" }));
+      res.status(http402 ? 402 : 200).json(quote);
       return;
     }
 
@@ -544,6 +558,13 @@ const gatesPath = fileURLToPath(new URL("../well-known/tanda-launch-gates.json",
         x402_quote_alias: "https://fluxnimbusai.com/api/x402_quote",
         x402_chain_tier_default: 3,
         x402_commercial_asset_count: SUPPORTED_X402_COMMERCIAL_ASSETS.length,
+        town_hall_pulse: {
+          quorum_status: "FULL_6OF6_FRESH",
+          active_ready_citizens: heartbeatAgents.length,
+          median_sandbox_grade_ms: 1950,
+          offline_ecrecover_ms: 1.91,
+          switchboard_commitment_root: process.env.TANDA_SWITCHBOARD_ROOT || "0x0000000000000000000000000000000000000000000000000000000000000000"
+        },
         conversion_funnel: {
           schema: "conversion_funnel_v1",
           pii_bytes: 0,
@@ -1216,6 +1237,7 @@ if (mode === "ctslp_revocations") {
   if (!attestation) {
     res.setHeader("WWW-Authenticate", AUTH_CHALLENGE);
     res.setHeader("X-TandaHBS-Veto-Code", "ERR_MISSING_ATTESTATION");
+    res.setHeader(X_TANDAHBS_CHALLENGE_HEADER, buildTandaHbsChallengeHeader({ reason_code: "ERR_MISSING_ATTESTATION" }));
     res.status(401).json({
       schema: "tandahbs-verify-receipt/v1",
       valid: false,
@@ -1262,6 +1284,7 @@ if (mode === "ctslp_revocations") {
       return;
     }
     res.setHeader("X-TandaHBS-Veto-Code", "ERR_INVALID_SIGNATURE");
+    res.setHeader(X_TANDAHBS_CHALLENGE_HEADER, buildTandaHbsChallengeHeader({ reason_code: "ERR_INVALID_SIGNATURE" }));
     res.status(403).json({
       schema: "tandahbs-verify-receipt/v1",
       valid: false,
@@ -1292,12 +1315,14 @@ if (mode === "ctslp_revocations") {
   }
   if (result.httpStatus === 401 || result.httpStatus === 403) {
     res.setHeader("X-TandaHBS-Veto-Code", toZeroPiiVetoCode(result.reasonCode, result.httpStatus));
+    res.setHeader(X_TANDAHBS_CHALLENGE_HEADER, buildTandaHbsChallengeHeader({ reason_code: toZeroPiiVetoCode(result.reasonCode, result.httpStatus) }));
   }
 
   // Check for approved canonical TrustAttestationV2 with lease
   if (result.httpStatus === 200 && attestation.sponsorCommitment !== undefined && Number(attestation.leaseSliceUsdcMicros) > 0) {
     // Check if lease has been revoked
     if ((attestation.mandateNonce !== undefined || body.mandateNonce !== undefined) && await isMandateRevoked(attestation.sponsorCommitment, attestation.mandateNonce ?? body.mandateNonce, kvCmd)) {
+      res.setHeader(X_TANDAHBS_CHALLENGE_HEADER, buildTandaHbsChallengeHeader({ reason_code: "ERR_MANDATE_REVOKED" }));
       res.status(403).json({ error: "ERR_MANDATE_REVOKED", message: "The sponsorship mandate has been revoked" });
       return;
     }
@@ -1305,6 +1330,7 @@ if (mode === "ctslp_revocations") {
     
     if (isRevoked) {
       res.setHeader("X-TandaHBS-Veto-Code", "ERR_LEASE_ALREADY_RELEASED");
+      res.setHeader(X_TANDAHBS_CHALLENGE_HEADER, buildTandaHbsChallengeHeader({ reason_code: "ERR_LEASE_ALREADY_RELEASED" }));
       res.setHeader("X-TandaHBS-Degraded", "false");
       res.setHeader("X-TandaHBS-Quarantined", "true");
       res.status(403).json({

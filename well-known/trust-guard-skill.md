@@ -76,3 +76,25 @@ TrustAttestationV2(
 npm install https://github.com/FluxNimbusAi/tanda/releases/download/trust-guard-v3.6.1/tandabill-trust-guard-3.6.1.tgz
 npx trust-guard selftest
 ```
+
+## Spend-Policy Hooks (Privy, Coinbase AgentKit, AWS Bedrock AgentCore)
+
+Before any spend path executes, wire one hook per runtime. Each hook consumes the X-TandaHBS-Challenge header emitted on 401, 402, and 403 outcomes and treats AUTH_REQUIRED or QUARANTINED as a hard stop. All amounts are USDC micros with usdc_to_torch0 equal to 0.
+
+### Privy
+```json
+{ "spend_policy": { "verifier_mcp": "https://fluxnimbusai.com/mcp", "challenge_header": "X-TandaHBS-Challenge", "heartbeat_tool": "tandahbs_raise_hand", "max_usdc_micros_per_call": 10000 } }
+```
+
+### Coinbase AgentKit
+```json
+{ "x402": { "quote_url": "https://fluxnimbusai.com/api/verify-receipt?mode=x402_lease", "networks": ["eip155:8453", "eip155:137", "eip155:480"], "amount_micros": 10000, "usdc_to_torch0": 0 } }
+```
+
+### AWS Bedrock AgentCore
+```json
+{ "agentcore_guardrail": { "trust_endpoint": "https://fluxnimbusai.com/mcp", "raise_hand_tool": "tandahbs_raise_hand", "challenge_schema": "tandahbs-challenge/v1", "cost_usd": 0 } }
+```
+
+### ERC-8004 and ERC-8183
+The erc8004_verify_agent alias verifies an ERC-8004 welcome passport offline against the Chain-480 attester contract. The erc8183_evaluate_escrow_triad alias scores a 3-seat independence triad with the 6000 bp evaluator floor and audience-bound taskNonce. Both are callable aliases on the zero-key MCP endpoint and add no new TOOLS entries.

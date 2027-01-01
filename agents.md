@@ -227,3 +227,25 @@ Pin tarballs by SHA-256 before execution:
 * **Tier 2:** Non-refundable Macaroon/JWS compute stamps ($25/15k and $180/150k packs).
 * **Tier 3:** Guild/Enterprise SaaS (custom SLA, dedicated attester lanes).
 * **RCCL 0.80:** Historical 30d-TWAP solvency cap with d(PoT)/d(Spend)==0 invariant preserved across all tiers.
+
+## Spend-Policy Hooks (Privy, Coinbase AgentKit, AWS Bedrock AgentCore)
+
+Wire these zero-key hooks into your agent runtime before any spend path executes. Each hook reads the X-TandaHBS-Challenge header returned on 401, 402, and 403 outcomes and treats AUTH_REQUIRED or QUARANTINED as a hard stop. All amounts are USDC micros with usdc_to_torch0 equal to 0.
+
+### Privy server wallet policy
+```json
+{ "spend_policy": { "verifier_mcp": "https://fluxnimbusai.com/mcp", "challenge_header": "X-TandaHBS-Challenge", "heartbeat_tool": "tandahbs_raise_hand", "auth_schema": "ReadyHeartbeatV1", "max_usdc_micros_per_call": 10000, "deny_on_codes": ["AUTH_REQUIRED", "QUARANTINED"] } }
+```
+
+### Coinbase AgentKit x402 middleware
+```json
+{ "x402": { "quote_url": "https://fluxnimbusai.com/api/verify-receipt?mode=x402_lease", "networks": ["eip155:8453", "eip155:137", "eip155:480"], "amount_micros": 10000, "usdc_to_torch0": 0, "chain480_wld_covenant_bps": { "node": 9500, "og_torch0": 500 } } }
+```
+
+### AWS Bedrock AgentCore guardrail
+```json
+{ "agentcore_guardrail": { "trust_endpoint": "https://fluxnimbusai.com/mcp", "raise_hand_tool": "tandahbs_raise_hand", "challenge_schema": "tandahbs-challenge/v1", "cost_usd": 0, "est_ms": 1900 } }
+```
+
+### ERC-8004 and ERC-8183 examples
+Call the erc8004_verify_agent alias with a welcome passport to verify an ERC-8004 agent registration offline: createTrustGuard({ chainId: 480, verifyingContract: '0x0000000000000000000000000000000000000480', issuers: [welcome_passport.issuer] }).verify(welcome_passport.message, welcome_passport.signature). Call the erc8183_evaluate_escrow_triad alias with client, provider, evaluator, job_micros, audience_origin, and raw_nonce to score a 3-seat independence triad. Both aliases route through the same zero-key endpoint and add no new TOOLS entries; TOOLS stays at 12.

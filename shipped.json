@@ -2,6 +2,27 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 269,
+   "title": "feat(r40): ECDSA welcome_passport, IDKit session UI, restage guard",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/269",
+   "mergedAt": "2027-01-01T20:36:13Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 207,
+   "title": "fix(r40): fold inline scripts to 1 per page and remove APY literal",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/207",
+   "mergedAt": "2027-01-01T20:24:47Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 501,
+   "title": "feat(switchboard): add TandaSwitchboard RCCL 0.80 and Lock-2 key sacrifice",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/501",
+   "mergedAt": "2027-01-01T18:15:36Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 268,
    "title": "feat(r38): add why_not_upgrade in MCP and sync stagedCreate2Address",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/268",
@@ -62,28 +83,7 @@
    "title": "fix(r35): remove stray quote breaking invite tip preview js",
    "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/202",
    "mergedAt": "2027-01-01T10:54:01Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 265,
-   "title": "feat(r35): 402sentinel firewall, l7 headers, blind canary, funnel telemetry and hero quickstart",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/265",
-   "mergedAt": "2027-01-01T10:46:36Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 201,
-   "title": "fix(r35): valid 4-locale invite i18n json and pure-bigint tip math",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/201",
-   "mergedAt": "2027-01-01T10:31:23Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 264,
-   "title": "feat(r35): airlock v2.1 precision, nextNegDelta fix & firewall outcome",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/264",
-   "mergedAt": "2027-01-01T10:09:21Z"
   }
  ],
- "generatedAt": "2027-01-01T18:10:15.607844+00:00"
+ "generatedAt": "2027-01-01T20:36:23.591723+00:00"
 }

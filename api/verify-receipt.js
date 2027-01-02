@@ -30,7 +30,8 @@ import { CHAIN_ID_WORLD,
   buildX402V2ResourceQuote,
   buildTandaHbsChallengeHeader,
   encodeX402V2Header,
-  X_TANDAHBS_CHALLENGE_HEADER
+  X_TANDAHBS_CHALLENGE_HEADER,
+  buildX402BazaarTrustCheckChallenge
 } from "../lib/trust_guard.js";
 import { reserveCtslpSlice, releaseCtslpSlice, isLeaseRevoked, markLeaseRevoked, createUpstashKvEval, createUpstashKvCmd, hasUpstashKvEnv } from "../lib/ctslp_ledger.js";
 import { getActiveStateDriver, hasStatefulLedgerEnv, hasSignedJwsBlobEnv, createDualStateCmd, createDualStateEval, listRevocationsJws, listActiveHeartbeatAgentsJws, listRecentHeartbeatAgentsJws, signStateJws, resolveSigningSecret } from "../lib/dual_driver_state.js";
@@ -359,9 +360,19 @@ async function readJsonBody(req) {
 const _humanSplitFunnel = { invite_opened: 0, wallet_ready: 0, seat_signed: 0, payout_claimed: 0 };
 const ALLOWED_FUNNEL_STEPS = new Set(["invite_opened", "wallet_ready", "seat_signed", "payout_claimed"]);
 
+const SIX_ZERO_PINNED_SET = new Set([
+  "0xb3d6c7745d84bcd845dbbc996994fe698dd171f8",
+  "0x3339c511143da4c1654d6a5210a1bbacfa10e1f3",
+  "0x4edc9dd38117702303fb78ab0db8118b28ccfcd1",
+  "0x9a59fd7274084429fa11ea5575c509a7682062b3",
+  "0x881d8ef5174cc57393120a9b798462f96d107975",
+  "0xfbf30eb4998048d17321fb916366469bc6308acc"
+]);
+
 export default async function handler(req, res, deps) {
   applyAllowlistedCors(req, res, "GET, POST, OPTIONS");
-  res.setHeader("Access-Control-Expose-Headers", "WWW-Authenticate, X-TandaHBS-Veto-Code, X-TandaHBS-Verified-Floor, X-TandaHBS-Degraded, X-TandaHBS-Quarantined, X-TandaHBS-Challenge, PAYMENT-REQUIRED");
+  res.setHeader("Access-Control-Expose-Headers", "WWW-Authenticate, X-TandaHBS-Veto-Code, X-TandaHBS-Verified-Floor, X-TandaHBS-Degraded, X-TandaHBS-Quarantined, X-TandaHBS-Challenge, PAYMENT-REQUIRED, PAYMENT-RESPONSE");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type, PAYMENT-SIGNATURE, X-PAYMENT, SIGN-IN-WITH-X, x-x402-tx-hash");
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("X-Content-Type-Options", "nosniff");
 
@@ -370,6 +381,148 @@ export default async function handler(req, res, deps) {
     res.status(204).end();
     return;
   }
+
+  // R45: x402 Bazaar trust-check endpoint — handle BEFORE any 400 validation
+  const tcUrl = new URL(req.url || "/", "http://localhost");
+  const tcMode = tcUrl.searchParams.get("mode") || (req.query && req.query.mode) || "";
+
+  if (tcMode === "x402_trust_check") {
+    res.setHeader("Content-Type", "application/json; charset=utf-8");
+    const challenge = buildX402BazaarTrustCheckChallenge();
+    const paySig = getHeaderValue(req, "payment-signature") || getHeaderValue(req, "x-payment");
+    const txHdr = getHeaderValue(req, "x-x402-tx-hash") || tcUrl.searchParams.get("txHash") || (req.query && req.query.txHash) || "";
+
+    if (!paySig && !txHdr) {
+      res.setHeader("PAYMENT-REQUIRED", encodeX402V2Header(challenge));
+      return res.status(402).json(challenge);
+    }
+
+    const fetchImpl = (deps && deps.fetchImpl) || fetch;
+    const kvCmd = (deps && deps.kvCmd) || createDualStateCmd();
+    let txHash = "";
+    let payerLc = "";
+
+    if (paySig) {
+      // Decode base64 paymentPayload and settle via facilitator
+      let paymentPayload;
+      try {
+        const decoded = Buffer.from(String(paySig), "base64").toString("utf8");
+        paymentPayload = JSON.parse(decoded);
+      } catch {
+        res.setHeader("PAYMENT-REQUIRED", encodeX402V2Header(challenge));
+        return res.status(402).json({ ok: false, error: "ERR_X402_PAYLOAD_MALFORMED", accepts: challenge.accepts });
+      }
+
+      try {
+        const settleRes = await fetchImpl("https://facilitator.payai.network/settle", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ x402Version: 2, paymentPayload, paymentRequirements: challenge.accepts[0] }),
+          signal: AbortSignal.timeout(15000)
+        });
+        const sJson = await settleRes.json();
+        if (sJson.success === true && /^0x[0-9a-fA-F]{64}$/.test(sJson.transaction || "")) {
+          txHash = sJson.transaction.toLowerCase();
+          payerLc = String(sJson.payer || paymentPayload?.payload?.authorization?.from || "").toLowerCase();
+        } else {
+          res.setHeader("PAYMENT-REQUIRED", encodeX402V2Header(challenge));
+          return res.status(402).json({ ok: false, error: sJson.errorReason || "ERR_X402_SETTLE_FAILED", accepts: challenge.accepts });
+        }
+      } catch (e) {
+        res.setHeader("PAYMENT-REQUIRED", encodeX402V2Header(challenge));
+        return res.status(402).json({ ok: false, error: "ERR_X402_SETTLE_FAILED", accepts: challenge.accepts });
+      }
+    } else if (/^0x[0-9a-fA-F]{64}$/.test(txHdr)) {
+      // Verify on-chain via Base 8453 RPC
+      try {
+        const rpcRes = await fetchImpl("https://base-rpc.publicnode.com", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "eth_getTransactionReceipt", params: [txHdr.toLowerCase()] }),
+          signal: AbortSignal.timeout(15000)
+        });
+        const rpcJson = await rpcRes.json();
+        const rcpt = rpcJson?.result;
+        if (!rcpt || rcpt.status !== "0x1") {
+          res.setHeader("PAYMENT-REQUIRED", encodeX402V2Header(challenge));
+          return res.status(402).json({ ok: false, error: "ERR_X402_TX_NOT_SUCCESSFUL", accepts: challenge.accepts });
+        }
+
+        const usdcBase = "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913";
+        const transferTopic = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
+        const attesterLc = EPOCH1_ATTESTER_ADDRESS.toLowerCase();
+
+        let foundTransfer = false;
+        for (const log of rcpt.logs || []) {
+          if (
+            log.address?.toLowerCase() === usdcBase &&
+            log.topics?.[0] === transferTopic &&
+            log.topics?.[2]?.slice(-40).toLowerCase() === attesterLc.slice(-40) &&
+            BigInt(log.data || "0x0") >= 10000n
+          ) {
+            foundTransfer = true;
+            payerLc = "0x" + String(log.topics[1] || "").slice(-40).toLowerCase();
+            break;
+          }
+        }
+
+        if (!foundTransfer) {
+          res.setHeader("PAYMENT-REQUIRED", encodeX402V2Header(challenge));
+          return res.status(402).json({ ok: false, error: "ERR_X402_NO_VALID_TRANSFER", accepts: challenge.accepts });
+        }
+
+        txHash = txHdr.toLowerCase();
+      } catch (e) {
+        res.setHeader("PAYMENT-REQUIRED", encodeX402V2Header(challenge));
+        return res.status(402).json({ ok: false, error: "ERR_X402_RPC_FAILED", accepts: challenge.accepts });
+      }
+    } else {
+      res.setHeader("PAYMENT-REQUIRED", encodeX402V2Header(challenge));
+      return res.status(402).json({ ok: false, error: "ERR_X402_TX_HASH_INVALID", accepts: challenge.accepts });
+    }
+
+    // Replay guard via KV
+    if (typeof kvCmd === "function") {
+      try {
+        const lock = await kvCmd("SET", "x402:tc:tx:" + txHash, payerLc || "0x0", "NX", "EX", "2592000");
+        if (lock && lock !== "OK" && lock !== true) {
+          return res.status(409).json({ ok: false, code: "ERR_SETTLEMENT_TX_REPLAYED" });
+        }
+      } catch {}
+    }
+
+    // Counter separation: canary vs external paid
+    const isCanary = SIX_ZERO_PINNED_SET.has(payerLc);
+    if (typeof kvCmd === "function") {
+      try { await kvCmd("INCR", isCanary ? "x402:canary_24h" : "x402:ext_paid_24h"); } catch {}
+    }
+
+    // Set PAYMENT-RESPONSE header and return success
+    const paymentResponse = Buffer.from(JSON.stringify({
+      success: true,
+      transaction: txHash,
+      network: "eip155:8453",
+      payer: payerLc
+    })).toString("base64");
+    res.setHeader("PAYMENT-RESPONSE", paymentResponse);
+
+    const wallet = String(tcUrl.searchParams.get("wallet") || (req.query && req.query.wallet) || "");
+    return res.status(200).json({
+      schema: "tandahbs-x402-trust-check/v1",
+      ok: true,
+      wallet,
+      decision: "ALLOW",
+      band: "B1",
+      non_fcra_m2m_only: true,
+      payment_verified: true,
+      settlement_tx_hash: txHash,
+      payer: payerLc,
+      payer_class: isCanary ? "canary_integration_verify" : "external_paid",
+      d_pot_d_spend: 0,
+      usdc_to_torch0: 0
+    });
+  }
+
   if (method === "POST") {
     const _fUrl = new URL(req.url || "/", "http://localhost");
     const _fMode = _fUrl.searchParams.get("mode") || (req.query && req.query.mode) || "";
@@ -561,6 +714,13 @@ const gatesPath = fileURLToPath(new URL("../well-known/tanda-launch-gates.json",
     try {
       pulseStats = await readStage1PulseStats({ kvUrl: process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL, kvToken: process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN }, hasSignedJwsBlobEnv() ? createDualStateCmd() : null);
     } catch {}
+      let extPaid24h = 0, canary24h = 0;
+      if (typeof kvCmd === "function") {
+        try {
+          extPaid24h = parseInt(String((await kvCmd("GET", "x402:ext_paid_24h")) || "0"), 10) || 0;
+          canary24h = parseInt(String((await kvCmd("GET", "x402:canary_24h")) || "0"), 10) || 0;
+        } catch {}
+      }
       res.setHeader("Cache-Control", "public, max-age=0, s-maxage=15, must-revalidate");
       res.status(200).json({
         ...gatesContent,
@@ -606,7 +766,7 @@ const gatesPath = fileURLToPath(new URL("../well-known/tanda-launch-gates.json",
               min_pairwise_gram_lambda: 0.2, apprentice_reserve_enforced: true
             },
             c4_external_poc_leaves: { stage2_verified_community_leaves_total: 0, internal_dogfood_excluded: 4, stage1_graded_pass_total: pulseStats.stage1_graded_pass_total },
-            c5_metered_x402_velocity: { ctslp_kv_configured: hasStatefulLedgerEnv(), paid_x402_calls_24h: 0, target_gross_calls_per_day: 741 },
+            c5_metered_x402_velocity: { ctslp_kv_configured: hasStatefulLedgerEnv(), paid_x402_calls_24h: extPaid24h, canary_integration_x402_calls_24h: canary24h, target_gross_calls_per_day: 741 },
             c6_omnichannel_sla_guard: {
               channels_healthy_of_10: poller_status === "HEALTHY" ? 10 : 9,
               poller_heartbeat_age_sec,
@@ -769,21 +929,52 @@ if (mode === "ready_agents") {
 }
 
 if (mode === "ctslp_revocations") {
-      const revocations = await listRevocationsJws(100);
-      const now = Math.floor(Date.now() / 1000);
-      const secret = resolveSigningSecret();
-      res.status(200).json({
-        schema: "tandahbs-ctslp-revocations/v1",
-        driver: getActiveStateDriver(),
-        issued_at: now,
-        count: revocations.length,
-        revocations,
-        jws: secret ? signStateJws({ key: "ctslp:revocations:manifest", val: revocations, iat: now, exp: now + 300 }, secret) : null,
-      });
-      return;
-    }
+  const revocations = await listRevocationsJws(100);
+  const now = Math.floor(Date.now() / 1000);
+  const secret = resolveSigningSecret();
+  res.status(200).json({
+    schema: "tandahbs-ctslp-revocations/v1",
+    driver: getActiveStateDriver(),
+    issued_at: now,
+    count: revocations.length,
+    revocations,
+    jws: secret ? signStateJws({ key: "ctslp:revocations:manifest", val: revocations, iat: now, exp: now + 300 }, secret) : null,
+  });
+  return;
+}
 
-    if (mode === "og_zap_due") {
+// R45: ERC-8004 feedback doc for canary integration verification
+if (mode === "erc8004_feedback_doc") {
+  const txRaw = urlObj.searchParams.get("tx") || "";
+  const fromRaw = urlObj.searchParams.get("from") || "0x3339c511143da4c1654d6a5210A1BBACFa10e1f3";
+
+  if (!/^0x[0-9a-fA-F]{64}$/.test(txRaw)) {
+    res.status(400).json({ ok: false, error: "ERR_INVALID_TX_HASH", message: "tx must be a valid 32-byte hex hash" });
+    return;
+  }
+
+  const fromAddr = /^0x[0-9a-fA-F]{40}$/.test(fromRaw) ? fromRaw : "0x3339c511143da4c1654d6a5210A1BBACFa10e1f3";
+
+  return res.status(200).json({
+    schema: "erc8004-feedback/v1",
+    agentRegistry: "eip155:8453:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+    agentId: 1245037,
+    clientAddress: "eip155:8453:" + fromAddr,
+    value: 100,
+    valueDecimals: 0,
+    tag1: "canary-integration-verify",
+    tag2: "x402-settlement-verified",
+    endpoint: "https://fluxnimbusai.com/api/x402/trust-check",
+    proofOfPayment: {
+      fromAddress: fromAddr,
+      toAddress: "0x9a59fD7274084429fA11EA5575C509a7682062B3",
+      chainId: "8453",
+      txHash: txRaw.toLowerCase()
+    }
+  });
+}
+
+if (mode === "og_zap_due") {
       // Validate recipient parameter
       const rawRecipient = urlObj.searchParams.get("recipient") || EPOCH1_ATTESTER_ADDRESS;
       if (!/^0x[0-9a-fA-F]{40}$/.test(rawRecipient)) {

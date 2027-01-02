@@ -2058,6 +2058,7 @@ function deriveBehaviorSummary({
   multichain,
   cautionIndicators,
   profile,
+  boundaryConductancePhi = 0,
 }) {
   if (lower === FOUNDER_EXCLUDED) {
     const founderTwoPart = buildTwoPartAndRewards({
@@ -2128,6 +2129,8 @@ function deriveBehaviorSummary({
       ? Math.max(0, earnedStandingUsdc)
       : 0;
 
+  let b5ConductanceGate = { required_phi: 0.20, observed_phi: boundaryConductancePhi, passed: boundaryConductancePhi >= 0.20, clamped_from_b5: false };
+
   let previewBand = "B1";
   let posture = "fresh_start";
   let bandTitle = "Band 1 · first trust (zero history)";
@@ -2135,11 +2138,19 @@ function deriveBehaviorSummary({
     "Brand-new or zero-activity wallet starts calmly at Band 1 (50 USDC human cap, 25 USDC BiStander cap). Zero stigma and zero bans.";
 
   if (settled >= 60 && distinctCounterparties >= 15 && safeStandingUsdc > BAND_CAPS.B5.human) {
+    if (boundaryConductancePhi < B5_MIN_BOUNDARY_CONDUCTANCE_PHI) {
+      previewBand = "B4";
+      posture = "anchor_steward";
+      bandTitle = "Band 4 · anchor status (conductance clamped)";
+      guidance = "Closed-ring cartel guard clamped B5 to B4: external B3+ boundary conductance phi(S) must be >= 0.20.";
+      b5ConductanceGate = { required_phi: 0.20, observed_phi: boundaryConductancePhi, passed: false, clamped_from_b5: true };
+    } else {
     previewBand = "B5";
     posture = "anchor_steward";
     bandTitle = "Band 5 · full faith (preview)";
     guidance =
       "Deep multi-epoch settlement longevity across broad distinct peers unlocks Band 5 reach (15,000 USDC Human / 500 USDC Guest ceiling).";
+    }
   } else if (settled >= 25 && distinctCounterparties >= 8 && safeStandingUsdc > BAND_CAPS.B4.human) {
     previewBand = "B4";
     posture = "anchor_steward";
@@ -2216,6 +2227,7 @@ function deriveBehaviorSummary({
     guidance,
     twoPartScore: twoPartPack.twoPartScore,
     internalHbsRewards: twoPartPack.internalHbsRewards,
+    b5ConductanceGate,
   };
 }
 
@@ -2292,6 +2304,8 @@ function parseSettledBillUsdc(b) {
   return isWld ? n / 1e18 : n / 1e6;
 }
 
+export const B5_MIN_BOUNDARY_CONDUCTANCE_PHI = 0.20;
+
 function summarizeBillStats(bills, lower) {
   let settled = 0;
   let refunded = 0;
@@ -2300,6 +2314,10 @@ function summarizeBillStats(bills, lower) {
   let qualifiedSettled = 0;
   let qualifiedStandingUsdc = 0;
   let guestPoolUsdc = 0;
+  let volSettledPeerEdges = 0;
+  let cutExternalB3PlusEdges = 0;
+  const settledPeerBills = [];
+  const peerSettledCounts = new Map();
   const counterparties = new Set();
   const effectiveCounterparties = new Set();
   const seenBills = new Set();
@@ -2337,6 +2355,11 @@ function summarizeBillStats(bills, lower) {
       counterparties.add(counterparty);
       effectiveCounterparties.add(isExplicitGuest ? "guest_pool" : counterparty);
     }
+    if ((status === "executed" || status === "settled") && counterparty && counterparty !== lower) {
+      volSettledPeerEdges += 1;
+      settledPeerBills.push({ b, counterparty });
+      peerSettledCounts.set(counterparty, (peerSettledCounts.get(counterparty) || 0) + 1);
+    }
     normalizedBills.push({
       bill_id: billId,
       status,
@@ -2347,6 +2370,17 @@ function summarizeBillStats(bills, lower) {
 
   const cappedGuestUsdc = Math.min(250, guestPoolUsdc);
   const guestPoolCreditUsdc = cappedGuestUsdc > 0 ? 500 * Math.log(1 + cappedGuestUsdc / 500) : 0;
+  const hasExplicitClusterTags = Array.isArray(bills) && bills.some((x) => x && (typeof x.counterparty_external_b3_plus === "boolean" || typeof x.counterparty_independent_cluster === "boolean" || typeof x.in_closed_ring === "boolean"));
+  for (const { b, counterparty } of settledPeerBills) {
+    if (hasExplicitClusterTags) {
+      if (b.in_closed_ring !== true && (b.counterparty_external_b3_plus === true || (["B3", "B4", "B5"].includes(String(b.counterparty_band || "").toUpperCase()) && b.counterparty_independent_cluster === true))) {
+        cutExternalB3PlusEdges += 1;
+      }
+    } else if (peerSettledCounts.get(counterparty) === 1) {
+      cutExternalB3PlusEdges += 1;
+    }
+  }
+  const boundaryConductancePhi = volSettledPeerEdges > 0 ? Number((cutExternalB3PlusEdges / volSettledPeerEdges).toFixed(4)) : 0;
   return {
     normalizedBills,
     settled,
@@ -2358,6 +2392,9 @@ function summarizeBillStats(bills, lower) {
     earnedStandingUsdc: Math.floor(earnedStandingUsdc * 100) / 100,
     qualifiedStandingUsdc: Math.floor((qualifiedStandingUsdc + guestPoolCreditUsdc) * 100) / 100,
     guestPoolCreditUsdc: Number(guestPoolCreditUsdc.toFixed(2)),
+    volSettledPeerEdges,
+    cutExternalB3PlusEdges,
+    boundaryConductancePhi,
   };
 }
 
@@ -2371,10 +2408,12 @@ async function resolveRequesterBand(requesterLower, fetchImpl, timeoutMs) {
   try {
     const billsRes = await fetchBillsFor(requesterLower, fetchImpl, Math.min(timeoutMs, 1800));
     const stats = summarizeBillStats(billsRes.bills, requesterLower);
-    if (stats.settled >= 60 && stats.distinctCounterparties >= 15 && stats.earnedStandingUsdc > BAND_CAPS.B5.human) return "B5";
-    if (stats.settled >= 25 && stats.distinctCounterparties >= 8 && stats.earnedStandingUsdc > BAND_CAPS.B4.human) return "B4";
-    if (stats.settled >= 10 && stats.distinctCounterparties >= 4 && stats.earnedStandingUsdc > BAND_CAPS.B3.human) return "B3";
-    if (stats.settled >= 3 && stats.distinctCounterparties >= 2 && stats.earnedStandingUsdc > BAND_CAPS.B2.human) return "B2";
+    const rStanding = Math.min(stats.earnedStandingUsdc, stats.qualifiedStandingUsdc);
+    const rPeers = stats.effectiveCounterparties;
+    if (stats.settled >= 60 && rPeers >= 15 && rStanding > BAND_CAPS.B5.human && stats.boundaryConductancePhi >= B5_MIN_BOUNDARY_CONDUCTANCE_PHI) return "B5";
+    if (stats.settled >= 25 && rPeers >= 8 && rStanding > BAND_CAPS.B4.human) return "B4";
+    if (stats.settled >= 10 && rPeers >= 4 && rStanding > BAND_CAPS.B3.human) return "B3";
+    if (stats.settled >= 3 && rPeers >= 2 && rStanding > BAND_CAPS.B2.human) return "B2";
     return "B1";
   } catch {
     return "B1";
@@ -3552,6 +3591,7 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
     effectiveCounterparties,
     earnedStandingUsdc,
     qualifiedStandingUsdc,
+    boundaryConductancePhi,
   } = summarizeBillStats(billsRes.bills, lower);
   const effectiveStandingUsdc =
     typeof deps.earnedStandingUsdc === "number" && Number.isFinite(deps.earnedStandingUsdc)
@@ -3606,6 +3646,7 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
     guidance,
     twoPartScore,
     internalHbsRewards,
+    b5ConductanceGate,
   } = deriveBehaviorSummary({
     lower,
     settled,
@@ -3619,6 +3660,7 @@ export async function inspectWalletBehavior(rawInput, deps = {}) {
     multichain,
     cautionIndicators,
     profile,
+    boundaryConductancePhi,
   });
 
   const behaviorIndicators = buildPositiveIndicators({
@@ -3989,6 +4031,7 @@ const effectiveCapUsdc = (isQuarantined || degraded) ? 0 : isFounder ? (isEffect
     chain480_tx_count: chainTxCount,
     posture,
     preview_band: previewBand,
+    b5_conductance_gate: b5ConductanceGate,
     band_title: bandTitle,
     spend_cap_usdc: caps.human,
     veto_zero: isQuarantined,

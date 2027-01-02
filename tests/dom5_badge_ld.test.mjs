@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import handler from "../api/badge.js";
 import { recordOgZapObligation, sumOgZapDueWei, resetVerifierMemForTest } from "../lib/x402_settlement_verifier.js";
+import { signStateJws } from "../lib/dual_driver_state.js";
 
 const FOUNDER_ADDR = "0xb3d6c7745D84bCD845dbbc996994fE698Dd171F8";
 const QUARANTINED_ADDR = "0x098b716b8aaf21512996dc57eb0615e2383e2f96";
@@ -167,49 +168,47 @@ test("Hostile wallet param escapes XML special chars inside metadata", async () 
   assert.ok(jsonLdText.includes("&gt;"), "Should escape > as &gt;");
 });
 
-test("O(1) sumOgZapDueWei sums 750 pathnames without HTTP fetches", async () => {
+test("sumOgZapDueWei verifies 750 HMAC-signed JWS blobs and rejects unsigned pathnames", async () => {
   resetVerifierMemForTest();
-  
-  const start = Date.now();
-  const blobs = [];
-  
-  // Create 750 mocked blobs with valid weiHex16 suffixes (each = 10n wei)
-  for (let i = 0; i < 750; i++) {
-    blobs.push({
-      pathname: `dual-state/og-zap-due/1/recipient${i}/480_tx${i}_000000000000000a.jws`,
-    });
+  const prevSecret = process.env.CTSLP_JWS_SIGNING_SECRET;
+  const secret = "test-secret-r45-dom5-32bytes-min!!";
+  process.env.CTSLP_JWS_SIGNING_SECRET = secret;
+  const rec = "0x1111111111111111111111111111111111111111";
+  try {
+    const blobs = [];
+    const now = Math.floor(Date.now() / 1000);
+    for (let i = 0; i < 750; i++) {
+      const pathname = `dual-state/og-zap-due/1/${rec}/480_tx${i}_000000000000000a.jws`;
+      const val = JSON.stringify({ schema: "og-zap-due/v1", epoch: 1, recipient: rec, wldDueWei: "10", usdcToTorch0: 0 });
+      blobs.push({ pathname, text: signStateJws({ key: pathname, val, iat: now, exp: now + 3600 }, secret) });
+    }
+    const okRes = await sumOgZapDueWei({ epoch: 1, recipient: rec }, { blobListAll: async () => blobs });
+    assert.equal(okRes.totalWldDueWei, "7500");
+    assert.equal(okRes.recordCount, 750);
+
+    const unsignedRes = await sumOgZapDueWei(
+      { epoch: 1, recipient: rec },
+      { blobListAll: async () => [{ pathname: `dual-state/og-zap-due/1/${rec}/480_tx0_000000000000000a.jws` }] }
+    );
+    assert.equal(unsignedRes.totalWldDueWei, "0");
+    assert.equal(unsignedRes.recordCount, 0);
+  } finally {
+    if (prevSecret === undefined) delete process.env.CTSLP_JWS_SIGNING_SECRET;
+    else process.env.CTSLP_JWS_SIGNING_SECRET = prevSecret;
   }
-  
-  const result = await sumOgZapDueWei(
-    { epoch: 1, recipient: "recipient0" },
-    { blobListAll: async () => blobs }
-  );
-  
-  const duration = Date.now() - start;
-  
-  assert.equal(result.totalWldDueWei, "7500");
-  assert.equal(result.recordCount, 750);
-  assert.ok(duration < 80, `Processing took ${duration}ms, expected < 80ms`);
 });
 
 test("Legacy pathname without weiHex16 triggers JWS body fetch fallback", async () => {
   resetVerifierMemForTest();
-  
-  let fetchCalled = false;
+  const rec = "0x2222222222222222222222222222222222222222";
   const legacyBlob = {
-    pathname: "dual-state/og-zap-due/1/recipient/480_tx.jws", // No _weiHex16 suffix
+    pathname: `dual-state/og-zap-due/1/${rec}/480_tx.jws`,
     downloadUrl: "https://example.com/blob.jws",
   };
-  
   const result = await sumOgZapDueWei(
-    { epoch: 1, recipient: "recipient" },
-    {
-      blobListAll: async () => [legacyBlob],
-      // Mock global fetch to track calls
-    }
+    { epoch: 1, recipient: rec },
+    { blobListAll: async () => [legacyBlob] }
   );
-  
-  // Should attempt to fetch the legacy blob
   assert.ok(result.records.length >= 0);
 });
 

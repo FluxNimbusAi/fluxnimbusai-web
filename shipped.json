@@ -2,6 +2,27 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 277,
+   "title": "feat(r44): status ID aliases, zero-email relay skip, and live Stage-1 pulse stats",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/277",
+   "mergedAt": "2027-01-02T15:40:20Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 504,
+   "title": "feat(r44): native Linux x86_64 Blood v0.0.30 formal verification CI",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/504",
+   "mergedAt": "2027-01-02T15:36:14Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 212,
+   "title": "feat(r43): sync 8004scan v1.3 card, 512px icon, and agentId 1245037",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/212",
+   "mergedAt": "2027-01-02T03:44:08Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 276,
    "title": "feat(r43): bind Base 8453 agentId 1245037 and normalize starter aliases",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/276",
@@ -62,28 +83,7 @@
    "title": "fix(r41): unwrap attestation/passport in erc8004VerifyAgent",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/272",
    "mergedAt": "2027-01-01T22:30:00Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 209,
-   "title": "feat(r41): add zero-retry 3-call agent quickstart to markdown routes",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/209",
-   "mergedAt": "2027-01-01T22:06:03Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 270,
-   "title": "R41 Beat B/C: challenge headers, x402 lease quotes, town hall pulse, WebMCP handlers, ERC-8004/8183 aliases",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/270",
-   "mergedAt": "2027-01-01T21:38:59Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 208,
-   "title": "feat(r41): WebMCP v1.0 execute/provideContext and Town Hall Pulse strip",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/208",
-   "mergedAt": "2027-01-01T21:24:18Z"
   }
  ],
- "generatedAt": "2027-01-02T03:39:35.551860+00:00"
+ "generatedAt": "2027-01-02T15:40:38.931274+00:00"
 }

@@ -2,6 +2,13 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 279,
+   "title": "fix(r45): add /api/x402/trust-check to root openapi.json and INCR to blobCmd",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/279",
+   "mergedAt": "2027-01-02T17:03:17Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 278,
    "title": "feat(r45): x402 v2 bazaar trust-check, JWS HMAC, ITEM_26 phi gate, FinCEN/non-FCRA copy",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/278",
@@ -76,14 +83,7 @@
    "title": "feat(r42): Base+World dual-chain, zero-email KZN, PoH hardening, ERC-8004, AgentKit v3.6.7",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/273",
    "mergedAt": "2027-01-01T23:14:37Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 211,
-   "title": "feat(r42): Base to World CCTP ramp, ERC-8004 agent card, scroll-margin, and llms v2.1",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/211",
-   "mergedAt": "2027-01-01T23:07:10Z"
   }
  ],
- "generatedAt": "2027-01-02T16:42:35.734725+00:00"
+ "generatedAt": "2027-01-02T17:03:24.794744+00:00"
 }

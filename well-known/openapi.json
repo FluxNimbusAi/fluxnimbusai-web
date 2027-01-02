@@ -3,7 +3,12 @@
   "info": {
     "title": "FluxNimbusAi x402 Bazaar Trust-Check API",
     "version": "1.0.0",
-    "description": "Zero-key MCP endpoint for TandaHBS behavioral wallet trust verification with x402 payment settlement"
+    "description": "Zero-key MCP endpoint for TandaHBS behavioral wallet trust verification with x402 payment settlement",
+    "contact": {
+      "name": "TandaHBS Protocol Desk",
+      "email": "tandabill@agentmail.to",
+      "url": "https://fluxnimbusai.com"
+    }
   },
   "servers": [
     {
@@ -85,11 +90,15 @@
                   "properties": {
                     "ok": {
                       "type": "boolean",
-                      "enum": [false]
+                      "enum": [
+                        false
+                      ]
                     },
                     "code": {
                       "type": "string",
-                      "enum": ["ERR_SETTLEMENT_TX_REPLAYED"]
+                      "enum": [
+                        "ERR_SETTLEMENT_TX_REPLAYED"
+                      ]
                     }
                   }
                 }
@@ -173,11 +182,18 @@
     "schemas": {
       "TrustCheckResponse": {
         "type": "object",
-        "required": ["schema", "ok", "decision", "payment_verified"],
+        "required": [
+          "schema",
+          "ok",
+          "decision",
+          "payment_verified"
+        ],
         "properties": {
           "schema": {
             "type": "string",
-            "enum": ["tandahbs-x402-trust-check/v1"]
+            "enum": [
+              "tandahbs-x402-trust-check/v1"
+            ]
           },
           "ok": {
             "type": "boolean"
@@ -187,11 +203,15 @@
           },
           "decision": {
             "type": "string",
-            "enum": ["ALLOW"]
+            "enum": [
+              "ALLOW"
+            ]
           },
           "band": {
             "type": "string",
-            "enum": ["B1"]
+            "enum": [
+              "B1"
+            ]
           },
           "non_fcra_m2m_only": {
             "type": "boolean"
@@ -209,25 +229,37 @@
           },
           "payer_class": {
             "type": "string",
-            "enum": ["canary_integration_verify", "external_paid"]
+            "enum": [
+              "canary_integration_verify",
+              "external_paid"
+            ]
           },
           "d_pot_d_spend": {
             "type": "integer",
-            "enum": [0]
+            "enum": [
+              0
+            ]
           },
           "usdc_to_torch0": {
             "type": "integer",
-            "enum": [0]
+            "enum": [
+              0
+            ]
           }
         }
       },
       "X402Challenge": {
         "type": "object",
-        "required": ["x402Version", "accepts"],
+        "required": [
+          "x402Version",
+          "accepts"
+        ],
         "properties": {
           "x402Version": {
             "type": "integer",
-            "enum": [2]
+            "enum": [
+              2
+            ]
           },
           "accepts": {
             "type": "array",

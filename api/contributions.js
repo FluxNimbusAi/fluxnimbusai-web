@@ -1778,6 +1778,14 @@ export async function evaluateContribution(raw, opts = {}) {
   }
 
   // 4. Pass FULL raw object into screenPayload (not just 4 fields) before quota check
+  if (raw && typeof raw === "object") {
+    if (!raw.challenge_id) {
+      const _candCid = String(raw.challengeId || raw.kzn_id || raw.id || "").trim();
+      if (/^KZN-(?:START|WP27)-\d{3}$/.test(_candCid)) raw.challenge_id = _candCid;
+    }
+    if (!raw.claimer_signer && raw.claimerSigner) raw.claimer_signer = raw.claimerSigner;
+  }
+
   const isStarterChallenge = /^KZN-START-00[1-5]$/.test(String(raw.challenge_id || "").trim());
   const airlockHit = screenPayload(raw, { starterCodeMode: isStarterChallenge });
   if (airlockHit.action === "block") {

@@ -57,7 +57,12 @@
       "endpoint": "eip155:480:0x9a59fD7274084429fA11EA5575C509a7682062B3"
     }
   ],
-  "registrations": [],
+  "registrations": [
+    {
+      "agentId": 1245037,
+      "agentRegistry": "eip155:8453:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432"
+    }
+  ],
   "mcp_url": "https://fluxnimbusai.com/mcp",
   "free_passport_tool": "tandahbs_raise_hand",
   "x402_catalog_url": "https://fluxnimbusai.com/.well-known/x402-resources.json",
@@ -85,7 +90,7 @@
   ],
   "usdcToTorch0": 0,
   "ensip25_text_records": {
-    "agent-registration": "eip155:8453:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
+    "agent-registration": "eip155:8453:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432:1245037",
     "mcp-endpoint": "https://fluxnimbusai.com/mcp",
     "x402-catalog": "https://fluxnimbusai.com/.well-known/x402-resources.json"
   },

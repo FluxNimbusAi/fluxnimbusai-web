@@ -176,3 +176,133 @@ test("createTandaHbsAgentKitActionProvider native Base Circle USDC allow + usdcT
   assert.ok(x402Quote);
   assert.ok(pohLineage);
 });
+
+
+// Wave R42: Zero-email KZN-START anti-flood gating tests
+test("zero-email KZN-START-001 without solution_payload fails 400", async () => {
+  const { evaluateContribution } = await import("../api/contributions.js");
+  
+  const result = await evaluateContribution({
+    challenge_id: "KZN-START-001",
+    claimer_signer: "0x1234567890123456789012345678901234567890",
+    title: "Test contribution",
+    summary: "Testing zero-email exemption requires solution_payload",
+    // No solution_payload or submission field
+  }, { sandbox: true });
+  
+  assert.equal(result.ok, false);
+  assert.equal(result.status, 400);
+  assert.equal(result.code, "INVALID_CONTRIBUTION_PAYLOAD");
+});
+
+test("invalid AST KZN-START-001 fails 422 ERR_CCCLP_EDGE_SCHEMA_PRECHECK with 0 dualCmd SET writes", async () => {
+  const { evaluateContribution } = await import("../api/contributions.js");
+  
+  let setWriteCount = 0;
+  const mockDualCmd = async (cmd, key, value, exSec) => {
+    if (cmd === "SET") setWriteCount++;
+    return null;
+  };
+  
+  const result = await evaluateContribution({
+    challenge_id: "KZN-START-001",
+    claimer_signer: "0x1234567890123456789012345678901234567890",
+    title: "Test contribution",
+    summary: "Testing invalid AST payload for precheck validation",
+    solution_payload: "def wrong_entrypoint(vec):\n  return 1", // Invalid entrypoint name
+  }, { 
+    sandbox: false,
+    dualCmd: mockDualCmd,
+    namespace: "wallet"
+  });
+  
+  assert.equal(result.ok, false);
+  assert.equal(result.status, 422);
+  assert.equal(result.code, "ERR_CCCLP_EDGE_SCHEMA_PRECHECK");
+  // Verify no dualCmd SET writes occurred (precheck runs before any state mutation)
+  assert.equal(setWriteCount, 0);
+});
+
+test("malformed claim_commitment fails 400", async () => {
+  const { evaluateContribution } = await import("../api/contributions.js");
+  
+  const result = await evaluateContribution({
+    challenge_id: "KZN-START-001",
+    claimer_signer: "0x1234567890123456789012345678901234567890",
+    title: "Test contribution",
+    summary: "Testing malformed claim_commitment",
+    solution_payload: "def evaluate_x402_vector(vec):\n  return {}",
+    claim_commitment: "invalid_not_hex", // Not a valid 0x-prefixed 64-hex string
+  }, { sandbox: true });
+  
+  assert.equal(result.ok, false);
+  assert.equal(result.status, 400);
+  // Should fail on claim_commitment validation
+  assert.ok(result.error.includes("claim_commitment") || result.code.includes("CLAIM"));
+});
+
+test("6th submission from same wallet/IP returns 429 contrib_daily_limit_reached via dualCmd fallback", async () => {
+  const { evaluateContribution } = await import("../api/contributions.js");
+  
+  const callerKey = "ip:192.168.1.1";
+  const rlStore = new Map();
+  const rlKeysWritten = [];
+  
+  const mockDualCmd = async (cmd, key, value, exSec) => {
+    if (cmd === "GET") {
+      return rlStore.get(key) ?? null;
+    }
+    if (cmd === "SET") {
+      rlStore.set(key, value);
+      rlKeysWritten.push(key);
+    }
+    return null;
+  };
+  
+  // Submit 5 times (should succeed)
+  for (let i = 0; i < 5; i++) {
+    const result = await evaluateContribution({
+      challenge_id: "KZN-WP27-001",
+      claimer_signer: "0xabcdefabcdefabcdefabcdefabcdefabcdefabcd",
+      handle: "0xabcdefabcdefabcdefabcdefabcdefabcdefabcd",
+      title: `Test contribution ${i}`,
+      summary: "Valid contribution summary for quota test item " + i,
+      reply_email: `user${i}@example.com`,
+    }, {
+      sandbox: false,
+      callerKey,
+      dualCmd: mockDualCmd,
+      now: Date.now() + 100000 + i * 1000,
+      idempotencyKey: "rl-test-" + i,
+    });
+    
+    // First 5 should pass quota check (may fail on other validations)
+    if (result.status === 429) {
+      assert.fail(`Unexpected 429 on submission ${i + 1}`);
+    }
+  }
+  
+  // 6th submission should hit rate limit
+  const sixthResult = await evaluateContribution({
+    challenge_id: "KZN-WP27-001",
+    claimer_signer: "0xabcdefabcdefabcdefabcdefabcdefabcdefabcd",
+    handle: "0xabcdefabcdefabcdefabcdefabcdefabcdefabcd",
+    title: "Test contribution 6",
+    summary: "Submission 6 - should be rate limited",
+    reply_email: "user6@example.com",
+  }, {
+    sandbox: false,
+    callerKey,
+    dualCmd: mockDualCmd,
+    now: Date.now() + 100000 + 5 * 1000,
+    idempotencyKey: "rl-test-6",
+  });
+  
+  assert.equal(sixthResult.ok, false);
+  assert.equal(sixthResult.status, 429);
+  assert.equal(sixthResult.code, "contrib_daily_limit_reached");
+  
+  // Verify rate-limit state was persisted via dualCmd
+  const rlKeys = rlKeysWritten.filter(k => k.includes("contrib:rl:"));
+  assert.ok(rlKeys.length > 0, "Rate-limit state should be written via dualCmd");
+});

@@ -1926,7 +1926,7 @@ export async function evaluateContribution(raw, opts = {}) {
     let kznV2Exempt = false;
     // Wave R20: SEC lane exempt from reply_email on REST intake
     const secLaneExempt = effLane === 'SEC';
-    const starterWalletExempt = isStarterChallenge && /^0x[0-9a-fA-F]{40}$/.test(String(raw.claimer_signer || "").trim());
+    const starterWalletExempt = isStarterChallenge && /^0x[0-9a-fA-F]{40}$/.test(String(raw.claimer_signer || "").trim()) && typeof (raw.solution_payload ?? raw.submission) === "string" && String(raw.solution_payload ?? raw.submission).trim().length > 0;
     if (effLane === 'KZN') {
       if (CLAIM_COMMITMENT_V2_RE.test(String(raw.claim_commitment || ""))) {
         kznV2Exempt = true;
@@ -2076,12 +2076,17 @@ export async function evaluateContribution(raw, opts = {}) {
   const callerKey = opts.callerKey ?? null;
   const derivedHandleKey =
     opts.handleKey ??
-    (callerKey && String(callerKey).startsWith("ip:") && ADDRESS_RE.test(rawHandle)
+    (ADDRESS_RE.test(rawHandle)
       ? `w:${rawHandle.toLowerCase()}`
-      : null);
+      : ADDRESS_RE.test(String(raw.claimer_signer || "").trim())
+        ? `w:${String(raw.claimer_signer || "").trim().toLowerCase()}`
+        : callerKey && String(callerKey).startsWith("ip:") && ADDRESS_RE.test(rawHandle)
+          ? `w:${rawHandle.toLowerCase()}`
+          : null);
   const handleKey = derivedHandleKey && derivedHandleKey !== callerKey ? derivedHandleKey : null;
 
   const kvCfg = getKvConfig(opts);
+  const _rlDualCmd = !kvCfg && !isSandbox ? getDualStateFallbackCmd(opts) : null;
   let activeCallerTimes = callerKey
     ? (_callerLog.get(callerKey) || []).filter((ts) => now - ts < CONTRIB_WINDOW_MS)
     : [];
@@ -2112,6 +2117,26 @@ export async function evaluateContribution(raw, opts = {}) {
       if (rl.ok) {
         activeHandleTimes = Array.isArray(rl.value) ? rl.value.filter((ts) => now - ts < CONTRIB_WINDOW_MS) : [];
       }
+    }
+  } else if (_rlDualCmd && !isSandbox) {
+    // DualCmd fallback: read rate-limit state from Signed JWS Blob Ledger
+    if (callerKey) {
+      try {
+        const rawV = await _rlDualCmd("GET", kvRlKey(callerKey));
+        const parsedV = typeof rawV === "string" ? JSON.parse(rawV) : rawV;
+        if (Array.isArray(parsedV)) {
+          activeCallerTimes = parsedV.filter((ts) => now - ts < CONTRIB_WINDOW_MS);
+        }
+      } catch {}
+    }
+    if (handleKey) {
+      try {
+        const rawV = await _rlDualCmd("GET", kvRlKey(handleKey));
+        const parsedV = typeof rawV === "string" ? JSON.parse(rawV) : rawV;
+        if (Array.isArray(parsedV)) {
+          activeHandleTimes = parsedV.filter((ts) => now - ts < CONTRIB_WINDOW_MS);
+        }
+      } catch {}
     }
   }
   const usedBefore = Math.max(activeCallerTimes.length, activeHandleTimes.length);
@@ -2422,8 +2447,8 @@ export async function evaluateContribution(raw, opts = {}) {
     receipt.claimer_address = _tofuBoundAddr || null;
     if (probe.nextProbeLlr >= 2.5) receipt.assigned_pod_override = "pod2_web3_cso";
     
-    const _ccclpAdmitKeys = _tofuBoundAddr ? [_tofuBoundAddr, ...scopedKeys] : scopedKeys;
-    const _ccclpAdmitState = {
+    _ccclpAdmitKeys = _tofuBoundAddr ? [_tofuBoundAddr, ...scopedKeys] : scopedKeys;
+    _ccclpAdmitState = {
       schema: "ccclp-wallet/v2.2",
       active_bonus_bp: wsNorm.active_bonus_bp,
       negative_delta_bp: wsNorm.negative_delta_bp,
@@ -2456,9 +2481,6 @@ export async function evaluateContribution(raw, opts = {}) {
       updated_at_ms: now
     };
     
-    if (_ccclpAdmitState && _ccclpAdmitKeys.length > 0) {
-      await writeCcclpWalletState(_ccclpAdmitKeys, _ccclpAdmitState, kvCfg, _ccclpDualCmd, _ccclpNs);
-    }
   }
 
 
@@ -2502,7 +2524,7 @@ export async function evaluateContribution(raw, opts = {}) {
     }
   }
   if (_ccclpAdmitState && _ccclpAdmitKeys.length > 0) {
-    await writeCcclpWalletState(_ccclpAdmitKeys, _ccclpAdmitState, kvCfg, _ccclpDualCmd);
+    await writeCcclpWalletState(_ccclpAdmitKeys, _ccclpAdmitState, kvCfg, _ccclpDualCmd, _ccclpNs);
   }
 
 
@@ -2578,6 +2600,9 @@ if (kvCfg) {
       ];
       if (receipt.kzn_id) writes.push(dualCmd("SET", `contrib:kzn:${receipt.kzn_id.toLowerCase()}`, JSON.stringify({ ...kp, kzn_id: receipt.kzn_id }), "EX", CLAIM_COMMITMENT_TTL_SEC));
       if (isStarterChallenge && starterSolutionPayload && receipt.kzn_id) writes.push(dualCmd("SET", "contrib:pending:" + receipt.kzn_id.toLowerCase(), JSON.stringify(pendingObj), "EX", CLAIM_COMMITMENT_TTL_SEC));
+      // Wave R42: Persist rate-limit state to Signed JWS Blob Ledger via dualCmd
+      if (callerKey) writes.push(dualCmd("SET", kvRlKey(callerKey), JSON.stringify([...activeCallerTimes, now]), "EX", CONTRIB_WINDOW_SEC));
+      if (handleKey) writes.push(dualCmd("SET", kvRlKey(handleKey), JSON.stringify([...activeHandleTimes, now]), "EX", CONTRIB_WINDOW_SEC));
       await Promise.all(writes);
     } catch {}
   }

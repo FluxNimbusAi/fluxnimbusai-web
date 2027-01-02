@@ -1,0 +1,255 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "FluxNimbusAi x402 Bazaar Trust-Check API",
+    "version": "1.0.0",
+    "description": "Zero-key MCP endpoint for TandaHBS behavioral wallet trust verification with x402 payment settlement"
+  },
+  "servers": [
+    {
+      "url": "https://fluxnimbusai.com",
+      "description": "Production endpoint"
+    }
+  ],
+  "paths": {
+    "/api/x402/trust-check": {
+      "get": {
+        "summary": "x402 Bazaar trust-check with payment verification",
+        "description": "Returns a deterministic x402 v2 challenge (402) when no payment is provided, or verifies payment and returns ALLOW decision (200) when valid payment settlement is detected.",
+        "operationId": "x402TrustCheck",
+        "parameters": [
+          {
+            "name": "wallet",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^0x[0-9a-fA-F]{40}$"
+            },
+            "description": "Optional wallet address to include in the trust-check response"
+          },
+          {
+            "name": "txHash",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^0x[0-9a-fA-F]{64}$"
+            },
+            "description": "Optional transaction hash for on-chain verification (Base 8453)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Payment verified : trust-check ALLOW decision",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrustCheckResponse"
+                }
+              },
+              "headers": {
+                "PAYMENT-RESPONSE": {
+                  "description": "Base64-encoded JSON settlement receipt",
+                  "schema": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment required : returns x402 v2 challenge with accepts array",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/X402Challenge"
+                }
+              },
+              "headers": {
+                "PAYMENT-REQUIRED": {
+                  "description": "Base64-encoded x402 v2 challenge header",
+                  "schema": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Settlement transaction replayed : duplicate txHash detected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "enum": [false]
+                    },
+                    "code": {
+                      "type": "string",
+                      "enum": ["ERR_SETTLEMENT_TX_REPLAYED"]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "x-payment-info": {
+          "price": {
+            "mode": "fixed",
+            "currency": "USD",
+            "amount": "0.01"
+          },
+          "protocols": [
+            {
+              "x402": {}
+            }
+          ]
+        }
+      },
+      "post": {
+        "summary": "x402 Bazaar trust-check with payment signature",
+        "description": "Accepts a base64-encoded paymentPayload in the PAYMENT-SIGNATURE or X-PAYMENT header, settles via facilitator.payai.network, and returns ALLOW decision.",
+        "operationId": "x402TrustCheckPost",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Payment verified : trust-check ALLOW decision",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrustCheckResponse"
+                }
+              },
+              "headers": {
+                "PAYMENT-RESPONSE": {
+                  "description": "Base64-encoded JSON settlement receipt",
+                  "schema": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Payment required or settlement failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/X402Challenge"
+                }
+              }
+            }
+          }
+        },
+        "x-payment-info": {
+          "price": {
+            "mode": "fixed",
+            "currency": "USD",
+            "amount": "0.01"
+          },
+          "protocols": [
+            {
+              "x402": {}
+            }
+          ]
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "TrustCheckResponse": {
+        "type": "object",
+        "required": ["schema", "ok", "decision", "payment_verified"],
+        "properties": {
+          "schema": {
+            "type": "string",
+            "enum": ["tandahbs-x402-trust-check/v1"]
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "wallet": {
+            "type": "string"
+          },
+          "decision": {
+            "type": "string",
+            "enum": ["ALLOW"]
+          },
+          "band": {
+            "type": "string",
+            "enum": ["B1"]
+          },
+          "non_fcra_m2m_only": {
+            "type": "boolean"
+          },
+          "payment_verified": {
+            "type": "boolean"
+          },
+          "settlement_tx_hash": {
+            "type": "string",
+            "pattern": "^0x[0-9a-fA-F]{64}$"
+          },
+          "payer": {
+            "type": "string",
+            "pattern": "^0x[0-9a-fA-F]{40}$"
+          },
+          "payer_class": {
+            "type": "string",
+            "enum": ["canary_integration_verify", "external_paid"]
+          },
+          "d_pot_d_spend": {
+            "type": "integer",
+            "enum": [0]
+          },
+          "usdc_to_torch0": {
+            "type": "integer",
+            "enum": [0]
+          }
+        }
+      },
+      "X402Challenge": {
+        "type": "object",
+        "required": ["x402Version", "accepts"],
+        "properties": {
+          "x402Version": {
+            "type": "integer",
+            "enum": [2]
+          },
+          "accepts": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "resource": {
+            "type": "object"
+          },
+          "payTo": {
+            "type": "string",
+            "pattern": "^0x[0-9a-fA-F]{40}$"
+          },
+          "network": {
+            "type": "string"
+          },
+          "maxTimeoutSeconds": {
+            "type": "integer"
+          }
+        }
+      }
+    }
+  }
+}

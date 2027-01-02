@@ -118,6 +118,22 @@
       "destination": "/api/verify-receipt?mode=ctslp_revocations"
     },
     {
+      "source": "/api/x402/trust-check",
+      "destination": "/api/verify-receipt?mode=x402_trust_check"
+    },
+    {
+      "source": "/openapi.json",
+      "destination": "/well-known/openapi.json"
+    },
+    {
+      "source": "/.well-known/x402.json",
+      "destination": "/well-known/x402.json"
+    },
+    {
+      "source": "/.well-known/x402",
+      "destination": "/well-known/x402.json"
+    },
+    {
       "source": "/.well-known/tanda-launch-gates.json",
       "destination": "/api/verify-receipt?mode=launch_gates"
     },
@@ -740,6 +756,32 @@
     },
     {
       "source": "/.well-known/(x402-resources|erc8004-agent-card|agent-registration).json",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/json; charset=utf-8"
+        },
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        }
+      ]
+    },
+    {
+      "source": "/api/x402/trust-check",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/json; charset=utf-8"
+        },
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        }
+      ]
+    },
+    {
+      "source": "/.well-known/x402.json",
       "headers": [
         {
           "key": "Content-Type",

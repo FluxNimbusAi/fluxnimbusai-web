@@ -2,6 +2,13 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 280,
+   "title": "fix(r46): real 6-chain x402 evaluation, PayAI/CDP routing, Bazaar indexing and OpenAPI contact",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/280",
+   "mergedAt": "2027-01-02T18:08:45Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 279,
    "title": "fix(r45): add /api/x402/trust-check to root openapi.json and INCR to blobCmd",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/279",
@@ -76,14 +83,7 @@
    "title": "fix(r42): ws >=8.23.4 override and zero-email anti-flood gating",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/274",
    "mergedAt": "2027-01-02T01:21:32Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 273,
-   "title": "feat(r42): Base+World dual-chain, zero-email KZN, PoH hardening, ERC-8004, AgentKit v3.6.7",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/273",
-   "mergedAt": "2027-01-01T23:14:37Z"
   }
  ],
- "generatedAt": "2027-01-02T17:03:24.794744+00:00"
+ "generatedAt": "2027-01-02T18:08:54.379897+00:00"
 }

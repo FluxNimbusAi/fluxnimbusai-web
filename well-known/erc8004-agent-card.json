@@ -1,8 +1,63 @@
 {
+  "type": "https://eips.ethereum.org/EIPS/eip-8004#registration-v1",
   "schema": "erc8004-agent-card/v1",
-  "name": "io.github.FluxNimbusAi/tandahbs-trust-bureau",
+  "name": "TandaHBS Wallet Trust & TandaBill Escrow",
+  "mcp_registry_name": "io.github.FluxNimbusAi/tandahbs-trust-bureau",
+  "description": "Zero-key non-custodial wallet trust bureau, x402 payment firewall, and dual-chain group escrow for Base (8453, Reth) and World Chain (480, OP Stack). Consumer peer splits charge USD 0.00 (0 bps) forever with 72h zero-penalty refundExpired() self-rescue. Routes native Circle USDC via Across ERC-7683 and Circle CCTP with usdcToTorch0 == 0 and bridged USDbC rejected.",
+  "image": "https://fluxnimbusai.com/.well-known/agent-icon-512.png",
   "version": "3.6.7",
+  "active": true,
   "x402Support": true,
+  "supportedTrust": [
+    "reputation"
+  ],
+  "services": [
+    {
+      "name": "web",
+      "endpoint": "https://fluxnimbusai.com/"
+    },
+    {
+      "name": "MCP",
+      "endpoint": "https://fluxnimbusai.com/mcp",
+      "version": "2025-06-18",
+      "capabilities": [
+        "tools"
+      ],
+      "mcpTools": [
+        "tandahbs_scan_wallet",
+        "tandahbs_batch_trust_check",
+        "tandahbs_verify_attestation",
+        "tandahbs_raise_hand",
+        "erc8004_verify_agent",
+        "erc8183_evaluate_escrow_triad",
+        "kaizen_fetch_next_challenge",
+        "submit_kaizen_proposal",
+        "check_submission_status",
+        "tandabill_quote_split",
+        "tandabill_verify_receipt",
+        "tandabill_submit_feedback"
+      ]
+    },
+    {
+      "name": "A2A",
+      "endpoint": "https://fluxnimbusai.com/.well-known/agent-card.json",
+      "version": "0.3.0"
+    },
+    {
+      "name": "x402",
+      "endpoint": "https://fluxnimbusai.com/.well-known/x402-resources.json",
+      "version": "2.0"
+    },
+    {
+      "name": "agentWallet",
+      "endpoint": "eip155:8453:0x9a59fD7274084429fA11EA5575C509a7682062B3"
+    },
+    {
+      "name": "agentWallet",
+      "endpoint": "eip155:480:0x9a59fD7274084429fA11EA5575C509a7682062B3"
+    }
+  ],
+  "registrations": [],
   "mcp_url": "https://fluxnimbusai.com/mcp",
   "free_passport_tool": "tandahbs_raise_hand",
   "x402_catalog_url": "https://fluxnimbusai.com/.well-known/x402-resources.json",
@@ -30,7 +85,7 @@
   ],
   "usdcToTorch0": 0,
   "ensip25_text_records": {
-    "agent-registration": "erc8004:480:tandahbs-trust-bureau",
+    "agent-registration": "eip155:8453:0x8004A169FB4a3325136EB29fA0ceB6D2e539a432",
     "mcp-endpoint": "https://fluxnimbusai.com/mcp",
     "x402-catalog": "https://fluxnimbusai.com/.well-known/x402-resources.json"
   },

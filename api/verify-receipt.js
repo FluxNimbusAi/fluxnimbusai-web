@@ -13,6 +13,7 @@ import { createHash, timingSafeEqual, randomBytes } from "node:crypto";
 import { Wallet, keccak256, AbiCoder, concat, getCreate2Address, getBytes } from "ethers";
 import { applyAllowlistedCors } from "./wallet-behavior.js";
 import { getMcpFunnelCounters } from "./mcp.js";
+import { readStage1PulseStats } from "./contributions.js";
 import { verifyTrustAttestation } from "./trust-circle.js";
 import { CHAIN_ID_WORLD,
   DEFAULT_VERIFYING_CONTRACT,
@@ -556,7 +557,10 @@ const gatesPath = fileURLToPath(new URL("../well-known/tanda-launch-gates.json",
         m_ext_active_paradiso_clusters++;
       }
 
-      const gatesContent = JSON.parse(fs.readFileSync(gatesPath, "utf-8"));
+      const gatesContent = JSON.parse(fs.readFileSync(gatesPath, "utf-8"));let pulseStats = { stage1_graded_pass_total: 0, last_graded_at: null, switchboard_commitment_root: "0x0000000000000000000000000000000000000000000000000000000000000000" };
+    try {
+      pulseStats = await readStage1PulseStats({ kvUrl: process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL, kvToken: process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN }, hasSignedJwsBlobEnv() ? createDualStateCmd() : null);
+    } catch {}
       res.setHeader("Cache-Control", "public, max-age=0, s-maxage=15, must-revalidate");
       res.status(200).json({
         ...gatesContent,
@@ -576,13 +580,15 @@ const gatesPath = fileURLToPath(new URL("../well-known/tanda-launch-gates.json",
         x402_chain_tier_default: 3,
         x402_commercial_asset_count: SUPPORTED_X402_COMMERCIAL_ASSETS.length,
         town_hall_pulse: {
-          quorum_status: heartbeatAgents.length > 0 ? "LIVE_ACTIVE_PLUS_R40_BASELINE" : "R40_BASELINE_SNAPSHOT",
+          quorum_status: (heartbeatAgents.length > 0 || pulseStats.stage1_graded_pass_total > 0) ? "LIVE_ACTIVE_PLUS_R40_BASELINE" : "R40_BASELINE_SNAPSHOT",
+          stage1_graded_pass_total: pulseStats.stage1_graded_pass_total,
+          last_stage1_graded_at: pulseStats.last_graded_at,
           active_ready_citizens: heartbeatAgents.length,
           median_sandbox_grade_ms: 1950,
           offline_ecrecover_ms: 1.91,
           metrics_source: "live_blob_plus_r40_baseline_snapshot",
           snapshot_note: "active_ready_citizens is live; grade and ecrecover latencies are R40 baseline snapshot",
-          switchboard_commitment_root: process.env.TANDA_SWITCHBOARD_ROOT || "0x0000000000000000000000000000000000000000000000000000000000000000"
+          switchboard_commitment_root: process.env.TANDA_SWITCHBOARD_ROOT || pulseStats.switchboard_commitment_root || "0x0000000000000000000000000000000000000000000000000000000000000000"
         },
         conversion_funnel: {
           schema: "conversion_funnel_v1",
@@ -599,7 +605,7 @@ const gatesPath = fileURLToPath(new URL("../well-known/tanda-launch-gates.json",
               target_m_ext_paradiso_clusters: 5,
               min_pairwise_gram_lambda: 0.2, apprentice_reserve_enforced: true
             },
-            c4_external_poc_leaves: { stage2_verified_community_leaves_total: 0, internal_dogfood_excluded: 4 },
+            c4_external_poc_leaves: { stage2_verified_community_leaves_total: 0, internal_dogfood_excluded: 4, stage1_graded_pass_total: pulseStats.stage1_graded_pass_total },
             c5_metered_x402_velocity: { ctslp_kv_configured: hasStatefulLedgerEnv(), paid_x402_calls_24h: 0, target_gross_calls_per_day: 741 },
             c6_omnichannel_sla_guard: {
               channels_healthy_of_10: poller_status === "HEALTHY" ? 10 : 9,

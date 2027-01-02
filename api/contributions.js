@@ -341,6 +341,20 @@ function getDualStateFallbackCmd(opts = {}) {
   return typeof opts.dualCmd === "function" ? opts.dualCmd : (hasSignedJwsBlobEnv() ? createDualStateCmd() : null);
 }
 
+const STAGE1_PULSE_STATS_KEY = "contrib:stats:stage1_pulse_v1";
+const ZERO_ROOT_B32 = "0x0000000000000000000000000000000000000000000000000000000000000000";
+let _stage1PulseStats = { stage1_graded_pass_total: 0, seen_ids: [], last_graded_at: null, switchboard_commitment_root: ZERO_ROOT_B32, pii_bytes: 0 };
+export async function readStage1PulseStats(opts = {}, dualCmd = null) {
+  const cfg = (opts && opts.url && opts.token && opts.fetchFn) ? opts : getKvConfig(opts || {});
+  const dc = typeof dualCmd === "function" ? dualCmd : getDualStateFallbackCmd(opts || {});
+  let s = null;
+  if (cfg) { try { const r = await kvReadJson(cfg, STAGE1_PULSE_STATS_KEY); if (r.ok && r.value && typeof r.value === "object") s = r.value; } catch {} }
+  if (!s && dc) { try { const rv = await dc("GET", STAGE1_PULSE_STATS_KEY); const pv = typeof rv === "string" ? JSON.parse(rv) : rv; if (pv && typeof pv === "object") s = pv; } catch {} }
+  const src = s || _stage1PulseStats;
+  const root = typeof src.switchboard_commitment_root === "string" && /^0x[0-9a-fA-F]{64}$/.test(src.switchboard_commitment_root) ? src.switchboard_commitment_root : ZERO_ROOT_B32;
+  return { stage1_graded_pass_total: Number.isInteger(src.stage1_graded_pass_total) && src.stage1_graded_pass_total >= 0 ? src.stage1_graded_pass_total : 0, seen_ids: Array.isArray(src.seen_ids) ? src.seen_ids.filter((x) => /^KZN-\d{8}-[A-F0-9]{6}$/i.test(String(x))).slice(-200) : [], last_graded_at: typeof src.last_graded_at === "string" ? src.last_graded_at : null, switchboard_commitment_root: root, pii_bytes: 0 };
+}
+
 export async function verifyClaimOrReceiptStatus(params = {}, opts = {}) {
   const kvCfg = getKvConfig(opts);
   const dualCmd = getDualStateFallbackCmd(opts);
@@ -358,7 +372,8 @@ export async function verifyClaimOrReceiptStatus(params = {}, opts = {}) {
   }
 
   // VULN-KV-3c: 60s bounded LRU (512 entries) caching both hit and miss verdicts.
-  const rawKznId = params.kzn_id !== undefined && params.kzn_id !== null && String(params.kzn_id).trim() !== "" ? String(params.kzn_id).trim() : null;
+  const _rawIdCandidate = params.kzn_id ?? params.kznId ?? params.receipt_id ?? params.receiptId ?? params.contribution_id ?? params.contributionId ?? params.ticket_id ?? params.id;
+const rawKznId = _rawIdCandidate !== undefined && _rawIdCandidate !== null && String(_rawIdCandidate).trim() !== "" ? String(_rawIdCandidate).trim() : null;
   if (rawKznId && !/^KZN-\d{8}-[A-F0-9]{6}$/i.test(rawKznId)) {
     return { ok: false, status: 400, code: "INVALID_KZN_ID", pii_bytes: 0 };
   }
@@ -2635,7 +2650,10 @@ if (_records.length >= MAX_RECORDS) {
 
   // AUT-A2: Invoke Stage-0 relay (non-sandbox, non-deduped only)
   let stage0_relay = { status: "skipped_sandbox_or_deduped" };
-  if (!isSandbox && !existing) {
+  const _hasContributorEmail = (typeof raw.reply_email === "string" && raw.reply_email.trim().length > 0) || (typeof raw.email === "string" && raw.email.trim().length > 0);
+  if (!isSandbox && !existing && isStarterChallenge && starterSolutionPayload !== null && !_hasContributorEmail) {
+    stage0_relay = { status: "skipped_zero_email_direct_stage1_queue" };
+  } else if (!isSandbox && !existing) {
     try {
       stage0_relay = await relayStage0ToAgentMail(receipt, untrustedEnvelope, {
         ...opts,
@@ -3156,21 +3174,21 @@ export async function handleStage1BrokerAction(body, opts = {}) {
   if (mode === "stage1_verdict") {
     const v = body?.verdict;
     const kid = String(v?.kzn_id || "").trim();
-    if (!/^KZN-\d{8}-[A-F0-9]{6}$/i.test(kid)) {
-      return { ok: false, status: 400, code: "INVALID_KZN_ID", pii_bytes: 0 };
-    }
     const canonicalVerdict = {
-      ast_digest: String(v.ast_digest ?? ""),
-      challenge_id: String(v.challenge_id ?? ""),
-      error_code: v.error_code === null || v.error_code === undefined ? null : String(v.error_code),
-      graded_at: String(v.graded_at ?? ""),
-      grader_version: String(v.grader_version ?? ""),
+      ast_digest: String(v?.ast_digest ?? ""),
+      challenge_id: String(v?.challenge_id ?? ""),
+      error_code: v?.error_code === null || v?.error_code === undefined ? null : String(v.error_code),
+      graded_at: String(v?.graded_at ?? ""),
+      grader_version: String(v?.grader_version ?? ""),
       kzn_id: kid,
-      ok: Boolean(v.ok),
+      ok: Boolean(v?.ok),
     };
     const expected = createHmac("sha256", secret).update(JSON.stringify({ mode: "stage1_verdict", ts, verdict: canonicalVerdict }), "utf8").digest();
     if (!timingSafeEqual(Buffer.from(providedHex, "hex"), expected)) {
       return { ok: false, status: 401, code: "ERR_STAGE1_HMAC_INVALID", pii_bytes: 0 };
+    }
+    if (!/^KZN-\d{8}-[A-F0-9]{6}$/i.test(kid)) {
+      return { ok: false, status: 400, code: "INVALID_KZN_ID", pii_bytes: 0 };
     }
     const kidLower = kid.toLowerCase();
     _stage1VerdictIndex.set(kidLower, canonicalVerdict);
@@ -3192,7 +3210,20 @@ export async function handleStage1BrokerAction(body, opts = {}) {
     }
     // Wave R32: Dequeue from Stage-1 batch pending queue after verdict persistence (contrib:pending:<kidLower> stays intact for hydration)
     await dequeueStage1PendingId(kid, kvCfg, dualCmd);
-    
+    _statusVerdictCache.clear();
+    if (canonicalVerdict.ok === true) {
+      const kidUpper = kid.toUpperCase();
+      const cur = await readStage1PulseStats(kvCfg, dualCmd);
+      if (!cur.seen_ids.includes(kidUpper)) {
+        const nextSeen = [...cur.seen_ids, kidUpper].slice(-200);
+        const nextRoot = "0x" + createHash("sha256").update(cur.switchboard_commitment_root + "|" + kidUpper + "|" + canonicalVerdict.ast_digest, "utf8").digest("hex");
+        const nextStats = { stage1_graded_pass_total: cur.stage1_graded_pass_total + 1, seen_ids: nextSeen, last_graded_at: canonicalVerdict.graded_at, switchboard_commitment_root: nextRoot, pii_bytes: 0 };
+        _stage1PulseStats = nextStats;
+        if (kvCfg) { try { await kvWriteJson(kvCfg, STAGE1_PULSE_STATS_KEY, nextStats, CLAIM_COMMITMENT_TTL_SEC); } catch {} }
+        else if (dualCmd) { try { await dualCmd("SET", STAGE1_PULSE_STATS_KEY, JSON.stringify(nextStats), "EX", CLAIM_COMMITMENT_TTL_SEC); } catch {} }
+      }
+    }
+
     // R26 CCCLP: Clear inflight wallet state on verdict
     let pendingItemV = _stage1PendingIndex.get(kidLower) || null;
     if (!pendingItemV && kvCfg) {
@@ -3201,6 +3232,7 @@ export async function handleStage1BrokerAction(body, opts = {}) {
         if (r.ok && r.value && typeof r.value === "object") pendingItemV = r.value;
       } catch {}
     }
+    if (!pendingItemV && dualCmd) { try { const rv = await dualCmd("GET", "contrib:pending:" + kidLower); const pv = typeof rv === "string" ? JSON.parse(rv) : rv; if (pv && typeof pv === "object") pendingItemV = pv; } catch {} }
     const rcptItemV = _kznIdIndex.get(kidLower)?.receipt || null;
     const wKeysV = [...new Set([pendingItemV?.claimer_key_hash, rcptItemV?.claimer_key_hash, pendingItemV?.claim_commitment, rcptItemV?.claim_commitment].filter(Boolean))];
     if (wKeysV.length > 0) {
@@ -3245,7 +3277,7 @@ export default async function handler(req, res) {
     // Wave DM-2: Check for claim_commitment or receipt_sha256 in query params
     const claimCommitmentParam = queryParams.get('claim_commitment');
     const receiptSha256Param = queryParams.get('receipt_sha256');
-    const kznIdParam = queryParams.get('kzn_id');
+    const kznIdParam = queryParams.get('kzn_id') || queryParams.get('kznId') || queryParams.get('receipt_id') || queryParams.get('receiptId') || queryParams.get('contribution_id') || queryParams.get('contributionId') || queryParams.get('ticket_id') || queryParams.get('id');
 
     // CCCLP Edge Precheck: GET mode=ccclp_precheck returns descriptor
     const modeParam = queryParams.get('mode');

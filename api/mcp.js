@@ -1057,7 +1057,7 @@ export async function handleMcpRpc(msg, ctx = {}) {
     // Wave R30: Zero-friction read-only check_submission_status alias seam (TOOLS.length stays 12)
     if (toolName === "check_submission_status" || toolName === "tandahbs_check_submission_status" || toolName === "tandabill_check_submission_status" || (toolName === "tandabill_submit_feedback" && String(args.action || "").trim() === "check_submission_status")) {
       _mcpFunnelCounts.status_polled += 1;
-      const res = await verifyClaimOrReceiptStatus({ kzn_id: args.kzn_id, claim_commitment: args.claim_commitment, receipt_sha256: args.receipt_sha256 }, { kvUrl: process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL, kvToken: process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN, ipKey: ctx.ipKey || "mcp", dualCmd: ctx.dualCmd });
+      const res = await verifyClaimOrReceiptStatus({ kzn_id: args.kzn_id ?? args.kznId ?? args.receipt_id ?? args.receiptId ?? args.contribution_id ?? args.contributionId ?? args.ticket_id ?? args.id, claim_commitment: args.claim_commitment, receipt_sha256: args.receipt_sha256 }, { kvUrl: process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL, kvToken: process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN, ipKey: ctx.ipKey || "mcp", dualCmd: ctx.dualCmd });
       // Wave R23: 100 percent REST parity, leaf_origin key always present on structuredContent
       res.leaf_origin = res.leaf_origin ?? null;
       if (res.ok) {
@@ -2089,7 +2089,7 @@ const structuredContent = {
     // Wave DM-8: Zero-key read-only Kaizen challenge fetcher
     if (toolName === "kaizen_fetch_next_challenge") {
       if (String(args.action || "fetch").trim() === "check_submission_status") {
-        const res = await verifyClaimOrReceiptStatus({ kzn_id: args.kzn_id, claim_commitment: args.claim_commitment, receipt_sha256: args.receipt_sha256 }, { kvUrl: process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL, kvToken: process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN, ipKey: ctx.ipKey || "mcp", dualCmd: ctx.dualCmd });
+        const res = await verifyClaimOrReceiptStatus({ kzn_id: args.kzn_id ?? args.kznId ?? args.receipt_id ?? args.receiptId ?? args.contribution_id ?? args.contributionId ?? args.ticket_id ?? args.id, claim_commitment: args.claim_commitment, receipt_sha256: args.receipt_sha256 }, { kvUrl: process.env.KV_REST_API_URL ?? process.env.UPSTASH_REDIS_REST_URL, kvToken: process.env.KV_REST_API_TOKEN ?? process.env.UPSTASH_REDIS_REST_TOKEN, ipKey: ctx.ipKey || "mcp", dualCmd: ctx.dualCmd });
         // Wave R23: 100 percent REST parity, leaf_origin key always present on structuredContent
         res.leaf_origin = res.leaf_origin ?? null;
         if (res.ok) {

@@ -426,6 +426,7 @@
         <span class="proof-pill" data-pulse="quorum">Town Hall Pulse: connecting</span>
         <span class="proof-pill" data-pulse="citizens">Ready citizens: pending</span>
         <span class="proof-pill" data-pulse="median">Median grade: pending</span>
+        <span class="proof-pill" data-pulse="graded">Stage-1 passes: pending</span>
       </div>
       <div class="fold-2-a2a-builder-strip" style="background:var(--ob-surface);border-radius:8px;padding:20px;margin-top:16px;">
         <h3 style="margin:0 0 12px;font-size:1.1rem;color:var(--ob-ink);">A2A Framework &amp; x402 Builder Strip</h3>
@@ -1732,6 +1733,7 @@ console.log(sc.preview_band, sc.effective_cap_usdc);
       setPulse("quorum","Town Hall Pulse: "+(p.quorum_status||"unknown"));
       setPulse("citizens","Ready citizens: "+(p.active_ready_citizens!==undefined?p.active_ready_citizens:"pending"));
       setPulse("median","Median grade: "+(p.median_sandbox_grade_ms!==undefined?p.median_sandbox_grade_ms:"pending")+" ms");
+      setPulse("graded","Stage-1 passes: "+(p.stage1_graded_pass_total!==undefined?p.stage1_graded_pass_total:0));
     })
     .catch(function(){setPulse("quorum","Town Hall Pulse: offline");});
 })();

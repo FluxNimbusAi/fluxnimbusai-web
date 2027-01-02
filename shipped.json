@@ -2,6 +2,20 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 276,
+   "title": "feat(r43): bind Base 8453 agentId 1245037 and normalize starter aliases",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/276",
+   "mergedAt": "2027-01-02T03:39:26Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 503,
+   "title": "feat(r43): add CCCLP v2.2, RCCL, and snapSettleMath Blood reference vectors",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/503",
+   "mergedAt": "2027-01-02T03:34:55Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 275,
    "title": "feat(r43): 8004scan v1.3 agent card, 512px icon, and registration alias",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/275",
@@ -69,21 +83,7 @@
    "title": "feat(r41): WebMCP v1.0 execute/provideContext and Town Hall Pulse strip",
    "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/208",
    "mergedAt": "2027-01-01T21:24:18Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 269,
-   "title": "feat(r40): ECDSA welcome_passport, IDKit session UI, restage guard",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/269",
-   "mergedAt": "2027-01-01T20:36:13Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 501,
-   "title": "feat(switchboard): add TandaSwitchboard RCCL 0.80 and Lock-2 key sacrifice",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/501",
-   "mergedAt": "2027-01-01T18:15:36Z"
   }
  ],
- "generatedAt": "2027-01-02T03:05:17.612962+00:00"
+ "generatedAt": "2027-01-02T03:39:35.551860+00:00"
 }

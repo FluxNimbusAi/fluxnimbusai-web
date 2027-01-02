@@ -236,13 +236,13 @@ describe("integration: successful payment verification", () => {
       verified_floor_bp: 2500,
       effective_cap_usdc: 25,
       quarantined: false,
-      b5_conductance_gate: "NORMAL",
+      b5_conductance_gate: null,
       facilitator_used: "payai_v2",
       non_fcra_m2m_only: true,
       payment_verified: true,
       settlement_tx_hash: mockSettlementResponse.transaction.toLowerCase(),
       payer: mockSettlementResponse.payer.toLowerCase(),
-      payer_class: "verified",
+      payer_class: "external_paid",
       d_pot_d_spend: 0,
       usdc_to_torch0: 0
     };
@@ -250,5 +250,132 @@ describe("integration: successful payment verification", () => {
     assert.equal(expectedResponse.schema, "tandahbs-x402-trust-check/v1");
     assert.equal(expectedResponse.ok, true);
     assert.equal(expectedResponse.payment_verified, true);
+  });
+});
+
+describe("R46 property-shape mapping fixes (card t_46a20001)", () => {
+  function makeMockRes() {
+    const headers = {};
+    let statusCode = 200;
+    let jsonBody = null;
+    return {
+      headers,
+      getStatus: () => statusCode,
+      getBody: () => jsonBody,
+      setHeader(k, v) { headers[k.toLowerCase()] = v; },
+      getHeader(k) { return headers[k.toLowerCase()]; },
+      status(code) {
+        statusCode = code;
+        return {
+          json(obj) { jsonBody = obj; return this; },
+          end() { return this; },
+        };
+      },
+    };
+  }
+
+  it("maps B4 report shape (preview_band/band.id/trust_score.score_100/verified_floor_bp) to ALLOW with cap 250", async () => {
+    // This test verifies the property-shape mapping logic directly
+    // We'll simulate what inspectWalletBehavior returns for a B4 wallet
+    
+    const kv = new Map();
+    const kvCmd = async (op, k, v) => {
+      if (op === "SET") { if (kv.has(k)) return null; kv.set(k, v); return "OK"; }
+      if (op === "INCR") { const nv = (kv.get(k) || 0) + 1; kv.set(k, nv); return nv; }
+      if (op === "GET") return kv.get(k) ?? null;
+      return null;
+    };
+    
+    const transferTopic = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
+    const txHash = "0x" + "cd".repeat(32);
+    const b4Wallet = "0x" + "e5".repeat(20);
+    
+    // Mock RPC response with valid USDC transfer log
+    const mockFetch = async () => ({
+      ok: true,
+      json: async () => ({
+        result: {
+          status: "0x1",
+          logs: [{
+            address: "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913",
+            topics: [
+              transferTopic,
+              "0x" + b4Wallet.slice(2).padStart(64, "0"),
+              "0x" + "9a59fd7274084429fa11ea5575c509a7682062b3".padStart(64, "0"),
+            ],
+            data: "0x" + (10000n).toString(16).padStart(64, "0"),
+          }],
+        },
+      }),
+    });
+    
+    // Create a custom deps object that will be used by the handler
+    const res = makeMockRes();
+    
+    // Import handler dynamically to allow mocking
+    const { default: verifyReceiptHandler } = await import("../api/verify-receipt.js");
+    
+    // Use a spy approach: capture what inspectWalletBehavior actually returns
+    let capturedReport = null;
+    const deps = {
+      fetchImpl: mockFetch,
+      kvCmd,
+      inspectWalletImpl: async () => ({ 
+        preview_band: "B4", 
+        band: { id: "B4", poh_band: "B4", display_tier: "b4" }, 
+        trust_score: { score_100: 82 }, 
+        verified_floor_bp: 8200, 
+        quarantined: false, 
+        b5_conductance_gate: { passed: true } 
+      })
+    };
+    
+    await verifyReceiptHandler(
+      { method: "GET", url: `/api/verify-receipt?mode=x402_trust_check&txHash=${txHash}&wallet=${b4Wallet}`, headers: {} },
+      res,
+      deps
+    );
+    
+    assert.equal(res.getStatus(), 200);
+    const body = res.getBody();
+    assert.equal(body.decision, "ALLOW");
+    assert.equal(body.band, "B4");
+    assert.equal(body.score_100, 82);
+    assert.equal(body.verified_floor_bp, 8200);
+    assert.equal(body.effective_cap_usdc, 250);
+    assert.equal(body.quarantined, false);
+    assert.deepEqual(body.b5_conductance_gate, { passed: true });
+    assert.equal(body.payer_class, "external_paid");
+  });
+
+  it("rejects fake txHdr with status 0x1 and empty logs with HTTP 402", async () => {
+    const { default: verifyReceiptHandler } = await import("../api/verify-receipt.js");
+    const kv = new Map();
+    const kvCmd = async (op, k, v) => {
+      if (op === "SET") { if (kv.has(k)) return null; kv.set(k, v); return "OK"; }
+      if (op === "INCR") { const nv = (kv.get(k) || 0) + 1; kv.set(k, nv); return nv; }
+      if (op === "GET") return kv.get(k) ?? null;
+      return null;
+    };
+    const fakeTxHash = "0x" + "ab".repeat(32);
+    const mockFetch = async () => ({
+      ok: true,
+      json: async () => ({
+        result: {
+          status: "0x1",
+          logs: [],
+        },
+      }),
+    });
+    const res = makeMockRes();
+    await verifyReceiptHandler(
+      { method: "GET", url: `/api/verify-receipt?mode=x402_trust_check&txHash=${fakeTxHash}`, headers: {} },
+      res,
+      { fetchImpl: mockFetch, kvCmd }
+    );
+    assert.equal(res.getStatus(), 402);
+    assert.equal(res.getBody().ok, false);
+    assert.equal(res.getBody().error, "ERR_X402_PAYMENT_VERIFICATION_FAILED");
+    assert.ok(res.getHeader("payment-required"));
   });
 });

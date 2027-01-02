@@ -135,7 +135,7 @@ test("R45 (d): canary pinned payer increments canary_24h, leaving paid_x402_call
     { fetchImpl: mockFetch, kvCmd }
   );
   assert.equal(resTc.getStatus(), 200);
-  assert.equal(resTc.getBody().payer_class, "canary");
+  assert.equal(resTc.getBody().payer_class, "canary_integration_verify");
   assert.ok(resTc.getHeader("payment-response"));
 
   const resLg = makeMockRes();

@@ -443,27 +443,30 @@ export default async function handler(req, res, deps) {
           const rpcJson = await rpcRes.json();
           const rcpt = rpcJson?.result;
           
-          if (rcpt && rcpt.status === "0x1") {
+          // Extract payer from USDC transfer logs FIRST before setting paymentVerified
+          const usdcBase = "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913";
+          const transferTopic = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
+          const attesterLc = EPOCH1_ATTESTER_ADDRESS.toLowerCase();
+          
+          let foundTransfer = false;
+          for (const log of rcpt.logs || []) {
+            if (
+              log.address?.toLowerCase() === usdcBase &&
+              log.topics?.[0] === transferTopic &&
+              log.topics?.[2]?.slice(-40).toLowerCase() === attesterLc.slice(-40) &&
+              BigInt(log.data || "0x0") >= 10000n
+            ) {
+              payerLc = "0x" + String(log.topics[1] || "").slice(-40).toLowerCase();
+              foundTransfer = true;
+              break;
+            }
+          }
+
+          // ONLY set paymentVerified AFTER matching Transfer log is found
+          if (rcpt.status === "0x1" && foundTransfer) {
             txHash = txHdr.toLowerCase();
             facilitatorUsed = "onchain_base_rpc";
             paymentVerified = true;
-
-            // Extract payer from USDC transfer logs
-            const usdcBase = "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913";
-            const transferTopic = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
-            const attesterLc = EPOCH1_ATTESTER_ADDRESS.toLowerCase();
-
-            for (const log of rcpt.logs || []) {
-              if (
-                log.address?.toLowerCase() === usdcBase &&
-                log.topics?.[0] === transferTopic &&
-                log.topics?.[2]?.slice(-40).toLowerCase() === attesterLc.slice(-40) &&
-                BigInt(log.data || "0x0") >= 10000n
-              ) {
-                payerLc = "0x" + String(log.topics[1] || "").slice(-40).toLowerCase();
-                break;
-              }
-            }
           }
         }
       } catch (err) {
@@ -562,6 +565,7 @@ export default async function handler(req, res, deps) {
     let verifiedFloorBp = 2500;
     let effectiveCapUsdc = 25;
     let quarantined = false;
+    let b5ConductanceGate = null;
 
     // Check if quarantined
     if (targetWallet && isQuarantinedAddress(targetWallet)) {
@@ -574,7 +578,7 @@ export default async function handler(req, res, deps) {
     } else if (targetWallet) {
       // Perform real 6-chain evaluation
       try {
-        const report = await inspectWalletBehavior(targetWallet, {
+        const inspectFn = (deps && typeof deps.inspectWalletImpl === "function") ? deps.inspectWalletImpl : inspectWalletBehavior; const report = await inspectFn(targetWallet, {
           fetch: (deps && deps.walletFetchImpl) || fetchImpl,
           timeoutMs: 3500,
           skipShield: true,
@@ -582,39 +586,44 @@ export default async function handler(req, res, deps) {
           source: "x402_paid"
         });
 
-        if (report.quarantined || Number(report.preview_score) === 0) {
+        const rBand = String(report?.preview_band || report?.band?.id || "B1");
+        const rScore = Number(report?.trust_score?.score_100 ?? report?.preview_score ?? 50);
+        const rFloor = Number(report?.verified_floor_bp ?? (rScore * 100));
+        b5ConductanceGate = report?.b5_conductance_gate || null;
+
+        if (report?.quarantined === true || rScore === 0) {
           decision = "BLOCK";
           band = "B0_QUARANTINED";
           score100 = 0;
           verifiedFloorBp = 0;
           effectiveCapUsdc = 0;
           quarantined = true;
-        } else if (report.verified_floor_bp >= 6000 && ["B3", "B4", "B5"].includes(report.band)) {
+        } else if (rFloor >= 6000 && ["B3", "B4", "B5"].includes(rBand)) {
           decision = "ALLOW";
-          band = report.band;
-          score100 = Number(report.preview_score) || 75;
-          verifiedFloorBp = report.verified_floor_bp;
+          band = rBand;
+          score100 = rScore;
+          verifiedFloorBp = rFloor;
           
           // Set cap based on band
           const caps = { B3: 50, B4: 250, B5: 1000 };
           effectiveCapUsdc = caps[band] || 50;
         } else {
           decision = "CLAMP_ESCROW";
-          band = report.band || "B2";
-          score100 = Number(report.preview_score) || 50;
-          verifiedFloorBp = report.verified_floor_bp || 2500;
+          band = ["B1", "B2"].includes(rBand) ? rBand : "B1";
+          score100 = rScore;
+          verifiedFloorBp = rFloor;
           
           // Set cap based on band
           const caps = { B1: 10, B2: 25 };
-          effectiveCapUsdc = caps[band] || 25;
+          effectiveCapUsdc = band === "B2" ? 25 : 10;
         }
       } catch (err) {
         // Evaluation failed, use defaults
         decision = "CLAMP_ESCROW";
-        band = "B2";
+        band = "B1";
         score100 = 50;
-        verifiedFloorBp = 2500;
-        effectiveCapUsdc = 25;
+        verifiedFloorBp = 5000;
+        effectiveCapUsdc = 10;
       }
     }
 
@@ -643,13 +652,13 @@ export default async function handler(req, res, deps) {
       verified_floor_bp: verifiedFloorBp,
       effective_cap_usdc: effectiveCapUsdc,
       quarantined,
-      b5_conductance_gate: isCanary ? "CANARY" : "NORMAL",
+      b5_conductance_gate: b5ConductanceGate || null,
       facilitator_used: facilitatorUsed,
       non_fcra_m2m_only: true,
       payment_verified: true,
       settlement_tx_hash: txHash,
       payer: payerLc,
-      payer_class: isCanary ? "canary" : "verified",
+      payer_class: isCanary ? "canary_integration_verify" : "external_paid",
       d_pot_d_spend: 0,
       usdc_to_torch0: 0
     });

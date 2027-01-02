@@ -2,6 +2,13 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 275,
+   "title": "feat(r43): 8004scan v1.3 agent card, 512px icon, and registration alias",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/275",
+   "mergedAt": "2027-01-02T03:05:09Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 274,
    "title": "fix(r42): ws >=8.23.4 override and zero-email anti-flood gating",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/274",
@@ -76,14 +83,7 @@
    "title": "feat(switchboard): add TandaSwitchboard RCCL 0.80 and Lock-2 key sacrifice",
    "url": "https://github.com/FluxNimbusAi/tanda/pull/501",
    "mergedAt": "2027-01-01T18:15:36Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 268,
-   "title": "feat(r38): add why_not_upgrade in MCP and sync stagedCreate2Address",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/268",
-   "mergedAt": "2027-01-01T18:10:05Z"
   }
  ],
- "generatedAt": "2027-01-02T01:21:42.059809+00:00"
+ "generatedAt": "2027-01-02T03:05:17.612962+00:00"
 }

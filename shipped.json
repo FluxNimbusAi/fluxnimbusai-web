@@ -2,6 +2,27 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 278,
+   "title": "feat(r45): x402 v2 bazaar trust-check, JWS HMAC, ITEM_26 phi gate, FinCEN/non-FCRA copy",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/278",
+   "mergedAt": "2027-01-02T16:42:05Z"
+  },
+  {
+   "repo": "tandabill-website",
+   "number": 213,
+   "title": "fix(r45): fix /trust/ pulse hydrator and add non-FCRA/FinCEN safe-harbor copy",
+   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/213",
+   "mergedAt": "2027-01-02T16:23:30Z"
+  },
+  {
+   "repo": "tanda",
+   "number": 505,
+   "title": "fix(r45): override ws ^8.23.4 and update safe-harbor copy",
+   "url": "https://github.com/FluxNimbusAi/tanda/pull/505",
+   "mergedAt": "2027-01-02T16:20:00Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 277,
    "title": "feat(r44): status ID aliases, zero-email relay skip, and live Stage-1 pulse stats",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/277",
@@ -62,28 +83,7 @@
    "title": "feat(r42): Base to World CCTP ramp, ERC-8004 agent card, scroll-margin, and llms v2.1",
    "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/211",
    "mergedAt": "2027-01-01T23:07:10Z"
-  },
-  {
-   "repo": "tanda",
-   "number": 502,
-   "title": "feat(r42): add Base 8453 ERC-8004 Sybil benchmark (4500 trials)",
-   "url": "https://github.com/FluxNimbusAi/tanda/pull/502",
-   "mergedAt": "2027-01-01T22:56:12Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 210,
-   "title": "fix(r41): use valid code-security category in markdown Call 3 example",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/210",
-   "mergedAt": "2027-01-01T22:30:22Z"
-  },
-  {
-   "repo": "fluxnimbusai-web",
-   "number": 272,
-   "title": "fix(r41): unwrap attestation/passport in erc8004VerifyAgent",
-   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/272",
-   "mergedAt": "2027-01-01T22:30:00Z"
   }
  ],
- "generatedAt": "2027-01-02T15:40:38.931274+00:00"
+ "generatedAt": "2027-01-02T16:42:35.734725+00:00"
 }

@@ -382,7 +382,7 @@ export default async function handler(req, res, deps) {
     return;
   }
 
-  // R45: x402 Bazaar trust-check endpoint — handle BEFORE any 400 validation
+  // R45: x402 Bazaar trust-check endpoint : handle BEFORE any 400 validation
   const tcUrl = new URL(req.url || "/", "http://localhost");
   const tcMode = tcUrl.searchParams.get("mode") || (req.query && req.query.mode) || "";
 

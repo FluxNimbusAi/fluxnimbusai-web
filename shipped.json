@@ -2,6 +2,13 @@
  "items": [
   {
    "repo": "fluxnimbusai-web",
+   "number": 274,
+   "title": "fix(r42): ws >=8.23.4 override and zero-email anti-flood gating",
+   "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/274",
+   "mergedAt": "2027-01-02T01:21:32Z"
+  },
+  {
+   "repo": "fluxnimbusai-web",
    "number": 273,
    "title": "feat(r42): Base+World dual-chain, zero-email KZN, PoH hardening, ERC-8004, AgentKit v3.6.7",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/273",
@@ -76,14 +83,7 @@
    "title": "feat(r38): add why_not_upgrade in MCP and sync stagedCreate2Address",
    "url": "https://github.com/FluxNimbusAi/fluxnimbusai-web/pull/268",
    "mergedAt": "2027-01-01T18:10:05Z"
-  },
-  {
-   "repo": "tandabill-website",
-   "number": 206,
-   "title": "fix(r38): trust syntax fixes, viewport-fit, compare redirects, api-catalog, create2",
-   "url": "https://github.com/FluxNimbusAi/tandabill-website/pull/206",
-   "mergedAt": "2027-01-01T18:06:15Z"
   }
  ],
- "generatedAt": "2027-01-01T23:14:59.155808+00:00"
+ "generatedAt": "2027-01-02T01:21:42.059809+00:00"
 }
